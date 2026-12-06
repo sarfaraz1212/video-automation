@@ -42,6 +42,44 @@ For every new film, and especially Sikh history. These are rules, not preference
 - [ ] No modern border on any map.
 - [ ] Every tradition says "कहते हैं."
 
+<!-- topic:begin (written by scripts/build_topics.py from prompts/topics.json) -->
+## How the films drew it
+
+**Blocks:** `nishanSahib`, `tiranga`, `khanda`, `pennant`, `prayerFlags`
+
+**Code** (`kit/fixtures/zorawar/scenes.mjs:789-803`, zorawar-v6): the last stand: the matchlock shot is a jolt and a flash, the hero is never shown taking the hit
+
+<!-- src: kit/fixtures/zorawar/scenes.mjs:789-803 -->
+```js
+    // D — sword in hand he fights on
+    const MP = [548, 1360], tcl = w('लड़ते');
+    const D = shot(S, 'D', tD, tE, { cam: [1.0, 540, 1180], layers: [
+      [0, stormBack('x-D', 258, 1300)],
+      [0.6, `${field(259, 1390, '#e4eaf2', { amp: 16 })}${ranks('x-bg', [[1430, 0.42, -160, 12, 122]], 'tibet', 'spear', (i) => i % 3 === 0, {}, 34)}${ranks('x-bg2', [[1500, 0.5, -80, 4, 190]], 'dogra …
+      [1, `${field(260, 1770, '#f2f6fa', { amp: 16 })}<g id="x-zd">${hero('x-Z3', 1.8, { X: 320, Y: 1830, arms: P.swordUp(), ex: { e: 'O', m: 'O' } })}</g><g id="x-td">${man('x-T1', { ...PAL.tibet, cr …
+    ] });
+    S.J(`move('#x-zd', ${tD}, ${r2(tcl - tD)}, { x: -250 }, { x: -10 }, 'power1.in'); move('#x-td', ${tD}, ${r2(tcl - tD)}, { x: 250 }, { x: 10 }, 'power1.in'); jogT('#x-Z3', ${tD}, ${r2(tcl - tD)}, 0 …
+      swing('#x-Z3', ${r2(tcl - 0.2)}, 0, 46, 0.2, 'power2.in'); swing('#x-T1', ${r2(tcl - 0.2)}, 0, 46, 0.2, 'power2.in'); swing('#x-Z3', ${r2(tcl + 0.15)}, 46, -6, 0.3, 'power2.out'); swing('#x-T1', …
+      swing('#x-Z3', ${r2(w('रहे'))}, -6, 60, 0.2, 'power3.in'); face('#x-T1', ${r2(w('रहे') + 0.2)}, 'W', 'O'); brow('#x-T1', ${r2(w('रहे') + 0.2)}, -10, 0.1); cloak('#x-Z3', ${tD}, ${r2(tE - tD)}, 6 …
+      tl.fromTo('#x-td', { x: 10, opacity: 1 }, { x: 430, opacity: 0, duration: 0.55, ease: 'power2.in', immediateRender: false }, ${r2(w('रहे') + 0.35)}); swing('#x-Z3', ${r2(w('रहे') + 0.5)}, 60, 0, …
+    cam(D, tD, r2(tcl - tD), [1.3, MP[0], MP[1] + 40], 'power1.in'); cam(D, tcl, r2(tE - tcl), [1.08, 520, 1220], 'power1.out');
+    gust(S, tD);
+    shake(S, tcl, 18, 8); shake(S, w('रहे') + 0.2, 14, 6); pop(S, tcl, 0.4, 0.4);
+    sfx(S, 'clash', tcl, 0.7); sfx(S, 'clang', w('रहे') + 0.2, 0.45); sfx(S, 'slash', w('रहे') + 0.4, 0.4);
+```
+
+## Frames
+
+**Good**
+
+![the last stand in snow: no blood, no pyre](../refs/frames/zorawar-v6-respect-good-0208.jpg)
+the last stand in snow: no blood, no pyre (zorawar-v6 at 128.8 s)
+
+![the opponents honour him with white khatas, heads bowed, eyes open](../refs/frames/zorawar-v6-respect-good-0223.jpg)
+the opponents honour him with white khatas, heads bowed, eyes open (zorawar-v6 at 143.5 s)
+
+<!-- topic:end -->
+
 <!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
 
 ## Rules (ledger)

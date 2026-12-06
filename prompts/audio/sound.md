@@ -37,6 +37,28 @@ For every new film. Voice and cutting are in `audio\voice.md`.
 - [ ] -14.5 LUFS (+/- 0.5), true peak <= -1 dBTP, no clipping; measured on the final file.
 - [ ] CC BY credits are listed in `CREDITS.txt` and given to Razz for the description.
 
+<!-- topic:begin (written by scripts/build_topics.py from prompts/topics.json) -->
+## How the films drew it
+
+**Blocks:** 
+
+**Code** (`scripts/make_film.py:67-70`, zorawar-v6): the gain that brings the film to -14.5 LUFS, and whether the limiter is needed for the true peak
+
+<!-- src: scripts/make_film.py:67-70 -->
+```js
+def plan_gain(lufs, tp, target=TARGET_LUFS, ceiling=CEILING_DBTP):
+    """The gain in dB that brings the film to the target, and whether the limiter is needed to keep the true peak under the ceiling."""
+    gain = round(target - lufs, 2)
+    return gain, (tp + gain) > ceiling
+```
+
+## Frames
+
+<!-- frames: none (audio: the proof is a measurement (loudness, true peak, cue list), not a picture) -->
+No frames: audio: the proof is a measurement (loudness, true peak, cue list), not a picture.
+
+<!-- topic:end -->
+
 <!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
 
 ## Rules (ledger)

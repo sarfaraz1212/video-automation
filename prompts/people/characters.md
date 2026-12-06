@@ -47,6 +47,41 @@ For every new film. This file holds the rules. A person who already has an appro
 - [ ] Both eyes open, except where history says otherwise.
 - [ ] No one is covered by a title, plume or prop.
 
+<!-- topic:begin (written by scripts/build_topics.py from prompts/topics.json) -->
+## How the films drew it
+
+**Blocks:** `FIG`, `toon`, `PAL`, `hariSinghNalwa`, `ranjitSingh`, `akaliPhulaSingh`
+
+**Code** (`kit/rig.mjs:442-448`, zorawar-v6): the one height table: every figure is sized from it, a ruler has the same body and only a taller headgear
+
+<!-- src: kit/rig.mjs:442-448 -->
+```js
+export function FIG(kind, k = 1) {
+  if (kind === 'jawan') return r3(k);
+  if (kind === 'horse') return r3(k * RIG.horse);
+  if (kind === 'yak') return r3(k * 0.96);                     // yak shoulder about 0.7 of a man
+  if (!TALL[kind]) throw new Error('FIG: unknown kind ' + kind);
+  return r3((k * TALL[kind] * RIG.jawanH) / RIG.toonH);
+}
+```
+
+## Frames
+
+**Good**
+
+![the name reveal: his own headgear, a raised sword, a fierce face](../refs/frames/zorawar-v6-characters-good-0007.jpg)
+the name reveal: his own headgear, a raised sword, a fierce face (zorawar-v6 at 7.4 s)
+
+![two people who meet stand face to face on one ground line](../refs/frames/zorawar-v6-characters-good-0023.jpg)
+two people who meet stand face to face on one ground line (zorawar-v6 at 23.5 s)
+
+**Bad** (the frames the notes came from)
+
+![a gap between the hat and the head on Napoleon](../refs/frames/zorawar-v5-characters-bad-0001.jpg)
+a gap between the hat and the head on Napoleon (zorawar-v5 at 1.0 s; rule L10)
+
+<!-- topic:end -->
+
 <!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
 
 ## Rules (ledger)

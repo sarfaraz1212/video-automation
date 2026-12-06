@@ -34,5 +34,39 @@ Armies of vanaras, soldiers and animals are armoured warriors and real animals, 
 - [ ] Water over fording legs; no walking on water.
 - [ ] No elephant sound.
 
+<!-- topic:begin (written by scripts/build_topics.py from prompts/topics.json) -->
+## How the films drew it
+
+**Blocks:** `heroRide`, `horse`, `yak`, `akaliElephant`, `sawar`
+
+**Code** (`kit/rig.mjs:557-567`, zorawar-v6): a rider sits correctly on a horse drawn to scale; legs go behind the horse's body
+
+<!-- src: kit/rig.mjs:557-567 -->
+```js
+export function heroRide(p, pal, o) {
+  const s = FIG(o.kind || 'hero', o.k), hk = RIG.horse * o.k, fl = o.flip ? -1 : 1;
+  const tX = o.X + fl * -10 * hk, tY = o.Y - 172 * hk + 300 * s;
+  const hip = [tX + fl * 26 * s, tY - 300 * s], knee = [tX + fl * 70 * s, o.Y - 118 * hk], foot = [tX + fl * 54 * s, o.Y - 52 * hk];
+  const leg = `<path d="M${r1(hip[0])},${r1(hip[1])} L${r1(knee[0])},${r1(knee[1])} L${r1(foot[0])},${r1(foot[1])}" fill="none" stroke="${OL}" stroke-width="${r1(44 * s)}" stroke-linecap="round" strok …
+      <path d="M${r1(hip[0])},${r1(hip[1])} L${r1(knee[0])},${r1(knee[1])} L${r1(foot[0])},${r1(foot[1])}" fill="none" stroke="${pal.legs || pal.skin}" stroke-width="${r1(32 * s)}" stroke-linecap="rou …
+      <ellipse cx="${r1(foot[0] + fl * 16 * s)}" cy="${r1(foot[1] + 6 * s)}" rx="${r1(30 * s)}" ry="${r1(13 * s)}" fill="${pal.shoe || pal.skin}" class="ol"/>`;
+  const skirt = `<g transform="translate(${r1(tX)},${r1(tY)}) scale(${r3(fl * s)},${r3(s)})"><path d="M-70,-306 L70,-306 L104,-200 Q0,-180 -104,-200 Z" fill="${pal.cloth}" class="ol"/><path d="M-102,- …
+  const horseSvg = `<g transform="translate(${r1(o.X)},${r1(o.Y)}) scale(${fl},1)">${horse(`${p}-h1`, 0, 0, hk, o.coat || '#f2eee6', o.mane || '#c8c0b0')}</g>`;
+  return `<g id="${p}-ride">${horseSvg}${skirt}${toon(p, pal, { X: tX, Y: tY, s, flip: o.flip, arms: o.arms, ex: o.ex, noShadow: true })}${leg}</g>`.replace(`<g id="${p}-lgL">`, `<g id="${p}-lgL" opac …
+}
+```
+
+## Frames
+
+**Good**
+
+![the general on his horse before mixed ranks, the sacred mountain behind](../refs/frames/zorawar-v6-animals-good-0116.jpg)
+the general on his horse before mixed ranks, the sacred mountain behind (zorawar-v6 at 76.7 s)
+
+![the elephant to scale among the men, picture only, no elephant sound](../refs/frames/akali-v9-animals-good-0423.jpg)
+the elephant to scale among the men, picture only, no elephant sound (akali-v9 at 263.5 s)
+
+<!-- topic:end -->
+
 ## Seen in
 Akali v7 notes 1, 25, 32; v8 images 7 and 8; Zorawar v3 (horse and yak start values); Nalwa (tiger).

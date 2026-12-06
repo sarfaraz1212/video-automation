@@ -96,7 +96,7 @@ def _block(entries):
 
 
 def _with_block(text, block):
-    pat = re.compile(re.escape(BEGIN[:20]) + r".*?" + re.escape(END), re.DOTALL)
+    pat = re.compile(re.escape("<!-- ledger:begin") + r".*?" + re.escape(END), re.DOTALL)
     if pat.search(text):
         return pat.sub(lambda m: block, text, count=1)
     lines = text.rstrip("\n").split("\n")

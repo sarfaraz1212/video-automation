@@ -17,11 +17,15 @@ For every new film that shows an army, a march, a charge or a defending garrison
 
 - Neat overlap **inside ranks** reads as an army. Random pile-ups in a charge do not (`style\motion.md`).
 - Ranks recede: each rank back is about x0.85 smaller, 40-60 px higher, shifted sideways by half a man.
+- **How many read as "5,000":** no film draws 5,000 men; the picture says "thousands" at phone size. A march or victory shot uses **7-8 ranks** and **150-550 figures** (`headCount(rows)`); a patrol or court guard can be 3-5 ranks and 100-140 men (Zorawar v4, kept in v6: Ladakh march 8 rows 547 men, Baltistan march 8 rows 401, Skardu victory 8 rows 255, Tibet crest 7 rows 434, the court drill 5 rows 139).
+- Ranks run **past both frame edges** (`xL` about -140, `xR` about 1220; a marching group that moves 300 px needs 300 px more on the side it leaves). **No bare ground between ranks**: the y gap between ranks stays below the torso height at that depth (`gapCheck(rows)` returns the ranks that fail). Spacing, centre to centre, is 0.66-0.72 of a man's width (0.62 packs tight, 1.0 leaves air).
+- `denseRanks({ y0, y1, k0, k1, rows, xL, xR, fit })` returns the rows `[[y, k, x0, n, dx], ...]` that the rig's `ranks(...)` takes; a scene never picks spacing by hand. Each figure costs about 3 KB of SVG: stay under about 600 figures per shot, and animate a column as one group (`jog('#group', ...)`).
 - Add near, middle and far groups so the army has depth. Do not leave a row of loose silhouettes in the near foreground with no ground contact; they read as floating pawns.
 
 ## 2. Upright when standing, lean only when moving
 - A **standing** soldier is upright (0 degrees). Zorawar v3's court soldiers leaned because a walking lean or a rotated group was applied to standing ranks (Razz: "figures are tilted"). Lean only while walking or running, and only towards the direction of travel.
 - **Walking and running:** one helper for everyone (`jog()`): legs +/-12-14 degrees, 6-8 px bob at half the step period, 6-8 degrees forward lean, the free arm swings against the legs. See `style\motion.md`.
+- **Why v3 leaned:** `jog()` set its body lean and leg swing and never took them off, so a rank that marched for 2 s stood tilted for the rest of the scene. Now `jog()` and `jogT()` start untilted and, at the end of the walk, put lean, legs, arms and bob back to 0. A static `lean` option on a standing figure (frozen men, a camp guard) does the same harm: the `lean` option is for climbers, runners and crossers only. A hit may rock a rank back for a moment (`recoil()`); it returns to upright. In a frame the spears of a standing rank are parallel and vertical.
 - Everyone faces the way the column moves.
 - **Everyone who rides is on a horse.** Fording horses have water over their legs; nobody walks on water.
 
@@ -36,15 +40,29 @@ For every new film that shows an army, a march, a charge or a defending garrison
 
 ## 5. Flags and outfits
 - **Flags per side, period-correct.** The hero's side carries its own flag with the army, planted upright. A Sikh **Nishan Sahib** is saffron (a plain saffron flag with a dark-blue Khanda in Nalwa and Akali; see `story\respect.md` for the rule that it is always upright and never on the ground, trampled or falling). Afghan banners were plain green, with no text. Tibetans carried plain coloured banners and prayer flags. The Khanda emblem and any other emblem must exist in the period shown: check before drawing.
-- **Zorawar v4 open question:** whether the Khalsa flag goes with Zorawar's Dogra troops, and what Dogra and Sikh soldiers wore in 1834-1841 (turbans, coat colours, sashes, matchlocks, dhal and talwar, winter gear). Razz asked for it; the research is the Zorawar v4 task (`E:\coding\shorts-github\prompts\zorawar-singh\TASK-zorawar-v4.md` §D). Add the findings to this file when they exist.
-- **Outfits follow research.** Dogra and Khalsa soldiers differ. Winter campaign gear (sheepskin, fur, wool) belongs only to a snow scene.
+- **Flags of the Zorawar films (the research of Zorawar v4):**
+
+| Side | Flag | Notes |
+|---|---|---|
+| Khalsa Raj (Lahore Darbar) | triangular saffron-yellow **Nishan Sahib** on a tall pole, with a khanda-shaped **finial** on the pole | `nishanSahib(id, x, y, k, o)`. **No Khanda on the cloth**: it is not established for 1841 (`o.emblem` exists if Razz wants it). Always upright; never on the ground, trampled or falling |
+| Jammu / Dogra | saffron and crimson swallow-tail pennant | an artist's choice, no source describes it: `pennant()` |
+| Ladakh | teal banner | `banner()` |
+| Balti | olive banner | `banner()` |
+| Tibet | plain coloured banners and prayer flags | no Qing dragon, no snow-lion flag: they did not exist in 1841 |
+
+  The Khalsa flag goes with the **advancing and winning** army: the hook, the Skardu victory, the Tibet march and Taklakot. It is not drawn at To-yo or in a defeat.
+- **Outfits follow research.** Dogra and Khalsa soldiers differ, and a viewer tells them apart at a glance:
+  - **Dogra men** (`dogra`): no uniform; muted layered coats, a blanket wrap over one shoulder, a pagri in saffron, crimson or yellow, matchlock or spear, talwar, round shield. `dograW` = the same with a sheepskin collar and a heavier wrap, for the Tibet march.
+  - **Khalsa regulars** (`khalsa`): scarlet coat, white trousers, **black cross-belts**, a red, crimson or yellow turban (never a shako), musket. A small detachment carries the Raj's flag; the army stays mostly Dogra, Ladakhi and Balti.
+  - **Ladakhi / Balti / Tibetan**: `ladakhi`, `balti`, `tibet`.
+  - Winter campaign gear (sheepskin, fur, wool) belongs only to a snow scene.
 - The hero's special items stay with him: his men do not carry his plume, cloak or chainmail.
 
 ## 6. Push-back: an advancing army moves the other back
-Razz, Zorawar v3 image 4: "when the army is advancing, show them moving the other army back." Check https://www.youtube.com/watch?v=1BVJzaXv3rk at 6:44 and 6:51 for how a line is knocked back (the study is part of Zorawar v4 §C and is not yet in a frame file).
+Razz, Zorawar v3 image 4: "when the army is advancing, show them moving the other army back." The grammar is in `battles\maps-and-battles.md` §9 (the colour of the land is the army; a ground rank rocks back and stands upright).
 - On **every board** where one side advances into another, the other side's blocks recoil on contact, give ground along the arrow, shrink or break. An arrow must never just arrive at a marker that does not move.
-- On a **ground shot**, the attackers step forward and the defenders step back or stumble in a line, with a dust puff on contact.
-- A planned `pushBack()` helper sits next to `clash()` and `squeeze()` in the war code (`process\reusable-code.md`).
+- `pushBack(S, defenderIds, attackerIds, t, o)`: on contact the defender (1) takes a quick jolt back along the advance, (2) gives ground over about 0.7 s, (3) twists a few degrees, (4) may shrink and pale (`loss`) or turn and run (`flee`). The attacker then takes the vacated ground (`follow`, default 0.55 of the distance). Call it for each id in time order (`place()` remembers the last spot). Options: `dir`, `dist`, `d`, `twist`, `loss`, `follow`, `flee`, `silent`.
+- On a **ground shot**, the attackers step forward and the defenders step back or stumble in a line, with a dust puff on contact: `recoil(S, selector, t, dx, o)` rocks a rank back, and it stands upright again.
 
 ## 7. Riders and cavalry
 - Riders on one height table (`RIDER`): the hero only a little bigger at the same depth.
@@ -59,6 +77,47 @@ Razz, Zorawar v3 image 4: "when the army is advancing, show them moving the othe
 - [ ] Only the named side is shown.
 - [ ] The hero's side has its flag; opponents have period-correct banners; no emblems that did not exist.
 - [ ] Advancing armies push the others back.
+
+<!-- topic:begin (written by scripts/build_topics.py from prompts/topics.json) -->
+## How the films drew it
+
+**Blocks:** `denseRanks`, `formation`, `unit`, `contactShadow`, `squeeze`, `swarm`
+
+**Code** (`kit/lib/armies.mjs:15-24`, zorawar-v6): ranks recede in depth, each rank smaller and higher, reaching past both frame edges
+
+<!-- src: kit/lib/armies.mjs:15-24 -->
+```js
+export function denseRanks(o) {
+  const { y0, y1, k0, k1, rows, xL = -140, xR = 1220, fit = 0.66, width = 100 } = o;
+  const out = [];
+  for (let i = 0; i < rows; i++) {
+    const t = rows === 1 ? 1 : i / (rows - 1), k = k0 + (k1 - k0) * t, dx = width * k * fit;
+    const x0 = xL - (i % 2 ? dx / 2 : 0) - (o.shift || 0) * t;
+    out.push([r1(y0 + (y1 - y0) * t), Math.round(k * 1000) / 1000, r1(x0), Math.ceil((xR - x0) / dx) + 1, r1(dx)]);
+  }
+  return out;
+}
+```
+
+## Frames
+
+**Good**
+
+![dense ranks drilling before a palace, upright at rest](../refs/frames/zorawar-v6-soldiers-good-0016.jpg)
+dense ranks drilling before a palace, upright at rest (zorawar-v6 at 16.4 s)
+
+![riders on horses to scale in depth lanes, Nishan Sahibs upright](../refs/frames/akali-v9-soldiers-good-0237.jpg)
+riders on horses to scale in depth lanes, Nishan Sahibs upright (akali-v9 at 157.0 s)
+
+**Bad** (the frames the notes came from)
+
+![tilted standing figures](../refs/frames/zorawar-v3-soldiers-bad-0018.jpg)
+tilted standing figures (zorawar-v3 at 18.0 s; rule L07)
+
+![a thin army: a handful of men stand for the whole force](../refs/frames/zorawar-v3-soldiers-bad-0034.jpg)
+a thin army: a handful of men stand for the whole force (zorawar-v3 at 34.0 s; rule L08)
+
+<!-- topic:end -->
 
 <!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
 

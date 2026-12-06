@@ -65,6 +65,12 @@ PROOF_FIX = {
     "L18": "frame: Zorawar v4 legacy tank shot (about 164 s) must fail `prop-reads-real`; v6 at 163.0 must pass.",
 }
 
+# the seed's frame times were +-1 s; these are the ones checked by eye on 06-Dec (a wrong time is a wrong proof)
+PROOF_REPLACE = {
+    "L08": ("frame: v3 at 32.0.", "frame: v3 at 34.0 (a handful of men round the hero; at 32.0 the film is in the throne room)."),
+    "L01": ("v6-round1 at 83.0 and 153.0 (cut-away fights)", "v6-round1 at 83.5 (the cut-away ground fight, seen on 06-Dec; 153.0 is a whip blur and is not used)"),
+}
+
 EXTRA = [
     # id, said, film, date, rule, scope, enforce, where, proof, prompts_file
     ("C01", "Two people who talk or meet stand face to face (review checklist, Characters)", "all", "2026-12-05",
@@ -129,7 +135,7 @@ EXTRA = [
      "every film", ["default"], {"default": "scripts/make_film.py#sheets"}, "proof: make_film writes review/sheet-1s-*.jpg and sheet-2s-*.jpg from the leveled file.", "process/build-and-render.md"),
     # transitions: "all the transitions smooth" (Razz, 06-Dec, TASK-one-go.md)
     ("T01", "\"all the transitions smooth\" (Razz, 06-Dec)", "all", "2026-12-06",
-     "Every seam uses a transition from prompts/style/transitions.md (whip-pan hit, snow gust, prayer-flag wipe, fog, crane, iris, crossfade, punch-in); no hard jump between unrelated shots.",
+     "Every seam uses a transition from prompts/style/transitions.md (whip-pan hit, snow gust, prayer-flag wipe, fog, haze between scenes, crossfade, punch-in); no hard jump between unrelated shots.",
      "every film", ["check"], {"check": C + "seam-transition.mjs"}, "mutant: a seam with no transition between two unrelated shots -> red; green on v6.", "style/transitions.md"),
     ("T02", "\"all the transitions smooth\" (Razz, 06-Dec)", "all", "2026-12-06",
      "No black frame at any seam: the mean brightness at each seam stays above the floor.",
@@ -168,6 +174,11 @@ def build(root=ROOT):
         proof = row["proof"].strip()
         if proof in ("", "—", "-"):
             proof = PROOF_FIX.get(row["id"], "")
+        if row["id"] in PROOF_REPLACE:
+            old, new = PROOF_REPLACE[row["id"]]
+            if old not in proof:
+                raise SystemExit(f"PROOF_REPLACE {row['id']}: {old!r} is not in the seed proof {proof!r}")
+            proof = proof.replace(old, new)
         if row["id"].startswith("P") and not proof:
             proof = f"proof: {where['default']} does it; its test (written with the script) fails without it."
         entries.append(entry(row["id"], row["said"], row["film"], row["date"], row["rule"],

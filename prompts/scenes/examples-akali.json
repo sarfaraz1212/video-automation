@@ -1,0 +1,647 @@
+{
+  "film": "akali-v9",
+  "video": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+  "examples": [
+    {
+      "n": 30,
+      "slug": "cannon-siege",
+      "groups": [
+        "sieges"
+      ],
+      "title": "cannon siege",
+      "scene": "wins",
+      "t": [
+        113.0,
+        125.0
+      ],
+      "frames": [
+        117.0,
+        164.0
+      ],
+      "code": {
+        "file": "prompts/refs/src/akali-generator-v9.mjs",
+        "range": [
+          1285,
+          1296
+        ]
+      },
+      "also": [
+        "wins K, the Akali gun (1361-1373, 162-165.5 s)"
+      ],
+      "shows": "a fort besieged by cannon: crews, recoil, one sound per shot, the wall breaking after the hit",
+      "shots": [
+        [
+          "A",
+          113.0,
+          125.0,
+          "the siege: guns on both flanks fire in turn at the walls, defenders fire back, the camera eases in",
+          "[1.12, 540, 1000] to [1.0, 540, 1090]",
+          "scene cut"
+        ],
+        [
+          "K",
+          162.0,
+          165.5,
+          "the Akali gun: the Akali ji stands beside the gun, a flash at the muzzle, then the wall cracks",
+          "",
+          "wipe"
+        ]
+      ],
+      "why": [
+        "Each gun has a crew, recoils on its shot and fires with one cue, so every flash is heard once.",
+        "The wall stays whole until a shot lands; after the hit a dust puff and a stone sound mark the cause, then the wall breaks.",
+        "Guns, tents, flags and a thronged army give a deep ground; the camera drifts in."
+      ],
+      "rules": [
+        "C04",
+        "L36",
+        "L20",
+        "L19"
+      ]
+    },
+    {
+      "n": 31,
+      "slug": "quiet-aftermath",
+      "groups": [
+        "death-and-honour"
+      ],
+      "title": "quiet aftermath",
+      "scene": "wins",
+      "t": [
+        125.5,
+        129.0
+      ],
+      "frames": [
+        126.0,
+        128.0
+      ],
+      "code": {
+        "file": "prompts/refs/src/akali-generator-v9.mjs",
+        "range": [
+          1297,
+          1312
+        ]
+      },
+      "shows": "the aftermath in three depths: silhouettes and dropped gear, no wounds",
+      "shots": [
+        [
+          "B",
+          125.5,
+          129.0,
+          "aftermath in three depths: crows, scattered shields, spears and wheels in front; walking silhouettes in the middle; smoke and haze behind",
+          "[1.14, 460, 1180] to [1.04, 620, 1200]",
+          "wipe"
+        ]
+      ],
+      "why": [
+        "Loss is told with dropped gear, crows and silhouettes, so the shot is quiet and non-graphic.",
+        "Three depths drift at three speeds, so the stillness still moves.",
+        "A low sound bed and the line carry the grief; nothing shows a wound."
+      ],
+      "rules": [
+        "L33",
+        "L19"
+      ]
+    },
+    {
+      "n": 32,
+      "slug": "time-passes",
+      "groups": [
+        "sieges"
+      ],
+      "title": "time passes",
+      "scene": "wins",
+      "t": [
+        129.5,
+        134.5
+      ],
+      "frames": [
+        130.5,
+        133.5
+      ],
+      "code": {
+        "file": "prompts/refs/src/akali-generator-v9.mjs",
+        "range": [
+          1313,
+          1332
+        ]
+      },
+      "shows": "sickness in the camp; months pass and the fort still stands",
+      "shots": [
+        [
+          "C",
+          129.5,
+          132.0,
+          "sick camp: a fire, flies, a man laid out and a soldier who points; the camp is quiet",
+          "[1.02, 540, 1160] to [1.14, 520, 1220]",
+          "wipe"
+        ],
+        [
+          "D",
+          132.0,
+          134.5,
+          "months pass: a sun-and-moon wheel turns over the standing fort while the title says it did not fall",
+          "[1.0, 540, 1050] to [1.13, 540, 1010]",
+          "cut"
+        ]
+      ],
+      "why": [
+        "A wheel of sun and moon turns over the fort, so time passing is drawn, not just said.",
+        "Sickness is shown by the camp fire, flies and a lying man, again without a wound.",
+        "The fort stays the same on every turn, so 'it did not fall' is felt."
+      ],
+      "rules": [
+        "L19",
+        "L38",
+        "L33"
+      ]
+    },
+    {
+      "n": 33,
+      "slug": "sacred-place",
+      "groups": [
+        "death-and-honour"
+      ],
+      "title": "sacred place",
+      "scene": "wins",
+      "t": [
+        134.0,
+        154.0
+      ],
+      "frames": [
+        138.0,
+        150.0
+      ],
+      "code": {
+        "file": "prompts/refs/src/akali-generator-v9.mjs",
+        "range": [
+          1333,
+          1348
+        ]
+      },
+      "also": [
+        "takht scene (872-1037, 40.5-76.5 s)"
+      ],
+      "shows": "Darbar Sahib, face to face; gold leaf rising over Harmandir Sahib; the Akal Takht",
+      "shots": [
+        [
+          "E",
+          134.0,
+          146.0,
+          "Darbar Sahib across the water; the Akali ji and the Maharaja stand face to face",
+          "slow push-in",
+          "cut"
+        ],
+        [
+          "G",
+          146.0,
+          154.0,
+          "gold leaf rises over Harmandir Sahib and the dome turns gold on the spoken words",
+          "",
+          "dissolve"
+        ]
+      ],
+      "why": [
+        "The sacred place is drawn with respect: whole, upright, in warm light, with nothing covering it.",
+        "The gold leaf rises on the spoken words, so the line and the picture land together.",
+        "The two men stand face to face on one ground, eyes open, faces uncovered."
+      ],
+      "rules": [
+        "L33",
+        "L19",
+        "L24"
+      ]
+    },
+    {
+      "n": 34,
+      "slug": "the-jatha-rides-out",
+      "groups": [
+        "journey"
+      ],
+      "title": "the jatha rides out",
+      "scene": "wins",
+      "t": [
+        155.5,
+        161.5
+      ],
+      "frames": [
+        157.0,
+        160.0
+      ],
+      "code": {
+        "file": "prompts/refs/src/akali-generator-v9.mjs",
+        "range": [
+          1349,
+          1360
+        ]
+      },
+      "shows": "43 riders out of a city gate, Nishan Sahibs, a gun among them",
+      "shots": [
+        [
+          "R",
+          155.5,
+          161.5,
+          "43 riders stream out of the city gate in depth lanes, Nishan Sahibs above them, a gun among them",
+          "",
+          "wipe"
+        ]
+      ],
+      "why": [
+        "The riders are on horses to scale, seated, in lanes of different depth, so the column reads as a troop.",
+        "Nishan Sahibs stay upright and fully inside the frame as the column moves.",
+        "Dust, flags and the gate give the move a place."
+      ],
+      "rules": [
+        "L14",
+        "L08",
+        "L21"
+      ]
+    },
+    {
+      "n": 35,
+      "slug": "cavalry-charge",
+      "groups": [
+        "battles"
+      ],
+      "title": "cavalry charge",
+      "scene": "wins",
+      "t": [
+        165.5,
+        169.8
+      ],
+      "frames": [
+        166.5,
+        168.5
+      ],
+      "code": {
+        "file": "prompts/refs/src/akali-generator-v9.mjs",
+        "range": [
+          1374,
+          1383
+        ]
+      },
+      "shows": "a charge from left to right, in depth lanes",
+      "shots": [
+        [
+          "L",
+          165.5,
+          169.8,
+          "the Akalis charge the broken wall left to right in depth lanes, dust rising, the Akali ji at the front",
+          "",
+          "cut"
+        ]
+      ],
+      "why": [
+        "The charge runs in separate depth lanes, nearest figures lowest and largest, so nothing overlaps at random.",
+        "Dust and a shout line on the screen carry the speed.",
+        "A broken wall behind shows what the charge is for."
+      ],
+      "rules": [
+        "C08",
+        "L35",
+        "L08"
+      ]
+    },
+    {
+      "n": 36,
+      "slug": "fort-fateh",
+      "groups": [
+        "sieges"
+      ],
+      "title": "fort fateh",
+      "scene": "wins",
+      "t": [
+        169.8,
+        172.4
+      ],
+      "frames": [
+        170.5,
+        171.8
+      ],
+      "code": {
+        "file": "prompts/refs/src/akali-generator-v9.mjs",
+        "range": [
+          1384,
+          1392
+        ]
+      },
+      "shows": "the fort is taken; the flag goes up",
+      "shots": [
+        [
+          "M",
+          169.8,
+          172.4,
+          "the fort is taken: the Nishan Sahib goes up over the broken wall, leaves blow, the ranks raise their swords",
+          "",
+          "cut"
+        ]
+      ],
+      "why": [
+        "The flag goes up over the taken wall in the light of dawn, so the title is shown before it is read.",
+        "This film spells the title फ़तह; since Razz's note every film writes and speaks फ़तेह (L31).",
+        "The ranks raise their swords together on the word."
+      ],
+      "rules": [
+        "L31",
+        "L34",
+        "L21"
+      ]
+    },
+    {
+      "n": 37,
+      "slug": "bridge-of-boats",
+      "groups": [
+        "journey"
+      ],
+      "title": "bridge of boats",
+      "scene": "nowshera",
+      "t": [
+        173.0,
+        190.0
+      ],
+      "frames": [
+        178.0,
+        187.0
+      ],
+      "code": {
+        "file": "prompts/refs/src/akali-generator-v9.mjs",
+        "range": [
+          1538,
+          1562
+        ]
+      },
+      "also": [
+        "boat() at line 637"
+      ],
+      "shows": "a real map, then the broken bridge of boats, then riders crossing, then a small fort ringed",
+      "shots": [
+        [
+          "map",
+          172.5,
+          175.5,
+          "a real river map, dated 14 March 1823, with the route to Attock",
+          "",
+          "scene cut"
+        ],
+        [
+          "bridge",
+          175.5,
+          180.0,
+          "the bridge of boats stands whole, then the Ghazis break it",
+          "",
+          "cut"
+        ],
+        [
+          "crossing",
+          180.0,
+          185.5,
+          "the riders ford the river, water over the horses' legs, the commanders named",
+          "",
+          "cut"
+        ],
+        [
+          "fort",
+          185.5,
+          190.0,
+          "a small fort is ringed by the army, a red line closing round it",
+          "",
+          "cut"
+        ]
+      ],
+      "why": [
+        "The bridge is shown whole before it breaks, so the break is a cause the viewer sees.",
+        "A real map first, then the ground, then the crossing: where, who, how many.",
+        "The ford has water over the legs and horses to scale."
+      ],
+      "rules": [
+        "L20",
+        "L05",
+        "L04",
+        "L36"
+      ]
+    },
+    {
+      "n": 38,
+      "slug": "full-battle",
+      "groups": [
+        "battles"
+      ],
+      "title": "full battle",
+      "scene": "nowshera",
+      "t": [
+        226.0,
+        251.0
+      ],
+      "frames": [
+        232.0,
+        247.0
+      ],
+      "code": {
+        "file": "prompts/refs/src/akali-generator-v9.mjs",
+        "range": [
+          1690,
+          1714
+        ]
+      },
+      "also": [
+        "Nalwa v5 nowshera, section 5 (1764-1919, 82.5-102 s)"
+      ],
+      "shows": "the full battle treatment (Nowshera)",
+      "shots": [
+        [
+          "guns",
+          224.0,
+          227.0,
+          "the Ghazi guns on the hill top, a puff of smoke",
+          "",
+          "cut"
+        ],
+        [
+          "council",
+          227.0,
+          231.0,
+          "the Akali ji and the Maharaja on the plain: 'wait until our guns come'",
+          "",
+          "cut"
+        ],
+        [
+          "anger",
+          231.0,
+          241.0,
+          "the Akali ji in close-up, red sky and rays: 'get out of the way'",
+          "punch-in",
+          "cut"
+        ],
+        [
+          "prayer",
+          241.0,
+          245.0,
+          "he prays before the line, a blue light around him",
+          "",
+          "dissolve"
+        ],
+        [
+          "charge",
+          245.0,
+          251.0,
+          "the charge up the hill in depth lanes, dust and the Akali ji on his white horse",
+          "",
+          "cut"
+        ]
+      ],
+      "why": [
+        "The battle has every beat: guns first, the commander's plan, his anger in close-up, his prayer, then the charge.",
+        "Close-ups and wide charges alternate, so the eye never rests on one scale.",
+        "Each beat has its own sound and its own colour of sky."
+      ],
+      "rules": [
+        "L02",
+        "L03",
+        "C07",
+        "L36"
+      ]
+    },
+    {
+      "n": 39,
+      "slug": "the-elephant",
+      "groups": [
+        "animals"
+      ],
+      "title": "the elephant (last stand)",
+      "scene": "elephant",
+      "t": [
+        252.0,
+        275.0
+      ],
+      "frames": [
+        263.5,
+        270.0
+      ],
+      "code": {
+        "file": "prompts/refs/src/akali-generator-v9.mjs",
+        "range": [
+          388,
+          403
+        ]
+      },
+      "also": [
+        "SC.elephant (1845-2014)"
+      ],
+      "shows": "the Akali ji's last stand: the charge into the morcha, the melee, on foot, on an elephant (picture only, no elephant call), seven shots and their smoke; he is never shown hit",
+      "shots": [
+        [
+          "1",
+          252.0,
+          254.5,
+          "the charge into the morcha: riders at the stakes, the whole army behind them",
+          "[1.1, 520, 1300]",
+          "scene cut"
+        ],
+        [
+          "2",
+          254.5,
+          259.0,
+          "the melee in ranks: clang, slash and clash in rotation, dust loops",
+          "",
+          "cut"
+        ],
+        [
+          "3",
+          259.0,
+          262.5,
+          "the horse is shot (a jolt and a thud, no blood); he goes on on foot, unstopped",
+          "",
+          "cut"
+        ],
+        [
+          "4",
+          262.5,
+          267.5,
+          "on an elephant, picture only: no elephant call, a stomp on each step and a kick of the camera",
+          "",
+          "cut"
+        ],
+        [
+          "5",
+          267.5,
+          275.5,
+          "Azim Khan's marksmen: seven shots and their smoke; he is never shown hit",
+          "",
+          "dissolve"
+        ]
+      ],
+      "why": [
+        "The elephant is a picture only, drawn to scale among the men, and each step is a stomp, never an elephant call.",
+        "The hero is never shown hit: the horse's fall is a jolt and a thud, and the end is seven shots and their smoke.",
+        "Five short shots (charge, melee, horse, on foot, elephant) keep a long last stand moving, each with its own sound."
+      ],
+      "rules": [
+        "L14",
+        "L33",
+        "C12",
+        "L36"
+      ]
+    },
+    {
+      "n": 40,
+      "slug": "summons-at-court",
+      "groups": [
+        "court"
+      ],
+      "title": "summons at court",
+      "scene": "summons",
+      "t": [
+        82.0,
+        98.0
+      ],
+      "frames": [
+        86.0,
+        92.0
+      ],
+      "code": {
+        "file": "prompts/refs/src/akali-generator-v9.mjs",
+        "range": [
+          1038,
+          1062
+        ]
+      },
+      "shows": "a summons; the ruler and the hero face to face",
+      "shots": [
+        [
+          "summons",
+          82.0,
+          88.0,
+          "'Lion of Punjab, you are summoned to the Akal Takht': the Akali ji points, torches burn in the court",
+          "",
+          "cut"
+        ],
+        [
+          "bow",
+          88.0,
+          92.0,
+          "the Maharaja bows his head before the Takht",
+          "slow push-in",
+          "cut"
+        ],
+        [
+          "sentence",
+          92.0,
+          98.0,
+          "twenty-one lashes: the number rises over the Takht and the Maharaja accepts",
+          "",
+          "cut"
+        ]
+      ],
+      "why": [
+        "The two men face each other on one ground line, eyes open, with the Takht behind them.",
+        "The number 21 appears over the Takht as the sentence is spoken.",
+        "Torches and a night sky give the court a place and a mood."
+      ],
+      "rules": [
+        "C01",
+        "L11",
+        "L33"
+      ]
+    }
+  ]
+}

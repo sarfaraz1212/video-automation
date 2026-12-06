@@ -54,6 +54,40 @@ For a new film: choose 3-4 motifs from its own world (its place, its weather, it
 - Endings are grounded and dignified: a sunrise over the real place, the flag alone, a relic, a bookend of the opening image. Not a floating golden hero (Zorawar v3 replaced it with Leh at sunrise).
 - If the closing line has a ritual phrase (Jai Shri Ram, a Fateh), it plays on a clear picture with no title covering it.
 
+<!-- topic:begin (written by scripts/build_topics.py from prompts/topics.json) -->
+## How the films drew it
+
+**Blocks:** `sky`, `peaks`, `field`, `rays`, `gust`, `snow`, `shot`
+
+**Code** (`kit/engine.mjs:24-34`, zorawar-v6): a shot is a stack of parallax layers (depth 0 = sky ... 1 = the action plane ... above 1 = foreground) with its own camera
+
+<!-- src: kit/engine.mjs:24-34 -->
+```js
+export function shot(S, name, t0, t1, o) {
+  const sid = `${S.pre}-${name}`;
+  const layers = o.layers.map(([, svg], i) => `<g id="${sid}-L${i}">${svg}</g>`).join('\n');
+  const c = o.cam || [1, 540, 960];
+  // v6: the build checks the shot order and the battle holds from this list (html lets it find which shot a unit lives in)
+  S.shotList.push({ name, sid, t0, t1, kind: o.kind || 'shot', html: o.layers.map((l) => l[1]).join('') });
+  S.shots += `      <g id="${sid}" opacity="${t0 === 0 && !o.fade ? 1 : 0}"><g id="${sid}-tr"><g id="${sid}-cam" transform="${camC(...c)}">\n${layers}\n      </g></g></g>\n`;
+  if (t0 > 0) S.J(o.fade ? `tl.fromTo('#${sid}', { opacity: 0 }, { opacity: 1, duration: ${o.fade}, ease: 'power1.inOut', immediateRender: false }, ${r2(t0)});` : `show('#${sid}', ${r2(t0)});`);
+  if (t1 < S.dur) S.J(`hide('#${sid}', ${r2(t1)});`);
+  return { S, sid, sel: `#${sid}`, depth: o.layers.map((l) => l[0]), c, off: [0, 0], t0, t1 };
+}
+```
+
+## Frames
+
+**Good**
+
+![the first frame is already the picture: silhouette, dawn sky, ranges and a gust](../refs/frames/zorawar-v6-style-good-0000.jpg)
+the first frame is already the picture: silhouette, dawn sky, ranges and a gust (zorawar-v6 at 0.3 s)
+
+![one road and one gorge carry a thousand years: layered rock walls, haze and a dated silhouette](../refs/frames/nalwa-v5-style-good-0012.jpg)
+one road and one gorge carry a thousand years: layered rock walls, haze and a dated silhouette (nalwa-v5 at 12.0 s)
+
+<!-- topic:end -->
+
 <!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
 
 ## Rules (ledger)

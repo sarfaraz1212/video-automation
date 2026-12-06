@@ -54,6 +54,38 @@ Akali v8 image 2: "walking style is funny." The old ±26° scissor swing was rep
 - [ ] No 360 spin, no snapping limb.
 - [ ] Charges in lanes.
 
+<!-- topic:begin (written by scripts/build_topics.py from prompts/topics.json) -->
+## How the films drew it
+
+**Blocks:** `cam`, `truck`, `punch`, `shake`, `whip`
+
+**Code** (`kit/engine.mjs:323-331`, zorawar-v6): one jog() for every walker: legs swing about 13 degrees, a small bob and a slight forward lean
+
+<!-- src: kit/engine.mjs:323-331 -->
+```js
+      const jog = (sc, t, d, per, a) => { per = per || 0.34; a = a || 13; const n = Math.max(1, Math.round(d / per)), end = Math.round((t + n * per) * 1000) / 1000;
+        const leg = (sel, from) => tl.fromTo(sc + sel, { attr: { transform: 'rotate(' + from + ')' } }, { attr: { transform: 'rotate(' + -from + ')' }, duration: per, ease: 'sine.inOut', yoyo: true, r …
+        leg(' .la', -a); leg(' .lb', a); leg(' .sa', 22); leg(' .wa', -5);
+        tl.fromTo(sc + ' .ln', { attr: { transform: 'rotate(7 0 -40)' } }, { attr: { transform: 'rotate(6 0 -40)' }, duration: per, ease: 'sine.inOut', yoyo: true, repeat: n - 1, immediateRender: fals …
+        tl.fromTo(sc + ' .bb', { y: 0 }, { y: -7, duration: per / 2, ease: 'sine.inOut', yoyo: true, repeat: n * 2 - 1, immediateRender: false }, t);
+        // v4 (Razz, image 1): a figure that stops walking stands UPRIGHT; the lean and the leg swing belong only to the walk
+        tl.set(sc + ' .ln', { attr: { transform: 'rotate(0 0 -40)' } }, end);
+        tl.set([sc + ' .la', sc + ' .lb', sc + ' .sa', sc + ' .wa'], { attr: { transform: 'rotate(0)' } }, end);
+        tl.set(sc + ' .bb', { y: 0 }, end); };
+```
+
+## Frames
+
+**Good**
+
+![one natural walk: bob, lean and a leg swing, the camera pushing in](../refs/frames/zorawar-v6-motion-good-0012.jpg)
+one natural walk: bob, lean and a leg swing, the camera pushing in (zorawar-v6 at 12.6 s)
+
+![a charge staged in depth lanes with dust](../refs/frames/akali-v9-motion-good-0408.jpg)
+a charge staged in depth lanes with dust (akali-v9 at 248.0 s)
+
+<!-- topic:end -->
+
 <!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
 
 ## Rules (ledger)

@@ -102,6 +102,16 @@
         "code": "contrast_aa_failure",
         "text": "भारत का नेपोलियन?",
         "reason": "hook title at 0.3 s is cream on pale sky but carries a dark brown text-shadow and orange glow (hook.html .ttl .ln) that the fill-only contrast check cannot see; approved in v6"
+      },
+      {
+        "code": "text_box_overflow",
+        "text": "३६°",
+        "reason": "the map ruler label at 3.27 s is sampled mid whip-pan blur as the map slides in; at rest (3.5 s) it sits on the ruler inside the frame; approved in v6"
+      },
+      {
+        "code": "text_occluded",
+        "text": "मिलिए…",
+        "reason": "the title at 6.73 s is sampled during its light-sweep reveal (a white bar wipes across the letters on purpose); fully visible from 6.9 s; approved in v6"
       }
     ]
   }

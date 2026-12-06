@@ -57,6 +57,48 @@ For every new film. Script text rules are in `story\script.md`. Licences are in 
 - [ ] Voice is licensed for commercial use (paid ElevenLabs), or the render is named `-scratch`.
 - [ ] Sync median under 0.1 s on the final render.
 
+<!-- topic:begin (written by scripts/build_topics.py from prompts/topics.json) -->
+## How the films drew it
+
+**Blocks:** 
+
+**Code** (`kit/tools/splice_fateh.py:1-24`, zorawar-v6): Razz's own one-word take for every victory is spliced in and levelled to the line
+
+<!-- src: kit/tools/splice_fateh.py:1-24 -->
+```js
+# Replaces the last word of a voice clip ("फ़तह!" -> "फ़तेह!") with Razz's own one-word take, cut just before the word and joined with a
+# 20 ms crossfade, level matched to the 1.5 s of speech before the word. The plain cut is kept as <film>/work/<line>.cut.mp3; running it
+# again starts from that file, so it is safe. (Generalised from Zorawar v6's zorawar-splice-v6.py.)
+#
+#   python -I -X utf8 kit\tools\splice_fateh.py <film dir> <line id> [--take <take.mp3>]      (take default: <film dir>\takes\fateh.mp3)
+#
+# <film dir> holds voice\<line>.mp3 and narration\words.json (film.json "fatehLines" lists the lines that end in the word).
+import json, os, shutil, subprocess, sys
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), 'scripts'))
+import envcfg
+
+args = sys.argv[1:]
+take_arg = None
+if '--take' in args:
+    i = args.index('--take')
+    take_arg = args[i + 1] if i + 1 < len(args) else sys.exit('--take needs a file')
+    del args[i:i + 2]
+if len(args) != 2:
+    sys.exit('usage: splice_fateh.py <film dir> <line id, e.g. n04_baltistan> [--take <take.mp3>]')
+FILM = os.path.abspath(args[0])
+LINE = args[1]
+```
+
+## Frames
+
+<!-- frames: none (audio: the proof is a measurement (Whisper word timing and loudness), not a picture) -->
+No frames: audio: the proof is a measurement (Whisper word timing and loudness), not a picture.
+
+<!-- topic:end -->
+
 <!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
 
 ## Rules (ledger)

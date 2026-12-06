@@ -1,0 +1,574 @@
+{
+  "film": "nalwa-v5",
+  "video": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+  "examples": [
+    {
+      "n": 41,
+      "slug": "legend-hook",
+      "groups": [
+        "hook"
+      ],
+      "title": "legend hook",
+      "scene": "hook",
+      "t": [
+        0.0,
+        9.5
+      ],
+      "frames": [
+        1.0,
+        7.5
+      ],
+      "code": {
+        "file": "prompts/refs/src/nalwa-generator-v5.mjs",
+        "range": [
+          1437,
+          1461
+        ]
+      },
+      "also": [
+        "section 1 HOOK (1437-1480)"
+      ],
+      "shows": "his eyes open; an enemy mother hushes her child with his name",
+      "shots": [
+        [
+          "close-up",
+          0.0,
+          2.0,
+          "his eyes open gold in an extreme close-up at the Khyber: the first frame is already a face",
+          "",
+          "-"
+        ],
+        [
+          "hero",
+          2.0,
+          4.0,
+          "he is shown in full against a sunset gorge, plumes and shield",
+          "",
+          "pull-out"
+        ],
+        [
+          "mother",
+          4.0,
+          9.5,
+          "an Afghan mother hushes her child with his name under a full moon: 'Hariya aa jaayega!'; a rider silhouette crosses the moon",
+          "",
+          "cut"
+        ]
+      ],
+      "why": [
+        "The first frame is a face with open, fierce eyes, so it works as a thumbnail with no title yet.",
+        "A pull-out shows who the eyes belong to; then a night village shows what his name does to the enemy's children.",
+        "The legend is told from the enemy's side, with the same care for them."
+      ],
+      "rules": [
+        "L26",
+        "L28",
+        "L11"
+      ]
+    },
+    {
+      "n": 42,
+      "slug": "the-gateway",
+      "groups": [
+        "places",
+        "maps"
+      ],
+      "title": "the gateway",
+      "scene": "khyber",
+      "t": [
+        11.0,
+        30.0
+      ],
+      "frames": [
+        17.0,
+        28.0
+      ],
+      "code": {
+        "file": "prompts/refs/src/nalwa-generator-v5.mjs",
+        "range": [
+          1481,
+          1505
+        ]
+      },
+      "also": [
+        "section 2 KHYBER (1481-1562)"
+      ],
+      "shows": "a thousand years of invasions through one gate, then the gate is locked",
+      "shots": [
+        [
+          "pass",
+          10.6,
+          14.0,
+          "the Khyber pass seen from its mouth: an empty road between walls of rock",
+          "",
+          "scene cut"
+        ],
+        [
+          "invaders",
+          14.0,
+          23.0,
+          "dusk silhouettes of Mahmud 1001, Babur 1526, Nadir 1739 and Abdali 1761 ride through one after another, each dated",
+          "",
+          "dissolve"
+        ],
+        [
+          "hero",
+          23.0,
+          27.5,
+          "the Sikh general walks up the road between the walls, sword raised",
+          "push-in",
+          "dissolve"
+        ],
+        [
+          "lock",
+          27.5,
+          30.0,
+          "a padlock locks the gate; he stands before it with the Nishan Sahibs behind him",
+          "",
+          "cut"
+        ]
+      ],
+      "why": [
+        "One road and one gorge carry a thousand years: each invader rides the same road, dated on screen.",
+        "The hero walks up the same road, so the answer to the history is in the same picture.",
+        "The lock closing is the turn: a single object says the gate is shut."
+      ],
+      "rules": [
+        "L04",
+        "L19",
+        "T01"
+      ]
+    },
+    {
+      "n": 43,
+      "slug": "tiger-fight",
+      "groups": [
+        "animals"
+      ],
+      "title": "tiger fight",
+      "scene": "baghmar",
+      "t": [
+        34.0,
+        56.0
+      ],
+      "frames": [
+        46.0,
+        54.0
+      ],
+      "code": {
+        "file": "prompts/refs/src/nalwa-generator-v5.mjs",
+        "range": [
+          1563,
+          1587
+        ]
+      },
+      "also": [
+        "section 3 BAGHMAR (1563-1689)"
+      ],
+      "shows": "the boy at court, the tiger, the title given",
+      "shots": [
+        [
+          "A",
+          30.1,
+          34.0,
+          "the hero, the sun behind his head",
+          "",
+          "scene cut"
+        ],
+        [
+          "B",
+          34.0,
+          40.0,
+          "the darbar: the Maharaja on his throne, the young man at his side",
+          "",
+          "cut"
+        ],
+        [
+          "C",
+          40.0,
+          51.0,
+          "the hunt in the jungle: the tiger stalks in from the right, pounces and hangs in the air in slow motion; he meets it unarmed, both hands on its jaws, then it tumbles away after the strike",
+          "",
+          "cut"
+        ],
+        [
+          "D",
+          51.0,
+          59.4,
+          "back in the darbar: 'Raja Nal!', and the title बाघमार is written over the court",
+          "",
+          "cut"
+        ]
+      ],
+      "why": [
+        "The tiger is drawn to scale beside the man, and the fight is one clear exchange: stalk, pounce (slow motion), both hands on the jaws, tumble away.",
+        "The jungle has trunks, light shafts and grass at three depths, so the fight has a place.",
+        "The title is given back at court, so the story comes full circle."
+      ],
+      "rules": [
+        "L14",
+        "L35",
+        "L28"
+      ]
+    },
+    {
+      "n": 44,
+      "slug": "the-rise-on-the-map",
+      "groups": [
+        "maps"
+      ],
+      "title": "the rise on the map",
+      "scene": "rise",
+      "t": [
+        60.0,
+        78.0
+      ],
+      "frames": [
+        66.0,
+        74.0
+      ],
+      "code": {
+        "file": "prompts/refs/src/nalwa-generator-v5.mjs",
+        "range": [
+          1690,
+          1714
+        ]
+      },
+      "also": [
+        "section 4 RISE (1690-1763)"
+      ],
+      "shows": "a map of the rise: battle after battle, a counter",
+      "shots": [
+        [
+          "throne",
+          59.4,
+          62.0,
+          "the throne room: his name appears over the darbar",
+          "",
+          "scene cut"
+        ],
+        [
+          "map",
+          62.0,
+          82.0,
+          "a parchment map of Punjab: Kasur at fifteen (1807), then Attock, Multan and Kashmir taken in their years, a counter that runs to 20+ battles, and the Hari Singhi rupee at the end",
+          "",
+          "cut"
+        ]
+      ],
+      "why": [
+        "A year counter and a battle counter turn on the spoken numbers, so the rise is counted on the map.",
+        "Each battle lands on its place with a mark, in the same legend as the rest of the film.",
+        "The map is a period parchment with rivers and ranges and no modern borders."
+      ],
+      "rules": [
+        "L04",
+        "L05",
+        "C05"
+      ]
+    },
+    {
+      "n": 45,
+      "slug": "frontier-sweep",
+      "groups": [
+        "maps"
+      ],
+      "title": "frontier sweep",
+      "scene": "peshawar",
+      "t": [
+        102.0,
+        112.0
+      ],
+      "frames": [
+        104.0,
+        109.0
+      ],
+      "code": {
+        "file": "prompts/refs/src/nalwa-generator-v5.mjs",
+        "range": [
+          1920,
+          1944
+        ]
+      },
+      "also": [
+        "section 6 PESHAWAR (1920-1954)"
+      ],
+      "shows": "the frontier line sweeps west to the mouth of the pass",
+      "shots": [
+        [
+          "map",
+          102.0,
+          112.7,
+          "a close map of Attock, Nowshera and Peshawar; an orange frontier line sweeps west and a fort mark appears at the mouth of the Khyber",
+          "",
+          "cut"
+        ]
+      ],
+      "why": [
+        "One line sweeping west makes a political change readable in a second.",
+        "The place names appear as the line reaches them.",
+        "The same map style as before, so the viewer already knows how to read it."
+      ],
+      "rules": [
+        "L04",
+        "L05"
+      ]
+    },
+    {
+      "n": 46,
+      "slug": "a-fort-rises",
+      "groups": [
+        "places"
+      ],
+      "title": "a fort rises",
+      "scene": "fort",
+      "t": [
+        113.0,
+        124.0
+      ],
+      "frames": [
+        116.0,
+        122.0
+      ],
+      "code": {
+        "file": "prompts/refs/src/nalwa-generator-v5.mjs",
+        "range": [
+          1955,
+          1979
+        ]
+      },
+      "also": [
+        "section 7 JAMRUD (1955-2009)"
+      ],
+      "shows": "a time-lapse: walls rise, the flag goes up, the gate shuts",
+      "shots": [
+        [
+          "time-lapse",
+          112.7,
+          124.9,
+          "at the mouth of the pass the fort rises course by course: a plinth, the walls, the towers, the flag on the keep, then the gate closes",
+          "",
+          "cut"
+        ]
+      ],
+      "why": [
+        "The fort is built in front of the viewer: plinth, walls, towers, flag, gate, so its weight is felt.",
+        "It stands on the road in the gorge with a footing at its base, not a flat line.",
+        "Two days and two nights pass: the sun arcs, then the moon, so time passing is shown."
+      ],
+      "rules": [
+        "L15",
+        "L19"
+      ]
+    },
+    {
+      "n": 47,
+      "slug": "fort-under-siege",
+      "groups": [
+        "sieges"
+      ],
+      "title": "fort under siege",
+      "scene": "siege",
+      "t": [
+        125.0,
+        139.0
+      ],
+      "frames": [
+        130.0,
+        136.0
+      ],
+      "code": {
+        "file": "prompts/refs/src/nalwa-generator-v5.mjs",
+        "range": [
+          2010,
+          2034
+        ]
+      },
+      "also": [
+        "section 8 SIEGE (2010-2122)"
+      ],
+      "shows": "an army surrounds a small fort; the hero rides to its relief",
+      "shots": [
+        [
+          "A",
+          124.9,
+          129.0,
+          "Akbar Khan in close-up, drawing his sword",
+          "punch-in",
+          "scene cut"
+        ],
+        [
+          "B",
+          129.0,
+          131.5,
+          "the siege, wide: the army rings the fort, flags of both sides",
+          "",
+          "cut"
+        ],
+        [
+          "C",
+          131.5,
+          134.5,
+          "the rampart: Mahan Singh and a handful of men hold the wall",
+          "",
+          "cut"
+        ],
+        [
+          "D",
+          134.5,
+          139.3,
+          "the charge: a follow-cam, the world scrolls past Nalwa as he rides to the relief",
+          "follow-cam",
+          "cut"
+        ]
+      ],
+      "why": [
+        "The enemy chief is given a face and a flag, drawn with the same care as the hero's side.",
+        "The ring, then the handful on the rampart: the danger and the numbers are shown before the relief is told.",
+        "The charge is a follow-cam with the world scrolling past, so help is felt as it comes."
+      ],
+      "rules": [
+        "L06",
+        "L05",
+        "L19",
+        "C10"
+      ]
+    },
+    {
+      "n": 48,
+      "slug": "the-last-order",
+      "groups": [
+        "death-and-honour"
+      ],
+      "title": "the last order",
+      "scene": "secret",
+      "t": [
+        140.0,
+        156.0
+      ],
+      "frames": [
+        148.0,
+        153.0
+      ],
+      "code": {
+        "file": "prompts/refs/src/nalwa-generator-v5.mjs",
+        "range": [
+          2123,
+          2147
+        ]
+      },
+      "also": [
+        "section 9 (2123-2216)"
+      ],
+      "shows": "the duel, the wound (non-graphic), the last order; the fort does not fall",
+      "shots": [
+        [
+          "A",
+          139.3,
+          143.5,
+          "the duel: two quick exchanges, then the big clash",
+          "",
+          "scene cut"
+        ],
+        [
+          "B",
+          143.5,
+          146.0,
+          "a musket flashes from the smoke; he is struck (non-graphic): eyes wide, he sways",
+          "",
+          "cut"
+        ],
+        [
+          "C",
+          146.0,
+          152.0,
+          "the courtyard at night by torchlight: the last order",
+          "",
+          "cut"
+        ],
+        [
+          "D",
+          152.0,
+          156.0,
+          "dawn: the fort stands, the flag flies, the attackers fall back",
+          "",
+          "dissolve"
+        ]
+      ],
+      "why": [
+        "The wound is never drawn: a musket flashes from the smoke and he sways with his eyes wide, with no blood.",
+        "The last order is a quiet two-shot by torchlight; faces are readable and both men are calm.",
+        "The flag is still up at dawn, so the result is the fort holding."
+      ],
+      "rules": [
+        "L33",
+        "L36",
+        "C03"
+      ]
+    },
+    {
+      "n": 49,
+      "slug": "legend-shadow",
+      "groups": [
+        "legacy-and-endings"
+      ],
+      "title": "legend shadow",
+      "scene": "legend",
+      "t": [
+        156.0,
+        168.0
+      ],
+      "frames": [
+        157.5,
+        164.0
+      ],
+      "code": {
+        "file": "prompts/refs/src/nalwa-generator-v5.mjs",
+        "range": [
+          2217,
+          2241
+        ]
+      },
+      "also": [
+        "section 10 LEGEND (2217-2279)"
+      ],
+      "shows": "his shadow over the land; the child under the quilt; the name",
+      "shots": [
+        [
+          "shadow",
+          155.9,
+          159.0,
+          "his shadow rises over the Khyber above the gorge and the clouds",
+          "",
+          "scene cut"
+        ],
+        [
+          "child",
+          159.0,
+          162.0,
+          "the night village under the moon with a rider across it: the child under the quilt hears his name",
+          "",
+          "cut"
+        ],
+        [
+          "name",
+          162.0,
+          168.4,
+          "he stands in a burst of light between two Nishan Sahibs; the name is written: Haria, then his full name",
+          "",
+          "cut"
+        ]
+      ],
+      "why": [
+        "The film ends where it began: the same village, the same name whispered, so the legend closes as a circle.",
+        "His shadow over the land says what he became without a word.",
+        "The name is written last, in the safe zone, over light and not over a face."
+      ],
+      "rules": [
+        "L26",
+        "L19",
+        "L28"
+      ]
+    }
+  ]
+}

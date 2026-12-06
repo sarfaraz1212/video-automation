@@ -64,6 +64,45 @@ For every new film. Voice and cutting are in `audio\voice.md`; respect and death
 - [ ] Length within 2:59 (or exactly 178.000 s for Zorawar).
 - [ ] Names checked and flagged for Razz's ear.
 
+<!-- topic:begin (written by scripts/build_topics.py from prompts/topics.json) -->
+## How the films drew it
+
+**Blocks:** `title`, `kw`, `label`, `campaignMap`
+
+**Code** (`kit/fixtures/zorawar/narration/lines.json:1-14`, zorawar-v6): a script is lines with ids and the scene each belongs to; the picture follows the words
+
+<!-- src: kit/fixtures/zorawar/narration/lines.json:1-14 -->
+```js
+{
+  "source": "v5 voice (05-Dec-2026): narration/eleven-takes/zorawar-v5-take-gen1.mp3, one take (Maahir, Eleven v4, stability 50, similarity 75), cut by tools/zorawar-cut-v5.py. Script: narration/ELEVE …
+  "voice": "ElevenLabs Maahir",
+  "lines": [
+    {
+      "id": "n01_hook",
+      "scene": "hook",
+      "text": "भारत का नेपोलियन किसे बोला जाता था? कौन ख़ालसा राज की सीमा तिब्बत तक ले गया? मिलिए… ज़ोरावर सिंह जी से।"
+    },
+    {
+      "id": "n02_wazir",
+      "scene": "wazir",
+      "text": "कहलूर के एक राजपूत घर में जन्मे, ज़ोरावर सिंह कहलूरिया… और जम्मू के राजा गुलाब सिंह की फ़ौज में, एक सिपाही बनकर आए। रियासी के क़िले में उन्होंने, फ़ौज के राशन की बर्बादी पकड़ी… और अपनी …
+    },
+```
+
+## Frames
+
+**Good**
+
+![the line names the realm and the map shows it spreading](../refs/frames/zorawar-v6-script-good-0004.jpg)
+the line names the realm and the map shows it spreading (zorawar-v6 at 4.6 s)
+
+**Bad** (the frames the notes came from)
+
+![the line names Napoleon and the picture does not show him](../refs/frames/zorawar-v4-script-bad-0001.jpg)
+the line names Napoleon and the picture does not show him (zorawar-v4 at 1.5 s; rule L28)
+
+<!-- topic:end -->
+
 <!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
 
 ## Rules (ledger)

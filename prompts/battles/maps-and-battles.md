@@ -80,10 +80,41 @@ Every visible action gets a sound, ducked under the voice at 0.25-0.4:
 Quiet dialogue keeps a quiet bed. Check the film's `CREDITS.txt` for what each `sfx_0xx` is.
 
 ## 9. Push-back and close fights
-Razz asked Zorawar v4 to study https://www.youtube.com/watch?v=1BVJzaXv3rk at 6:35-7:00 (how a line knocks back the Carthaginian army, and where the close fights happen). Download only that section to E:, make a contact sheet, and write what it teaches here. **Status: not yet studied** (the v4 task had not run when this file was written). Until then the rule is in §3 (push-back) and `people\soldiers.md` §6.
+Razz asked Zorawar v4 to study OverSimplified, *The Second Punic War (Part 3)*, 6:35-7:00 (https://www.youtube.com/watch?v=1BVJzaXv3rk): how a line knocks back an army, and where the close fights happen. Reference only: draw every asset ourselves, in our own heroic tone.
+
+**What the frames show:**
+- On the map, **territory colour is the army**: one colour swells over the other as the markers advance, each city the colour reaches flips to the winner's, and a small starburst marks every contact. "Who gave ground" is read from the colour as well as from the arrows.
+- One marker can **split** into several that fan out (a column that splits into three).
+- A ground fight is **two dense masses that meet along a diagonal**: the front rank of the attackers leans into the line, the defenders hold shields up and give a step, the rear ranks stay upright and packed. Close fighting is ranks in contact, not a duel.
+
+**What the kit does with it:**
+
+| Grammar | Block |
+|---|---|
+| the defender recoils at contact (a jolt), then gives ground along the advance and twists a little | `pushBack(S, defenders, attackers, t, o)` |
+| the attacker takes the ground the defender leaves | `pushBack` option `follow` |
+| a losing block shrinks and pales, or turns and runs | `loss`, `flee` |
+| a ground rank rocks back and stands upright again | `recoil(S, selector, t, dx, o)` |
+| the front rank leans into the line while it walks; standing rows stay upright | `jog()` in `kit/rig.mjs` |
+
+**Rule:** an arrow never just arrives at a marker that does not move. Every board where one side advances into another uses `pushBack`, and every ground shot of a contact uses `recoil`.
+
+### The battle beat (every battle, in this order)
+1. **The board holds the contact and the push-back for at least 1.0 s** after the last one; the shot that holds the beat must not end sooner. Where the next words still fit the picture the board stays under them; where they do not, the voice waits (a silence after a named word, with every later word time moved by exactly that much).
+2. **A harder whip-pan** cuts to the ground: `whip(..., { strong: true })` (blur std 96 instead of 46, a longer run-out).
+3. **A ground fight of at least 1.5 s** (`groundFight()`): the attackers run in about 0.4 s and hit; the defenders are shoved back and lean away; at least two men fall and drop their weapons (no blood); the **losing leader recoils** (head snaps back, body leans back about 10 degrees, one step back); about 1 s in the **camera punches in** from 1.0 to 1.06 with a 0.1 s blur (`punch()`).
+4. **A fort or camp that fell by force burns behind**, with flames and black smoke (`burning()`), only where the story says it fell by force (Gartok's camp, Taklakot's fort). A place that surrendered does not burn (Skardu surrendered after about 15 days). A fight that needs the fire is declared `burnNeeded: true` and the build refuses it without the fire.
+5. **The hero fights in the front rank** until the story takes him out of the fight. A battle fought without him is fought without him.
+
+The build check `battle hold` reads it: every `pushBack` and `clash` registers a beat; the board that holds a beat stays up 1.0 s; the next shot to start after the beat is a `kind: 'fight'` shot of 1.5 s or more; every fight registers 2 fallen men, the leader's recoil, the punch-in with its blur and the fire where `burnNeeded`. A board that is only an arrival (an army coming from far away) is not a battle and registers no beat.
+
+### The fight on the map
+Where the storyboard says the fight is on the map (mode `map`), `groundFight()` is replaced by `mapFight()`: the map shot stays up from the contact to the end, and the fight is drawn on it with little soldiers (the hero's side in its map colour, the enemy in its own). They run in about 0.5 s, meet, swing swords in a melee with dust and sparks; 7 enemy and 2 of the hero's men fall and lie pale; the enemy breaks and runs along the push direction; the survivors fade. A camp that fell by force burns on the map, over the place, to the end of the shot. The `pushBack` and `loss` tokens are timed to the melee: they break and leave when it breaks, not before.
+- The build checks: a beat covered by a `mapFight` (it starts from 0.7 s before to 1.0 s after the contact) needs the same map shot up until the fight ends; the fight ends at least 2.5 s after the contact; 4+ fallen men, 10+ soldiers a side; no `kind: 'fight'` shot cuts away during it.
+- The other battles keep their ground fight until Razz says otherwise.
 
 ## 10. Code
-`zorawar-singh/gen-v3/war.mjs`: `unit()`, `place()`, `formation()`, `arrow()`, `drawArrow()`, `label()`, `labelIn()`, `card()`, `clash()`, `loss()`, `swarm()`, `squeeze()`, `campaignMap()`. Planned: `pushBack()`. See `process\reusable-code.md`.
+The kit has it all: `kit/war.mjs` (`unit`, `place`, `formation`, `arrow`, `drawArrow`, `label`, `labelIn`, `card`, `clash`, `loss`, `swarm`, `squeeze`, `campaignMap`, `mapFrame`, `stamp`, `stampIn`, `dayWheel`, `pushBack`, `recoil`), `kit/fight.mjs` (`groundFight`, `burning`) and `kit/mapfight.mjs` (`mapFight`). Each is a block in `kit/blocks.json`, with a card and a reference frame; the scene writer reads the card, not the source.
 
 ## 11. Done when (every board)
 - [ ] Arrows point where the blocks go; each head sits on the last segment.
@@ -95,6 +126,60 @@ Razz asked Zorawar v4 to study https://www.youtube.com/watch?v=1BVJzaXv3rk at 6:
 - [ ] Geography is right (rivers, positions).
 - [ ] Every move and clash has a sound.
 - [ ] Every movement shown is supported by the film's research file.
+
+<!-- topic:begin (written by scripts/build_topics.py from prompts/topics.json) -->
+## How the films drew it
+
+**Blocks:** `campaignMap`, `mapFrame`, `clash`, `pushBack`, `groundFight`, `mapFight`, `drawArrow`, `stamp`
+
+**Code** (`kit/war.mjs:293-312`, zorawar-v6): advancing armies push the others back: the defender jolts and gives ground along the arrow
+
+<!-- src: kit/war.mjs:293-312 -->
+```js
+export function pushBack(S, defenders, attackers, t, o = {}) {
+  const at = (ids) => { const p = ids.map((id) => REG.get(id)); return [p.reduce((a, f) => a + f.x, 0) / p.length, p.reduce((a, f) => a + f.y, 0) / p.length]; };
+  let [dx, dy] = o.dir || (attackers.length ? (() => { const a = at(attackers), b = at(defenders); return [b[0] - a[0], b[1] - a[1]]; })() : [0, -1]);
+  const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+  const dist = (o.dist || 120) * (o.flee ? 1.6 : 1), d = o.d || 0.7, tw = o.twist ?? 9;
+  if (S.beats && o.beat !== false) S.beats.push({ kind: 'pushBack', t: r2(t), ids: defenders.concat(attackers) });   // v6: battle hold check
+  defenders.forEach((id, i) => {
+    const f = REG.get(id), j = 0.85 + (((i * 37) % 10) / 10) * 0.3, side = i % 2 ? 1 : -1;
+    const ang = Math.atan2(dy, dx) * 180 / Math.PI + 90;                       // a block faces along its own advance; turn away on a rout
+    const r1_ = o.flee ? ang : f.rot;
+    place(S, id, t, 0.14, [f.x + dx * dist * 0.3, f.y + dy * dist * 0.3, f.rot + side * tw], 'power2.out');      // the jolt on contact
+    place(S, id, t + 0.14, d - 0.14, [f.x + dx * dist * j, f.y + dy * dist * j, o.flee ? r1_ : f.rot + side * tw * 0.3], 'power1.out'); // then gives ground
+    if (o.loss) loss(S, id, t + 0.1, o.loss, 0.4);
+  });
+  attackers.forEach((id, i) => {
+    const f = REG.get(id), j = (o.follow ?? 0.55) * (0.9 + (i % 3) * 0.1);
+    place(S, id, t + 0.12, d, [f.x + dx * dist * j, f.y + dy * dist * j, f.rot], 'power2.out');
+  });
+  if (S.sfx && !o.silent) S.sfx('thud', t, 0.3);
+}
+```
+
+## Frames
+
+**Good**
+
+![the campaign map: routes first, clashes on their words, stamps](../refs/frames/zorawar-v6-maps-and-battles-good-0036.jpg)
+the campaign map: routes first, clashes on their words, stamps (zorawar-v6 at 36.2 s)
+
+![the fight on the map itself, with the camp burning](../refs/frames/zorawar-v6-maps-and-battles-good-0123.jpg)
+the fight on the map itself, with the camp burning (zorawar-v6 at 83.9 s)
+
+![the ground fight after the whip-pan: falls, a recoil, a punch-in](../refs/frames/zorawar-v6-maps-and-battles-good-0039.jpg)
+the ground fight after the whip-pan: falls, a recoil, a punch-in (zorawar-v6 at 39.1 s)
+
+**Bad** (the frames the notes came from)
+
+![a weak map: no frame, grid or ribbon](../refs/frames/zorawar-v4-maps-and-battles-bad-0004.jpg)
+a weak map: no frame, grid or ribbon (zorawar-v4 at 4.0 s; rule L04)
+
+![a cut-away fight where the storyboard says the fight is on the map](../refs/frames/zorawar-v6-round1-maps-and-battles-bad-0123.jpg)
+a cut-away fight where the storyboard says the fight is on the map (zorawar-v6-round1 at 83.5 s; rule L01)
+
+<!-- topic:end -->
 
 <!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
 

@@ -42,6 +42,54 @@ Lanka at night (indigo sky, moon, golden domes with lit windows), battlefield at
 - [ ] Only the side or place the line names.
 - [ ] Order of pictures matches order of narration.
 
+<!-- topic:begin (written by scripts/build_topics.py from prompts/topics.json) -->
+## How the films drew it
+
+**Blocks:** `peaks`, `ridge`, `water`, `campfire`, `lamp`, `tank`, `birch`
+
+**Code** (`kit/settings.mjs:24-48`, zorawar-v6): ranges are layered with haze so every ground shot has depth
+
+<!-- src: kit/settings.mjs:24-48 -->
+```js
+export function peaks(seed, base, o = {}) {
+  const R = rng(seed), x0 = o.x0 ?? -800, x1 = o.x1 ?? 1880, n = o.n || 6, hMin = o.hMin || 300, hMax = o.hMax || 700;
+  const rock = o.rock || '#5a6a84', shade = o.shade || '#3e4c64', snowC = o.snow || '#f4f8ff', snowS = o.snowS || '#c8d8ee', line = o.line ?? 0.45;
+  const pk = [], vl = [];
+  const w = (x1 - x0) / n;
+  for (let i = 0; i <= n; i++) vl.push([x0 + i * w + (i && i < n ? (R() - 0.5) * w * 0.3 : 0), base - R() * (o.valley || 60)]);
+  for (let i = 0; i < n; i++) pk.push([vl[i][0] + (vl[i + 1][0] - vl[i][0]) * (0.35 + R() * 0.3), base - hMin - R() * (hMax - hMin)]);
+  if (o.big !== undefined) { const b = o.big; pk[b][1] = base - hMax * (o.bigK || 1.25); }
+  let d = `M${x0},${base + 2400} L${r1(vl[0][0])},${r1(vl[0][1])}`;
+  for (let i = 0; i < n; i++) d += ` L${r1(pk[i][0])},${r1(pk[i][1])} L${r1(vl[i + 1][0])},${r1(vl[i + 1][1])}`;
+  d += ` L${x1},${base + 2400} Z`;
+  let s = `<path d="${d}" fill="${rock}"/>`;
+  for (let i = 0; i < n; i++) {
+    const [px, py] = pk[i], [rx, ry] = vl[i + 1], [lx, ly] = vl[i];
+    s += `<path d="M${r1(px)},${r1(py)} L${r1(rx)},${r1(ry)} L${r1(px + (rx - px) * 0.3)},${base + 2400} L${r1(px)},${base + 2400} Z" fill="${shade}"/>`;
+    if (line > 0) {
+      const f = line * (0.8 + R() * 0.4);
+      const a = [px + (lx - px) * f, py + (ly - py) * f], b = [px + (rx - px) * f, py + (ry - py) * f];
+      let z = '';
+      const k = 5;
+      for (let j = 1; j < k; j++) { const t = j / k; z += ` L${r1(b[0] + (a[0] - b[0]) * t)},${r1(b[1] + (a[1] - b[1]) * t + (j % 2 ? 40 + R() * 50 : -10))}`; }
+      s += `<path d="M${r1(px)},${r1(py)} L${r1(b[0])},${r1(b[1])}${z} L${r1(a[0])},${r1(a[1])} Z" fill="${snowC}"/>`;
+      s += `<path d="M${r1(px)},${r1(py)} L${r1(b[0])},${r1(b[1])} L${r1(px + (b[0] - px) * 0.3)},${r1(b[1] + 30)} Z" fill="${snowS}"/>`;
+    }
+  }
+```
+
+## Frames
+
+**Good**
+
+![night with a real sky and a row of torches](../refs/frames/zorawar-v6-places-and-props-good-0045.jpg)
+night with a real sky and a row of torches (zorawar-v6 at 45.4 s)
+
+![a modern prop that reads as the real thing: the tank](../refs/frames/zorawar-v6-places-and-props-good-0243.jpg)
+a modern prop that reads as the real thing: the tank (zorawar-v6 at 163.0 s)
+
+<!-- topic:end -->
+
 <!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
 
 ## Rules (ledger)

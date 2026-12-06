@@ -2,11 +2,11 @@
 
 Resume: `claude --model claude-sonnet-5-5 --effort high "Read TASK-one-go.md and complete it. Read STATE-one-go.md if it exists to resume. Write the report to RESULT-one-go.md and the handoff to STATE-one-go.md"`
 
-Updated: 06-Dec-2026 (session 1, after phase 3)
+Updated: 06-Dec-2026 (session 1, after phase 4)
 
 ## Where I am
-- **Phases 0, 1 and 3: DONE.** **Phase 2: built and unit-tested; the real run on the fixture is not proved yet** (see "Open in phase 2").
-- **Next: finish phase 2** (decide the check settings from the timing run in `pipeline\tmp\check-timing.log`, then one real `make_film.py --draft` on `pipeline\tmp\fx-film` and the forced-contrast-error demo), then phase 4 (prompts), 5 (ledger), 6 (checks/probe), 7 (vision), 8 (shot plan), 9 (scenes), 10 (notes/deliver), 11 (wire n8n/gui), 12 (acceptance).
+- **Phases 0, 1, 2, 3, 4 and 5: DONE** (phase 2 is now proved on the real fixture, see below).
+- **Next: phase 6** (automatic checks in the build and the probe), then 7 (vision model, with the per-film FIXES file), 8 (shot plan), 9 (scenes), 10 (notes/deliver), 11 (wire n8n/gui; needs Razz's go for the n8n import), 12 (acceptance). At the end of phase 12 re-sync `prompts\process\build-and-render.md` with the real pipeline (it still describes the old manual steps) and write `RESULT-one-go.md`.
 
 ## Phase log
 | Phase | Result |
@@ -16,14 +16,22 @@ Updated: 06-Dec-2026 (session 1, after phase 3)
 | 2 | `scripts\make_film.py <film dir> [--draft]`: build, check, render, loudness (plan_gain to -14.5 LUFS, true peak <= -1, alimiter only if needed), sync (>=70% words timed, median <= 0.15 s, p95 <= 1.0 s), review sheets (1 s and 2 s), `RESULT-draft.md`, `make-film.json`. Pure helpers `at_list parse_ebur128 plan_gain loudness_ok check_findings sync_ok` and the whole flow with a fake runner are tested (`test_make_film.py`, 15). `scripts\fixture_film.py stage(dest)` stages a runnable copy of the Zorawar fixture. Also built: `kit\build.mjs` writes `build-data.json` (seams) and the engine records transitions (golden unchanged); `kit\tools\usage.mjs` (which blocks each shot uses, with first-call args) and `kit\tools\draw_block.mjs` (draw a block alone). |
 | 3 | 166 blocks (124 from Zorawar v6 + 42 ported) in `kit\blocks.json`, 9 group cards `kit\blocks\<group>.md`, 166 reference frames `prompts\refs\frames\<film>-<block>-<mmss>.jpg`, 166 sheets `kit\blocks\sheets\<id>.jpg` (88 drawn beside the reference, 78 reference only: Scene-takers, data, animated-in or hidden blocks). `python -I -X utf8 scripts\blocks.py check` is green. Ported from Nalwa v5: the cast (nalwa, nalwaYoung, ranjit, akbar, azim, mahan, ghazi, mother) as palettes in `kit\rig.mjs` plus Nalwa headwear (dastar, nalwa, royalN, afghan, chadar), gold armour, shawl, robe stripe, painted dhal, gold vambrace, blind eye, young beard and `khanda()` (all additive: golden still byte-identical); wrappers in `kit\cast.mjs`; props in `kit\nalwa\props.mjs` (tiger, cannon, nishan, Afghan banner, Jamrud fort, parchment map, swords mark, rupee, Khyber / darbar / jungle backgrounds, throne). Ported from Akali v9: `kit\akali\index.mjs` + `assets.mjs` copied from the generator (its own `person()` rig: Akali ji, young Phula, Naina, nihang, Sher Singh and Nalwa in `rjToon`, riders, army, throng, elephant, Akal Takht, Harmandir Sahib, bungas, forts, cannon, boat, water, dumala, talwar). |
 
+| 4 | `prompts\` rebuilt. Generators: `scripts\build_examples.py` (49 worked scene examples from the 3 films into `prompts\scenes\<kind>.md`, strips and frames cut with ffmpeg, code excerpts with `<!-- src: file:a-b -->` markers; data in `prompts\scenes\examples-*.json`; the Akali v9 and Nalwa v5 generators are copied to `prompts\refs\src\` so their excerpts can be checked) and `scripts\build_topics.py` (from `prompts\topics.json`: for each of the 14 topic files the blocks, one code excerpt and good and bad frames, between `<!-- topic:begin … -->` and `<!-- topic:end -->`; frames in `prompts\refs\frames\`, a second frame in the same second of a topic gets `-t<tenths>`). New `prompts\style\transitions.md` (the kinds the kit has with timing and counts from the v6 build data, Akali v9's own seams, 10 frames). v6 rules synced by hand into `maps-and-battles.md` (the battle beat, the fight on the map, push-back grammar), `castles.md` (dograFort, footing, groundAt, scale), `soldiers.md` (density, flags, outfits, push-back), `process\reusable-code.md` (now the kit map). `prompts\INDEX.md` is a routing table with a row per scene kind (10). `scripts\prompts_check.py` (20 tests): frames exist, code excerpts exist and match their source lines, blocks named are in `kit\blocks.json`, ledger ids resolve both ways, every scene kind has an INDEX row whose files and block groups exist. It reports 0 problems on the real folder (42 md files, 189 images, 65 excerpts). |
+| 5 | `prompts\notes-ledger.json`: 70 entries (38 L, 20 C, 9 P, 3 T) from `one-go\LEDGER-SEED.md`; `scripts\ledger.py sync-prompts` writes `**ID** rule` lines into each topic file's ledger block. Proof frames corrected on 06-Dec: L08 now cites v3 at 34.0 s (32.0 is the throne room), L01 cites round1 at 83.5 s. T01 no longer names an iris (the kit has none; Akali's is not ported). |
+
+## Phase 2 proof (done 06-Dec)
+- Forced contrast error (`maxSamples` 12 on the staged fixture): `[check] FAILED (185.9 s)`, `STOPPED at check`, rc 1, no render.
+- Full draft of the fixture (`pipeline\tmp\full-draft2.log`): build 3.1 s, **check 721 s** (293 samples, 0 errors, 60 warnings, 2 waived), render 446 s (draft), loudness 7 s (-13.1 LUFS / -1.1 dBTP, gain -1.4 dB, now -14.5 / -2.2), sync 73 s (362/383 words timed, median 0.032 s, p95 0.547 s), sheets 3 s (11), result. **FILM READY.** The first full run (983 s) found two errors that are false positives on the approved v6 (the map ruler label `३६°` mid whip-blur at 3.27 s; the title `मिलिए…` mid light-sweep at 6.73 s): both are now waived in `kit\fixtures\zorawar\film.json` with a reason, like the contrast one.
+- Cost to plan around: `hyperframes check --no-craft` on the 178 s film is about 12-16 min (750 s measured with 293 samples), so a delivery run is ~25 min of check + render. `check.budget` defaults to "25m"; `--at-transitions` adds samples.
+
 ## Test counts (run `python -I -X utf8 scripts\run_all_tests.py`; `--quick` skips node)
 | Suite | Files | Tests |
 |---|---|---|
 | n8n\scripts (old) | 11 | 107 |
-| scripts\ (preflight 9, make_film 15, blocks 18) | 3 | 42 |
+| scripts\ (preflight, make_film 33, blocks, ledger 18, ledger_seed 6, build_examples 14, build_topics 13, prompts_check 20) | 8 | 131 |
 | kit\tools (splice, pauses, verify_sync) | 3 | 57 |
 | kit node (golden 5, build-checks 7, build-data 5, usage 5, draw-block 7, ported 6) | 6 | 35 |
-| **Total** | 23 | **241, all green** |
+| **Total** | 28 | **330, all green** |
 
 ## How things work now (read before editing)
 - **Film dir layout** (what `kit\build.mjs` reads): `film.json`, `narration\{words,lines}.json`, `voice\<line id>.mp3`, `scenes.mjs` (one `SCENES(ctx)`) **or** `scenes\<id>.mjs` (default export `fn(ctx)`), optional `cast.mjs`. ctx = `{sfx, scenes, DUR, W, RIVERS, open, film, OFF}`; `open(id)` returns `[Scene, w(word, nth)]`. Output goes to `<film dir>\project\` (or `--out`): `index.html`, `compositions\`, `assets\`, `timing.json`, `build-report.json`, `build-data.json`, `hyperframes.json`, `package.json`, `meta.json`.
@@ -35,8 +43,10 @@ Updated: 06-Dec-2026 (session 1, after phase 3)
 - Blocks: `blocks.py scan|frames|cards|sheets|check`. `kit\blocks.json` is generated from the kit modules listed in `kit\blocks\scan-config.json`, the group table in `one-go\BLOCKS.md`, `extra_groups` (ported blocks), the usage map `usage-zorawar.json` and `overrides.json` (hand-written text, references of the other films: `reference: {film, time, scene}`). Blocks of the other films are drawn with `kit\blocks\draw-args.json` (the scan does not treat it as usage). To add a block: export it from a listed module with a comment above it, give it a group in `extra_groups`, a reference in `overrides.json`, args in `draw-args.json`, then `scan`, `frames`, `cards`, `sheets`, `check`.
 - Every Python script reads tool paths from `env.json` via `scripts\envcfg.py`. Set `TMP`/`TEMP` to `E:\video automation\pipeline\tmp` in the shell for tests (`child_env()` does it for children).
 
-## Open in phase 2
-- `hyperframes check` is very slow on the 178 s fixture: the first real run (craft pass on, `--at-transitions`, 171+ samples) did not finish in 11+ minutes and was killed by a session restart. `check --help` shows `--no-craft` (skips the craft pass) and `--budget <ms>` (stop and report what it found). A timing run without craft is in `pipeline\tmp\check-timing.log` (293 samples). Decide: default `--no-craft` plus `--budget 8m`, craft only for delivery (our own phase 6 checks cover dead stretches). Then run `make_film.py pipeline\tmp\fx-film --draft` once for real (log to a file; run it in the background) and the forced contrast error (a pale text on a pale sky in the staged copy: the run must stop at `check` before `render`).
+## Carry into phase 6
+- **T02 (no black frame at a seam) vs Akali's iris:** Akali v9's chakkar iris passes through one frame of deep Nihang blue (frame at 24.6 s is a flat navy). The brightness floor in the seam check must be set so that frame passes (it is blue, not black), or the iris stays out of the kit until ported with its own waiver. Measure the floor from the three films' seams, not from a guess.
+- The kit has no iris, nagara cut, dusk fade or light leak; `style\transitions.md` says so. If phase 9 wants one it must be ported as a block first.
+- `prompts\process\build-and-render.md` is stale (manual steps, R2 upload, old tool paths): rewrite it at the end of phase 12 when the pipeline exists.
 
 ## Phase 3 notes
 - Reference times were read off contact sheets; the tile labels run about 1 s behind the real frame, so a few were moved by +1.5 s. Weak references (cannon in Nalwa, hill fort not on screen in v9, Afghan mother not on screen) are said so in the card note.

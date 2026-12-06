@@ -18,7 +18,7 @@
     "check": "kit/checks/mapfight.mjs",
     "vision": "on-the-map"
    },
-   "proof": "mutant: remove `t-mf` and restore a `groundFight` F1 in tibet C → red. Frames: v6-round1 at 83.0 and 153.0 (cut-away fights) must fail \"on the map\" when the storyboard says mode `map`.",
+   "proof": "mutant: remove `t-mf` and restore a `groundFight` F1 in tibet C → red. Frames: v6-round1 at 83.5 (the cut-away ground fight, seen on 06-Dec; 153.0 is a whip blur and is not used) must fail \"on the map\" when the storyboard says mode `map`.",
    "prompts_file": "battles/maps-and-battles.md"
   },
   {
@@ -138,7 +138,7 @@
     "default": "kit/lib/armies.mjs#denseRanks",
     "check": "kit/checks/ranks.mjs"
    },
-   "proof": "frame: v3 at 32.0. Mutant: `denseRanks` with 2 ranks of 6.",
+   "proof": "frame: v3 at 34.0 (a handful of men round the hero; at 32.0 the film is in the throne room). Mutant: `denseRanks` with 2 ranks of 6.",
    "prompts_file": "people/soldiers.md"
   },
   {
@@ -1050,7 +1050,7 @@
    "said": "\"all the transitions smooth\" (Razz, 06-Dec)",
    "date": "2026-12-06",
    "film": "all",
-   "rule": "Every seam uses a transition from prompts/style/transitions.md (whip-pan hit, snow gust, prayer-flag wipe, fog, crane, iris, crossfade, punch-in); no hard jump between unrelated shots.",
+   "rule": "Every seam uses a transition from prompts/style/transitions.md (whip-pan hit, snow gust, prayer-flag wipe, fog, haze between scenes, crossfade, punch-in); no hard jump between unrelated shots.",
    "scope": "every film",
    "enforce": [
     "check"

@@ -40,6 +40,40 @@ SIL OFL only: **Mukta** (Hindi), Cinzel, Tiro Devanagari Hindi, Outfit, Inter.
 - [ ] Counters and numbers render (look at the frame).
 - [ ] End camera positions keep every named person in the frame.
 
+<!-- topic:begin (written by scripts/build_topics.py from prompts/topics.json) -->
+## How the films drew it
+
+**Blocks:** `kw`, `title`, `counter`, `pennant`
+
+**Code** (`kit/engine.mjs:265-275`, zorawar-v6): a title is revealed by a light sweep and blown away by wind; keywords sit in the 262-470 zone
+
+<!-- src: kit/engine.mjs:265-275 -->
+```js
+export function title(S, id, t, d, text, o = {}) {
+  const size = o.size || 104, top = o.top || 300;
+  S.texts.push({ t, e: o.blow !== undefined ? o.blow : t + d, top, h: Math.round(size * 1.25) + 48, text });
+  S.html += `    <div id="${S.id}-${id}" class="ttl clip" data-start="${r2(t)}" data-duration="${r2(d)}" style="top:${top}px;font-size:${size}px"><span class="ln">${text}</span><span class="bar"></spa …
+  const sw = o.sweep || 0.55;
+  S.J(`tl.fromTo('#${S.id}-${id} .ln', { clipPath: 'inset(0% 100% 0% 0%)', opacity: 1 }, { clipPath: 'inset(0% 0% 0% 0%)', duration: ${sw}, ease: 'power2.out', immediateRender: true }, ${r2(t)});
+      tl.fromTo('#${S.id}-${id} .bar', { left: '-8%', opacity: 1 }, { left: '104%', duration: ${sw}, ease: 'power2.out', immediateRender: true }, ${r2(t)}); tl.to('#${S.id}-${id} .bar', { opacity: 0, …
+      tl.fromTo('#${S.id}-${id} .gl', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: 'back.out(2)', stagger: 0.12, immediateRender: true }, ${r2(t + sw * 0.6)}); tl.to('#${S.i …
+  if (o.blow !== undefined) S.J(`tl.fromTo('#${S.id}-${id} .ln', { x: 0, opacity: 1, filter: 'blur(0px)', letterSpacing: '0px' }, { x: 260, opacity: 0, filter: 'blur(16px)', letterSpacing: '34px', dur …
+  else if (!o.hold) S.J(`tl.fromTo('#${S.id}-${id} .ln', { opacity: 1 }, { opacity: 0, duration: 0.3, ease: 'power2.in', immediateRender: false }, ${r2(t + d - 0.3)});`);
+}
+```
+
+## Frames
+
+**Good**
+
+![the victory title in the safe zone over the taken place](../refs/frames/zorawar-v6-text-and-framing-good-0131.jpg)
+the victory title in the safe zone over the taken place (zorawar-v6 at 91.6 s)
+
+![the sunrise title: the epithet becomes the name](../refs/frames/zorawar-v6-text-and-framing-good-0249.jpg)
+the sunrise title: the epithet becomes the name (zorawar-v6 at 169.0 s)
+
+<!-- topic:end -->
+
 <!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
 
 ## Rules (ledger)

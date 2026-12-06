@@ -43,6 +43,41 @@ For every new film. Razz on the earlier ones: "the sword looks trash", "shit can
 - [ ] Shooters shown, hero not hit; spear in flight, not impact.
 - [ ] Props in hands, not floating.
 
+<!-- topic:begin (written by scripts/build_topics.py from prompts/topics.json) -->
+## How the films drew it
+
+**Blocks:** `plantedTalwar`, `akaliTalwar`, `akaliCannon`, `nalwaCannon`, `khanda`
+
+**Code** (`kit/settings.mjs:284-293`, zorawar-v6): a planted sword points down; the blade is widest under the guard and tapers to the point
+
+<!-- src: kit/settings.mjs:284-293 -->
+```js
+export function plantedTalwar(x, y, k) {
+  return `<g transform="translate(${x},${y}) scale(${k})">
+      <ellipse cx="6" cy="8" rx="190" ry="30" fill="rgba(60,80,120,0.32)"/>
+      <g transform="rotate(-7)"><path d="M-17,-424 C-18,-300 -14,-130 4,-24 C30,-130 34,-300 22,-424 Z" fill="#e8edf4" class="ol"/><path d="M3,-408 C7,-300 8,-150 4,-52" fill="none" stroke="#9aa6b8" s …
+        <rect x="-48" y="-446" width="104" height="22" rx="10" fill="#e0b040" class="ol"/><rect x="-10" y="-520" width="28" height="76" rx="10" fill="#6a3a1e" class="ol"/><path d="M-30,-512 Q4,-556 38 …
+        <path d="M18,-430 C80,-400 76,-320 112,-286 L88,-282 C56,-320 54,-380 18,-406 Z" fill="#f0962a" class="ol" style="stroke-width:3"/></g>
+      <g transform="translate(104,-76) rotate(18)"><circle r="104" fill="#1e1a1a" class="ol"/><circle r="84" fill="none" stroke="#c9a040" stroke-width="9"/>${[0, 1, 2, 3].map((i) => `<circle cx="${r1( …
+      <path d="M-170,0 Q-90,-44 -10,-24 Q80,-6 150,-30 Q210,-34 240,12 Q40,44 -190,26 Z" fill="#f4f8fd"/>
+    </g>`;
+}
+```
+
+## Frames
+
+**Good**
+
+![a cannon with its crew, a flash at the muzzle and a recoil](../refs/frames/akali-v9-weapons-good-0244.jpg)
+a cannon with its crew, a flash at the muzzle and a recoil (akali-v9 at 164.0 s)
+
+**Bad** (the frames the notes came from)
+
+![a sword drawn reversed](../refs/frames/zorawar-v3-weapons-bad-0216.jpg)
+a sword drawn reversed (zorawar-v3 at 136.0 s; rule L17)
+
+<!-- topic:end -->
+
 <!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
 
 ## Rules (ledger)

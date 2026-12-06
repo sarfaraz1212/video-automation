@@ -5,9 +5,11 @@ For every new film with a fort, palace, temple or bridge. Razz on the earlier on
 ## 1. Never floating
 - **The footing reaches the lowest ground under the footprint.** Draw the fort and its rock as **one drawing**, or cut the fort's base into the rock; add a contact shadow and a soil or stone skirt where they meet.
 - **Never draw a flat-based fort on a spur and leave a gap.** Zorawar v3 `skardu()` drew `hillFort(400, 860, 0.7, { rock: 'none' })`, a flat base at about y 811, on a spur that started at y 880 and fell to 920-960 at the sides, so the walls hung over empty air.
-- **Never use `rock: 'none'` on a separately drawn crag** unless the fort has its own footing (`footing()`, planned).
-- Check the fort against the ground at **every x** of its base (`groundAt(x)`, planned), not only at the middle.
-- The same holds for houses, tents and trees: their base sits on the terrain, with a contact shadow.
+- **Never pass `rock: 'none'` without the same ground profile**: `rock: 'none'` plus `profile: toLocal(worldProfile, x, y, k)` draws the fort on a hill you drew; `spurFort()` does it for you.
+- Check the fort against the ground at **every x** of its base (`groundAt(profile, x)`, `lowestGround(profile, x0, x1)`), not only at the middle.
+- The same holds for houses, tents and trees: their base sits on the terrain, with a contact shadow (`contactShadow(x, y, w, o)`), and every tree and house is placed at `ground(x) + depth` from the same ground line. Soldiers stand at or below the ground line at their x.
+- **Draw the ground first as a profile** (a polyline `[[x, y], ...]`, y grows down); the rock, the footing and the shadow all read it. Give the footprint a **flat top** at least as wide as the widest tower (`dograFort` 765 px each side of its centre, `spurFort` 480 x k).
+- **`footing(profile, x0, x1, yBase, o)`** goes under every wall block: a plinth fills any gap down to the ground, a terrace ledge sits under the base, a soft contact shadow runs along the foot. Never rotate a fort.
 
 ## 2. Scale
 - Scale against the height table (`FIG()`). Start values: a **gate about 1.6 men tall**, a **wall 3-4 men tall**, a tower a little more. These are starting values, not measurements; check a man standing at the gate in the same frame.
@@ -32,8 +34,9 @@ Find a public-domain reference photo or engraving, trace the outline, then simpl
 
 | Region and type | Use for | Notes |
 |---|---|---|
-| Dogra hill fort (Reasi / Bhimgarh, Bahu) | Jammu, Reasi, Kishtwar | stone on a green hill; fort base sits **in** the hill; function `hillFort()` |
-| Balti fort (Kharpocho, Skardu) | Skardu and Baltistan | on a crag over the Indus; its own footing; function `skardu()` |
+| Dogra hill fort (Reasi / Bhimgarh, Kishtwar, Bahu) | Jammu, Reasi, Kishtwar | `dograFort(x, y, k, o)` (Zorawar v6): a long curtain wall of small dressed sandstone stones that steps down with the hilltop; tall round burj with a string course, loopholes and rounded kangura merlons on a whitewashed crest; one square gate tower with an arched studded gate, a jharokha and a small chhatri; on a wooded hill (`dograHill`). No keep, no pointed roofs. References: https://en.wikipedia.org/wiki/Reasi_Fort and Wikimedia Commons "Bhimgarh Fort, Reasi.jpg" |
+| Old Dogra hill fort (Zorawar v2-v5 only) | nothing new | `hillFort()`: a European-looking block with a central keep. **Kept unchanged so v4 and v5 rebuild the same; never use it in a new film** (Razz, v5: Reasi looked like a European castle) |
+| Balti fort (Kharpocho, Skardu) | Skardu and Baltistan | on a rocky spur above the Indus, "on a design similar to Leh Palace"; its own footing; `spurFort(fx, k, worldProfile, o)` returns `{ rock, fort, y, profile }`: draw the rock, then the fort |
 | Tibetan dzong (Taklakot, Rudok) | western Tibet | whitewashed walls, flat roofs, sloping towers; **each dzong its own drawing** (Rudok and Taklakot shared one in v2: fixed); `dzong()`, `taklakot()` |
 | Leh Palace | Ladakh | tall stepped palace above the town; draw it from a reference |
 | Mud-brick frontier fort (Jamrud) | Khyber | mud brick, bastions, a burj, gate doors; `fortJamrud()` |
@@ -56,10 +59,10 @@ For a new region (Maratha, Rajput, Mughal, South Indian...), add its row here: f
 - A title never covers the thing the line names (the Darbar Sahib, the hilltop guns).
 
 ## 8. Reusable code
-Zorawar v3: `hillFort(x, y, k, opts)`, `skardu()`, `dzong()`, `taklakot()`, `plantedTalwar()` in `zorawar-singh/gen-v3/settings.mjs`.
-Akali: `ART.fort`, `ART.water`, `ART.map()`, `harmandir()` in `tools/akali-assets.mjs`.
-Nalwa: `fortJamrud()`, `khyberBg()`, `courtyardBg()`, `villageNight()` in `tools/nalwa-generator.mjs`.
-Planned in Zorawar v4 (check whether it exists): `lib/forts.mjs`, with `footing()` and `groundAt()` helpers. See `process\reusable-code.md`.
+All of it is in the kit (`kit/lib/forts.mjs`, `kit/settings.mjs`). The blocks, each with a card and a reference frame in `kit/blocks.json`: `groundAt`, `toLocal`, `toWorld`, `footing`, `dograFort`, `dograHill`, `spurFort`, `dzong`, `taklakot`, `contactShadow`, `akaliFort`, `fortJamrud`. Plain exports without a block: `lowestGround`, `DOGRA` (sizes in local px: man 100, gate 1.6 men, wall 3.3, burj 4, gate tower 5.2) and the default crags `HILL_PROFILE`, `DZONG_PROFILE`, `TAKLA_PROFILE`.
+Scale: a fort seen on a crag at distance k = 0.4-0.7 fills a third of the frame width; its gate is never taller than the men in front of it at the same depth.
+Flags: a pennant goes on the keep (`o.flag` is the id of the cloth group, and the engine waves it). The change of flag is the fall: the old banner drops, the new one rises on the spoken word (the siege examples in `scenes/sieges.md` show it). Do not storm with ladders unless the sources say so.
+Fort shapes are an artist's reading, not surveys: say so when asked.
 
 ## 9. Checks (every fort and building, every shot)
 - [ ] The base is on the ground at every x; no gap, no hard flat line over the slope.
@@ -69,6 +72,52 @@ Planned in Zorawar v4 (check whether it exists): `lib/forts.mjs`, with `footing(
 - [ ] Besiegers shown on all sides, in depth; only the side the line names.
 - [ ] Not hidden by a title or a figure.
 - [ ] It is *the* real place (traced from references), not a generic fort. Different places do not reuse one drawing.
+
+<!-- topic:begin (written by scripts/build_topics.py from prompts/topics.json) -->
+## How the films drew it
+
+**Blocks:** `footing`, `dograFort`, `reasi`, `skardu`, `fortJamrud`, `akaliFort`
+
+**Code** (`kit/lib/forts.mjs:41-55`, zorawar-v6): every building stands on its ground: a footing at every x of its base, no gap and no hard flat line
+
+<!-- src: kit/lib/forts.mjs:41-55 -->
+```js
+export function footing(profile, x0, x1, yBase, o = {}) {
+  const wall = o.wall || '#a88e6a', dark = o.dark || '#7a664a', sink = o.sink ?? 8, ledge = o.ledge ?? 22;
+  const id = o.id || `fp${uid++}`;
+  const pts = [];
+  for (let x = x1; x >= x0 - 0.01; x -= 20) pts.push([r1(x), r1(Math.max(groundAt(profile, x), yBase) + sink)]);
+  pts.push([r1(x0), r1(Math.max(groundAt(profile, x0), yBase) + sink)]);
+  const poly = `M${x0},${yBase - 2} L${x1},${yBase - 2} L${pts.map((p) => p.join(',')).join(' L')} Z`;
+  const low = lowestGround(profile, x0, x1) + sink;
+  // stone courses clipped to the plinth
+  let courses = '';
+  for (let yy = yBase + 26; yy < low + 40; yy += 26) courses += `<path d="M${x0 - 4},${yy} L${x1 + 4},${yy}" stroke="${dark}" stroke-width="4" opacity="0.55"/>`;
+  const shadow = `<path d="M${x0 - 36},${r1(groundAt(profile, x0 - 36) + 10)} ${[...Array(Math.max(2, Math.round((x1 - x0 + 72) / 40)))].map((_, i, a) => { const x = x0 - 36 + ((x1 - x0 + 72) * (i + 1 …
+  const slab = ledge > 0 ? `<path d="M${x0 - 18},${yBase - 2} L${x1 + 18},${yBase - 2} L${x1 + 8},${yBase + ledge} L${x0 - 8},${yBase + ledge} Z" fill="${o.ledgeCol || dark}" class="ol" style="stroke- …
+  return `${shadow}<clipPath id="${id}"><path d="${poly}"/></clipPath><path d="${poly}" fill="${wall}" class="ol" style="stroke-width:3"/><g clip-path="url(#${id})">${courses}</g>${slab}`;
+}
+```
+
+## Frames
+
+**Good**
+
+![Reasi: a Dogra fort of dressed stone on its hill, terraces and a footing](../refs/frames/zorawar-v6-castles-good-0019.jpg)
+Reasi: a Dogra fort of dressed stone on its hill, terraces and a footing (zorawar-v6 at 19.4 s)
+
+![Jamrud rising at the mouth of the pass](../refs/frames/nalwa-v5-castles-good-0201.jpg)
+Jamrud rising at the mouth of the pass (nalwa-v5 at 121.0 s)
+
+**Bad** (the frames the notes came from)
+
+![a floating fort with a gap under it](../refs/frames/zorawar-v3-castles-bad-0028.jpg)
+a floating fort with a gap under it (zorawar-v3 at 28.0 s; rule L15)
+
+![Reasi drawn in a European castle look](../refs/frames/zorawar-v5-castles-bad-0020.jpg)
+Reasi drawn in a European castle look (zorawar-v5 at 20.5 s; rule L16)
+
+<!-- topic:end -->
 
 <!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
 
