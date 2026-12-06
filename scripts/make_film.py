@@ -47,6 +47,15 @@ def at_list(bd, shot_offset=0.3):
     return sorted({round(t, 2) for t in ts if 0 < t < total - 0.05})
 
 
+def thin(ts, n):
+    """At most n of the times, evenly spread, always keeping the first and the last. None or 0: no limit."""
+    if not n or len(ts) <= n:
+        return list(ts)
+    if n == 1:
+        return [ts[0]]
+    return [ts[round(i * (len(ts) - 1) / (n - 1))] for i in range(n)]
+
+
 def parse_ebur128(text):
     i = re.findall(r"I:\s+(-?[\d.]+) LUFS", text)
     p = re.findall(r"Peak:\s+(-?[\d.]+) dBFS", text)
@@ -65,20 +74,41 @@ def loudness_ok(lufs, tp):
     return abs(lufs - TARGET_LUFS) <= LUFS_WINDOW and tp <= CEILING_DBTP
 
 
-def check_findings(report):
-    """(errors, warning count) from a `hyperframes check --json` report: every finding of severity error, with its category and time."""
-    errors, warnings = [], 0
+def budget_seconds(budget):
+    """`--budget` value (ms as a number or digits, `90s`, `8m`) in seconds; HyperFrames refuses anything under 30 s."""
+    s = str(budget).strip().lower()
+    secs = float(s[:-1]) * 60 if s.endswith("m") else float(s[:-1]) if s.endswith("s") else float(s) / 1000
+    if secs < 30:
+        raise ValueError(f"check budget {budget} is under the 30 s HyperFrames allows")
+    return secs
+
+
+def check_findings(report, waive=None):
+    """(errors, warning count, waived) from a `hyperframes check --json` report.
+    errors: every finding of severity error that no waiver covers, with its category and time.
+    waive: [{code, reason, text?}] from film.json check.waive. A waiver needs a code and a reason; with `text` it covers only the finding with that text."""
+    waive = waive or []
+    for w in waive:
+        if not w.get("code") or not str(w.get("reason", "")).strip():
+            raise ValueError(f"a check waiver needs a code and a reason: {json.dumps(w, ensure_ascii=False)}")
+    errors, waived, warnings, seen_error = [], [], 0, False
     for cat, body in report.items():
         if not isinstance(body, dict) or "findings" not in body:
             continue
         for f in body["findings"]:
             if f.get("severity") == "error":
-                errors.append({"category": cat, "code": f.get("code"), "message": f.get("message"), "time": f.get("time"), "text": f.get("text"), "selector": f.get("selector")})
+                seen_error = True
+                item = {"category": cat, "code": f.get("code"), "message": f.get("message"), "time": f.get("time"), "text": f.get("text"), "selector": f.get("selector")}
+                hit = next((w for w in waive if w["code"] == f.get("code") and ("text" not in w or w["text"] == f.get("text"))), None)
+                if hit:
+                    waived.append({**item, "reason": hit["reason"]})
+                else:
+                    errors.append(item)
             elif f.get("severity") == "warning":
                 warnings += 1
-    if report.get("ok") is False and not errors:
+    if report.get("ok") is False and not seen_error:
         errors.append({"category": "check", "code": "not_ok", "message": "the report says ok: false", "time": None})
-    return errors, warnings
+    return errors, warnings, waived
 
 
 def sync_ok(summary):
@@ -107,7 +137,7 @@ def measure_loudness(path, cfg=None):
     return parse_ebur128(r.stderr)
 
 
-def make_film(film_dir, draft=False, runner=run_cmd, cfg=None, measure=None, skip_sync=False, log=print):
+def make_film(film_dir, draft=False, runner=run_cmd, cfg=None, measure=None, skip_sync=False, log=print, clock=time.monotonic):
     cfg = cfg or envcfg.load()
     film = Path(film_dir).resolve()
     meta = json.loads((film / "film.json").read_text(encoding="utf-8"))
@@ -143,20 +173,34 @@ def make_film(film_dir, draft=False, runner=run_cmd, cfg=None, measure=None, ski
         return rc == 0 and not problems, {"problems": problems, "output": out[-400:]}
 
     def check():
+        # Timed on the 178 s Zorawar fixture: ~190 s to open the page plus ~2.5 s a sample (293 samples = 12.5 min); the craft pass pushed it past 11 min with 171 samples.
+        # So: no craft pass and no tween-boundary sampling by default (at_list already covers shot starts, middles, seams and whips); film.json "check" can turn them on.
+        cfg_check = meta.get("check", {})
+        budget = cfg_check.get("budget", "25m")
+        budget_seconds(budget)                                  # a bad budget is an error before the browser starts
         bd = json.loads((project / "build-data.json").read_text(encoding="utf-8"))
-        at = at_list(bd)
-        cmd = [node, cli, "check", project, "--json", f"--at={','.join(str(t) for t in at)}"]
-        if meta.get("check", {}).get("atTransitions", True):
+        at = thin(at_list(bd), cfg_check.get("maxSamples"))
+        cmd = [node, cli, "check", project, "--json", f"--at={','.join(str(t) for t in at)}", f"--budget={budget}"]
+        if not cfg_check.get("craft", False):
+            cmd.append("--no-craft")
+        if cfg_check.get("atTransitions", False):
             cmd.append("--at-transitions")
+        t0 = clock()
         rc, out = runner(cmd, cwd=str(project), env=env)
+        took = clock() - t0
         try:
-            report = json.loads(out[out.index("{"):])
+            report, _ = json.JSONDecoder().raw_decode(out[out.index("{"):])      # with errors hyperframes exits 1 and stderr progress lines follow the JSON
         except Exception:  # noqa: BLE001
             return False, {"error": "the check printed no JSON", "output": out[-400:]}
-        errors, warnings = check_findings(report)
+        errors, warnings, waived = check_findings(report, cfg_check.get("waive"))
+        res["waived"] = waived
         (film / "work").mkdir(exist_ok=True)
         (film / "work" / "check-report.json").write_text(json.dumps(report, ensure_ascii=False)[:5_000_000], encoding="utf-8")
-        return not errors and rc == 0, {"samples": len(at), "errors": errors, "warnings": warnings}
+        detail = {"samples": len(at), "errors": errors, "warnings": warnings, "waived": waived, "seconds": round(took, 1)}
+        if took >= budget_seconds(budget):
+            detail["errors"] = errors + [{"category": "check", "code": "budget_used_up", "message": f"the check used its whole time budget ({budget}), so what it covered is unknown: raise film.json check.budget or lower the samples", "time": None}]
+            return False, detail
+        return not errors and (rc == 0 or bool(waived)), detail
 
     def render():
         raw.parent.mkdir(parents=True, exist_ok=True)
@@ -209,7 +253,9 @@ def make_film(film_dir, draft=False, runner=run_cmd, cfg=None, measure=None, ski
         lines = [f"# RESULT (draft) {meta['id']}", "", f"- film: `{final}`", f"- raw render: `{raw}`", f"- quality: {'draft' if draft else 'delivery'}"]
         c = next((s for s in res["steps"] if s["name"] == "check"), None)
         if c:
-            lines.append(f"- check: {c['detail'].get('samples')} samples, {len(c['detail'].get('errors', []))} errors, {c['detail'].get('warnings')} warnings")
+            lines.append(f"- check: {c['detail'].get('samples')} samples, {len(c['detail'].get('errors', []))} errors, {c['detail'].get('warnings')} warnings, {len(c['detail'].get('waived', []))} waived")
+            for w in c["detail"].get("waived", []):
+                lines.append(f"  - waived {w['category']}/{w['code']} at {w.get('time')} s ({w.get('text') or w.get('selector')}): {w['reason']}")
         if "loudness" in res:
             L = res["loudness"]
             lines.append(f"- loudness: {L['before'][0]} LUFS / {L['before'][1]} dBTP, gain {L['gain_db']} dB, now {L['after'][0]} LUFS / {L['after'][1]} dBTP; length {res.get('length')} s")

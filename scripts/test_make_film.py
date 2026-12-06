@@ -51,6 +51,73 @@ EBU = """
 """
 
 
+class CheckFindings(unittest.TestCase):
+    ERR = {"code": "contrast_aa_failure", "severity": "error", "message": "Contrast is 1.03:1", "time": 0.3, "text": "भारत का नेपोलियन?"}
+
+    def report(self, *errs, ok=False):
+        return {"ok": ok, "contrast": {"findings": list(errs)}, "layout": {"findings": [{"code": "container_overflow", "severity": "warning"}, {"code": "container_overflow", "severity": "info"}]}}
+
+    def test_errors_are_returned_with_their_category_and_warnings_counted(self):
+        errors, warnings, waived = mf.check_findings(self.report(self.ERR))
+        self.assertEqual((len(errors), warnings, waived), (1, 1, []))
+        self.assertEqual(errors[0]["category"], "contrast")
+
+    def test_a_waiver_on_code_and_text_moves_the_error_to_waived(self):
+        w = [{"code": "contrast_aa_failure", "text": "भारत का नेपोलियन?", "reason": "cream title with a dark glow, read by eye"}]
+        errors, warnings, waived = mf.check_findings(self.report(self.ERR), w)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(waived), 1)
+        self.assertEqual(waived[0]["reason"], "cream title with a dark glow, read by eye")
+
+    def test_a_waiver_for_another_text_does_not_hide_the_error(self):
+        w = [{"code": "contrast_aa_failure", "text": "something else", "reason": "x"}]
+        errors, _, waived = mf.check_findings(self.report(self.ERR), w)
+        self.assertEqual((len(errors), waived), (1, []))
+
+    def test_a_waiver_without_a_text_covers_the_whole_code(self):
+        errors, _, waived = mf.check_findings(self.report(self.ERR), [{"code": "contrast_aa_failure", "reason": "all outlined"}])
+        self.assertEqual((errors, len(waived)), ([], 1))
+
+    def test_ok_false_with_every_error_waived_is_not_an_error_but_ok_false_with_no_findings_is(self):
+        w = [{"code": "contrast_aa_failure", "reason": "r"}]
+        self.assertEqual(mf.check_findings(self.report(self.ERR), w)[0], [])
+        errors, _, _ = mf.check_findings(self.report())
+        self.assertEqual(errors[0]["code"], "not_ok")
+
+    def test_a_waiver_needs_a_code_and_a_reason(self):
+        for bad in ([{"code": "contrast_aa_failure"}], [{"reason": "r"}], [{"code": "contrast_aa_failure", "reason": "  "}]):
+            with self.assertRaises(ValueError):
+                mf.check_findings(self.report(self.ERR), bad)
+
+
+class Thin(unittest.TestCase):
+    def test_a_short_list_is_left_alone(self):
+        self.assertEqual(mf.thin([1.0, 2.0, 3.0], 10), [1.0, 2.0, 3.0])
+
+    def test_a_long_list_is_cut_to_n_evenly_and_keeps_the_first_and_the_last(self):
+        ts = [float(i) for i in range(100)]
+        out = mf.thin(ts, 10)
+        self.assertEqual(len(out), 10)
+        self.assertEqual((out[0], out[-1]), (0.0, 99.0))
+        self.assertEqual(out, sorted(out))
+
+    def test_none_or_zero_means_no_limit(self):
+        self.assertEqual(len(mf.thin([float(i) for i in range(50)], None)), 50)
+        self.assertEqual(len(mf.thin([float(i) for i in range(50)], 0)), 50)
+
+
+class Budget(unittest.TestCase):
+    def test_a_budget_in_ms_seconds_or_minutes(self):
+        self.assertEqual(mf.budget_seconds("90s"), 90)
+        self.assertEqual(mf.budget_seconds("8m"), 480)
+        self.assertEqual(mf.budget_seconds(120000), 120)
+        self.assertEqual(mf.budget_seconds("45000"), 45)
+
+    def test_a_budget_under_the_30_seconds_hyperframes_allows_is_refused(self):
+        with self.assertRaises(ValueError):
+            mf.budget_seconds("10s")
+
+
 class Loudness(unittest.TestCase):
     def test_parses_integrated_and_true_peak(self):
         self.assertEqual(mf.parse_ebur128(EBU), (-13.1, -0.4))
@@ -154,6 +221,79 @@ class Flow(unittest.TestCase):
         self.assertFalse(any(" render " in c for c in calls), "the render must not start")
         self.assertIn("contrast_aa_failure", json.dumps(res["steps"][-1]))
         self.assertIn("2.87:1", json.dumps(res["steps"][-1]))
+
+    def check_cmd(self, check_cfg=None, **kw):
+        if check_cfg is not None:
+            meta = json.loads((self.film / "film.json").read_text(encoding="utf-8"))
+            meta["check"] = check_cfg
+            (self.film / "film.json").write_text(json.dumps(meta), encoding="utf-8")
+        runner, calls = self.make(**kw)
+        res = mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, measure=lambda p: (-14.5, -1.8), log=lambda s: None)
+        return res, next(c for c in calls if " check " in c)
+
+    def test_the_check_skips_the_craft_pass_has_a_time_budget_and_no_transition_sampling_by_default(self):
+        res, cmd = self.check_cmd()
+        self.assertIn("--no-craft", cmd)
+        self.assertIn("--budget=25m", cmd)
+        self.assertNotIn("--at-transitions", cmd)
+        self.assertNotIn("--no-cache", cmd)
+
+    def test_film_json_can_turn_the_craft_pass_and_transition_sampling_on_and_set_the_budget(self):
+        res, cmd = self.check_cmd({"craft": True, "atTransitions": True, "budget": "40m"})
+        self.assertNotIn("--no-craft", cmd)
+        self.assertIn("--at-transitions", cmd)
+        self.assertIn("--budget=40m", cmd)
+
+    def test_a_failing_check_prints_progress_lines_after_the_json_and_the_errors_are_still_read(self):
+        """hyperframes exits 1 with errors and the runner then returns stdout + stderr: the JSON is followed by `[hyperframes] check: ...` lines."""
+        runner, calls = self.make(check_errors=1)
+        def with_stderr(cmd, cwd=None, env=None):
+            rc, out = runner(cmd, cwd, env)
+            if " check " in " ".join(map(str, cmd)):
+                return 1, out + "\n[hyperframes] check: analyze 2/3\n[hyperframes] check: report saved to E:\\x\\y.json\n"
+            return rc, out
+        res = mf.make_film(self.film, draft=True, runner=with_stderr, cfg=self.cfg, log=lambda s: None)
+        self.assertEqual(res["failed"], "check")
+        self.assertIn("contrast_aa_failure", json.dumps(res["steps"][-1]))
+        self.assertNotIn("printed no JSON", json.dumps(res["steps"][-1]))
+
+    def test_max_samples_in_film_json_thins_the_sample_list(self):
+        res, cmd = self.check_cmd({"maxSamples": 4})
+        at = cmd.split("--at=")[1].split(" ")[0].split(",")
+        self.assertEqual(len(at), 4)
+        self.assertEqual(res["steps"][1]["detail"]["samples"], 4)
+
+    def test_a_check_that_used_its_whole_budget_fails_because_the_coverage_is_unknown(self):
+        runner, calls = self.make()
+        meta = json.loads((self.film / "film.json").read_text(encoding="utf-8")); meta["check"] = {"budget": "90s"}
+        (self.film / "film.json").write_text(json.dumps(meta), encoding="utf-8")
+        now = [0.0]
+        def clock():
+            now[0] += 100.0          # every look at the clock is 100 s later: the check "takes" 100 s of its 90 s
+            return now[0]
+        res = mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, measure=lambda p: (-14.5, -1.8), log=lambda s: None, clock=clock)
+        self.assertEqual(res["failed"], "check")
+        self.assertIn("budget", json.dumps(res["steps"][-1], ensure_ascii=False))
+        self.assertFalse(any(" render " in c for c in calls))
+
+    def test_a_waived_contrast_error_lets_the_run_go_on_and_is_listed_in_the_result(self):
+        meta = json.loads((self.film / "film.json").read_text(encoding="utf-8"))
+        meta["check"] = {"waive": [{"code": "contrast_aa_failure", "text": "फिर लेह में", "reason": "outlined title, read by eye"}]}
+        (self.film / "film.json").write_text(json.dumps(meta), encoding="utf-8")
+        runner, calls = self.make(check_errors=1)
+        res = mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, measure=lambda p: (-14.5, -1.8) if "renders" in str(p) else (-13.1, -0.4), log=lambda s: None)
+        self.assertEqual(res["failed"], None, res)
+        self.assertTrue(any(" render " in c for c in calls))
+        self.assertIn("outlined title, read by eye", (self.film / "RESULT-draft.md").read_text(encoding="utf-8"))
+
+    def test_a_bad_waiver_stops_the_run_at_the_check(self):
+        meta = json.loads((self.film / "film.json").read_text(encoding="utf-8"))
+        meta["check"] = {"waive": [{"code": "contrast_aa_failure"}]}
+        (self.film / "film.json").write_text(json.dumps(meta), encoding="utf-8")
+        runner, calls = self.make(check_errors=1)
+        res = mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, log=lambda s: None)
+        self.assertEqual(res["failed"], "check")
+        self.assertIn("reason", json.dumps(res["steps"][-1], ensure_ascii=False))
 
     def test_build_problems_stop_the_run(self):
         runner, calls = self.make()
