@@ -39,5 +39,24 @@ For every new session on a film. Razz owns the channel (vertical Sikh-history an
 - The **local path first**, then length, what changed per note (his words, the old time, the new time, before and after frame), measurements, things to check by ear, licence notes (free-plan credit), CC BY credits, open questions under "Waiting on Razz".
 - Tell him the file path, the length, what to listen for, and what to paste into the description.
 
+<!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
+
+## Rules (ledger)
+
+- **P1** Razz watches the local render first. R2, YouTube and email wait for his go.  
+  _(enforced by: default; said in all, 2026-12-05)_
+- **P2** After the go: the link plus a bio, sources, a Hindi description, hashtags and the CC BY credits, sent in one email.  
+  _(enforced by: default; said in all, 2026-12-06)_
+- **P3** A note is fixed everywhere it applies, not only at its timestamp, and becomes a ledger row.  
+  _(enforced by: default; said in all, 2026-12-05)_
+- **P4** Audio is checked with ffprobe and Whisper only.  
+  _(enforced by: default; said in all, 2026-12-05)_
+- **P5** Whatever the vision model reports becomes a fixes file for that film only (review/FIXES-<film id>.md: time, scene, shot, what is wrong, rule, fix, status); it is rewritten on every run, and the film goes to Razz only with it empty or each open row under Waiting on Razz.  
+  _(enforced by: default; said in all, 2026-12-06)_
+- **P8** Anyone or anything already drawn and approved (Hari Singh Nalwa, Akali Phula Singh, Maharaja Ranjit Singh, Zorawar Singh, elephants, forts, maps) is drawn from its card in prompts/library; Hari Singh is the Nalwa v5 look.  
+  _(enforced by: default; said in all, 2026-12-05)_
+
+<!-- ledger:end -->
+
 ## Seen in
 Akali v5, v7, v8, v9 task headers; Zorawar v3 and v4 task headers; memory notes.

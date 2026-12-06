@@ -64,5 +64,28 @@ For every new film. Voice and cutting are in `audio\voice.md`; respect and death
 - [ ] Length within 2:59 (or exactly 178.000 s for Zorawar).
 - [ ] Names checked and flagged for Razz's ear.
 
+<!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
+
+## Rules (ledger)
+
+- **L27** No line repeats the claim of the line before. No two adjacent shots have the same setting and cast. Each shot adds something new.  
+  _(enforced by: check; said in zorawar-v5, 2026-12-05)_
+- **L28** The person or thing a line names is shown while it is said.  
+  _(enforced by: check, vision; said in zorawar-v5, 2026-12-05)_
+- **L29** A Sikh-history film ends on the Khalsa greeting with the Nishan Sahib (`flagFinale`). No title covers the flag.  
+  _(enforced by: default, check; said in zorawar-v5, 2026-12-05)_
+- **L30** The hook cuts 0.5–0.9 s after its last word; other scenes cut 0.4–1.6 s after theirs; the total is exact.  
+  _(enforced by: check; said in zorawar-v6, 2026-12-05)_
+- **L31** Every "victory" in a Sikh or conquest sense is written फ़तेह on screen and in the script. The voice uses Razz's own one-word take, spliced in.  
+  _(enforced by: default, check; said in zorawar-v6, 2026-12-05)_
+- **L32** Every number has a source in the research file. A tradition is marked "कहते हैं". The year is said only when the sources agree.  
+  _(enforced by: check; said in all, 2026-12-05)_
+- **C16** The first sentence asks the whole question and works alone; every title is explained before it is given.  
+  _(enforced by: open; said in all, 2026-12-05)_
+- **C17** Cause comes before effect in the narration and in the pictures (the shot is fired, then the wall breaks).  
+  _(enforced by: open; said in all, 2026-12-05)_
+
+<!-- ledger:end -->
+
 ## Seen in
 Lakshmana SCRIPT-GUIDE and STYLE-GUIDE §6; Akali v4, v7 (notes 4-6, 9, 11, 13, 20, 26-28), v8, v9 (notes 4b and the new first line); Zorawar RESEARCH (left-out section) and v4 hook.

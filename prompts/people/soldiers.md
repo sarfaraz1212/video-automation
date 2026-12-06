@@ -60,5 +60,20 @@ Razz, Zorawar v3 image 4: "when the army is advancing, show them moving the othe
 - [ ] The hero's side has its flag; opponents have period-correct banners; no emblems that did not exist.
 - [ ] Advancing armies push the others back.
 
+<!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
+
+## Rules (ledger)
+
+- **L07** Standing figures are upright (0°) when not moving; they lean only while walking or running.  
+  _(enforced by: default, check; said in zorawar-v4, 2026-12-05)_
+- **L08** An army on the ground has: 3+ ranks reaching past both frame edges; back ranks smaller (depth); at least 40 figures in a march shot.  
+  _(enforced by: default, check; said in zorawar-v4, 2026-12-05)_
+- **L13** Feet are on the ground with contact shadows. Mist and fog never cover feet so that they look like floating.  
+  _(enforced by: default, check; said in all, 2026-12-05)_
+- **L14** Everyone who rides is on a horse, seated correctly. Animals are to scale with men at the same depth. No elephant sound.  
+  _(enforced by: check, vision; said in akali, 2026-12-05)_
+
+<!-- ledger:end -->
+
 ## Seen in
 Akali v7 notes 19, 25; v8 images 4, 6, 7; Zorawar v3 audit row 10; Zorawar v4 notes (images 1, 3, 4, 5, 6).

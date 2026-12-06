@@ -40,5 +40,26 @@ SIL OFL only: **Mukta** (Hindi), Cinzel, Tiro Devanagari Hindi, Outfit, Inter.
 - [ ] Counters and numbers render (look at the frame).
 - [ ] End camera positions keep every named person in the frame.
 
+<!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
+
+## Rules (ledger)
+
+- **L21** Every flag, pole and prop is fully inside 0–1080 × 0–1920 on every sampled frame, unless it is tagged `cut-ok` (big grounded things: trees, tents, rocks, palace domes, a column entering).  
+  _(enforced by: default, check; said in zorawar-v6, 2026-12-05)_
+- **L23** Text contrast ≥3:1 on every sampled frame, including inside whips and crossfades.  
+  _(enforced by: check; said in zorawar-v6, 2026-12-05)_
+- **L24** Nothing important above y 170 or below y 1330, nor in the right rail. Texts are never over heads, crowns or flags. Two titles never sit at the top at once.  
+  _(enforced by: check; said in all, 2026-12-05)_
+- **L25** Each text holds ≥0.5 s + 0.3 s per word.  
+  _(enforced by: check; said in all, 2026-12-05)_
+- **L26** The first frame works as a thumbnail: a face or eyes, never black.  
+  _(enforced by: check, vision; said in all, 2026-12-05)_
+- **C05** Every counter, number and label the script shows has a box with width and height at its time; none is empty, off-frame or behind another layer.  
+  _(enforced by: check; said in all, 2026-12-05)_
+- **C11** At the end of a shot's camera move every named figure is fully inside 0-1080 x 0-1920 (a figure is `fig`; a big grounded thing is `cut-ok`).  
+  _(enforced by: check; said in all, 2026-12-05)_
+
+<!-- ledger:end -->
+
 ## Seen in
 Lakshmana STYLE-GUIDE §5; Akali v9 titles; Zorawar v3 audit rows 11 and 18; REVIEW-CHECKLIST.

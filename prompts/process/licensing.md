@@ -28,5 +28,14 @@ SIL OFL only: Mukta, Cinzel, Tiro Devanagari Hindi, Outfit, Inter.
 - R2 uploads via `E:\clipper\deliver.py`; **wrangler's limit is 300 MiB**: encode an upload copy (x264 CRF 18, slow, tune animation, SSIM >= 0.99) when the file is bigger. Akali v7 at 329 MiB hit it.
 - Delete nothing on R2.
 
+<!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
+
+## Rules (ledger)
+
+- **P7** CREDITS.txt is updated for every sound used; CC BY credits go to Razz for the description.  
+  _(enforced by: default; said in all, 2026-12-05)_
+
+<!-- ledger:end -->
+
 ## Seen in
 Lakshmana STYLE-GUIDE §8; Akali v8 and v9; Zorawar RESULT-v3; Nalwa v7 RESULT.

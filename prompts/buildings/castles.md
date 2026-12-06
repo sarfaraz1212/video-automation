@@ -70,5 +70,18 @@ Planned in Zorawar v4 (check whether it exists): `lib/forts.mjs`, with `footing(
 - [ ] Not hidden by a title or a figure.
 - [ ] It is *the* real place (traced from references), not a generic fort. Different places do not reuse one drawing.
 
+<!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
+
+## Rules (ledger)
+
+- **L15** Every building stands on its ground at every x of its base: footing, plinth and shadow, with no gap and no hard flat line.  
+  _(enforced by: default, check; said in zorawar-v4, 2026-12-05)_
+- **L16** A named place is drawn in its regional type, from a reference. For a Dogra fort: dressed stone, round burj, a kangura crest, an arched studded gate, a jharokha, a chhatri and the flag. Different places do not share one drawing.  
+  _(enforced by: default, vision; said in zorawar-v6, 2026-12-05)_
+- **L20** A wall is intact until the shot that breaks it, breaks after its cause, and has a sound. A bridge is shown whole before it breaks.  
+  _(enforced by: check, vision; said in akali, 2026-12-05)_
+
+<!-- ledger:end -->
+
 ## Seen in
 Akali v7 notes 10, 12, 18, 21, 22, 24; v8 images 3, 5, 6; Zorawar v3 audit row 5; Zorawar v4 images 2, 5, 6 (floating).

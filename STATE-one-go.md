@@ -51,6 +51,9 @@ Updated: 06-Dec-2026 (session 1, after phase 3)
 - The golden covers `index.html`, `timing.json` and `compositions\*.html`. `hyperframes.json` is copied from `kit\template\`, `package.json` is generated from the template (name = film id), `meta.json` from film.json. Any change to `kit\rig.mjs` and the other kit modules must keep the golden green: new template pieces go inline (`${x}` that is an empty string) so no whitespace is added.
 - Bash tool resets its cwd each call: use absolute paths and `cd` inside each command. **A `python` heredoc through Bash turns `\\` into `\` and so `\t` into a tab: write text with Windows paths using the Write or Edit tools, never in a heredoc.** Scratchpad: `C:\Users\admin\AppData\Local\Temp\claude\s\634518351860\scratchpad\` (`montage.py <out> <cols> <cw> <ch> imgs...` tiles images).
 
+## Requests from Razz added mid-task (must be built)
+- **Per-film fixes file from the vision model (asked 06-Dec, during phase 2).** Whenever the vision model reports anything, write a `.md` of fixes **for that film only**, not the overall notes ledger: `<film dir>\review\FIXES-<film id>.md`, one row per finding (time, scene, shot, what is wrong, which rule or ledger id, the fix to make, status open/fixed). Re-running the vision review updates it (rows already fixed stay, new ones are added, gone ones are marked fixed). Build it in phase 7 (`vision_review.py`) with a test first; the scene loop in phase 9 reads it and the self-review gate (phase 9) must show it empty or each open row under "Waiting on Razz". The global ledger (`prompts\notes-ledger.json`) stays for rules that apply to every film; a finding that is a new general rule goes to the ledger through `note.py`, not into this file.
+
 ## Gates hit (waiting on Razz)
 - none yet. Known ahead: R2 is off (Cloudflare 10042) so delivery uses rclone to `gdrive:YouTube Shorts/`; the n8n import in phase 11 needs his go.
 

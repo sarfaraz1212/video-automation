@@ -60,5 +60,24 @@ x264 **CRF 18, preset slow, tune animation**, SSIM >= 0.99, **under 300 MiB** (w
 ## 7. Per-film files to keep
 `TASK-<film>.md` (the brief), `RESEARCH.md` (facts), `STATE-<film>.md` (handoff, approvals, checklist results), `RESULT-<film>.md` (report), `CREDITS.txt`, `narration/` (`lines.json`, `words.json`, scripts, takes), `renders/`, `work/<version>/`.
 
+<!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
+
+## Rules (ledger)
+
+- **L22** Every id is unique per composition.  
+  _(enforced by: check; said in all, 2026-12-05)_
+- **C18** `hyperframes check` on the built project reports 0 errors; a waiver needs a code, a text and a reason in film.json.  
+  _(enforced by: default; said in all, 2026-12-05)_
+- **C19** The exact length is verified on the final file (ffprobe); an upload copy is at most 2:59.  
+  _(enforced by: default; said in all, 2026-12-05)_
+- **C20** Frames at every scene change are pulled from the final file and looked at; crossfade seams show no blotches.  
+  _(enforced by: default; said in all, 2026-12-05)_
+- **P6** While iterating, each render is a new version (vN); once final, one file only, and only after Razz says so.  
+  _(enforced by: default; said in all, 2026-12-05)_
+- **P9** Cloudflare R2 is disabled (code 10042): a delivery uploads to Drive with rclone (gdrive:YouTube Shorts/); nothing goes to R2.  
+  _(enforced by: default; said in all, 2026-12-06)_
+
+<!-- ledger:end -->
+
 ## Seen in
 Lakshmana WORKFLOW; Akali v7, v8, v9; Zorawar v3 and v4; Nalwa v7 RESULT.

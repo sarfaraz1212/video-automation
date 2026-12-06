@@ -42,5 +42,18 @@ For every new film, and especially Sikh history. These are rules, not preference
 - [ ] No modern border on any map.
 - [ ] Every tradition says "कहते हैं."
 
+<!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
+
+## Rules (ledger)
+
+- **L33** Death is non-graphic: the hero is never shown taking the hit; no pyre or samadh. A Nishan Sahib is never on the ground, trampled or falling. Both sides are dignified.  
+  _(enforced by: default, vision; said in all, 2026-12-05)_
+- **L34** Only symbols that existed that year are shown: no Khanda on 1841 flags, no Qing or snow-lion flags in 1841. Each side's flag is with its army.  
+  _(enforced by: check, vision; said in zorawar-v4, 2026-12-05)_
+- **C03** Show only the side the line names. Opponents are armies with their own colours and flags, drawn with the same care as the hero's side, never caricatured.  
+  _(enforced by: vision; said in all, 2026-12-05)_
+
+<!-- ledger:end -->
+
 ## Seen in
 Akali v8 and v9 (shooters only, no pyre, relic without turban, finale flag only); Nalwa v7 (Khanda regenerated); Zorawar RESEARCH (respect notes) and v4 §D.

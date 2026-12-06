@@ -42,5 +42,16 @@ Lanka at night (indigo sky, moon, golden domes with lit windows), battlefield at
 - [ ] Only the side or place the line names.
 - [ ] Order of pictures matches order of narration.
 
+<!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
+
+## Rules (ledger)
+
+- **L18** A modern prop reads as the real thing: its real parts are present (a tank: sloped hull, skirts, a turret with bustle, a gun with muzzle brake, road wheels).  
+  _(enforced by: vision; said in zorawar-v5, 2026-12-05)_
+- **L19** Every ground shot has 3+ depth layers plus ambient life (birds, smoke, water glints, people).  
+  _(enforced by: check, vision; said in akali, 2026-12-05)_
+
+<!-- ledger:end -->
+
 ## Seen in
 Akali v7 notes 7, 10, 12, 14, 15, 18, 23; v8 images 1, 3, 5; Zorawar v2/v3 audit rows 5, 14, 20.

@@ -57,5 +57,14 @@ For every new film. Script text rules are in `story\script.md`. Licences are in 
 - [ ] Voice is licensed for commercial use (paid ElevenLabs), or the render is named `-scratch`.
 - [ ] Sync median under 0.1 s on the final render.
 
+<!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
+
+## Rules (ledger)
+
+- **C15** Narration transcripts are checked word by word (Whisper) for wrong words; names are flagged for Razz's ear and a quote is written in its own script.  
+  _(enforced by: default; said in all, 2026-12-05)_
+
+<!-- ledger:end -->
+
 ## Seen in
 Akali v7 (TASK steps 1-2), v8 (§8.5), v9; Zorawar v3 and v4 tasks; Lakshmana SCRIPT-GUIDE and WORKFLOW.

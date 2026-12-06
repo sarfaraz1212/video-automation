@@ -37,5 +37,22 @@ For every new film. Voice and cutting are in `audio\voice.md`.
 - [ ] -14.5 LUFS (+/- 0.5), true peak <= -1 dBTP, no clipping; measured on the final file.
 - [ ] CC BY credits are listed in `CREDITS.txt` and given to Razz for the description.
 
+<!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
+
+## Rules (ledger)
+
+- **L36** Every visible action has a sound, and every sound has an action. A flash, hit or fall has a cue within 0.1 s. Repeated sounds rotate.  
+  _(enforced by: check; said in akali, 2026-12-05)_
+- **L37** The final file is at -14.5 ±0.5 LUFS with true peak ≤ -1 dBTP, measured on the final file.  
+  _(enforced by: check; said in all, 2026-12-05)_
+- **C12** Never an elephant sound; one sound per cannon shot with no layered boom; no cannon under a quiet dialogue line.  
+  _(enforced by: check; said in all, 2026-12-05)_
+- **C13** A sound used again rotates to another file of its kind; the sparkle is used at most once in a film.  
+  _(enforced by: check; said in all, 2026-12-05)_
+- **C14** Effects duck under the voice, and the voice lands on its pictures: median word-sync error 0.15 s or less, 95th percentile 1.0 s or less, at least 70% of words timed.  
+  _(enforced by: check; said in all, 2026-12-05)_
+
+<!-- ledger:end -->
+
 ## Seen in
 Lakshmana STYLE-GUIDE §7; Akali v7 notes 1, 21, 32; v8 3:56; Zorawar v3 RESULT (drum hits, measurements); Nalwa v7 RESULT (loudness).

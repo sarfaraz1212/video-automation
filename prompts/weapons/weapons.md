@@ -43,5 +43,16 @@ For every new film. Razz on the earlier ones: "the sword looks trash", "shit can
 - [ ] Shooters shown, hero not hit; spear in flight, not impact.
 - [ ] Props in hands, not floating.
 
+<!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
+
+## Rules (ledger)
+
+- **L17** Every blade is widest under the guard and tapers to the point. A planted sword points down. Talwars are curved.  
+  _(enforced by: default, check; said in zorawar-v4, 2026-12-05)_
+- **C04** A cannon has a crew of at least two, a recoil on the shot and exactly one sound per shot; no silent flashes and no layered boom.  
+  _(enforced by: check, vision; said in all, 2026-12-05)_
+
+<!-- ledger:end -->
+
 ## Seen in
 Akali v7 notes 10, 12, 21; v8 images 4, 7, 9; Zorawar v3 audit rows 7, 21; Zorawar v4 image 7; Lakshmana STYLE-GUIDE §3.

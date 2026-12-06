@@ -54,5 +54,22 @@ Akali v8 image 2: "walking style is funny." The old ±26° scissor swing was rep
 - [ ] No 360 spin, no snapping limb.
 - [ ] Charges in lanes.
 
+<!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
+
+## Rules (ledger)
+
+- **L35** One walk for every walker: legs ±12–14°, a 6–8 px bob, a 6–8° lean. No 360° spins, no snapping limbs, no sliding without a cause.  
+  _(enforced by: default, check; said in all, 2026-12-05)_
+- **C06** A hit is seen before it is heard: the arrow, spear or shot flies in and strikes, and the sound lands within 0.1 s of the contact.  
+  _(enforced by: vision; said in all, 2026-12-05)_
+- **C07** A key fight uses slow motion, a punch-in or a follow-cam, with a leader recoil; it is never a flat side-on exchange.  
+  _(enforced by: vision; said in all, 2026-12-05)_
+- **C08** A charge runs in separate depth lanes, nearest rider lowest and largest, with no random overlap between riders.  
+  _(enforced by: vision; said in all, 2026-12-05)_
+- **C09** A burst or shockwave is centred on its impact point, and no arrow crosses the hero's face by accident.  
+  _(enforced by: vision; said in all, 2026-12-05)_
+
+<!-- ledger:end -->
+
 ## Seen in
 Akali v8 image 2 and v9 note 8; v7 notes 7, 22, 25; Zorawar v2 audit rows 2, 14, 15; Lakshmana STYLE-GUIDE §3.

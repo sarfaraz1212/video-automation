@@ -54,5 +54,14 @@ For a new film: choose 3-4 motifs from its own world (its place, its weather, it
 - Endings are grounded and dignified: a sunrise over the real place, the flag alone, a relic, a bookend of the opening image. Not a floating golden hero (Zorawar v3 replaced it with Leh at sunrise).
 - If the closing line has a ritual phrase (Jai Shri Ram, a Fateh), it plays on a clear picture with no title covering it.
 
+<!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
+
+## Rules (ledger)
+
+- **L38** Per 10 s: 3+ shots, 2.5+ texts, 5+ sound cues. Every shot has a camera move. A figure is in 70%+ of the shots.  
+  _(enforced by: check; said in akali-v9, 2026-12-05)_
+
+<!-- ledger:end -->
+
 ## Seen in
 Lakshmana STYLE-GUIDE (sections 2-4), Akali v4 note ("not a Nalwa reskin"), Akali v7 note 16 (blur), Akali v8 image 1 (sun and moon), Zorawar v3 results (§8 own language).

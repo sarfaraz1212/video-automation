@@ -1,0 +1,1177 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "id": "L01",
+   "said": "\"01:21 1:27 b/w this timeline all fights on map nothing outside of it\"; \"02:31 … fight only on map no dedicated fight scene outside of the map\" (Zorawar v6, 06-Dec)",
+   "date": "2026-12-06",
+   "film": "zorawar-v6",
+   "rule": "A battle in mode `map` is fought on the campaign map: 10+ soldiers a side, 4+ falls, swords, dust, a rout; it lasts 2.0 s or more; fire on the map if the place burns; the map shot stays up until it ends; no fight shot overlaps it. Campaign-map battles default to mode `map`.",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "check",
+    "vision"
+   ],
+   "where": {
+    "default": "agents/storyboard.md#mode",
+    "check": "kit/checks/mapfight.mjs",
+    "vision": "on-the-map"
+   },
+   "proof": "mutant: remove `t-mf` and restore a `groundFight` F1 in tibet C → red. Frames: v6-round1 at 83.0 and 153.0 (cut-away fights) must fail \"on the map\" when the storyboard says mode `map`.",
+   "prompts_file": "battles/maps-and-battles.md"
+  },
+  {
+   "id": "L02",
+   "said": "Battles never seen; \"board then fight\" (Zorawar v6 notes 4 and 6, 05-Dec)",
+   "date": "2026-12-05",
+   "film": "zorawar-v6",
+   "rule": "Every push-back on a board is followed by its fight. The board holds ≥1.0 s after the push-back lands. Then: **mode ground:** a strong whip-pan hit into a ground fight ≥1.5 s with 2+ falls, a leader recoil, a punch-in with blur, and fire where the place is stormed; **mode map:** L01.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "kit/build.mjs#battle hold"
+   },
+   "proof": "old build: v5 (10 problems). Mutant: delete `groundFight` D in ladakh.",
+   "prompts_file": "battles/maps-and-battles.md"
+  },
+  {
+   "id": "L03",
+   "said": "No push-back (Zorawar v4 note 4, on v3)",
+   "date": "2026-12-05",
+   "film": "zorawar-v4",
+   "rule": "Advancing armies push the others back: the defender jolts, gives ground along the arrow and may shrink.",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "check"
+   ],
+   "where": {
+    "default": "kit/war.mjs#pushBack",
+    "check": "kit/checks/pushback.mjs"
+   },
+   "proof": "mutant: a `clash` with no `pushBack`. Frame: v3 at 50.0 (a strip of 4 frames).",
+   "prompts_file": "battles/maps-and-battles.md"
+  },
+  {
+   "id": "L04",
+   "said": "Better, more detailed map (Zorawar v5, on v4 at 0:04)",
+   "date": "2026-12-05",
+   "film": "zorawar-v5",
+   "rule": "A campaign map is a parchment map with: frame, degree grid, compass and km scale; a year ribbon; territories and named real rivers; places appearing on their words. No modern borders.",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "vision"
+   ],
+   "where": {
+    "default": "kit/war.mjs#campaignMap",
+    "vision": "period-map"
+   },
+   "proof": "frame: v4 at 4.0 must fail; v6 at 4.0 must pass",
+   "prompts_file": "battles/maps-and-battles.md"
+  },
+  {
+   "id": "L05",
+   "said": "Arrows, board length (Akali, Zorawar v3 audit)",
+   "date": "2026-12-05",
+   "film": "akali",
+   "rule": "Arrows point where the blocks go, with the head on the last segment. A board lasts ≤8 s. Moves and labels land on their word ±0.15 s.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "kit/checks/board.mjs"
+   },
+   "proof": "mutant: a board of 9 s; an arrow head 40 px off its block",
+   "prompts_file": "battles/maps-and-battles.md"
+  },
+  {
+   "id": "L06",
+   "said": "Story facts (Zorawar v3/v6: no ladders at Skardu, no fire after a surrender, no Zorawar at Chushul)",
+   "date": "2026-12-05",
+   "film": "zorawar-v3",
+   "rule": "Each battle's `outcome` decides the picture: a burn only if stormed; a dead person never appears after their death; every movement shown is in the research file.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "scripts/storyboard_check.py#outcome"
+   },
+   "proof": "mutants: fire at Skardu; Zorawar present at Chushul",
+   "prompts_file": "battles/maps-and-battles.md"
+  },
+  {
+   "id": "L07",
+   "said": "Tilted figures (Zorawar v4 note 1, on v3 at 0:18)",
+   "date": "2026-12-05",
+   "film": "zorawar-v4",
+   "rule": "Standing figures are upright (0°) when not moving; they lean only while walking or running.",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "check"
+   ],
+   "where": {
+    "default": "kit/rig.mjs#jog",
+    "check": "kit/checks/rest-tilt.mjs"
+   },
+   "proof": "frame: v3 at 18.0. Mutant: `jog()` without the reset.",
+   "prompts_file": "people/soldiers.md"
+  },
+  {
+   "id": "L08",
+   "said": "Thin march (Zorawar v4 note 3, on v3 at 0:32); thin armies (v3 audit)",
+   "date": "2026-12-05",
+   "film": "zorawar-v4",
+   "rule": "An army on the ground has: 3+ ranks reaching past both frame edges; back ranks smaller (depth); at least 40 figures in a march shot.",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "check"
+   ],
+   "where": {
+    "default": "kit/lib/armies.mjs#denseRanks",
+    "check": "kit/checks/ranks.mjs"
+   },
+   "proof": "frame: v3 at 32.0. Mutant: `denseRanks` with 2 ranks of 6.",
+   "prompts_file": "people/soldiers.md"
+  },
+  {
+   "id": "L09",
+   "said": "Height table; small young Zorawar (v3 audit)",
+   "date": "2026-12-05",
+   "film": "zorawar",
+   "rule": "Every figure follows the one height table (`FIG()`). A ruler is the same body size; only the headgear is taller. Background figures sharing a shot with a main character are scaled up.",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "check"
+   ],
+   "where": {
+    "default": "kit/rig.mjs#FIG",
+    "check": "kit/checks/heights.mjs"
+   },
+   "proof": "mutant: a soldier at k 0.7 beside the hero at k 1.0 at the same y",
+   "prompts_file": "people/characters.md"
+  },
+  {
+   "id": "L10",
+   "said": "Hat gap on Napoleon (Zorawar v6 note 1, on v5 hook)",
+   "date": "2026-12-05",
+   "film": "zorawar-v6",
+   "rule": "Headwear sits on the head: its lower edge is on the brow, with no gap to the skull.",
+   "scope": "every film",
+   "enforce": [
+    "check",
+    "vision"
+   ],
+   "where": {
+    "check": "kit/checks/hat.mjs",
+    "vision": "headwear-on-head"
+   },
+   "proof": "old build: v5 (`tools\\test-zorawar-hat-v6.mjs` is red on v5). Frame: v5 at 1.0.",
+   "prompts_file": "people/characters.md"
+  },
+  {
+   "id": "L11",
+   "said": "Gold eyes; Tibetans' eyes closed (v3 audit)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Both eyes are open except where history says otherwise. The hero is fierce at rest and angry in a fight.",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "vision"
+   ],
+   "where": {
+    "default": "kit/rig.mjs#eye",
+    "vision": "faces-readable"
+   },
+   "proof": "frame: v2 renders if present; otherwise a mutant with the eyes closed",
+   "prompts_file": "people/characters.md"
+  },
+  {
+   "id": "L12",
+   "said": "Bundle covers the face; tray floats; horn beside its blower (v3 audit)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Faces are never covered by props or titles. Held things sit in the hands (both hands for a tray). A horn is at the mouth.",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "check",
+    "vision"
+   ],
+   "where": {
+    "default": "kit/rig.mjs#held",
+    "check": "kit/checks/face-clear.mjs",
+    "vision": "props-in-hands"
+   },
+   "proof": "mutant: the bundle at the head's height",
+   "prompts_file": "people/characters.md"
+  },
+  {
+   "id": "L13",
+   "said": "Soldiers on a drawn line; mist makes them float (v3 audit)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Feet are on the ground with contact shadows. Mist and fog never cover feet so that they look like floating.",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "check"
+   ],
+   "where": {
+    "default": "kit/lib/forts.mjs#contactShadow",
+    "check": "kit/checks/feet.mjs"
+   },
+   "proof": "mutant: a rank lifted 30 px",
+   "prompts_file": "people/soldiers.md"
+  },
+  {
+   "id": "L14",
+   "said": "Riders, animals (Akali; prompts `animals\\animals.md`)",
+   "date": "2026-12-05",
+   "film": "akali",
+   "rule": "Everyone who rides is on a horse, seated correctly. Animals are to scale with men at the same depth. No elephant sound.",
+   "scope": "every film",
+   "enforce": [
+    "check",
+    "vision"
+   ],
+   "where": {
+    "check": "kit/checks/sound-list.mjs",
+    "vision": "riders-seated"
+   },
+   "proof": "mutant: a cue list with an `elephant` sound -> sound-list red; a rider drawn standing beside his horse -> vision `riders-seated` fails on the calibration frame (cut in phase 7 from the Akali v8 riders if one shows it, else the mutant).",
+   "prompts_file": "people/soldiers.md"
+  },
+  {
+   "id": "L15",
+   "said": "Kishtwar floating, Skardu floating, Taklakot floating (Zorawar v4 notes 2, 5, 6, on v3)",
+   "date": "2026-12-05",
+   "film": "zorawar-v4",
+   "rule": "Every building stands on its ground at every x of its base: footing, plinth and shadow, with no gap and no hard flat line.",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "check"
+   ],
+   "where": {
+    "default": "kit/lib/forts.mjs#footing",
+    "check": "kit/checks/fort-ground.mjs"
+   },
+   "proof": "frames: v3 at 28.0, 73.0 and 91.0. Mutant: `dograFort` lifted 40 px.",
+   "prompts_file": "buildings/castles.md"
+  },
+  {
+   "id": "L16",
+   "said": "Reasi fort and Kishtwar look European (Zorawar v6 note 3, on v5)",
+   "date": "2026-12-05",
+   "film": "zorawar-v6",
+   "rule": "A named place is drawn in its regional type, from a reference. For a Dogra fort: dressed stone, round burj, a kangura crest, an arched studded gate, a jharokha, a chhatri and the flag. Different places do not share one drawing.",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "vision"
+   ],
+   "where": {
+    "default": "kit/lib/forts.mjs#dograFort",
+    "vision": "fort-regional-type"
+   },
+   "proof": "frames: v5 at 20.5 (Reasi) and 27.0 (Kishtwar) must fail; v6 must pass (`work\\v6\\snaps\\cmp1\\v5-vs-v6-reasi-kishtwar.jpg`)",
+   "prompts_file": "buildings/castles.md"
+  },
+  {
+   "id": "L17",
+   "said": "Sword reversed (Zorawar v4 note 7, on v3 at 2:16)",
+   "date": "2026-12-05",
+   "film": "zorawar-v4",
+   "rule": "Every blade is widest under the guard and tapers to the point. A planted sword points down. Talwars are curved.",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "check"
+   ],
+   "where": {
+    "default": "kit/rig.mjs#blade",
+    "check": "kit/checks/blade.mjs"
+   },
+   "proof": "frame: v3 at 136.0. Mutant: the blade path flipped.",
+   "prompts_file": "weapons/weapons.md"
+  },
+  {
+   "id": "L18",
+   "said": "Better tank (Zorawar v5, on v4)",
+   "date": "2026-12-05",
+   "film": "zorawar-v5",
+   "rule": "A modern prop reads as the real thing: its real parts are present (a tank: sloped hull, skirts, a turret with bustle, a gun with muzzle brake, road wheels).",
+   "scope": "every film",
+   "enforce": [
+    "vision"
+   ],
+   "where": {
+    "vision": "prop-reads-real"
+   },
+   "proof": "frame: v4, legacy tank shot",
+   "prompts_file": "buildings/places-and-props.md"
+  },
+  {
+   "id": "L19",
+   "said": "Depth; empty backgrounds (Akali, Zorawar v6 Reasi)",
+   "date": "2026-12-05",
+   "film": "akali",
+   "rule": "Every ground shot has 3+ depth layers plus ambient life (birds, smoke, water glints, people).",
+   "scope": "every film",
+   "enforce": [
+    "check",
+    "vision"
+   ],
+   "where": {
+    "check": "kit/checks/layers.mjs",
+    "vision": "background-depth"
+   },
+   "proof": "mutant: a ground shot with sky + one ridge only",
+   "prompts_file": "buildings/places-and-props.md"
+  },
+  {
+   "id": "L20",
+   "said": "A wall breaks after its cause; bridges whole first (Akali)",
+   "date": "2026-12-05",
+   "film": "akali",
+   "rule": "A wall is intact until the shot that breaks it, breaks after its cause, and has a sound. A bridge is shown whole before it breaks.",
+   "scope": "every film",
+   "enforce": [
+    "check",
+    "vision"
+   ],
+   "where": {
+    "check": "kit/checks/break-cause.mjs",
+    "vision": "wall-breaks-after-cause"
+   },
+   "proof": "mutant: a `break` cue with its cause cue 0.9 s earlier -> break-cause red; vision `wall-breaks-after-cause` fails on a calibration frame of a wall already cracked before the shot (mutant render, phase 7).",
+   "prompts_file": "buildings/castles.md"
+  },
+  {
+   "id": "L21",
+   "said": "Cairn half outside the frame; 12 flags cut by the edge (Zorawar v6 note 8, on v5)",
+   "date": "2026-12-05",
+   "film": "zorawar-v6",
+   "rule": "Every flag, pole and prop is fully inside 0–1080 × 0–1920 on every sampled frame, unless it is tagged `cut-ok` (big grounded things: trees, tents, rocks, palace domes, a column entering).",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "check"
+   ],
+   "where": {
+    "default": "kit/rig.mjs#pennant",
+    "check": "kit/checks/edges.mjs"
+   },
+   "proof": "old build: v5 (`tools\\test-zorawar-edges-v6.mjs` lists 8 flags). Mutant: a pennant at x 1060.",
+   "prompts_file": "style/text-and-framing.md"
+  },
+  {
+   "id": "L22",
+   "said": "(found in v6) duplicate ids",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Every id is unique per composition.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "kit/build.mjs#duplicate ids"
+   },
+   "proof": "mutant: two `id=\"x\"`",
+   "prompts_file": "process/build-and-render.md"
+  },
+  {
+   "id": "L23",
+   "said": "Contrast fail mid-whip (Zorawar v6 check at 49.4 s)",
+   "date": "2026-12-05",
+   "film": "zorawar-v6",
+   "rule": "Text contrast ≥3:1 on every sampled frame, including inside whips and crossfades.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "scripts/make_film.py#contrast"
+   },
+   "proof": "mutant: the ladakh dawn sky middle stop back to `#d87a5a`",
+   "prompts_file": "style/text-and-framing.md"
+  },
+  {
+   "id": "L24",
+   "said": "Keyword strips too high; title over men (v3 audit)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Nothing important above y 170 or below y 1330, nor in the right rail. Texts are never over heads, crowns or flags. Two titles never sit at the top at once.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "kit/checks/safe-zone.mjs"
+   },
+   "proof": "mutant: a `kw` at y 120",
+   "prompts_file": "style/text-and-framing.md"
+  },
+  {
+   "id": "L25",
+   "said": "Text unread (7 `line_unread` warnings in v6)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Each text holds ≥0.5 s + 0.3 s per word.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "kit/checks/text-hold.mjs"
+   },
+   "proof": "mutant: a 4-word title held 0.6 s",
+   "prompts_file": "style/text-and-framing.md"
+  },
+  {
+   "id": "L26",
+   "said": "Thumbnail (prompts)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "The first frame works as a thumbnail: a face or eyes, never black.",
+   "scope": "every film",
+   "enforce": [
+    "check",
+    "vision"
+   ],
+   "where": {
+    "check": "kit/checks/first-frame.mjs",
+    "vision": "thumbnail"
+   },
+   "proof": "mutant: a 0.3 s fade from black",
+   "prompts_file": "style/text-and-framing.md"
+  },
+  {
+   "id": "L27",
+   "said": "Intro said twice (Zorawar v5, on v4 0:06–0:13); hook shot C redundant (v6 note 2)",
+   "date": "2026-12-05",
+   "film": "zorawar-v5",
+   "rule": "No line repeats the claim of the line before. No two adjacent shots have the same setting and cast. Each shot adds something new.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "scripts/storyboard_check.py#adjacent"
+   },
+   "proof": "old build: v5 hook h-B (3.24–5.85) and h-C (5.85–6.43); v4 narration n01/n02",
+   "prompts_file": "story/script.md"
+  },
+  {
+   "id": "L28",
+   "said": "Napoleon missing on \"भारत का नेपोलियन\" (Zorawar v5, on v4)",
+   "date": "2026-12-05",
+   "film": "zorawar-v5",
+   "rule": "The person or thing a line names is shown while it is said.",
+   "scope": "every film",
+   "enforce": [
+    "check",
+    "vision"
+   ],
+   "where": {
+    "check": "scripts/storyboard_check.py#named entity",
+    "vision": "picture-shows-line"
+   },
+   "proof": "frame: v4 at 1.5 must fail the line \"भारत का नेपोलियन\"",
+   "prompts_file": "story/script.md"
+  },
+  {
+   "id": "L29",
+   "said": "Waheguru ending (Zorawar v5, on v4)",
+   "date": "2026-12-05",
+   "film": "zorawar-v5",
+   "rule": "A Sikh-history film ends on the Khalsa greeting with the Nishan Sahib (`flagFinale`). No title covers the flag.",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "check"
+   ],
+   "where": {
+    "default": "agents/storyboard.md#flag finale",
+    "check": "scripts/storyboard_check.py#ending"
+   },
+   "proof": "old build: v4 (no ending scene)",
+   "prompts_file": "story/script.md"
+  },
+  {
+   "id": "L30",
+   "said": "Hook ran long (Zorawar v6 note 5, on v5)",
+   "date": "2026-12-05",
+   "film": "zorawar-v6",
+   "rule": "The hook cuts 0.5–0.9 s after its last word; other scenes cut 0.4–1.6 s after theirs; the total is exact.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "kit/build.mjs#the cut comes"
+   },
+   "proof": "old build: v5 (hook tail 1.95 s)",
+   "prompts_file": "story/script.md"
+  },
+  {
+   "id": "L31",
+   "said": "\"Say फ़तेह, not फ़तह\" (Zorawar v6 notes 7 and 9)",
+   "date": "2026-12-05",
+   "film": "zorawar-v6",
+   "rule": "Every \"victory\" in a Sikh or conquest sense is written फ़तेह on screen and in the script. The voice uses Razz's own one-word take, spliced in.",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "check"
+   ],
+   "where": {
+    "default": "kit/tools/splice_fateh.py",
+    "check": "kit/checks/fateh.mjs"
+   },
+   "proof": "old build: v5 texts (\"फ़तह\")",
+   "prompts_file": "story/script.md"
+  },
+  {
+   "id": "L32",
+   "said": "Facts and tradition (all films)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Every number has a source in the research file. A tradition is marked \"कहते हैं\". The year is said only when the sources agree.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "scripts/storyboard_check.py#source"
+   },
+   "proof": "mutant: a number shot with no source",
+   "prompts_file": "story/script.md"
+  },
+  {
+   "id": "L33",
+   "said": "Respect (all films)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Death is non-graphic: the hero is never shown taking the hit; no pyre or samadh. A Nishan Sahib is never on the ground, trampled or falling. Both sides are dignified.",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "vision"
+   ],
+   "where": {
+    "default": "agents/storyboard.md#last stand",
+    "vision": "respect"
+   },
+   "proof": "mutant: a hero-takes-the-hit shot, a pyre, a Nishan Sahib lying on the ground -> vision `respect` fails on each calibration frame (mutant renders, phase 7).",
+   "prompts_file": "story/respect.md"
+  },
+  {
+   "id": "L34",
+   "said": "Flags in their year (Zorawar v4 research)",
+   "date": "2026-12-05",
+   "film": "zorawar-v4",
+   "rule": "Only symbols that existed that year are shown: no Khanda on 1841 flags, no Qing or snow-lion flags in 1841. Each side's flag is with its army.",
+   "scope": "every film",
+   "enforce": [
+    "check",
+    "vision"
+   ],
+   "where": {
+    "check": "scripts/storyboard_check.py#symbols",
+    "vision": "flags-in-year"
+   },
+   "proof": "mutant: a Khanda on the 1841 Nishan Sahib",
+   "prompts_file": "story/respect.md"
+  },
+  {
+   "id": "L35",
+   "said": "One natural walk (v3 audit; prompts `style\\motion.md`)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "One walk for every walker: legs ±12–14°, a 6–8 px bob, a 6–8° lean. No 360° spins, no snapping limbs, no sliding without a cause.",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "check"
+   ],
+   "where": {
+    "default": "kit/rig.mjs#walk",
+    "check": "kit/checks/walk.mjs"
+   },
+   "proof": "mutant: a leg swing of 30°",
+   "prompts_file": "style/motion.md"
+  },
+  {
+   "id": "L36",
+   "said": "Every hit seen and heard (Akali)",
+   "date": "2026-12-05",
+   "film": "akali",
+   "rule": "Every visible action has a sound, and every sound has an action. A flash, hit or fall has a cue within 0.1 s. Repeated sounds rotate.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "kit/checks/cues.mjs"
+   },
+   "proof": "mutant: a `hit` with no `sfx`",
+   "prompts_file": "audio/sound.md"
+  },
+  {
+   "id": "L37",
+   "said": "Loudness (all films)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "The final file is at -14.5 ±0.5 LUFS with true peak ≤ -1 dBTP, measured on the final file.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "scripts/make_film.py#loudness"
+   },
+   "proof": "raw render: -13.1 LUFS",
+   "prompts_file": "audio/sound.md"
+  },
+  {
+   "id": "L38",
+   "said": "Depth bar (Akali v9, Zorawar v3)",
+   "date": "2026-12-05",
+   "film": "akali-v9",
+   "rule": "Per 10 s: 3+ shots, 2.5+ texts, 5+ sound cues. Every shot has a camera move. A figure is in 70%+ of the shots.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "kit/checks/depth-bar.mjs"
+   },
+   "proof": "mutant: a 10 s scene with 2 shots",
+   "prompts_file": "style/style.md"
+  },
+  {
+   "id": "P1",
+   "said": "\"Show film locally before R2\"",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Razz watches the local render first. R2, YouTube and email wait for his go.",
+   "scope": "the pipeline",
+   "enforce": [
+    "default"
+   ],
+   "where": {
+    "default": "scripts/deliver_film.py#--go"
+   },
+   "proof": "proof: scripts/deliver_film.py#--go does it; its test (written with the script) fails without it.",
+   "prompts_file": "process/working-with-razz.md"
+  },
+  {
+   "id": "P2",
+   "said": "\"once done mail me the r2 link with bio sources hashtags description\" (06-Dec)",
+   "date": "2026-12-06",
+   "film": "all",
+   "rule": "After the go: the link plus a bio, sources, a Hindi description, hashtags and the CC BY credits, sent in one email.",
+   "scope": "the pipeline",
+   "enforce": [
+    "default"
+   ],
+   "where": {
+    "default": "scripts/deliver_film.py#DELIVERY.md"
+   },
+   "proof": "proof: scripts/deliver_film.py#DELIVERY.md does it; its test (written with the script) fails without it.",
+   "prompts_file": "process/working-with-razz.md"
+  },
+  {
+   "id": "P3",
+   "said": "\"A pattern in a note is a rule for the whole film\" (working-with-razz)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "A note is fixed everywhere it applies, not only at its timestamp, and becomes a ledger row.",
+   "scope": "the pipeline",
+   "enforce": [
+    "default"
+   ],
+   "where": {
+    "default": "scripts/note.py"
+   },
+   "proof": "proof: scripts/note.py does it; its test (written with the script) fails without it.",
+   "prompts_file": "process/working-with-razz.md"
+  },
+  {
+   "id": "P4",
+   "said": "Never play audio",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Audio is checked with ffprobe and Whisper only.",
+   "scope": "the pipeline",
+   "enforce": [
+    "default"
+   ],
+   "where": {
+    "default": "scripts/make_film.py#ebur128"
+   },
+   "proof": "proof: scripts/make_film.py#ebur128 does it; its test (written with the script) fails without it.",
+   "prompts_file": "process/working-with-razz.md"
+  },
+  {
+   "id": "C01",
+   "said": "Two people who talk or meet stand face to face (review checklist, Characters)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Two people who talk or meet stand face to face on the same ground line, close enough to read as one exchange.",
+   "scope": "every film",
+   "enforce": [
+    "vision"
+   ],
+   "where": {
+    "vision": "face-to-face"
+   },
+   "proof": "frame: Zorawar v6 at 23.5 (the Raja approves) must pass; mutant: the ruler 150 px higher than the hero must fail.",
+   "prompts_file": "people/characters.md"
+  },
+  {
+   "id": "C02",
+   "said": "Ages look right; long robes read as stilts (review checklist, Characters)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "A baby has a baby face, an old man looks old, and a long robe never reads as stilts: the hem ends above the feet.",
+   "scope": "every film",
+   "enforce": [
+    "vision"
+   ],
+   "where": {
+    "vision": "ages-and-robes"
+   },
+   "proof": "frame: a mutant with an adult face on the child in the Nalwa legend scene must fail.",
+   "prompts_file": "people/characters.md"
+  },
+  {
+   "id": "C03",
+   "said": "Only the side the line names is shown; opponents never caricatured (review checklist, Soldiers and respect)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Show only the side the line names. Opponents are armies with their own colours and flags, drawn with the same care as the hero's side, never caricatured.",
+   "scope": "every film",
+   "enforce": [
+    "vision"
+   ],
+   "where": {
+    "vision": "respect"
+   },
+   "proof": "frame: a mutant that draws the opponent with a grotesque face must fail `respect`.",
+   "prompts_file": "story/respect.md"
+  },
+  {
+   "id": "C04",
+   "said": "Cannons have a crew, recoil and one sound (review checklist, Places and props)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "A cannon has a crew of at least two, a recoil on the shot and exactly one sound per shot; no silent flashes and no layered boom.",
+   "scope": "every film",
+   "enforce": [
+    "check",
+    "vision"
+   ],
+   "where": {
+    "check": "kit/checks/cues.mjs",
+    "vision": "cannon-crew"
+   },
+   "proof": "mutant: a cannon flash with no cue -> cues red; a cannon with no crew -> vision `cannon-crew` fails (Akali v9 at 123.5 passes).",
+   "prompts_file": "weapons/weapons.md"
+  },
+  {
+   "id": "C05",
+   "said": "Counters and numbers actually render (review checklist, Places and props)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Every counter, number and label the script shows has a box with width and height at its time; none is empty, off-frame or behind another layer.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "kit/checks/text-render.mjs"
+   },
+   "proof": "mutant: a day counter whose text node is empty -> red.",
+   "prompts_file": "style/text-and-framing.md"
+  },
+  {
+   "id": "C06",
+   "said": "Every hit is seen (review checklist, Motion)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "A hit is seen before it is heard: the arrow, spear or shot flies in and strikes, and the sound lands within 0.1 s of the contact.",
+   "scope": "every film",
+   "enforce": [
+    "vision"
+   ],
+   "where": {
+    "vision": "hit-seen"
+   },
+   "proof": "frame strip: a mutant where the arrow appears already stuck must fail.",
+   "prompts_file": "style/motion.md"
+  },
+  {
+   "id": "C07",
+   "said": "Key fights are not flat side-on exchanges (review checklist, Motion)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "A key fight uses slow motion, a punch-in or a follow-cam, with a leader recoil; it is never a flat side-on exchange.",
+   "scope": "every film",
+   "enforce": [
+    "vision"
+   ],
+   "where": {
+    "vision": "fight-not-flat"
+   },
+   "proof": "frame: a mutant fight shot with the camera move removed must fail.",
+   "prompts_file": "style/motion.md"
+  },
+  {
+   "id": "C08",
+   "said": "Charges are staged in depth lanes (review checklist, Motion)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "A charge runs in separate depth lanes, nearest rider lowest and largest, with no random overlap between riders.",
+   "scope": "every film",
+   "enforce": [
+    "vision"
+   ],
+   "where": {
+    "vision": "charge-lanes"
+   },
+   "proof": "frame: Akali v9 at 253.0 (cavalry charge) passes; a mutant with all riders on one y fails.",
+   "prompts_file": "style/motion.md"
+  },
+  {
+   "id": "C09",
+   "said": "Bursts and shockwaves centre on the impact (review checklist, Motion)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "A burst or shockwave is centred on its impact point, and no arrow crosses the hero's face by accident.",
+   "scope": "every film",
+   "enforce": [
+    "vision"
+   ],
+   "where": {
+    "vision": "impact-centered"
+   },
+   "proof": "frame: a mutant with the burst 200 px off its target must fail.",
+   "prompts_file": "style/motion.md"
+  },
+  {
+   "id": "C10",
+   "said": "Colours match the legend; emblem cards; action inside the band (review checklist, Maps and battles)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "On a battle board the colours follow the film's one legend, each army has an emblem card, and the action stays inside y 500-1330.",
+   "scope": "every film",
+   "enforce": [
+    "default",
+    "vision"
+   ],
+   "where": {
+    "default": "kit/war.mjs#board",
+    "vision": "board-legend"
+   },
+   "proof": "frame: Zorawar v6 at 36.0 passes; a mutant board with the enemy in the hero's colour fails.",
+   "prompts_file": "battles/maps-and-battles.md"
+  },
+  {
+   "id": "C11",
+   "said": "End camera positions keep every named person fully inside the frame (review checklist, Text and framing)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "At the end of a shot's camera move every named figure is fully inside 0-1080 x 0-1920 (a figure is `fig`; a big grounded thing is `cut-ok`).",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "kit/checks/edges.mjs"
+   },
+   "proof": "mutant: a shot whose camera ends with the hero cut by the right edge -> red.",
+   "prompts_file": "style/text-and-framing.md"
+  },
+  {
+   "id": "C12",
+   "said": "No elephant sound, no layered boom, no cannon under a quiet dialogue (review checklist, Sound)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Never an elephant sound; one sound per cannon shot with no layered boom; no cannon under a quiet dialogue line.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "kit/checks/sound-list.mjs"
+   },
+   "proof": "mutant: an `elephant` cue; two cannon cues within 0.3 s -> red.",
+   "prompts_file": "audio/sound.md"
+  },
+  {
+   "id": "C13",
+   "said": "Repeated sounds rotate; sparkle at most once (review checklist, Sound)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "A sound used again rotates to another file of its kind; the sparkle is used at most once in a film.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "kit/checks/sound-list.mjs"
+   },
+   "proof": "mutant: the same hit file five times in a row; two sparkles -> red.",
+   "prompts_file": "audio/sound.md"
+  },
+  {
+   "id": "C14",
+   "said": "Effects duck under the voice; voice lines land on their pictures (review checklist, Sound)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Effects duck under the voice, and the voice lands on its pictures: median word-sync error 0.15 s or less, 95th percentile 1.0 s or less, at least 70% of words timed.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "scripts/make_film.py#sync"
+   },
+   "proof": "mutant: a voice clip shifted 1.5 s -> sync red.",
+   "prompts_file": "audio/sound.md"
+  },
+  {
+   "id": "C15",
+   "said": "Narration transcripts are checked for wrong words (review checklist, Sound and voice)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Narration transcripts are checked word by word (Whisper) for wrong words; names are flagged for Razz's ear and a quote is written in its own script.",
+   "scope": "every film",
+   "enforce": [
+    "default"
+   ],
+   "where": {
+    "default": "kit/tools/verify_sync.py#misses"
+   },
+   "proof": "frame: n/a. Proof: verify_sync.py lists every script word with no match in `misses`.",
+   "prompts_file": "audio/voice.md"
+  },
+  {
+   "id": "C16",
+   "said": "The first sentence asks the whole question and works alone (review checklist, Script)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "The first sentence asks the whole question and works alone; every title is explained before it is given.",
+   "scope": "every film",
+   "enforce": [
+    "open"
+   ],
+   "where": {},
+   "proof": "none yet: a language judgement; the storyboard writer applies it and Razz reviews the hook.",
+   "prompts_file": "story/script.md"
+  },
+  {
+   "id": "C17",
+   "said": "Cause before effect in narration and pictures (review checklist, Script)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Cause comes before effect in the narration and in the pictures (the shot is fired, then the wall breaks).",
+   "scope": "every film",
+   "enforce": [
+    "open"
+   ],
+   "where": {},
+   "proof": "none yet: partly covered by L20 (break cause) and L36 (cues).",
+   "prompts_file": "story/script.md"
+  },
+  {
+   "id": "C18",
+   "said": "hyperframes check reports 0 errors (review checklist, Delivery)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "`hyperframes check` on the built project reports 0 errors; a waiver needs a code, a text and a reason in film.json.",
+   "scope": "every film",
+   "enforce": [
+    "default"
+   ],
+   "where": {
+    "default": "scripts/make_film.py#waive"
+   },
+   "proof": "mutant: a pale title with no shadow -> make_film stops at the check (run on 06-Dec).",
+   "prompts_file": "process/build-and-render.md"
+  },
+  {
+   "id": "C19",
+   "said": "Exact length verified on the final file (review checklist, Delivery)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "The exact length is verified on the final file (ffprobe); an upload copy is at most 2:59.",
+   "scope": "every film",
+   "enforce": [
+    "default"
+   ],
+   "where": {
+    "default": "scripts/make_film.py#length"
+   },
+   "proof": "mutant: a final file 0.3 s long -> make_film's loudness step fails on the length.",
+   "prompts_file": "process/build-and-render.md"
+  },
+  {
+   "id": "C20",
+   "said": "Frames at every scene change from the final file (review checklist, Delivery)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Frames at every scene change are pulled from the final file and looked at; crossfade seams show no blotches.",
+   "scope": "every film",
+   "enforce": [
+    "default"
+   ],
+   "where": {
+    "default": "scripts/make_film.py#sheets"
+   },
+   "proof": "proof: make_film writes review/sheet-1s-*.jpg and sheet-2s-*.jpg from the leveled file.",
+   "prompts_file": "process/build-and-render.md"
+  },
+  {
+   "id": "T01",
+   "said": "\"all the transitions smooth\" (Razz, 06-Dec)",
+   "date": "2026-12-06",
+   "film": "all",
+   "rule": "Every seam uses a transition from prompts/style/transitions.md (whip-pan hit, snow gust, prayer-flag wipe, fog, crane, iris, crossfade, punch-in); no hard jump between unrelated shots.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "kit/checks/seam-transition.mjs"
+   },
+   "proof": "mutant: a seam with no transition between two unrelated shots -> red; green on v6.",
+   "prompts_file": "style/transitions.md"
+  },
+  {
+   "id": "T02",
+   "said": "\"all the transitions smooth\" (Razz, 06-Dec)",
+   "date": "2026-12-06",
+   "film": "all",
+   "rule": "No black frame at any seam: the mean brightness at each seam stays above the floor.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "kit/checks/seam-black.mjs"
+   },
+   "proof": "mutant: a 0.1 s fade to black at one seam -> red; green on v6.",
+   "prompts_file": "style/transitions.md"
+  },
+  {
+   "id": "T03",
+   "said": "\"all the transitions smooth\" (Razz, 06-Dec)",
+   "date": "2026-12-06",
+   "film": "all",
+   "rule": "A crossfade lasts 0.3 s or less; a long full-frame crossfade is never used.",
+   "scope": "every film",
+   "enforce": [
+    "check"
+   ],
+   "where": {
+    "check": "kit/checks/crossfade-length.mjs"
+   },
+   "proof": "mutant: a 0.6 s crossfade -> red; green on v6.",
+   "prompts_file": "style/transitions.md"
+  },
+  {
+   "id": "P5",
+   "said": "\"if the vision model reports something make .md file for fixes ... specific to the video\" (Razz, 06-Dec)",
+   "date": "2026-12-06",
+   "film": "all",
+   "rule": "Whatever the vision model reports becomes a fixes file for that film only (review/FIXES-<film id>.md: time, scene, shot, what is wrong, rule, fix, status); it is rewritten on every run, and the film goes to Razz only with it empty or each open row under Waiting on Razz.",
+   "scope": "every film",
+   "enforce": [
+    "default"
+   ],
+   "where": {
+    "default": "scripts/vision_review.py#FIXES"
+   },
+   "proof": "proof: a vision run on a calibration frame that fails writes a row in FIXES-<film>.md; a second run keeps fixed rows.",
+   "prompts_file": "process/working-with-razz.md"
+  },
+  {
+   "id": "P6",
+   "said": "\"one session per film; each render a new version\" (review checklist, Delivery)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "While iterating, each render is a new version (vN); once final, one file only, and only after Razz says so.",
+   "scope": "every film",
+   "enforce": [
+    "default"
+   ],
+   "where": {
+    "default": "scripts/deliver_film.py#--go"
+   },
+   "proof": "proof: deliver_film.py refuses without --go.",
+   "prompts_file": "process/build-and-render.md"
+  },
+  {
+   "id": "P7",
+   "said": "\"CREDITS.txt and CC BY credits to Razz\" (review checklist, Delivery)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "CREDITS.txt is updated for every sound used; CC BY credits go to Razz for the description.",
+   "scope": "every film",
+   "enforce": [
+    "default"
+   ],
+   "where": {
+    "default": "scripts/deliver_film.py#CREDITS"
+   },
+   "proof": "proof: DELIVERY.md lists the CC BY credits found in CREDITS.txt.",
+   "prompts_file": "process/licensing.md"
+  },
+  {
+   "id": "P8",
+   "said": "\"Reuse approved cast\" (Razz, memory note)",
+   "date": "2026-12-05",
+   "film": "all",
+   "rule": "Anyone or anything already drawn and approved (Hari Singh Nalwa, Akali Phula Singh, Maharaja Ranjit Singh, Zorawar Singh, elephants, forts, maps) is drawn from its card in prompts/library; Hari Singh is the Nalwa v5 look.",
+   "scope": "every film",
+   "enforce": [
+    "default"
+   ],
+   "where": {
+    "default": "agents/storyboard.md#library"
+   },
+   "proof": "proof: the storyboard names a library card for every person it reuses; storyboard_check refuses an approved person drawn with no card.",
+   "prompts_file": "process/working-with-razz.md"
+  },
+  {
+   "id": "P9",
+   "said": "\"R2 is off; films go to Drive\" (Razz, 06-Dec)",
+   "date": "2026-12-06",
+   "film": "all",
+   "rule": "Cloudflare R2 is disabled (code 10042): a delivery uploads to Drive with rclone (gdrive:YouTube Shorts/); nothing goes to R2.",
+   "scope": "every film",
+   "enforce": [
+    "default"
+   ],
+   "where": {
+    "default": "scripts/deliver_film.py#rclone"
+   },
+   "proof": "proof: deliver_film.py has no R2 code path.",
+   "prompts_file": "process/build-and-render.md"
+  }
+ ]
+}

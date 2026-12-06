@@ -96,5 +96,26 @@ Razz asked Zorawar v4 to study https://www.youtube.com/watch?v=1BVJzaXv3rk at 6:
 - [ ] Every move and clash has a sound.
 - [ ] Every movement shown is supported by the film's research file.
 
+<!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
+
+## Rules (ledger)
+
+- **L01** A battle in mode `map` is fought on the campaign map: 10+ soldiers a side, 4+ falls, swords, dust, a rout; it lasts 2.0 s or more; fire on the map if the place burns; the map shot stays up until it ends; no fight shot overlaps it. Campaign-map battles default to mode `map`.  
+  _(enforced by: default, check, vision; said in zorawar-v6, 2026-12-06)_
+- **L02** Every push-back on a board is followed by its fight. The board holds ≥1.0 s after the push-back lands. Then: **mode ground:** a strong whip-pan hit into a ground fight ≥1.5 s with 2+ falls, a leader recoil, a punch-in with blur, and fire where the place is stormed; **mode map:** L01.  
+  _(enforced by: check; said in zorawar-v6, 2026-12-05)_
+- **L03** Advancing armies push the others back: the defender jolts, gives ground along the arrow and may shrink.  
+  _(enforced by: default, check; said in zorawar-v4, 2026-12-05)_
+- **L04** A campaign map is a parchment map with: frame, degree grid, compass and km scale; a year ribbon; territories and named real rivers; places appearing on their words. No modern borders.  
+  _(enforced by: default, vision; said in zorawar-v5, 2026-12-05)_
+- **L05** Arrows point where the blocks go, with the head on the last segment. A board lasts ≤8 s. Moves and labels land on their word ±0.15 s.  
+  _(enforced by: check; said in akali, 2026-12-05)_
+- **L06** Each battle's `outcome` decides the picture: a burn only if stormed; a dead person never appears after their death; every movement shown is in the research file.  
+  _(enforced by: check; said in zorawar-v3, 2026-12-05)_
+- **C10** On a battle board the colours follow the film's one legend, each army has an emblem card, and the action stays inside y 500-1330.  
+  _(enforced by: default, vision; said in all, 2026-12-05)_
+
+<!-- ledger:end -->
+
 ## Seen in
 Zorawar v3 (all boards), Zorawar v4 image 4 (push-back), Akali v8 image 5 (only the Afghans surround).
