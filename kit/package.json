@@ -1,0 +1,13 @@
+{
+  "name": "video-kit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The drawing kit and build for the one-go film pipeline. HyperFrames is pinned.",
+  "scripts": {
+    "test": "node --test kit/test"
+  },
+  "dependencies": {
+    "hyperframes": "0.9.37"
+  }
+}
