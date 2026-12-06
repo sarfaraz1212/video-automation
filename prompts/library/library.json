@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "updated": "2026-12-05",
+  "about": "Approved cast and assets. Paths in card and refs are relative to this folder; source files are relative to source_root. Read LIBRARY.md.",
+  "source_root": "E:/coding/shorts-github",
+  "entries": [
+    {
+      "id": "nalwa", "kind": "cast", "title": "Hari Singh Nalwa (Nalua)",
+      "names": ["Hari Singh Nalwa", "Hari Singh Nalua", "Sardar Hari Singh", "Nalwa", "Nalua", "हरि सिंह नलुआ", "हरि सिंह नलवा", "हरी सिंह नलवा", "नलुआ", "नलवा", "हरिया"],
+      "card": "cast/hari-singh-nalwa.md",
+      "approved_in": "Nalwa v5 (hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4)",
+      "refs": ["refs/nalwa-v5-close.jpg", "refs/nalwa-v5-full.jpg", "refs/nalwa-v5-vs-akbar.jpg", "refs/riders-v5.jpg", "refs/tiger-v5.jpg"],
+      "source": [
+        {"file": "tools/nalwa-generator.mjs", "symbol": "PAL.nalwa, PAL.young", "lines": "980-987"},
+        {"file": "tools/nalwa-generator.mjs", "symbol": "head() hw 'nalwa'", "lines": "381-391"},
+        {"file": "tools/nalwa-generator.mjs", "symbol": "head() chainmail hairBack", "lines": "285-288"},
+        {"file": "tools/nalwa-generator.mjs", "symbol": "toon() armor 'gold', shawl", "lines": "438-452"},
+        {"file": "tools/nalwa-generator.mjs", "symbol": "toon()", "lines": "416-472"},
+        {"file": "tools/nalwa-generator.mjs", "symbol": "heroRide()", "lines": "1067-1080"}
+      ],
+      "kit": "port needed: kit/cast/nalwa.mjs"
+    },
+    {
+      "id": "phula", "kind": "cast", "title": "Akali Phula Singh",
+      "names": ["Akali Phula Singh", "Akali Phoola Singh", "Phula Singh", "Phoola Singh", "Akali ji", "अकाली फूला सिंह", "फूला सिंह", "अकाली जी"],
+      "card": "cast/akali-phula-singh.md",
+      "approved_in": "Akali v9 (akali-phula-singh/renders/akali-phula-singh-v9.mp4)",
+      "refs": ["refs/akali-v9-close.jpg", "refs/akali-v9-full.jpg", "refs/akali-ranjit-v9.jpg", "refs/harmandir-v9.jpg"],
+      "source": [
+        {"file": "tools/akali-generator.mjs", "symbol": "PAL.phula, young, naina, nihang", "lines": "82-91"},
+        {"file": "tools/akali-generator.mjs", "symbol": "person()", "lines": "178-215"},
+        {"file": "tools/akali-assets.mjs", "symbol": "akaliDumala()", "lines": "35-44"},
+        {"file": "tools/akali-assets.mjs", "symbol": "talwar()", "lines": "24-32"}
+      ],
+      "kit": "port needed: kit/cast/phula.mjs"
+    },
+    {
+      "id": "ranjit", "kind": "cast", "title": "Maharaja Ranjit Singh",
+      "names": ["Maharaja Ranjit Singh", "Ranjit Singh", "Sher-e-Punjab", "Sher-e-Panjab", "महाराजा रणजीत सिंह", "रणजीत सिंह", "शेर-ए-पंजाब"],
+      "card": "cast/ranjit-singh.md",
+      "approved_in": "Nalwa v5, unchanged in Akali v9",
+      "refs": ["refs/ranjit-v5-throne.jpg", "refs/ranjit-v9-full.jpg", "refs/akali-ranjit-v9.jpg"],
+      "source": [
+        {"file": "tools/nalwa-generator.mjs", "symbol": "PAL.ranjit", "lines": "989-991"},
+        {"file": "tools/nalwa-generator.mjs", "symbol": "head() oneEye", "lines": "334"},
+        {"file": "tools/nalwa-generator.mjs", "symbol": "head() hw 'royal'", "lines": "392-400"},
+        {"file": "tools/nalwa-generator.mjs", "symbol": "darbarBg(), throne", "lines": "1276-1290"},
+        {"file": "tools/akali-generator.mjs", "symbol": "RJ, rjToon(), rjToonRaw()", "lines": "250-252, 334-377"}
+      ],
+      "kit": "partly native (hw 'royal'); port oneEye and palette: kit/cast/ranjit.mjs"
+    },
+    {
+      "id": "zorawar", "kind": "cast", "title": "General Zorawar Singh",
+      "names": ["Zorawar Singh", "General Zorawar Singh", "Zorawar Singh Kahluria", "ज़ोरावर सिंह", "जोरावर सिंह", "जनरल ज़ोरावर सिंह"],
+      "card": "cast/zorawar-singh.md",
+      "approved_in": "Zorawar v3 (zorawar-singh/renders/zorawar-singh-v3-scratch.mp4); v4 in progress",
+      "refs": ["refs/zorawar-v3-close.jpg", "refs/zorawar-v3-full.jpg", "refs/zorawar-v3-tribute.jpg"],
+      "source": [
+        {"file": "zorawar-singh/gen-v4/rig.mjs", "symbol": "PAL.zorawar, PAL.young", "lines": "265-297"},
+        {"file": "zorawar-singh/gen-v4/rig.mjs", "symbol": "toon(), head()", "lines": "89-262"},
+        {"file": "zorawar-singh/gen-v4/rig.mjs", "symbol": "RIG, FIG(), man()", "lines": "303-315"}
+      ],
+      "kit": "native (kit/rig.mjs)"
+    },
+    {
+      "id": "akbar", "kind": "cast", "title": "Sardar Akbar Khan",
+      "names": ["Akbar Khan", "Sardar Akbar Khan", "अकबर ख़ान", "अकबर खान"],
+      "card": "cast/others.md", "approved_in": "Nalwa v5", "refs": ["refs/nalwa-v5-vs-akbar.jpg"],
+      "source": [{"file": "tools/nalwa-generator.mjs", "symbol": "PAL.akbar", "lines": "993-996"}],
+      "kit": "port needed (palette and hw 'afghan')"
+    },
+    {
+      "id": "azim", "kind": "cast", "title": "Sardar Azim Khan",
+      "names": ["Azim Khan", "Mohammad Azim Khan", "अज़ीम ख़ान", "अजीम खान", "अज़ीम खान"],
+      "card": "cast/others.md", "approved_in": "Nalwa v5", "refs": [],
+      "source": [{"file": "tools/nalwa-generator.mjs", "symbol": "PAL.azim", "lines": "997-1000"}],
+      "kit": "port needed (palette and hw 'afghan')"
+    },
+    {
+      "id": "mahan", "kind": "cast", "title": "Mahan Singh Mirpuri (Jamrud garrison)",
+      "names": ["Mahan Singh Mirpuri", "महान सिंह मीरपुरी"],
+      "card": "cast/others.md", "approved_in": "Nalwa v5", "refs": [],
+      "source": [{"file": "tools/nalwa-generator.mjs", "symbol": "PAL.mahan", "lines": "1004-1006"}],
+      "kit": "port needed (palette and hw 'dastarYoung')"
+    },
+    {
+      "id": "ghazi", "kind": "cast", "title": "Afghan horseman (unnamed)",
+      "names": ["Afghan horseman", "Afghan horsemen", "Afghan cavalry", "अफ़ग़ान घुड़सवार"],
+      "card": "cast/others.md", "approved_in": "Nalwa v5", "refs": [],
+      "source": [{"file": "tools/nalwa-generator.mjs", "symbol": "PAL.ghazi", "lines": "1010"}],
+      "kit": "port needed"
+    },
+    {
+      "id": "sher", "kind": "cast", "title": "Shahzada Sher Singh",
+      "names": ["Sher Singh", "Shahzada Sher Singh", "शेर सिंह", "शहज़ादा शेर सिंह"],
+      "card": "cast/others.md", "approved_in": "Akali v9", "refs": [],
+      "source": [{"file": "tools/akali-generator.mjs", "symbol": "RJ_SHER with rjToon()", "lines": "614"}],
+      "kit": "port needed"
+    },
+    {
+      "id": "naina", "kind": "cast", "title": "Akali Naina Singh",
+      "names": ["Akali Naina Singh", "Naina Singh", "नैना सिंह"],
+      "card": "cast/others.md", "approved_in": "Akali v9", "refs": [],
+      "source": [{"file": "tools/akali-generator.mjs", "symbol": "PAL.naina", "lines": "85"}],
+      "kit": "port needed (with phula)"
+    },
+    {
+      "id": "gulab", "kind": "cast", "title": "Raja Gulab Singh of Jammu",
+      "names": ["Gulab Singh", "Raja Gulab Singh", "गुलाब सिंह", "राजा गुलाब सिंह"],
+      "card": "cast/others.md", "approved_in": "Zorawar v3", "refs": ["refs/gulab-v3-throne.jpg"],
+      "source": [{"file": "zorawar-singh/gen-v4/rig.mjs", "symbol": "PAL.gulab", "lines": "278-280"}],
+      "kit": "native (kit/rig.mjs)"
+    },
+    {
+      "id": "gyalpo", "kind": "cast", "title": "The Gyalpo of Ladakh (Tsepal Namgyal)",
+      "names": ["Gyalpo", "Tsepal Namgyal", "ग्यालपो", "त्सेपाल नामग्याल"],
+      "card": "cast/others.md", "approved_in": "Zorawar v3", "refs": ["refs/zorawar-v3-tribute.jpg"],
+      "source": [{"file": "zorawar-singh/gen-v4/rig.mjs", "symbol": "PAL.gyalpo", "lines": "282-284"}],
+      "kit": "native (kit/rig.mjs)"
+    },
+    {
+      "id": "elephant", "kind": "asset", "title": "War elephant with howdah",
+      "names": ["elephant", "elephants", "war elephant", "howdah", "हाथी", "हाथियों", "हौदा"],
+      "card": "assets/elephant.md",
+      "approved_in": "Akali v9 (Nowshera, 4:24)",
+      "refs": ["refs/elephant-v9.jpg"],
+      "source": [{"file": "tools/akali-generator.mjs", "symbol": "elephant()", "lines": "388-403"}],
+      "kit": "port needed: kit/cast/elephant.mjs"
+    },
+    {
+      "id": "horses", "kind": "asset", "title": "Horses and riders",
+      "names": ["horse", "horses", "cavalry", "rider", "riders", "horseman", "horsemen", "घोड़ा", "घोड़े", "घोड़ों", "घुड़सवार"],
+      "card": "assets/horses-and-riders.md",
+      "approved_in": "Nalwa v5 (the hero's white horse); Zorawar gen-v4 (kit)",
+      "refs": ["refs/riders-v5.jpg"],
+      "source": [
+        {"file": "zorawar-singh/gen-v4/rig.mjs", "symbol": "horse(), sawar(), heroRide()", "lines": "392-430"},
+        {"file": "tools/nalwa-generator.mjs", "symbol": "horse(), sawar(), heroRide()", "lines": "477-492, 1052-1080"}
+      ],
+      "kit": "native (kit/rig.mjs)"
+    },
+    {
+      "id": "forts", "kind": "asset", "title": "Forts, castles, palaces and sacred places",
+      "names": ["fort", "forts", "fortress", "castle", "castles", "qila", "quila", "किला", "क़िला", "किले", "क़िले", "palace", "palaces", "महल", "darbar", "दरबार", "throne", "Jamrud", "जमरूद", "Multan", "मुल्तान", "Akal Takht", "अकाल तख़्त", "अकाल तख्त", "Harmandir Sahib", "Darbar Sahib", "Golden Temple", "हरमंदिर साहिब", "दरबार साहिब"],
+      "card": "assets/forts-and-palaces.md",
+      "approved_in": "Nalwa v5 (Jamrud, darbar); Akali v9 (Punjab forts, Akal Takht, Harmandir Sahib); Zorawar v3/v4 (hill forts, dzongs)",
+      "refs": ["refs/jamrud-v5-fort.jpg", "refs/multan-v9-fort.jpg", "refs/jahangira-v9-fort.jpg", "refs/hillfort-v3-reasi.jpg", "refs/dzong-v3-leh.jpg", "refs/ranjit-v5-throne.jpg", "refs/akali-v9-full.jpg", "refs/harmandir-v9.jpg"],
+      "source": [
+        {"file": "tools/nalwa-generator.mjs", "symbol": "fortJamrud(), khyberBg(), darbarBg()", "lines": "1164-1178, 1246-1288"},
+        {"file": "tools/akali-assets.mjs", "symbol": "fort(), hillFort(), fortBreak(), harmandir()", "lines": "185-260"},
+        {"file": "tools/akali-generator.mjs", "symbol": "takht()", "lines": "404-415"},
+        {"file": "lib/forts.mjs", "symbol": "hillFort(), dzong(), taklakot(), spurFort(), footing(), groundAt()", "lines": "17-136"},
+        {"file": "zorawar-singh/gen-v4/settings.mjs", "symbol": "skardu()", "lines": "142-151"}
+      ],
+      "kit": "lib/forts.mjs native; Nalwa and Akali forts port needed"
+    },
+    {
+      "id": "maps", "kind": "asset", "title": "Maps and battle boards",
+      "names": ["map", "maps", "campaign map", "battle board", "नक्शा", "नक़्शा", "मानचित्र"],
+      "card": "assets/maps-and-boards.md",
+      "approved_in": "Nalwa v5 (parchment campaign map); Zorawar v3/v4 (battle boards)",
+      "refs": ["refs/map-v5-parchment.jpg", "refs/map-v5-peshawar.jpg", "refs/board-v3-indus.jpg", "refs/board-v3-skardu.jpg", "refs/map-v3-campaign.jpg"],
+      "source": [
+        {"file": "tools/nalwa-generator.mjs", "symbol": "MAPP, cityXY, mapBase(), swordsMark, coin()", "lines": "1181-1242"},
+        {"file": "zorawar-singh/gen-v4/war.mjs", "symbol": "campaignMap(), unit(), arrow(), card(), clash(), swarm()", "lines": "19-223"}
+      ],
+      "kit": "war.mjs native; Nalwa parchment map port needed"
+    },
+    {
+      "id": "props", "kind": "asset", "title": "Props: tiger, cannons, Nishan Sahib",
+      "names": ["tiger", "बाघ", "बाघमार", "cannon", "cannons", "artillery", "तोप", "तोपें", "तोपों", "Nishan Sahib", "निशान साहिब", "Khalsa flag", "ख़ालसा झंडा"],
+      "card": "assets/props.md",
+      "approved_in": "Nalwa v5 (tiger, cannon); Akali v9 (cannons); Zorawar v4 research (Nishan Sahib)",
+      "refs": ["refs/tiger-v5.jpg", "refs/multan-v9-fort.jpg", "refs/riders-v5.jpg"],
+      "source": [
+        {"file": "tools/nalwa-generator.mjs", "symbol": "tiger(), cannon(), muzzle", "lines": "1082-1124"},
+        {"file": "tools/akali-assets.mjs", "symbol": "cannon()", "lines": "166"},
+        {"file": "lib/armies.mjs", "symbol": "nishanSahib()", "lines": "39"}
+      ],
+      "kit": "nishanSahib native; tiger and cannons port needed"
+    }
+  ]
+}

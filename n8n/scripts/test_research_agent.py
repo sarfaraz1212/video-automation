@@ -1,0 +1,289 @@
+"""Tests for research_agent.py (pure parts). Run: python -I -X utf8 scripts/test_research_agent.py"""
+import json, sys, tempfile, unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import research_agent as ra
+
+VTT = """WEBVTT
+Kind: captions
+Language: en
+
+00:00:01.000 --> 00:00:03.000 align:start position:0%
+Zorawar Singh was born<00:00:02.000><c> in</c><00:00:02.500><c> Kahlur</c>
+
+00:00:03.000 --> 00:00:03.010 align:start position:0%
+Zorawar Singh was born in Kahlur
+
+00:00:03.010 --> 00:00:06.000 align:start position:0%
+Zorawar Singh was born in Kahlur
+and joined the army
+
+00:01:05.000 --> 00:01:07.000
+In 1834 he entered Ladakh
+"""
+
+
+class Transcript(unittest.TestCase):
+    def test_vtt_to_text_dedupes_rolling_captions_and_keeps_time(self):
+        t = ra.vtt_to_text(VTT)
+        lines = t.splitlines()
+        self.assertEqual(lines[0], "[00:01] Zorawar Singh was born in Kahlur")
+        self.assertIn("[00:03] and joined the army", lines)
+        self.assertIn("[01:05] In 1834 he entered Ladakh", lines)
+        self.assertEqual(sum("born in Kahlur" in l for l in lines), 1)
+        self.assertNotIn("<c>", t)
+
+    def test_stamp(self):
+        self.assertEqual(ra.stamp(65.4), "01:05")
+        self.assertEqual(ra.stamp(3725), "1:02:05")
+
+    def test_whisper_segments_to_text(self):
+        segs = [{"start": 0, "text": " नमस्ते "}, {"start": 61.2, "text": "दूसरी बात"}]
+        self.assertEqual(ra.segments_to_text(segs), "[00:00] नमस्ते\n[01:01] दूसरी बात")
+
+    def test_video_id(self):
+        self.assertEqual(ra.video_id("https://www.youtube.com/watch?v=abc123&t=5"), "abc123")
+        self.assertEqual(ra.video_id("https://youtu.be/xyz789?si=1"), "xyz789")
+        self.assertEqual(ra.video_id("https://www.youtube.com/shorts/s1abcdefghi"), "s1abcdefghi")
+
+
+class Pages(unittest.TestCase):
+    def test_is_pdf(self):
+        self.assertTrue(ra.is_pdf("https://x.org/a/b.pdf", ""))
+        self.assertTrue(ra.is_pdf("https://x.org/download", "application/pdf"))
+        self.assertFalse(ra.is_pdf("https://x.org/a", "text/html"))
+
+    def test_pdf_text(self):
+        import fitz
+        d = fitz.open(); p = d.new_page(); p.insert_text((72, 72), "Toyo 1841"); data = d.tobytes()
+        self.assertIn("Toyo 1841", ra.pdf_text(data))
+
+    def test_clip(self):
+        self.assertEqual(ra.clip("abcdef", 3), "abc\n[... cut: 3 more characters]")
+        self.assertEqual(ra.clip("abc", 5), "abc")
+
+
+class SaveText(unittest.TestCase):
+    def test_save_text_names_file_and_returns_relative_path(self):
+        with tempfile.TemporaryDirectory() as d:
+            rel = ra.save_text(Path(d), "research/raw", 3, "Zorawar Singh - Wikipedia!", "# h", "body")
+            self.assertEqual(rel, "research/raw/03-zorawar-singh-wikipedia.md")
+            self.assertIn("body", (Path(d) / rel).read_text(encoding="utf-8"))
+            rel = ra.save_text(Path(d), "research/raw", 4, "ज़ोरावर सिंह", "# h", "x")   # no Latin letters at all
+            self.assertTrue(rel.startswith("research/raw/04-") and rel.endswith(".md"))
+
+
+class Dossier(unittest.TestCase):
+    def test_follow_up_queries(self):
+        digests = [{"open_questions": ["Who commanded at Toyo?", "", "Date of Taklakot?"]}, {"open_questions": ["Who commanded at Toyo?"]}]
+        self.assertEqual(ra.open_questions(digests, limit=3), ["Who commanded at Toyo?", "Date of Taklakot?"])
+
+    def test_dossier_md_lists_every_source_and_file(self):
+        m = {"run_id": "r1", "topic": "Zorawar", "length_s": 120, "platform": "YouTube Shorts", "queries": ["q"],
+             "sources": [{"n": 1, "kind": "page", "url": "https://a", "title": "A", "credibility": "high", "file": "raw/01-a.md",
+                          "chars": 1000, "digest": {"facts": [{"claim": "Born in Kahlur", "date": "", "people": [], "place": "Kahlur"}]}},
+                         {"n": 2, "kind": "youtube", "url": "https://y", "title": "Y", "credibility": "medium", "file": "transcripts/02-y.md",
+                          "chars": 500, "digest": None}]}
+        md = ra.dossier_md(m)
+        for s in ("Zorawar", "raw/01-a.md", "transcripts/02-y.md", "Born in Kahlur", "https://y"):
+            self.assertIn(s, md)
+
+
+LOOSE = {"claim": None, "date": 1834, "people": "Zorawar Singh", "place": ["Leh", "Ladakh"]}
+
+
+class LooseFacts(unittest.TestCase):
+    def test_clean_fact_makes_plain_strings(self):
+        f = ra.clean_fact(LOOSE)
+        self.assertEqual(f, {"claim": "", "date": "1834", "people": ["Zorawar Singh"], "place": "Leh, Ladakh"})
+
+    def test_clean_fact_other_shapes(self):
+        f = ra.clean_fact({"claim": ["a", "b"], "date": None, "people": ["A", 7, None, ["B", "C"]], "place": 3.5})
+        self.assertEqual(f, {"claim": "a, b", "date": "", "people": ["A", "7", "B", "C"], "place": "3.5"})
+        self.assertEqual(ra.clean_fact({"people": None}), {"claim": "", "date": "", "people": [], "place": ""})
+        self.assertEqual(ra.clean_fact("just a string")["claim"], "just a string")
+        self.assertEqual(ra.clean_fact(None), {"claim": "", "date": "", "people": [], "place": ""})
+
+    def test_clean_digest_survives_bad_shapes(self):
+        d = ra.clean_digest({"facts": [LOOSE, "x", None], "open_questions": "Who?"})
+        self.assertEqual(len(d["facts"]), 2)           # None dropped, bare string kept as a claim
+        self.assertEqual(d["open_questions"], ["Who?"])
+        self.assertEqual(ra.clean_digest({"facts": "oops", "open_questions": None}), {"facts": [], "open_questions": []})
+        self.assertEqual(ra.clean_digest([1, 2]), {"facts": [], "open_questions": []})
+
+    def test_digest_cleans_what_the_model_returns(self):
+        old = ra.fs.ask_model
+        ra.fs.ask_model = lambda p: {"facts": [LOOSE], "open_questions": ["Q?", 5]}
+        try:
+            d = ra.digest({"topic": "Zorawar"}, "text")
+        finally:
+            ra.fs.ask_model = old
+        self.assertEqual(d["facts"][0]["place"], "Leh, Ladakh")
+        self.assertEqual(d["facts"][0]["people"], ["Zorawar Singh"])
+        self.assertEqual(d["open_questions"], ["Q?", "5"])
+        json.dumps(d)
+
+    def test_open_questions_tolerates_loose_digest(self):
+        self.assertEqual(ra.open_questions([{"open_questions": None}, {"open_questions": "Why?"}, None], 3), ["Why?"])
+
+    def test_dossier_md_survives_loose_facts(self):
+        m = {"run_id": "r1", "topic": "Z", "sources": [{"n": 1, "kind": "page", "url": "https://a", "digest": {"facts": [LOOSE]}}]}
+        md = ra.dossier_md(m)
+        self.assertIn("1834", md)
+        self.assertIn("Zorawar Singh", md)
+        self.assertIn("Leh, Ladakh", md)
+
+
+class _Fake429:
+    """A fake yt_dlp where the caption download fails with HTTP 429 and the audio download works."""
+    def __init__(self, work):
+        import types
+        self.calls = []
+        mod = types.ModuleType("yt_dlp")
+        mod.utils = types.SimpleNamespace(DownloadError=type("DownloadError", (Exception,), {}))
+        outer = self
+
+        class YDL:
+            def __init__(self, opts):
+                self.opts = opts
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+            def extract_info(self, url, download=True):
+                outer.calls.append(dict(self.opts, _download=download))
+                if self.opts.get("writesubtitles"):
+                    raise mod.utils.DownloadError("ERROR: Unable to download video subtitles for 'hi': HTTP Error 429: Too Many Requests")
+                return {"id": "vid1", "title": "T", "duration": 60, "automatic_captions": {"hi": [{}]}, "subtitles": {}}
+            def prepare_filename(self, info):
+                (work / "vid1.webm").write_bytes(b"x")
+                return str(work / "vid1.webm")
+        mod.YoutubeDL = YDL
+        wm = types.ModuleType("faster_whisper")
+
+        class WhisperModel:
+            def __init__(self, *a, **k):
+                pass
+            def transcribe(self, path, **k):
+                seg = types.SimpleNamespace(start=1.0, text=" namaste ")
+                return [seg], types.SimpleNamespace(language="hi")
+        wm.WhisperModel = WhisperModel
+        self.mods = {"yt_dlp": mod, "faster_whisper": wm}
+
+
+class Captions429(unittest.TestCase):
+    def test_429_on_captions_is_logged_and_falls_back_to_whisper(self):
+        import contextlib, io
+        with tempfile.TemporaryDirectory() as d:
+            work = Path(d) / "work"; work.mkdir()
+            fake = _Fake429(work)
+            old = {k: sys.modules.get(k) for k in fake.mods}
+            sys.modules.update(fake.mods)
+            err = io.StringIO()
+            try:
+                with contextlib.redirect_stderr(err):
+                    title, meta, text, method = ra.transcribe_video("https://youtu.be/vid1", work)
+            finally:
+                for k, v in old.items():
+                    if v is None:
+                        sys.modules.pop(k, None)
+                    else:
+                        sys.modules[k] = v
+            self.assertIn("namaste", text)
+            self.assertIn("Whisper", method)
+            self.assertIn("429", err.getvalue())    # logged, not silent
+
+
+class Depth(unittest.TestCase):
+    def test_profile_by_length(self):
+        for n in (1, 30, 59, 120):
+            self.assertEqual(ra.research_profile(n)["mode"], "short", n)
+        for n in (121, 150, 178, 600):
+            self.assertEqual(ra.research_profile(n)["mode"], "full", n)
+        self.assertEqual(ra.research_profile(None)["mode"], "full")     # unknown length: do the full job
+        self.assertEqual(ra.research_profile(0)["mode"], "full")
+
+    def test_short_is_lighter_in_every_way(self):
+        s, f = ra.research_profile(30), ra.research_profile(300)
+        self.assertLess(s["max_kept"], f["max_kept"]); self.assertLess(s["per_round"], f["per_round"])
+        self.assertFalse(s["follow_up"]); self.assertTrue(f["follow_up"])
+        self.assertFalse(s["whisper"]); self.assertTrue(f["whisper"])
+        self.assertEqual(s["queries"], 2); self.assertIsNone(f["queries"])
+        self.assertEqual(f["max_kept"], ra.MAX_KEPT)
+
+    def test_gather_keeps_only_as_many_sources_as_the_profile_allows(self):
+        cands = [{"url": f"https://site{i}.org/a", "title": "", "snippet": "", "found_by": "search"} for i in range(30)]
+        short, full = [], []
+        ra.gather({"topic": "x"}, cands, set(), short, Path("."), True, ra.research_profile(30))
+        ra.gather({"topic": "x"}, cands, set(), full, Path("."), True, ra.research_profile(300))
+        self.assertEqual(len(short), ra.research_profile(30)["max_kept"])
+        self.assertEqual(len(full), ra.PER_ROUND)        # one round looks at PER_ROUND candidates
+
+    def test_short_research_skips_whisper_when_a_video_has_no_captions(self):
+        import types
+        with tempfile.TemporaryDirectory() as d:
+            work = Path(d) / "work"; work.mkdir()
+            fake = _Fake429(work)
+            old = {k: sys.modules.get(k) for k in fake.mods}
+            sys.modules.update(fake.mods)
+            try:
+                with self.assertRaises(RuntimeError) as cm:
+                    ra.transcribe_video("https://youtu.be/vid1", work, whisper=False)
+            finally:
+                for k, v in old.items():
+                    if v is None: sys.modules.pop(k, None)
+                    else: sys.modules[k] = v
+            self.assertIn("short", str(cm.exception).lower())
+            self.assertFalse(any(c.get("format") == "bestaudio" for c in fake.calls))   # nothing was downloaded for Whisper
+
+    def test_dossier_says_which_depth_was_used(self):
+        m = {"run_id": "r1", "topic": "Z", "research_mode": "short", "length_s": 30, "sources": []}
+        self.assertIn("short research", ra.dossier_md(m).lower())
+        m["research_mode"] = "full"
+        self.assertIn("full research", ra.dossier_md(m).lower())
+
+    def test_dry_runs_record_the_mode(self):
+        import base64, os, subprocess
+        for length, mode in ((60, "short"), (300, "full")):
+            with tempfile.TemporaryDirectory() as d:
+                env = {**os.environ, "VP_PIPELINE_DIR": d, "DRY_RUN": "1"}
+                here = Path(__file__).resolve().parent
+                fields = {"about": "Zorawar Singh", "references": "https://en.wikipedia.org/wiki/Zorawar_Singh_Kahluria", "length": length,
+                          "platform": "Square - 1:1 (1080x1080)", "voice": "OmniVoice"}
+                arg = base64.b64encode(json.dumps(fields).encode()).decode()
+                r = subprocess.run([sys.executable, "-X", "utf8", str(here / "save_brief.py"), arg], capture_output=True, env=env, encoding="utf-8")
+                run_id = json.loads(r.stdout)["run_id"]
+                r = subprocess.run([sys.executable, "-X", "utf8", str(here / "research_agent.py"), run_id], capture_output=True, env=env, encoding="utf-8")
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual(json.loads(r.stdout)["mode"], mode)
+                m = json.loads((Path(d) / "runs" / run_id / "research" / "dossier.json").read_text(encoding="utf-8"))
+                self.assertEqual(m["research_mode"], mode)
+
+
+class EndToEndDry(unittest.TestCase):
+    def test_dry_run_writes_dossier_and_database(self):
+        import base64, os, subprocess
+        with tempfile.TemporaryDirectory() as d:
+            env = {**os.environ, "VP_PIPELINE_DIR": d, "DRY_RUN": "1"}
+            here = Path(__file__).resolve().parent
+            fields = {"about": "Zorawar Singh", "references": "https://en.wikipedia.org/wiki/Zorawar_Singh_Kahluria", "length": 60,
+                      "platform": "Square - 1:1 (1080x1080)", "voice": "OmniVoice"}
+            arg = base64.b64encode(json.dumps(fields).encode()).decode()
+            r = subprocess.run([sys.executable, "-X", "utf8", str(here / "save_brief.py"), arg], capture_output=True, env=env, encoding="utf-8")
+            run_id = json.loads(r.stdout)["run_id"]
+            r = subprocess.run([sys.executable, "-X", "utf8", str(here / "research_agent.py"), run_id], capture_output=True, env=env, encoding="utf-8")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            out = json.loads(r.stdout)
+            self.assertEqual(out["sources"], 1)
+            self.assertTrue((Path(d) / "runs" / run_id / "research" / "DOSSIER.md").exists())
+            import db
+            con = db.connect(Path(d) / "runs.db")
+            self.assertEqual(db.get_run(con, run_id)["stage"], "research done")
+            self.assertEqual(len(db.get_sources(con, run_id)), 1)
+            self.assertEqual([a["kind"] for a in db.get_artifacts(con, run_id)], ["dossier"])
+            con.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

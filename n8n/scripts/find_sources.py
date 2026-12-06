@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""Find and vet sources for a saved brief, using SearXNG (search) and the local Qwen model (judging).
+
+Usage: find_sources.py <run id>      (the folder pipeline/runs/<run id>/ made by save_brief.py)
+
+1. Qwen writes a few search queries for the topic (English and Hindi).
+2. SearXNG returns candidate links; the links the user gave in the form come first.
+3. Each web page is fetched (reachable?) and Qwen judges it: relevant to the topic? credible?
+   YouTube links are not fetched; they are kept as "youtube" for the transcript step.
+4. Writes sources.json (accepted + rejected, with a reason each), sets status.json stage "sources found",
+   and prints a short JSON summary.
+
+Env: SEARXNG_URL (http://localhost:8080), OLLAMA_URL (http://localhost:11435), OLLAMA_MODEL (qwen3.5-9b:q4_k_m),
+VP_PIPELINE_DIR, DRY_RUN=1 (no network, no model: writes only the references from the form).
+"""
+import datetime
+import html as htmllib
+import json
+import os
+import re
+import sys
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import vp_common as vp
+
+SEARX = os.environ.get("SEARXNG_URL", "http://localhost:8080")
+OLLAMA = os.environ.get("OLLAMA_URL", "http://localhost:11435")
+MODEL = os.environ.get("OLLAMA_MODEL", "qwen3.5-9b:q4_k_m")
+MAX_CANDIDATES = 14
+PER_QUERY = 6
+UA = "Mozilla/5.0 (video-pipeline source check)"
+
+
+# ---------- pure helpers (tested) ----------
+def html_to_text(h):
+    h = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", h)
+    h = re.sub(r"(?s)<[^>]+>", " ", h)
+    return re.sub(r"\s+", " ", htmllib.unescape(h)).strip()
+
+
+def parse_json_reply(text):
+    """JSON object from a model reply: plain, in a code fence, or with chatter around it."""
+    if not text:
+        return None
+    t = re.sub(r"```(?:json)?", "", text).strip()
+    for cand in (t, t[t.find("{"): t.rfind("}") + 1] if "{" in t else ""):
+        try:
+            return json.loads(cand)
+        except (ValueError, TypeError):
+            continue
+    return None
+
+
+def dedupe(rows):
+    seen, out = set(), []
+    for r in rows:
+        key = r["url"].rstrip("/").lower()
+        if key not in seen:
+            seen.add(key)
+            out.append(r)
+    return out
+
+
+def kind_of(url):
+    host = urllib.parse.urlparse(url).netloc.lower()
+    return "youtube" if host.endswith("youtube.com") or host == "youtu.be" else "page"
+
+
+def normalise_verdict(v):
+    if not isinstance(v, dict):
+        return {"relevant": False, "credibility": "low", "reason": "no usable answer from the model"}
+    cred = str(v.get("credibility", "")).lower()
+    return {"relevant": v.get("relevant") is True, "credibility": cred if cred in ("high", "medium", "low") else "low",
+            "reason": str(v.get("reason", ""))[:300]}
+
+
+LOW_HOSTS = ("facebook.com", "instagram.com", "reddit.com", "x.com", "twitter.com", "tiktok.com", "pinterest.com",
+             "quora.com", "sikhphilosophy.net")   # social media and forums: never a fact source
+
+
+def cap_credibility(url, verdict):
+    """Social media, forums and YouTube Shorts are never better than "low", whatever the model says."""
+    u = urllib.parse.urlparse(url)
+    host = u.netloc.lower()
+    if any(host == h or host.endswith("." + h) for h in LOW_HOSTS) or (kind_of(url) == "youtube" and u.path.startswith("/shorts")):
+        return {**verdict, "credibility": "low", "reason": ("social/forum/Shorts: " + verdict.get("reason", ""))[:300]}
+    return verdict
+
+
+def extra_queries(topic):
+    return [f"{topic} book history author", f"{topic} journal article research"]
+
+
+def clean_query(q):
+    """Drop a word that mixes Latin and Devanagari letters (the model sometimes garbles one)."""
+    def mixed(w):
+        return bool(re.search(r"[A-Za-z]", w)) and bool(re.search(r"[ऀ-ॿ]", w))
+    return " ".join(w for w in q.split() if not mixed(w))
+
+
+def accepted(s):
+    return bool(s.get("reachable") and s.get("relevant") and s.get("credibility") in ("high", "medium"))
+
+
+def load_run(run_id, pipe=None):
+    folder = Path(pipe or vp.PIPE) / "runs" / run_id
+    return folder, json.loads((folder / "brief.json").read_text(encoding="utf-8"))
+
+
+# ---------- network ----------
+def _post_json(url, payload, timeout=1500):   # the first call may have to load the model (slow from a mounted folder)
+    req = urllib.request.Request(url, json.dumps(payload).encode("utf-8"), {"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def ask_model(prompt):
+    out = _post_json(f"{OLLAMA}/api/chat", {"model": MODEL, "stream": False, "think": False, "format": "json",
+                                            "messages": [{"role": "user", "content": prompt}], "keep_alive": "10m",
+                                            "options": {"temperature": 0.1, "num_ctx": 8192}})
+    return parse_json_reply(out.get("message", {}).get("content", ""))
+
+
+def make_queries(brief):
+    p = ("You help research a short history video. Topic: " + brief["topic"] + "\n"
+         "Write 4 web search queries that find reliable sources (encyclopedias, academic, museum, archive, reputable "
+         "history sites, documentaries). Mix English and Hindi. Answer only JSON: {\"queries\": [\"...\"]}")
+    r = ask_model(p) or {}
+    qs = [clean_query(q) for q in r.get("queries", []) if isinstance(q, str) and q.strip()][:4]
+    qs = [q for q in qs if q] or [brief["topic"], brief["topic"] + " history"]
+    return qs + extra_queries(brief["topic"][:80])
+
+
+def search(query):
+    url = f"{SEARX}/search?" + urllib.parse.urlencode({"q": query, "format": "json"})
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30) as r:
+        res = json.loads(r.read().decode("utf-8")).get("results", [])
+    return [{"url": x["url"], "title": x.get("title", ""), "snippet": x.get("content", ""), "found_by": query}
+            for x in res[:PER_QUERY] if x.get("url")]
+
+
+def fetch_text(url):
+    """(reachable, text) for a web page."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=15) as r:
+            if r.status >= 400:
+                return False, ""
+            raw = r.read(400_000).decode(r.headers.get_content_charset() or "utf-8", "replace")
+        return True, html_to_text(raw)
+    except Exception:
+        return False, ""
+
+
+def judge(brief, c, text):
+    p = ("Topic of a history video: " + brief["topic"] + "\n\nCandidate source:\n"
+         f"URL: {c['url']}\nTitle: {c['title']}\nText start: {(text or c['snippet'])[:2500]}\n\n"
+         "Is this source about the topic (relevant) and trustworthy for facts (credibility: high = encyclopedia, "
+         "academic, museum, archive, established publisher; medium = decent history site or documentary; low = "
+         "blog, forum, content farm, fiction)? Answer only JSON: "
+         "{\"relevant\": true|false, \"credibility\": \"high|medium|low\", \"reason\": \"one short sentence\"}")
+    return cap_credibility(c["url"], normalise_verdict(ask_model(p)))
+
+
+def run(run_id):
+    folder, brief = load_run(run_id)
+    dry = os.environ.get("DRY_RUN") == "1"
+    cands = [{"url": u, "title": "", "snippet": "", "found_by": "form"} for u in brief.get("references", [])]
+    queries = []
+    if not dry:
+        queries = make_queries(brief)
+        for q in queries:
+            try:
+                cands += search(q)
+            except Exception as e:
+                print(f"search failed for {q!r}: {e}", file=sys.stderr)
+    cands = dedupe(cands)[:MAX_CANDIDATES]
+    results = []
+    for c in cands:
+        kind = kind_of(c["url"])
+        if dry:
+            s = {"reachable": True, "relevant": True, "credibility": "medium", "reason": "dry run"}
+        elif kind == "youtube":
+            s = {"reachable": True, **judge(brief, c, "")}
+        else:
+            ok, text = fetch_text(c["url"])
+            s = {"reachable": ok, **(judge(brief, c, text) if ok else
+                                      {"relevant": False, "credibility": "low", "reason": "page could not be opened"})}
+        results.append({"url": c["url"], "title": c["title"], "kind": kind, "found_by": c["found_by"], **s})
+    acc = [r for r in results if accepted(r)]
+    rej = [r for r in results if not accepted(r)]
+    out = {"run_id": run_id, "topic": brief["topic"], "queries": queries, "accepted": acc, "rejected": rej,
+           "needs_transcript": [r["url"] for r in acc if r["kind"] == "youtube"]}
+    (folder / "sources.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+    st = {"run_id": run_id, "stage": "sources found", "updated": datetime.datetime.now().isoformat(timespec="seconds")}
+    (folder / "status.json").write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+    if not dry:   # the container frees the GPU after each request by design; do the same once this step is done
+        try:
+            _post_json(f"{OLLAMA}/api/chat", {"model": MODEL, "messages": [], "keep_alive": 0}, timeout=60)
+        except Exception:
+            pass
+    return {"run_id": run_id, "accepted": len(acc), "rejected": len(rej), "youtube": len(out["needs_transcript"]),
+            "queries": queries, "top": [{"url": r["url"], "title": r["title"], "credibility": r["credibility"]} for r in acc[:8]],
+            "file": str(folder / "sources.json")}
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print("usage: find_sources.py <run id>", file=sys.stderr)
+        sys.exit(2)
+    print(json.dumps(run(sys.argv[1]), ensure_ascii=False))

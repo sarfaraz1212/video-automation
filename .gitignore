@@ -1,0 +1,20 @@
+node_modules/
+pipeline/tmp/
+pipeline/runs/
+pipeline/runs.db
+**/renders/
+**/work/
+*.mp4
+*.mp3
+*.wav
+**/assets/sfx/*.*
+!**/assets/sfx/CREDITS.txt
+**/assets/voice/
+.env*
+*.local.json
+__pycache__/
+.hyperframes/
+# added in phase 0: local-only secrets and machine logs
+n8n/searxng/settings.yml
+n8n/logs/
+n8n/downloads/

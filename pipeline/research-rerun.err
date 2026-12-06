@@ -1,0 +1,11 @@
+ERROR: Unable to download video subtitles for 'hi': HTTP Error 429: Too Many Requests
+Traceback (most recent call last):
+  File "E:\video automation\n8n\scripts\research_agent.py", line 335, in <module>
+    print(json.dumps(run(sys.argv[1]), ensure_ascii=False))
+                     ~~~^^^^^^^^^^^^^
+  File "E:\video automation\n8n\scripts\research_agent.py", line 310, in run
+    (res / "DOSSIER.md").write_text(dossier_md(manifest), encoding="utf-8")
+                                    ~~~~~~~~~~^^^^^^^^^^
+  File "E:\video automation\n8n\scripts\research_agent.py", line 122, in dossier_md
+    tail = " | ".join(b for b in bits if b)
+TypeError: sequence item 2: expected str instance, list found

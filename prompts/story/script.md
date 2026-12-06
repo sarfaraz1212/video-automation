@@ -1,0 +1,68 @@
+# Script and story: hook, order, facts, narration format
+
+For every new film. Voice and cutting are in `audio\voice.md`; respect and death rules are in `story\respect.md`.
+
+## 1. Order of work
+1. **Research** first, with sources (`RESEARCH.md` in the film folder: claim, source, confidence; what was left out on purpose).
+2. **Write the beat list**, then the narration (one line per beat).
+3. **Give Razz the script first** in copy-paste blocks and **wait for his edits**. No credits are spent and no visuals are built before he approves the text. When he writes a line himself, **use his wording word for word** and correct only grammar, gently.
+4. Script changes come before visuals. When the story changes, give the script first, then build.
+
+## 2. The hook
+- **The hook asks the whole question before it names the hero.** The first sentence works alone: the who, the what and the surprise.
+  - Akali v9: "महाराजा रणजीत सिंह को इक्कीस कोड़ों की सज़ा किसने सुनाई?" (who sentenced whom, to what).
+  - Zorawar v4 (Razz's own words): "भारत का नेपोलियन किसे बोला जाता था? कौन ख़ालसा राज की सीमा तिब्बत तक ले गया? मिलिए… ज़ोरावर सिंह जी से।"
+  - Lakshmana: greatness plus a paradox ("जिसे हराना, स्वयं श्रीराम के लिए भी, कठिन था").
+- Check that the recorded take **sounds like a question** (Akali v4: "it is not sounding like a question").
+- A hook plus its intro can sound doubled ("मिलिए… ज़ोरावर सिंह जी से" then "ये थे, ज़ोरावर सिंह कहलूरिया"). Flag it for Razz with one suggested rewording.
+- The hook's pictures carry the question: a strong image from frame 1, the title strip says the question, the name lands on the beat where it is spoken.
+
+## 3. Story shape
+- **Hook** (greatness plus a paradox or a question) then **backstory** (power, feats with exact numbers, conditions, name origins, how titles were earned) then **setup**, **main conflict**, **hero moment**, **fall**, **grounded ending** (dignity, a ritual phrase).
+- **Show struggle before triumph.**
+- **Big words for big moments** (घमासान, अतिमहारथी, कई गुना).
+- **Pay off every setup**; **explain the how** so the logic never skips a step.
+- **Causal order.** Tell cause before effect, and keep the **picture order** equal to the narration order (Akali v7 notes 13 and 15: "don't straight away go into Akali ji broke the wall; tell the story that the Maharaja was struggling to win against Azim, so he requested Akali ji; Akali ji in return requested gold work on the temple.")
+- **Explain the title before giving it.** Say what made him jathedar before saying he became one (Akali v7 note 6).
+- **Pacing:** a ritual or setting gets one short line.
+- **A moment that Razz adds** ("सोचिए… एक जत्थेदार ने अपने ही राजा को सज़ा सुनाई") is kept as written.
+- **Length:** the story decides; stay at 2:59 or less for an upload copy. Zorawar v3 is exactly 178.000 s. When trimming, **drop whole sections** and keep the strongest night or council scene (Razz kept the Nowshera night council and dropped Multan).
+- A passage of many days gets a sun-and-moon visual (`buildings\places-and-props.md`).
+
+## 4. Facts and tradition
+- **Primary sources first.** Valmiki, Wikipedia pages with citations, Encyclopaedia of Sikhism (eos.learnpunjabi.org), museum collections, Cunningham, *A History of the Sikhs* (1849). Read full pages; no logins.
+- **Mark folk tradition with "कहते हैं"**, and never present a tradition as a fact.
+- **Claims from a YouTube source** enter the script only after a **written source confirms them** (Zorawar v3 "only six dead", cutting Skardu's water, "700 left" were left out as unchecked).
+- **Exact numbers with the source**, or "about" with a source. Do not invent numbers.
+- Where sources disagree, use the safest wording (no year, no number).
+- **Nicknames** ("India's Napoleon") are presented as a nickname: "कई लोग उन्हें कहते हैं".
+- A research file lists **what the brief asked for but the sources do not support** and why it is left out.
+
+## 5. Narration format Razz wants
+- **Hindi in Devanagari for the voice; Hinglish for reading.** One line per scene beat, named `nNN_beat` (for example `n06a_name`).
+- **Copy-paste blocks:** a bold file name, then a code block with only the line.
+- A **Devanagari fallback** for each Hinglish line.
+- Pauses: `<break time="0.4s" />` to `0.6s` before reveals (Multilingual v2); none for v4 (see `audio\voice.md`). `...` for a trailing pause, `!` for battle cries.
+- **Check every line:** is the subject clear, does it make sense, is any word missing or wrong (sanhaar, not "sank")?
+- A character count tells the **credits** and the **length** (`audio\voice.md` §2). Give Razz both.
+
+## 6. Names and quotes
+- Pronunciation is researched, never guessed (`audio\voice.md` §5).
+- A quote in another language is written in that language's script for the voice (Gurmukhi for Punjabi).
+- Titles: say what makes a person that title (jathedar, Wazir, Nawab) before using it.
+- "Kaneya" and similar words get a spelling that matches the reference pronunciation.
+
+## 7. Death and endings
+`story\respect.md` §2. In short: non-graphic; told through the shooters or a flash and a cut; never the hero taking the hit; no cremation or samadh on screen unless Razz asks; end on the flag, the relic or the place, with the Fateh or Jai.
+
+## 8. Checks
+- [ ] The first sentence asks the whole question and works alone.
+- [ ] Cause before effect in both narration and pictures.
+- [ ] Every title is explained before it is given.
+- [ ] Every number has a source; every tradition says "कहते हैं".
+- [ ] The script text was approved by Razz before voice and visuals.
+- [ ] Length within 2:59 (or exactly 178.000 s for Zorawar).
+- [ ] Names checked and flagged for Razz's ear.
+
+## Seen in
+Lakshmana SCRIPT-GUIDE and STYLE-GUIDE §6; Akali v4, v7 (notes 4-6, 9, 11, 13, 20, 26-28), v8, v9 (notes 4b and the new first line); Zorawar RESEARCH (left-out section) and v4 hook.
