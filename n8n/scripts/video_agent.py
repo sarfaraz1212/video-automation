@@ -30,6 +30,8 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))      # scripts/claude_cli.py: the only code that starts Claude
+import claude_cli
 import db
 import library
 import script_agent as sa
@@ -252,21 +254,12 @@ def hf(vdir, *args, timeout=3600):
 
 
 def call_claude(prompt, vdir, run_dir, prompts):
-    base = sa.claude_cmd()
-    if os.environ.get("VP_CLAUDE_CMD"):
-        args, inp = base, prompt
-    else:
-        args = base + ["-p", prompt, "--model", os.environ.get("CLAUDE_MODEL", "sonnet"), "--permission-mode", "acceptEdits",
-                       "--allowedTools", f"Read,Write,Edit,Glob,Grep,Skill,Bash({sa.db_tool_command()}:*)"]
-        films = library.source_root(library.library_dir(prompts))      # the cards' source code (the finished films)
-        for d in sa.read_dirs(prompts) + [run_dir] + ([films] if films else []):
-            args += ["--add-dir", str(d)]
-        args += ["--output-format", "json"]
-        inp = None
-    r = subprocess.run(args, cwd=vdir, capture_output=True, text=True, encoding="utf-8", timeout=3600, input=inp)
-    if r.returncode != 0:
-        raise RuntimeError(f"claude exited {r.returncode}: {(r.stderr or r.stdout)[-400:]}")
-    return r.stdout
+    """The video writer: a Claude session in the video folder with the prompts, the run folder and the finished films readable (see scripts/claude_cli.py)."""
+    films = library.source_root(library.library_dir(prompts))      # the cards' source code (the finished films)
+    dirs = sa.read_dirs(prompts) + [run_dir] + ([films] if films else [])
+    r = claude_cli.run(prompt, role="writer", cwd=vdir, tools=[f"Read,Write,Edit,Glob,Grep,Skill,Bash({sa.db_tool_command()}:*)"], add_dirs=dirs,
+                       permission_mode="acceptEdits", timeout=3600, label=f"video {Path(vdir).name}")
+    return r["raw"]
 
 
 # ---------- the agent ----------

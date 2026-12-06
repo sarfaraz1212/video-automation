@@ -19,3 +19,8 @@ n8n/searxng/settings.yml
 n8n/logs/
 n8n/downloads/
 !kit/fixtures/**/*.mp3
+logs/
+# phase 7: calibration pictures are cut again from the films by scripts/calibration.py frames
+one-go/calibration/frames/
+one-go/calibration/refs/
+one-go/calibration/tmp/

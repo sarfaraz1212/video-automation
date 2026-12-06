@@ -1,0 +1,145 @@
+"""Tests for claude_cli.py, the only code that starts Claude. Run from E:\\video automation: python -I -X utf8 scripts\\test_claude_cli.py"""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import claude_cli as cc
+
+CFG = {"claude": "C:/tools/claude.exe", "claude_model": "claude-sonnet-5-5", "vision_model": "claude-sonnet-5-5", "claude_effort": "high"}
+
+
+class Settings(unittest.TestCase):
+    def test_models_and_effort_come_from_env_json(self):
+        self.assertEqual(cc.model_for("writer", env={}, cfg=CFG), "claude-sonnet-5-5")
+        self.assertEqual(cc.model_for("vision", env={}, cfg=CFG), "claude-sonnet-5-5")
+        self.assertEqual(cc.effort_for(env={}, cfg=CFG), "high")
+
+    def test_the_environment_overrides_env_json(self):
+        env = {"VP_CLAUDE_MODEL": "claude-opus-5-5", "VP_VISION_MODEL": "claude-opus-5-5", "VP_CLAUDE_EFFORT": "max"}
+        self.assertEqual(cc.model_for("writer", env=env, cfg=CFG), "claude-opus-5-5")
+        self.assertEqual(cc.model_for("vision", env=env, cfg=CFG), "claude-opus-5-5")
+        self.assertEqual(cc.effort_for(env=env, cfg=CFG), "max")
+        self.assertEqual(cc.model_for("vision", env={"VP_CLAUDE_MODEL": "x"}, cfg=CFG), "claude-sonnet-5-5", "the writer's override does not move the vision model")
+
+    def test_the_old_claude_model_variable_still_sets_the_writer(self):
+        self.assertEqual(cc.model_for("writer", env={"CLAUDE_MODEL": "opus"}, cfg=CFG), "opus")
+
+    def test_a_model_asked_for_one_call_beats_env_json_but_not_the_environment(self):
+        self.assertEqual(cc.model_for("vision", env={}, cfg=CFG, model="claude-opus-5-5"), "claude-opus-5-5")
+        self.assertEqual(cc.model_for("vision", env={"VP_VISION_MODEL": "claude-haiku-5-5"}, cfg=CFG, model="claude-opus-5-5"), "claude-haiku-5-5", "VP_VISION_MODEL is the operator's last word")
+        args, _ = cc.command("x", role="vision", model="claude-opus-5-5", env={}, cfg=CFG, which=lambda n: None, home=Path("Z:/nowhere"))
+        self.assertEqual(args[args.index("--model") + 1], "claude-opus-5-5")
+
+    def test_a_missing_model_falls_back_to_the_default(self):
+        self.assertEqual(cc.model_for("vision", env={}, cfg={}), cc.DEFAULT_VISION_MODEL)
+        self.assertEqual(cc.effort_for(env={}, cfg={}), cc.DEFAULT_EFFORT)
+
+
+class Command(unittest.TestCase):
+    def test_the_real_command_sets_model_effort_json_tools_and_dirs(self):
+        args, stdin = cc.command("look at it", role="vision", tools=["Read"], add_dirs=["E:/a", "E:/b"], env={}, cfg=CFG, which=lambda n: None, home=Path("Z:/nowhere"))
+        self.assertEqual(args[0], "C:/tools/claude.exe")
+        self.assertIsNone(stdin)
+        self.assertEqual(args[args.index("-p") + 1], "look at it")
+        self.assertEqual(args[args.index("--model") + 1], "claude-sonnet-5-5")
+        self.assertEqual(args[args.index("--effort") + 1], "high")
+        self.assertEqual(args[args.index("--output-format") + 1], "json")
+        self.assertEqual(args[args.index("--allowedTools") + 1], "Read")
+        self.assertEqual([args[i + 1] for i, a in enumerate(args) if a == "--add-dir"], ["E:/a", "E:/b"])
+        self.assertNotIn("--permission-mode", args)
+
+    def test_a_writer_may_edit_when_asked(self):
+        args, _ = cc.command("write", role="writer", tools=["Read", "Write", "Edit"], permission_mode="acceptEdits", env={}, cfg=CFG, which=lambda n: None, home=Path("Z:/nowhere"))
+        self.assertEqual(args[args.index("--allowedTools") + 1], "Read,Write,Edit")
+        self.assertEqual(args[args.index("--permission-mode") + 1], "acceptEdits")
+
+    def test_the_stand_in_gets_the_prompt_on_stdin_and_no_flags(self):
+        args, stdin = cc.command("hello", role="vision", tools=["Read"], env={"VP_CLAUDE_CMD": '"C:/py/python.exe" "E:/fake claude.py"'}, cfg=CFG)
+        self.assertEqual(args, ["C:/py/python.exe", "E:/fake claude.py"])
+        self.assertEqual(stdin, "hello")
+
+    def test_the_cli_is_found_on_path_when_env_json_does_not_name_it(self):
+        with self.assertRaises(RuntimeError):
+            cc.command("x", role="writer", tools=["Read"], env={"PATH": ""}, cfg={}, which=lambda n: None, home=Path("Z:/nowhere"))
+
+
+class Parse(unittest.TestCase):
+    def test_the_json_result_gives_text_usage_and_cost(self):
+        out = json.dumps({"type": "result", "is_error": False, "result": "pass", "total_cost_usd": 0.0421, "usage": {"input_tokens": 1200, "output_tokens": 80}})
+        p = cc.parse(out)
+        self.assertEqual(p["text"], "pass")
+        self.assertEqual(p["cost"], 0.0421)
+        self.assertEqual(p["usage"]["output_tokens"], 80)
+
+    def test_plain_text_is_the_text(self):
+        p = cc.parse("just words\n")
+        self.assertEqual(p["text"], "just words\n")
+        self.assertIsNone(p["cost"])
+
+    def test_an_error_result_raises(self):
+        with self.assertRaises(RuntimeError) as e:
+            cc.parse(json.dumps({"type": "result", "is_error": True, "result": "rate limited"}))
+        self.assertIn("rate limited", str(e.exception))
+
+
+class Run(unittest.TestCase):
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp(prefix="cc-"))
+        self.log = self.d / "logs" / "claude-usage.jsonl"
+
+    def tearDown(self):
+        shutil.rmtree(self.d, ignore_errors=True)
+
+    def fake(self, body):
+        p = self.d / "fake_claude.py"
+        p.write_text(body, encoding="utf-8")
+        return {"VP_CLAUDE_CMD": f'"{sys.executable}" "{p}"'}
+
+    def test_a_run_returns_the_text_and_logs_one_usage_line(self):
+        env = self.fake("import sys, json\nprompt = sys.stdin.read()\nprint(json.dumps({'type': 'result', 'is_error': False, 'result': 'echo:' + prompt, 'total_cost_usd': 0.5, 'usage': {'input_tokens': 10, 'output_tokens': 2}}))\n")
+        r = cc.run("ping", role="vision", cwd=self.d, env=env, cfg=CFG, usage_log=self.log, label="shot 4")
+        self.assertEqual(r["text"], "echo:ping")
+        self.assertEqual(r["cost"], 0.5)
+        lines = [json.loads(x) for x in self.log.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len(lines), 1)
+        self.assertEqual((lines[0]["role"], lines[0]["label"], lines[0]["model"], lines[0]["effort"]), ("vision", "shot 4", "claude-sonnet-5-5", "high"))
+        self.assertEqual(lines[0]["total_cost_usd"], 0.5)
+        self.assertEqual(lines[0]["usage"]["input_tokens"], 10)
+        self.assertTrue(lines[0]["ok"])
+
+    def test_the_model_of_a_call_is_what_the_usage_log_records(self):
+        env = self.fake("import json\nprint(json.dumps({'type': 'result', 'is_error': False, 'result': 'ok', 'total_cost_usd': 0.1, 'usage': {}}))\n")
+        cc.run("ping", role="vision", cwd=self.d, env=env, cfg=CFG, usage_log=self.log, model="claude-opus-5-5")
+        self.assertEqual(json.loads(self.log.read_text(encoding="utf-8").splitlines()[0])["model"], "claude-opus-5-5")
+
+    def test_a_failing_run_raises_and_is_logged_too(self):
+        env = self.fake("import sys\nsys.stderr.write('boom')\nsys.exit(3)\n")
+        with self.assertRaises(RuntimeError) as e:
+            cc.run("x", role="writer", cwd=self.d, env=env, cfg=CFG, usage_log=self.log)
+        self.assertIn("boom", str(e.exception))
+        self.assertFalse(json.loads(self.log.read_text(encoding="utf-8").splitlines()[-1])["ok"])
+
+    def test_a_run_that_takes_too_long_raises(self):
+        env = self.fake("import time\ntime.sleep(5)\n")
+        with self.assertRaises(RuntimeError) as e:
+            cc.run("x", role="writer", cwd=self.d, env=env, cfg=CFG, usage_log=self.log, timeout=1)
+        self.assertIn("timed out", str(e.exception))
+
+    def test_the_usage_log_goes_to_logs_under_the_project_by_default(self):
+        self.assertEqual(cc.usage_log_path({}), cc.ROOT / "logs" / "claude-usage.jsonl")
+        self.assertEqual(cc.usage_log_path({"VP_CLAUDE_USAGE_LOG": "E:/x/u.jsonl"}), Path("E:/x/u.jsonl"))
+
+    def test_total_cost_adds_up_the_log(self):
+        self.log.parent.mkdir(parents=True)
+        self.log.write_text('{"label": "a", "total_cost_usd": 0.1}\n{"label": "b", "total_cost_usd": 0.25}\n{"label": "a", "total_cost_usd": 0.05}\n', encoding="utf-8")
+        self.assertAlmostEqual(cc.total_cost(self.log), 0.4)
+        self.assertAlmostEqual(cc.total_cost(self.log, label_prefix="a"), 0.15)
+
+
+if __name__ == "__main__":
+    unittest.main()

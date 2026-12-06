@@ -25,6 +25,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))      # scripts/claude_cli.py: the only code that starts Claude
+import claude_cli
 import db
 import vp_common as vp
 
@@ -162,20 +164,10 @@ def claude_cmd():
 
 
 def call_claude(prompt, run_dir, prompts):
-    base = claude_cmd()
-    if os.environ.get("VP_CLAUDE_CMD"):
-        args = base                       # a stand-in program (tests): no Claude flags
-    else:
-        args = base + ["-p", prompt, "--model", os.environ.get("CLAUDE_MODEL", "sonnet"), "--allowedTools", allowed_tools(),
-                       "--permission-mode", "acceptEdits"]
-        for d in read_dirs(prompts):
-            args += ["--add-dir", str(d)]
-        args += ["--output-format", "json"]
-    r = subprocess.run(args, cwd=run_dir, capture_output=True, text=True, encoding="utf-8", timeout=1800,
-                       input=None if not os.environ.get("VP_CLAUDE_CMD") else prompt)
-    if r.returncode != 0:
-        raise RuntimeError(f"claude exited {r.returncode}: {(r.stderr or r.stdout)[-400:]}")
-    return r.stdout
+    """The script writer: a Claude session in the run folder that may read the prompts and write its files (see scripts/claude_cli.py)."""
+    r = claude_cli.run(prompt, role="writer", cwd=run_dir, tools=[allowed_tools()], add_dirs=read_dirs(prompts), permission_mode="acceptEdits",
+                       timeout=1800, label=f"script {Path(run_dir).name}")
+    return r["raw"]
 
 
 def run(run_id):

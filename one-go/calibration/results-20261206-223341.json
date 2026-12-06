@@ -1,0 +1,421 @@
+{
+ "score": {
+  "bad_total": 7,
+  "bad_caught": 7,
+  "good_total": 24,
+  "false_fails": 2,
+  "good_unsure": 1,
+  "missed": [],
+  "false": [
+   [
+    "level-good-2",
+    "n5-ex42",
+    "level"
+   ],
+   [
+    "level-good-2",
+    "n5-ex49",
+    "level"
+   ]
+  ],
+  "unsure_bad": []
+ },
+ "answers": {
+  "level-bad-khyber": [
+   {
+    "frame": "khyber-12",
+    "item": "level",
+    "verdict": "fail",
+    "note": "Flat parchment map with a tiny fort and a river. No people, and the lower third is empty beside the references.",
+    "region": "0,660,540,300",
+    "fix": "Put drawn people in the shot (a rider or a messenger with a face, clothes and a contact shadow) and fill the lower half with a foreground layer such as terrain, tents or props. Add depth layers in front of and behind the map.",
+    "t": 12.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "khyber-15",
+    "item": "level",
+    "verdict": "fail",
+    "note": "Same flat map with a small fort and a river. No people and big empty areas below the banner; it looks like a diagram, not a painted scene.",
+    "region": "0,660,540,300",
+    "fix": "Add drawn characters with faces and clothes, and a foreground and midground layer, instead of a bare map with a few icons.",
+    "t": 15.57,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "khyber-22",
+    "item": "level",
+    "verdict": "fail",
+    "note": "A lone fort under a moon with a soft glow. No people, and the lower 40% is bare dark ground.",
+    "region": "0,620,540,340",
+    "fix": "Add drawn people (guards or a ruler with faces and contact shadows), foreground props and a farther hill layer. Fill the empty ground with something.",
+    "t": 22.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "khyber-30",
+    "item": "level",
+    "verdict": "fail",
+    "note": "Moody room with a window, a lamp and a scroll on a table. No person and sparse props; the bottom third is dark and empty.",
+    "region": "0,660,540,300",
+    "fix": "Put a drawn person in the room (a scribe or a ruler with face, clothes and shadow). Add props such as a floor rug, shelves or a second light, and fill the dark lower area.",
+    "t": 30.56,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "khyber-35",
+    "item": "level",
+    "verdict": "fail",
+    "note": "Same room: a table with a lamp and a book, nobody in it. Sparse props, empty wall and floor.",
+    "region": "0,660,540,300",
+    "fix": "Add a drawn character at the table and more set dressing so the room reads as a finished scene, not an empty stage.",
+    "t": 35.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "khyber-38",
+    "item": "level",
+    "verdict": "fail",
+    "note": "Fort at sunset with rows of dark faceless silhouettes in one pose. These are scenery, not people, and the lower third is bare sand.",
+    "region": "0,600,540,360",
+    "fix": "Add individually drawn soldiers or a commander in front, with faces, clothes and contact shadows. Fill the bare foreground with props and terrain.",
+    "t": 38.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "khyber-40",
+    "item": "level",
+    "verdict": "fail",
+    "note": "A lone fort on bare sand with a sunset sky. No people, and the lower 35% is a plain empty band.",
+    "region": "0,640,540,320",
+    "fix": "Add drawn people (a ruler or soldiers with faces, clothes and shadows) and foreground detail such as rocks, banners or a path. Break up the empty ground.",
+    "t": 40.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   }
+  ],
+  "level-good-1": [
+   {
+    "frame": "z6-ex1",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Napoleon with face, clothes and shadow, flag, layered snow mountains, sun rays and falling snow; bare snow below matches the references.",
+    "region": "",
+    "fix": "",
+    "t": 1.6,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex4",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Drawn man with a shadow in front of a stone house, a lake, green hills and snow peaks; layered and finished.",
+    "region": "",
+    "fix": "",
+    "t": 12.6,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex6",
+    "item": "level",
+    "verdict": "pass",
+    "note": "A rich fort scene: sky, clouds, birds, peaks, walled fort, trees, houses, path, river and boat.",
+    "region": "",
+    "fix": "",
+    "t": 19.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex8",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Seated king with a detailed face, turban and gestures, on a throne with pillars, banners, a glow and a floor.",
+    "region": "",
+    "fix": "",
+    "t": 23.6,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex11",
+    "item": "level",
+    "verdict": "pass",
+    "note": "A detailed parchment map with mountain ranges, rivers, banners, a portrait medallion, a compass and tents; as rich as the map reference.",
+    "region": "",
+    "fix": "",
+    "t": 36.2,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex12",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Two facing armies of drawn soldiers with distinct faces, spears and shields, a banner, mountains and sky depth.",
+    "region": "",
+    "fix": "",
+    "t": 39.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex14",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Two characters with faces, costumes, props and shadows in a hall with a plank floor; a soft plain wall is acceptable.",
+    "region": "",
+    "fix": "",
+    "t": 42.3,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex18",
+    "item": "level",
+    "verdict": "pass",
+    "note": "A map with a fortress, river, mountains, flags, supply crates, a medallion and a day counter; at the level of the map reference.",
+    "region": "",
+    "fix": "",
+    "t": 65.9,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex22",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Four distinct soldiers with worried faces around a lit campfire, frost overlay, night mountains and snow.",
+    "region": "",
+    "fix": "",
+    "t": 103.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex24",
+    "item": "level",
+    "verdict": "pass",
+    "note": "A sword duel between two characters with faces, costumes, shields and shadows, with background soldiers, mountains and snow.",
+    "region": "",
+    "fix": "",
+    "t": 125.8,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex26",
+    "item": "level",
+    "verdict": "pass",
+    "note": "A map with ridges, rivers, place markers, a banner, a portrait medallion and a treaty seal; consistent with the other map shots.",
+    "region": "",
+    "fix": "",
+    "t": 157.6,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex29",
+    "item": "level",
+    "verdict": "pass",
+    "note": "A dense army of faced soldiers with spears and turbans, banners, mountains, a sunburst, confetti and sparkles.",
+    "region": "",
+    "fix": "",
+    "t": 174.8,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   }
+  ],
+  "level-good-2": [
+   {
+    "frame": "a9-ex30",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Rich fort siege: sky, sun, fort with guards, drawn soldiers, cannons, smoke, ground detail.",
+    "region": "",
+    "fix": "",
+    "t": 119.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "a9-ex33",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Two drawn characters with faces, clothes and shadows in front of a palace, water and tiled floor.",
+    "region": "",
+    "fix": "",
+    "t": 144.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "a9-ex35",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Charging soldiers with faces and swords, a breached fort wall, dust and ground detail.",
+    "region": "",
+    "fix": "",
+    "t": 167.7,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "a9-ex37",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Layered scene: sun, mountains, river with riders and flags, a clear foreground rider.",
+    "region": "",
+    "fix": "",
+    "t": 181.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "a9-ex38",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Close-up of an angry hero with a detailed face and costume against rays, as the references allow.",
+    "region": "",
+    "fix": "",
+    "t": 238.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "a9-ex40",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Night scene with two characters, a golden-domed building, crowd, torch and moon.",
+    "region": "",
+    "fix": "",
+    "t": 90.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex41",
+    "item": "level",
+    "verdict": "unsure",
+    "note": "Almost blank cream frame with a faint ghost shape; looks like a mid-fade title or transition.",
+    "region": "",
+    "fix": "",
+    "t": 4.8,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex42",
+    "item": "level",
+    "verdict": "fail",
+    "note": "Only dark faceless rider silhouettes in a canyon; no drawn person with a face, and the lower third is bare walls and path.",
+    "region": "0,600,540,360",
+    "fix": "Draw a face-visible leader (Nadir Shah) with clothes and a contact shadow in the foreground, and fill the lower canyon with rocks, dust or a column of drawn soldiers.",
+    "t": 20.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex43",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Forest with light rays and tree layers, a drawn man with face and clothes, a tiger and grass in front.",
+    "region": "",
+    "fix": "",
+    "t": 45.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex47",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Three drawn soldiers with faces, flag, sword and lantern on a rampart under a starry night sky.",
+    "region": "",
+    "fix": "",
+    "t": 132.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex48",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Two seated characters with faces and clothes, a torch-lit wall with glow, night sky and battlements.",
+    "region": "",
+    "fix": "",
+    "t": 148.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex49",
+    "item": "level",
+    "verdict": "fail",
+    "note": "The only figure is a flat glowing rider silhouette on the moon; the houses are plain boxes and the lower part is dark and empty. No drawn person with a face.",
+    "region": "0,560,540,400",
+    "fix": "Add drawn people with faces and clothes in the foreground, such as villagers or a watchman, and give the houses roofs, doors and ground detail.",
+    "t": 162.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   }
+  ]
+ },
+ "detail": {
+  "level-bad-khyber": {
+   "cost": 0.22909579999999996,
+   "seconds": 19.0,
+   "model": "claude-sonnet-5-5"
+  },
+  "level-good-1": {
+   "cost": 0.2518298,
+   "seconds": 22.5,
+   "model": "claude-sonnet-5-5"
+  },
+  "level-good-2": {
+   "cost": 0.2534671,
+   "seconds": 23.6,
+   "model": "claude-sonnet-5-5"
+  }
+ },
+ "cost": 0.7343926999999999
+}

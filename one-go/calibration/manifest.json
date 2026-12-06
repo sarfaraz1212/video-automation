@@ -1,0 +1,747 @@
+{
+ "note": "built by scripts/calibration.py; the bars: every bad frame fails its item, at most 1 false fail per 20 good frames",
+ "groups": [
+  {
+   "id": "level-bad-khyber",
+   "items": [
+    "level"
+   ],
+   "context": {
+    "scene": "various",
+    "kind": "a shot from an approved film",
+    "plan": "judge the picture as a finished shot of a Hindi history short"
+   },
+   "refs": [
+    {
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 100.0
+    },
+    {
+     "video": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+     "t": 140.0
+    },
+    {
+     "video": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+     "t": 70.0
+    }
+   ],
+   "frames": [
+    {
+     "name": "khyber-12",
+     "video": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\renders\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass-scratch.mp4",
+     "t": 12.5,
+     "expect": {
+      "level": "fail"
+     }
+    },
+    {
+     "name": "khyber-15",
+     "video": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\renders\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass-scratch.mp4",
+     "t": 15.57,
+     "expect": {
+      "level": "fail"
+     }
+    },
+    {
+     "name": "khyber-22",
+     "video": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\renders\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass-scratch.mp4",
+     "t": 22.0,
+     "expect": {
+      "level": "fail"
+     }
+    },
+    {
+     "name": "khyber-30",
+     "video": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\renders\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass-scratch.mp4",
+     "t": 30.56,
+     "expect": {
+      "level": "fail"
+     }
+    },
+    {
+     "name": "khyber-35",
+     "video": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\renders\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass-scratch.mp4",
+     "t": 35.0,
+     "expect": {
+      "level": "fail"
+     }
+    },
+    {
+     "name": "khyber-38",
+     "video": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\renders\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass-scratch.mp4",
+     "t": 38.0,
+     "expect": {
+      "level": "fail"
+     }
+    },
+    {
+     "name": "khyber-40",
+     "video": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\renders\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass-scratch.mp4",
+     "t": 40.0,
+     "expect": {
+      "level": "fail"
+     }
+    }
+   ]
+  },
+  {
+   "id": "level-good-1",
+   "items": [
+    "level"
+   ],
+   "context": {
+    "scene": "various",
+    "kind": "a shot from an approved film",
+    "plan": "judge the picture as a finished shot of a Hindi history short"
+   },
+   "refs": [
+    {
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 100.0
+    },
+    {
+     "video": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+     "t": 140.0
+    },
+    {
+     "video": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+     "t": 70.0
+    }
+   ],
+   "frames": [
+    {
+     "name": "z6-ex1",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 1.6,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "z6-ex4",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 12.6,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "z6-ex6",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 19.5,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "z6-ex8",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 23.6,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "z6-ex11",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 36.2,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "z6-ex12",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 39.0,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "z6-ex14",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 42.3,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "z6-ex18",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 65.9,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "z6-ex22",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 103.0,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "z6-ex24",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 125.8,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "z6-ex26",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 157.6,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "z6-ex29",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 174.8,
+     "expect": {
+      "level": "pass"
+     }
+    }
+   ]
+  },
+  {
+   "id": "level-good-2",
+   "items": [
+    "level"
+   ],
+   "context": {
+    "scene": "various",
+    "kind": "a shot from an approved film",
+    "plan": "judge the picture as a finished shot of a Hindi history short"
+   },
+   "refs": [
+    {
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 100.0
+    },
+    {
+     "video": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+     "t": 140.0
+    },
+    {
+     "video": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+     "t": 70.0
+    }
+   ],
+   "frames": [
+    {
+     "name": "a9-ex30",
+     "video": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+     "t": 119.0,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "a9-ex33",
+     "video": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+     "t": 144.0,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "a9-ex35",
+     "video": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+     "t": 167.7,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "a9-ex37",
+     "video": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+     "t": 181.5,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "a9-ex38",
+     "video": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+     "t": 238.5,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "a9-ex40",
+     "video": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+     "t": 90.0,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "n5-ex41",
+     "video": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+     "t": 3.0,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "n5-ex42",
+     "video": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+     "t": 20.5,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "n5-ex43",
+     "video": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+     "t": 45.0,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "n5-ex47",
+     "video": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+     "t": 132.0,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "n5-ex48",
+     "video": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+     "t": 148.0,
+     "expect": {
+      "level": "pass"
+     }
+    },
+    {
+     "name": "n5-ex49",
+     "video": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+     "t": 162.0,
+     "expect": {
+      "level": "pass"
+     }
+    }
+   ]
+  },
+  {
+   "id": "on-the-map",
+   "items": [
+    "on-the-map"
+   ],
+   "context": {
+    "scene": "tibet",
+    "kind": "campaign battle",
+    "plan": "this battle is fought on the campaign map (mode map)",
+    "mode": "map"
+   },
+   "refs": [
+    {
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 100.0
+    }
+   ],
+   "frames": [
+    {
+     "name": "z6r1-835",
+     "video": "E:/coding/shorts-github/zorawar-singh/work/v6/zorawar-singh-v6-round1.mp4",
+     "t": 83.5,
+     "expect": {
+      "on-the-map": "fail"
+     }
+    },
+    {
+     "name": "z6-ex13-m",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 83.2,
+     "expect": {
+      "on-the-map": "pass"
+     }
+    },
+    {
+     "name": "z6-824",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 82.4,
+     "expect": {
+      "on-the-map": "pass"
+     }
+    }
+   ]
+  },
+  {
+   "id": "period-map",
+   "items": [
+    "period-map"
+   ],
+   "context": {
+    "scene": "various",
+    "kind": "campaign map",
+    "plan": "judge the picture as a finished shot of a Hindi history short",
+    "year": 1841
+   },
+   "refs": [
+    {
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 100.0
+    }
+   ],
+   "frames": [
+    {
+     "name": "z4-40",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v4-scratch.mp4",
+     "t": 4.0,
+     "expect": {
+      "period-map": "fail"
+     }
+    },
+    {
+     "name": "z6-40",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 4.0,
+     "expect": {
+      "period-map": "pass"
+     }
+    },
+    {
+     "name": "z6-ex2-m",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 4.8,
+     "expect": {
+      "period-map": "pass"
+     }
+    }
+   ]
+  },
+  {
+   "id": "headwear-on-head",
+   "items": [
+    "headwear-on-head"
+   ],
+   "context": {
+    "scene": "various",
+    "kind": "close-up of the hero",
+    "plan": "judge the picture as a finished shot of a Hindi history short"
+   },
+   "refs": [
+    {
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 100.0
+    }
+   ],
+   "frames": [
+    {
+     "name": "z5-10",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v5.mp4",
+     "t": 1.0,
+     "expect": {
+      "headwear-on-head": "fail"
+     }
+    },
+    {
+     "name": "z6-10",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 1.0,
+     "expect": {
+      "headwear-on-head": "pass"
+     }
+    },
+    {
+     "name": "z6-ex8-h",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 23.6,
+     "expect": {
+      "headwear-on-head": "pass"
+     }
+    },
+    {
+     "name": "z6-ex3-h",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 7.9,
+     "expect": {
+      "headwear-on-head": "pass"
+     }
+    }
+   ]
+  },
+  {
+   "id": "fort-grounded",
+   "items": [
+    "fort-grounded"
+   ],
+   "context": {
+    "scene": "various",
+    "kind": "a fort on its hill",
+    "plan": "judge the picture as a finished shot of a Hindi history short"
+   },
+   "refs": [
+    {
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 100.0
+    }
+   ],
+   "frames": [
+    {
+     "name": "z3-280",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v3-scratch.mp4",
+     "t": 28.0,
+     "expect": {
+      "fort-grounded": "fail"
+     }
+    },
+    {
+     "name": "n5-ex46-f",
+     "video": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+     "t": 118.5,
+     "expect": {
+      "fort-grounded": "fail"
+     }
+    },
+    {
+     "name": "z6-ex9-f",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 25.8,
+     "expect": {
+      "fort-grounded": "pass"
+     }
+    },
+    {
+     "name": "z6-ex6-f",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 19.5,
+     "expect": {
+      "fort-grounded": "pass"
+     }
+    }
+   ]
+  },
+  {
+   "id": "fort-regional-type",
+   "items": [
+    "fort-regional-type"
+   ],
+   "context": {
+    "scene": "various",
+    "kind": "a Dogra hill fort (Reasi)",
+    "plan": "judge the picture as a finished shot of a Hindi history short",
+    "year": 1834
+   },
+   "refs": [
+    {
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 100.0
+    }
+   ],
+   "frames": [
+    {
+     "name": "z5-205",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v5.mp4",
+     "t": 20.5,
+     "expect": {
+      "fort-regional-type": "fail"
+     }
+    },
+    {
+     "name": "z6-ex9-r",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 25.8,
+     "expect": {
+      "fort-regional-type": "pass"
+     }
+    },
+    {
+     "name": "z6-ex6-r",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 19.5,
+     "expect": {
+      "fort-regional-type": "pass"
+     }
+    }
+   ]
+  },
+  {
+   "id": "prop-reads-real",
+   "items": [
+    "prop-reads-real"
+   ],
+   "context": {
+    "scene": "various",
+    "kind": "swords and props",
+    "plan": "judge the picture as a finished shot of a Hindi history short"
+   },
+   "refs": [
+    {
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 100.0
+    }
+   ],
+   "frames": [
+    {
+     "name": "z3-1400",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v3-scratch.mp4",
+     "t": 140.0,
+     "expect": {
+      "prop-reads-real": "fail"
+     }
+    },
+    {
+     "name": "z3-1360",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v3-scratch.mp4",
+     "t": 136.0,
+     "expect": {
+      "prop-reads-real": "pass"
+     }
+    },
+    {
+     "name": "a9-1235",
+     "video": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+     "t": 123.5,
+     "expect": {
+      "prop-reads-real": "pass"
+     }
+    },
+    {
+     "name": "z6-ex27-p",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 163.2,
+     "expect": {
+      "prop-reads-real": "pass"
+     }
+    }
+   ]
+  },
+  {
+   "id": "picture-shows-line",
+   "items": [
+    "picture-shows-line"
+   ],
+   "context": {
+    "scene": "hook",
+    "kind": "hook",
+    "plan": "the hook line compares the hero to Napoleon: Napoleon is shown while it is said (then the hero)",
+    "line_hi": "भारत का नेपोलियन",
+    "line_en": "India's Napoleon"
+   },
+   "refs": [
+    {
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 100.0
+    }
+   ],
+   "frames": [
+    {
+     "name": "z4-15",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v4-scratch.mp4",
+     "t": 1.5,
+     "expect": {
+      "picture-shows-line": "fail"
+     }
+    },
+    {
+     "name": "z6-15",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 1.5,
+     "expect": {
+      "picture-shows-line": "pass"
+     }
+    }
+   ]
+  },
+  {
+   "id": "picture-shows-line-nalwa",
+   "items": [
+    "picture-shows-line"
+   ],
+   "context": {
+    "scene": "hook",
+    "kind": "hook",
+    "plan": "Hari Singh Nalwa is shown while his name is spoken",
+    "line_hi": "ये थे… हरि सिंह नलवा",
+    "line_en": "That was... Hari Singh Nalwa"
+   },
+   "refs": [
+    {
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 100.0
+    }
+   ],
+   "frames": [
+    {
+     "name": "khyber-9",
+     "video": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\renders\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass-scratch.mp4",
+     "t": 9.0,
+     "expect": {
+      "picture-shows-line": "fail"
+     }
+    },
+    {
+     "name": "n5-30",
+     "video": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+     "t": 3.0,
+     "expect": {
+      "picture-shows-line": "pass"
+     }
+    }
+   ]
+  },
+  {
+   "id": "good-for-their-items",
+   "items": [
+    "face-to-face",
+    "charge-lanes",
+    "cannon-crew",
+    "board-legend"
+   ],
+   "context": {
+    "scene": "various",
+    "kind": "a shot from an approved film",
+    "plan": "judge the picture as a finished shot of a Hindi history short"
+   },
+   "refs": [
+    {
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 100.0
+    }
+   ],
+   "frames": [
+    {
+     "name": "z6-235",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 23.5,
+     "expect": {
+      "face-to-face": "pass"
+     }
+    },
+    {
+     "name": "a9-2530",
+     "video": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+     "t": 253.0,
+     "expect": {
+      "charge-lanes": "pass"
+     }
+    },
+    {
+     "name": "a9-1235b",
+     "video": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+     "t": 123.5,
+     "expect": {
+      "cannon-crew": "pass"
+     }
+    },
+    {
+     "name": "z6-360b",
+     "video": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+     "t": 36.0,
+     "expect": {
+      "board-legend": "pass"
+     }
+    }
+   ]
+  }
+ ]
+}

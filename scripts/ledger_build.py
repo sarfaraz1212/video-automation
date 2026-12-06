@@ -69,6 +69,8 @@ PROOF_FIX = {
 PROOF_REPLACE = {
     "L08": ("frame: v3 at 32.0.", "frame: v3 at 34.0 (a handful of men round the hero; at 32.0 the film is in the throne room)."),
     "L01": ("v6-round1 at 83.0 and 153.0 (cut-away fights)", "v6-round1 at 83.5 (the cut-away ground fight, seen on 06-Dec; 153.0 is a whip blur and is not used)"),
+    "L15": ("frames: v3 at 28.0, 73.0 and 91.0.", "frames: v3 at 28.0 and Nalwa v5 at 118.5 (the fort sliced off by a ruler-flat base); v3 at 73.0 and 91.0 show no fort and are not used (seen on 06-Dec)."),
+    "L17": ("frame: v3 at 136.0.", "frame: v3 at 140.0 (the planted sword, blade widest at the point; at 136.0 the blade is drawn right and is a pass; seen on 06-Dec)."),
 }
 
 EXTRA = [
@@ -176,6 +178,8 @@ REWORK = {
     "L19": {"where": {"check": "scripts/storyboard_check.py#layers", "vision": "background-depth"}},
     "L20": {"where": {"check": "scripts/storyboard_check.py#breaks", "vision": "wall-breaks-after-cause"}},
     "L35": {"enforce": ["default", "vision"], "where": {"default": "kit/rig.mjs#walk", "vision": "walk-natural"}},
+    "T01": {"enforce": ["check", "vision"], "where": {"check": C + "seam-transition.mjs", "vision": "transition-smooth"}},
+    "T03": {"enforce": ["check", "vision"], "where": {"check": C + "crossfade-length.mjs", "vision": "transition-smooth"}},
     "L21": {"rule": ("is fully inside 0–1080 × 0–1920 on every sampled frame, unless it is tagged `cut-ok` (big grounded things: trees, tents, rocks, palace domes, a column entering).",
                      "is fully inside 0–1080 × 0–1920 when the camera rests (0.3 s into every shot and 0.3 s before it ends). A pole may run off the bottom; a prop may be up to 20 % outside; "
                      "big grounded things are tagged `cut-ok` (tents, chortens, sacks, lamps, trees, rocks, a column entering).")},

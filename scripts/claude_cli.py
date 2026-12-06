@@ -1,0 +1,154 @@
+"""The only code that starts Claude. Every agent step (the script writer, the scene writer, the vision model) goes through run().
+
+    import claude_cli
+    r = claude_cli.run(prompt, role="vision", cwd=run_dir, tools=["Read"], add_dirs=[frames_dir], label="shot A")
+    r["text"], r["cost"], r["usage"]
+
+It sets --model, --effort, --output-format json, the allowed tools and the add-dirs, and logs the usage and cost of every call to logs\\claude-usage.jsonl.
+Settings come from env.json (claude, claude_model, vision_model, claude_effort) and can be overridden with VP_CLAUDE_MODEL (the writer, the old CLAUDE_MODEL
+still works), VP_VISION_MODEL and VP_CLAUDE_EFFORT. VP_CLAUDE_CMD is the test stand-in: a program that gets the prompt on stdin and no Claude flags.
+"""
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import envcfg
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_MODEL = "claude-sonnet-5-5"
+DEFAULT_VISION_MODEL = "claude-sonnet-5-5"
+DEFAULT_EFFORT = "high"
+
+
+def model_for(role, env=None, cfg=None, model=None):
+    """The model of one call. `model` is what the caller asks for this call (an item that needs a stronger model): it beats env.json, but not the environment."""
+    env = os.environ if env is None else env
+    cfg = cfg if cfg is not None else {}
+    if role == "vision":
+        return env.get("VP_VISION_MODEL") or model or cfg.get("vision_model") or DEFAULT_VISION_MODEL
+    return env.get("VP_CLAUDE_MODEL") or env.get("CLAUDE_MODEL") or model or cfg.get("claude_model") or DEFAULT_MODEL
+
+
+def effort_for(env=None, cfg=None):
+    env = os.environ if env is None else env
+    cfg = cfg if cfg is not None else {}
+    return env.get("VP_CLAUDE_EFFORT") or cfg.get("claude_effort") or DEFAULT_EFFORT
+
+
+def _exe(cfg, which=shutil.which, home=None):
+    named = cfg.get("claude")
+    if named and Path(named).exists():
+        return named
+    found = which("claude")
+    if found:
+        return found
+    home = Path(home) if home is not None else Path.home()
+    local = next((str(p) for p in (home / ".local" / "bin").glob("claude*") if p.suffix in ("", ".exe", ".cmd")), None) if (home / ".local" / "bin").is_dir() else None
+    if local:
+        return local
+    if named:
+        return named
+    raise RuntimeError("the Claude CLI was not found: set claude in env.json or VP_CLAUDE_CMD")
+
+
+def command(prompt, *, role="writer", tools=("Read",), add_dirs=(), permission_mode=None, env=None, cfg=None, which=shutil.which, home=None, model=None):
+    """(args, stdin). The stand-in (VP_CLAUDE_CMD) gets the prompt on stdin and no flags; the real CLI gets the prompt with -p."""
+    env = os.environ if env is None else env
+    cfg = cfg if cfg is not None else {}
+    if env.get("VP_CLAUDE_CMD"):
+        return [t.strip('"') for t in shlex.split(env["VP_CLAUDE_CMD"], posix=False)], prompt
+    args = [_exe(cfg, which, home), "-p", prompt, "--model", model_for(role, env, cfg, model), "--effort", effort_for(env, cfg),
+            "--output-format", "json", "--allowedTools", ",".join(tools)]
+    if permission_mode:
+        args += ["--permission-mode", permission_mode]
+    for d in add_dirs:
+        args += ["--add-dir", str(d)]
+    return args, None
+
+
+def parse(stdout):
+    """{text, cost, usage} from the CLI's json output; plain text is returned as it is. An error result raises."""
+    try:
+        data = json.loads(stdout)
+    except (ValueError, TypeError):
+        return {"text": stdout, "cost": None, "usage": None}
+    if isinstance(data, list):                       # a stream: take its result item
+        data = next((x for x in reversed(data) if isinstance(x, dict) and x.get("type") == "result"), {})
+    if not isinstance(data, dict) or "result" not in data:
+        return {"text": stdout, "cost": None, "usage": None}
+    if data.get("is_error"):
+        raise RuntimeError(f"claude reported an error: {str(data.get('result'))[:400]}")
+    return {"text": data.get("result") or "", "cost": data.get("total_cost_usd"), "usage": data.get("usage")}
+
+
+def usage_log_path(env=None):
+    env = os.environ if env is None else env
+    return Path(env["VP_CLAUDE_USAGE_LOG"]) if env.get("VP_CLAUDE_USAGE_LOG") else ROOT / "logs" / "claude-usage.jsonl"
+
+
+def _log(path, entry):
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+
+def run(prompt, *, role="writer", cwd=None, tools=("Read",), add_dirs=(), permission_mode=None, timeout=1800, label="", env=None, cfg=None, usage_log=None, model=None):
+    """Runs one Claude session and returns {text, raw, cost, usage, seconds}. Raises RuntimeError on a non-zero exit, a timeout or an error result."""
+    env = os.environ if env is None else env
+    if cfg is None:
+        try:
+            cfg = envcfg.load()
+        except OSError:
+            cfg = {}
+    args, stdin = command(prompt, role=role, tools=tools, add_dirs=add_dirs, permission_mode=permission_mode, env=env, cfg=cfg, model=model)
+    log = Path(usage_log) if usage_log else usage_log_path(env)
+    entry = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "label": label, "role": role, "model": model_for(role, env, cfg, model), "effort": effort_for(env, cfg), "ok": False}
+    t0 = time.time()
+    try:
+        child_env = {**os.environ, **{k: v for k, v in env.items() if isinstance(v, str)}} if env is not os.environ else None
+        try:
+            r = subprocess.run(args, cwd=str(cwd) if cwd else None, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                               timeout=timeout, input=stdin, env=child_env, stdin=None if stdin is not None else subprocess.DEVNULL)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(f"claude timed out after {timeout} s ({label or role})") from None
+        if r.returncode != 0:
+            raise RuntimeError(f"claude exited {r.returncode}: {(r.stderr or r.stdout)[-400:]}")
+        p = parse(r.stdout)
+        entry.update(ok=True, total_cost_usd=p["cost"], usage=p["usage"])
+        return {**p, "raw": r.stdout, "seconds": round(time.time() - t0, 1)}
+    except RuntimeError as e:
+        entry["error"] = str(e)[:300]
+        raise
+    finally:
+        entry["seconds"] = round(time.time() - t0, 1)
+        _log(log, entry)
+
+
+def total_cost(path=None, label_prefix=None):
+    """The sum of total_cost_usd in the usage log, optionally only the calls whose label starts with label_prefix."""
+    path = Path(path) if path else usage_log_path()
+    if not path.is_file():
+        return 0.0
+    total = 0.0
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if label_prefix is not None and not str(e.get("label", "")).startswith(label_prefix):
+            continue
+        total += e.get("total_cost_usd") or 0.0
+    return total
+
+
+if __name__ == "__main__":
+    print(f"writer model {model_for('writer', cfg=envcfg.load())}, vision model {model_for('vision', cfg=envcfg.load())}, effort {effort_for(cfg=envcfg.load())}; log {usage_log_path()}")

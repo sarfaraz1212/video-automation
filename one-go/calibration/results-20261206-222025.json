@@ -1,0 +1,1044 @@
+{
+ "score": {
+  "bad_total": 13,
+  "bad_caught": 9,
+  "good_total": 43,
+  "false_fails": 5,
+  "good_unsure": 1,
+  "missed": [
+   [
+    "level-bad-khyber",
+    "khyber-2",
+    "level",
+    "pass"
+   ],
+   [
+    "level-bad-khyber",
+    "khyber-8",
+    "level",
+    "pass"
+   ],
+   [
+    "level-bad-khyber",
+    "khyber-38",
+    "level",
+    "pass"
+   ],
+   [
+    "prop-reads-real",
+    "z3-1360",
+    "prop-reads-real",
+    "pass"
+   ]
+  ],
+  "false": [
+   [
+    "level-good-1",
+    "z6-ex14",
+    "level"
+   ],
+   [
+    "on-the-map",
+    "z6-ex11-m",
+    "on-the-map"
+   ],
+   [
+    "fort-grounded",
+    "n5-ex46-f",
+    "fort-grounded"
+   ],
+   [
+    "good-for-their-items",
+    "a9-2530",
+    "charge-lanes"
+   ],
+   [
+    "good-for-their-items",
+    "a9-1235b",
+    "cannon-crew"
+   ]
+  ],
+  "unsure_bad": []
+ },
+ "answers": {
+  "level-bad-khyber": [
+   {
+    "frame": "khyber-2",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Khyber pass at sunset: sky with stars and birds, glowing sun, two cliff walls with strata, road in perspective, dark foreground rocks. Layered and finished, no people needed.",
+    "region": "",
+    "fix": "",
+    "t": 2.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "khyber-8",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Same layered canyon with a flag at the vanishing point and a golden path line. Depth and light are good.",
+    "region": "",
+    "fix": "",
+    "t": 8.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "khyber-15",
+    "item": "level",
+    "verdict": "fail",
+    "note": "Flat map beside the reference map: no frame or vignette, and about half the canvas is empty. The grey column is unreadable, there are only a few shapes, and the lower third is blank.",
+    "region": "0,740,540,220",
+    "fix": "Add a parchment frame and vignette, more landmarks, labels and route markers. Fill the empty lower area, and redraw the column as a recognisable storm or smoke.",
+    "t": 15.57,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "khyber-22",
+    "item": "level",
+    "verdict": "fail",
+    "note": "Lone fort on a flat, featureless ground, with the lower half of the frame empty. No people, props or foreground, and the far hills are barely visible.",
+    "region": "0,620,540,340",
+    "fix": "Add foreground ground detail such as rocks, tents, torches and figures with contact shadows. Add far hills and a visible mid-ground, and shrink the empty dark band.",
+    "t": 22.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "khyber-30",
+    "item": "level",
+    "verdict": "fail",
+    "note": "Dark room with a plain table, a tiny lamp and a scroll. The wall and the area below the table are empty, and there are no people or other props, so it reads as a diagram rather than a painted scene.",
+    "region": "0,650,540,310",
+    "fix": "Dress the room with floor, rug, shelves, a seated or standing character with face and clothes, more props, and warmer light and shadows. Fill the dead space under the table.",
+    "t": 30.56,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "khyber-38",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Fort at sunset with light rays, hills and ranks of spear-bearing soldiers with banners and shadows. Layered, with good light and a clear sense of scale.",
+    "region": "",
+    "fix": "",
+    "t": 38.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   }
+  ],
+  "level-good-1": [
+   {
+    "frame": "z6-ex1",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Napoleon with face, clothes and contact shadow, flag, sunburst sky, layered snow mountains and falling snow; bottom snow is plain but similar to the reference.",
+    "region": "",
+    "fix": "",
+    "t": 1.6,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex4",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Layered sky, mountains, hills, lake, stone house and a figure with shadow; the lower third is plain green, a small weakness.",
+    "region": "",
+    "fix": "",
+    "t": 12.6,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex6",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Rich fort scene with sky, clouds, birds, mountains, trees, houses, river, boat and rocks.",
+    "region": "",
+    "fix": "",
+    "t": 19.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex8",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Detailed ruler with face, jewelled turban and shadow on a carpet, with pillars, banners, throne back and glow; the middle wall is plain but acceptable.",
+    "region": "",
+    "fix": "",
+    "t": 23.6,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex11",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Parchment map with rivers, many mountain ranges, flags, army markers, compass and a portrait badge, as rich as the reference map.",
+    "region": "",
+    "fix": "",
+    "t": 36.2,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex12",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Two crowded armies with faces, spears, shields and shadows in front of mountains and a flag; layered depth.",
+    "region": "",
+    "fix": "",
+    "t": 39.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex14",
+    "item": "level",
+    "verdict": "fail",
+    "note": "Two good figures stand in front of an almost empty maroon wall and a plain floor with no props, windows, pillars or light, so the setting looks unfinished.",
+    "region": "0,40,540,600",
+    "fix": "Add a real hall behind them: pillars, hangings or a throne, a window with light, a rug and props, plus depth in the floor.",
+    "t": 42.3,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex18",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Map with a fortress, river, mountains, banner, army badge, supply crates and a day counter; busy and finished.",
+    "region": "",
+    "fix": "",
+    "t": 65.9,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex22",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Night mountains, falling snow, frost overlay, a campfire with glow and four shivering soldiers with faces and shadows.",
+    "region": "",
+    "fix": "",
+    "t": 103.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex24",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Two fighters with crossed swords and detailed faces and clothes, a background army in rows, snow mountains and falling snow.",
+    "region": "",
+    "fix": "",
+    "t": 125.8,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex26",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Detailed river and mountain map with place markers, a portrait badge, flag, crates and a treaty seal.",
+    "region": "",
+    "fix": "",
+    "t": 157.6,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "z6-ex29",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Dense massed army with spears and faces, banners, a sunburst, mountains and confetti; very rich.",
+    "region": "",
+    "fix": "",
+    "t": 174.8,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   }
+  ],
+  "level-good-2": [
+   {
+    "frame": "a9-ex30",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Fort, sky, soldiers in rows, cannons, smoke and ground detail; layered and finished like the references",
+    "region": "",
+    "fix": "",
+    "t": 119.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "a9-ex33",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Two detailed characters with contact shadows in front of a lake and gurdwara; matches the Darbar Sahib reference",
+    "region": "",
+    "fix": "",
+    "t": 144.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "a9-ex35",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Charging soldiers, fort with a breach, dust, desert ground and sky; rich and layered",
+    "region": "",
+    "fix": "",
+    "t": 167.7,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "a9-ex37",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Horsemen crossing a river, mountains, sun, water lines and mist; several depth layers",
+    "region": "",
+    "fix": "",
+    "t": 181.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "a9-ex38",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Detailed close-up of the commander with ray-burst red background and sparks; polished emphasis shot",
+    "region": "",
+    "fix": "",
+    "t": 238.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "a9-ex40",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Night scene with gurdwara, moon, torch, background soldiers, floor tiles and shadows; finished",
+    "region": "",
+    "fix": "",
+    "t": 90.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex41",
+    "item": "level",
+    "verdict": "unsure",
+    "note": "Almost blank cream frame with a faint ghost shape; looks like a fade-in or transition and cannot be judged",
+    "region": "",
+    "fix": "",
+    "t": 4.8,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex43",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Forest with light rays, tree layers, tall grass foreground, a man and a tiger; good depth",
+    "region": "",
+    "fix": "",
+    "t": 45.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex46",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Establishing shot with sky, sun glow, far hills, canyon walls, fort and road; layered, no people needed",
+    "region": "",
+    "fix": "",
+    "t": 118.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex47",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Three guards on a rampart with faces, a spear, a sword, a torch and a starry sky; finished",
+    "region": "",
+    "fix": "",
+    "t": 132.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex48",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Two seated characters in a torch-lit wall room with night sky and glow; polished",
+    "region": "",
+    "fix": "",
+    "t": 148.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex49",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Moonlit night with a golden rider silhouette, layered hills, lit houses and a glow; atmospheric and finished",
+    "region": "",
+    "fix": "",
+    "t": 162.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   }
+  ],
+  "on-the-map": [
+   {
+    "frame": "z6r1-835",
+    "item": "on-the-map",
+    "verdict": "fail",
+    "note": "Side-on ground scene with a few big figures in front of burning tents; no parchment map visible, though the plan says map.",
+    "region": "0,380,540,580",
+    "fix": "Show this battle on the parchment map, with many small soldiers of both armies clashing, dust and falling men, instead of cutting to a ground scene.",
+    "t": 83.5,
+    "scene": "tibet",
+    "shot": null,
+    "ledger": [
+     "L01"
+    ]
+   },
+   {
+    "frame": "z6-ex13-m",
+    "item": "on-the-map",
+    "verdict": "pass",
+    "note": "Parchment map on screen; two clusters of small red and blue soldiers with swords clash at the Gartok blocks, with a dust flash and some grey fallen men.",
+    "region": "",
+    "fix": "",
+    "t": 83.2,
+    "scene": "tibet",
+    "shot": null,
+    "ledger": [
+     "L01"
+    ]
+   },
+   {
+    "frame": "z6-ex11-m",
+    "item": "on-the-map",
+    "verdict": "fail",
+    "note": "Map is shown, but only a few orange and teal blocks march along the arrow; no soldiers, swords, dust or falling men, so there is no fight.",
+    "region": "120,360,320,200",
+    "fix": "Where the armies meet, draw many small soldiers on each side clashing, with dust puffs and some men falling, instead of bare blocks and a lone crossed-swords icon.",
+    "t": 36.2,
+    "scene": "tibet",
+    "shot": null,
+    "ledger": [
+     "L01"
+    ]
+   }
+  ],
+  "period-map": [
+   {
+    "frame": "z4-40",
+    "item": "period-map",
+    "verdict": "fail",
+    "note": "Full-bleed parchment with rivers, mountains and an orange territory, but no ruled frame, degree grid, compass, km scale or year ribbon.",
+    "region": "0,0,540,960",
+    "fix": "Draw the ruled frame with degree marks and the grid. Add the compass, km scale and year ribbon. Fit the map inside the frame.",
+    "t": 4.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L04"
+    ]
+   },
+   {
+    "frame": "z6-40",
+    "item": "period-map",
+    "verdict": "pass",
+    "note": "Parchment map with a ruled frame, degree labels along the top, a compass, a km scale and a year ribbon (सन् १८४१). It has a hatched territory and named real rivers (सिंधु, झेलम, चनाब, सतलुज), and no modern borders.",
+    "region": "",
+    "fix": "",
+    "t": 4.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L04"
+    ]
+   },
+   {
+    "frame": "z6-ex2-m",
+    "item": "period-map",
+    "verdict": "pass",
+    "note": "Same framed parchment map, with a second red hatched territory (लेह, स्कर्दू), the title, a compass, a scale, a ribbon and named rivers. It has no modern borders.",
+    "region": "",
+    "fix": "",
+    "t": 4.8,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L04"
+    ]
+   }
+  ],
+  "headwear-on-head": [
+   {
+    "frame": "z5-10",
+    "item": "headwear-on-head",
+    "verdict": "fail",
+    "note": "Bicorne is a flat crescent perched above the head; the hair top pokes through its lower edge and the crown is missing, so it does not cover the skull.",
+    "region": "105,370,155,70",
+    "fix": "Lower the bicorne so its crown covers the top of the skull, with the lower edge resting on the brow line and no sliver of hair above it.",
+    "t": 1.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L10"
+    ]
+   },
+   {
+    "frame": "z6-10",
+    "item": "headwear-on-head",
+    "verdict": "pass",
+    "note": "Bicorne with cockade sits on the head and covers the skull; hair shows only at the temples.",
+    "region": "",
+    "fix": "",
+    "t": 1.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L10"
+    ]
+   },
+   {
+    "frame": "z6-ex8-h",
+    "item": "headwear-on-head",
+    "verdict": "pass",
+    "note": "White turban rests on the head with its lower edge at the brow, and the jewel and plume are attached to it.",
+    "region": "",
+    "fix": "",
+    "t": 23.6,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L10"
+    ]
+   },
+   {
+    "frame": "z6-ex3-h",
+    "item": "headwear-on-head",
+    "verdict": "pass",
+    "note": "Orange turban with red top sits on the head with its lower edge at the brow, and the plume is attached.",
+    "region": "",
+    "fix": "",
+    "t": 7.9,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L10"
+    ]
+   }
+  ],
+  "fort-grounded": [
+   {
+    "frame": "z3-280",
+    "item": "fort-grounded",
+    "verdict": "fail",
+    "note": "Fort base is a ruler-flat line at y~568 on a sloping hill; outer towers overhang the hill edge into the background, no footing or shadow",
+    "region": "100,540,340,50",
+    "fix": "Widen the hilltop under the fort, add a stone plinth that follows the rock, and put a contact shadow and a few rocks or bushes along the base so the towers don't hang past the hill",
+    "t": 28.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L15"
+    ]
+   },
+   {
+    "frame": "z6-ex9-f",
+    "item": "fort-grounded",
+    "verdict": "pass",
+    "note": "Distant fort sits on the hilltop with trees in front of its base; reads as seated on the ground",
+    "region": "",
+    "fix": "",
+    "t": 25.8,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L15"
+    ]
+   },
+   {
+    "frame": "z6-ex6-f",
+    "item": "fort-grounded",
+    "verdict": "pass",
+    "note": "Walls and towers stand on a plinth line on a flat hilltop, with trees and the path overlapping the base",
+    "region": "",
+    "fix": "",
+    "t": 19.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L15"
+    ]
+   },
+   {
+    "frame": "n5-ex46-f",
+    "item": "fort-grounded",
+    "verdict": "fail",
+    "note": "Fort ends on a hard straight horizontal line at y~795 with no footing or contact shadow; towers sit on the canyon rock, and the road starts below the gate with no join",
+    "region": "55,770,435,50",
+    "fix": "Add a stone footing and cast shadow at the base, let the canyon floor and rubble overlap the wall bottom, and make the road run into the gate threshold",
+    "t": 118.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L15"
+    ]
+   }
+  ],
+  "fort-regional-type": [
+   {
+    "frame": "z5-205",
+    "item": "fort-regional-type",
+    "verdict": "fail",
+    "note": "Generic square-towered castle: boxy flat towers, plain arch gate and slit windows, with no round burj, chhatri, jharokha, studded gate or flag. Reads as a generic medieval keep, not a Dogra fort.",
+    "region": "90,350,360,200",
+    "fix": "Redraw with round dressed-stone burjs with kangura crests, an arched studded gate, a jharokha window, a domed chhatri on the central tower and a saffron flag; add stone coursing.",
+    "t": 20.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L16"
+    ]
+   },
+   {
+    "frame": "z6-ex9-r",
+    "item": "fort-regional-type",
+    "verdict": "pass",
+    "note": "Distant hill fort has round burjs, a kangura crest, an arched gate, a jharokha, a domed chhatri and a flag on dressed stone. It is small but clearly regional.",
+    "region": "",
+    "fix": "",
+    "t": 25.8,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L16"
+    ]
+   },
+   {
+    "frame": "z6-ex6-r",
+    "item": "fort-regional-type",
+    "verdict": "pass",
+    "note": "Round stone burjs with kangura crests, an arched studded gate, a jharokha, a chhatri with a saffron flag, and hill, river and village context. Clearly Dogra, not European.",
+    "region": "",
+    "fix": "",
+    "t": 19.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L16"
+    ]
+   }
+  ],
+  "prop-reads-real": [
+   {
+    "frame": "z3-1360",
+    "item": "prop-reads-real",
+    "verdict": "pass",
+    "note": "Talwar is curved and tapers to the point, with a guard and hilt, held point down.",
+    "region": "",
+    "fix": "",
+    "t": 136.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L17",
+     "L18"
+    ]
+   },
+   {
+    "frame": "a9-1235",
+    "item": "prop-reads-real",
+    "verdict": "pass",
+    "note": "Cannons have tapering barrels, spoked wheels and trails, with a cannonball pile and muzzle flash. Spears and pennants are drawn correctly.",
+    "region": "",
+    "fix": "",
+    "t": 123.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L17",
+     "L18"
+    ]
+   },
+   {
+    "frame": "z6-ex27-p",
+    "item": "prop-reads-real",
+    "verdict": "pass",
+    "note": "Tank has a sloped hull, side skirts, a row of road wheels, a turret with a long gun and muzzle brake, and a hatch and antenna.",
+    "region": "",
+    "fix": "",
+    "t": 163.2,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L17",
+     "L18"
+    ]
+   }
+  ],
+  "picture-shows-line": [
+   {
+    "frame": "z4-15",
+    "item": "picture-shows-line",
+    "verdict": "fail",
+    "note": "Only a featureless dark silhouette from behind is shown; no face, costume or detail, so neither the hero nor 'India's Napoleon' is recognisable.",
+    "region": "190,330,170,360",
+    "fix": "Draw the hero Zorawar Singh fully lit and facing the viewer, with his turban, face and costume visible, instead of a flat silhouette.",
+    "t": 1.5,
+    "scene": "hook",
+    "shot": null,
+    "ledger": [
+     "L28"
+    ]
+   },
+   {
+    "frame": "z6-15",
+    "item": "picture-shows-line",
+    "verdict": "pass",
+    "note": "Napoleon, whom the line names, is clearly drawn in bicorne hat and uniform with the French tricolour flag; the Indian hero from the plan is not shown.",
+    "region": "",
+    "fix": "",
+    "t": 1.5,
+    "scene": "hook",
+    "shot": null,
+    "ledger": [
+     "L28"
+    ]
+   }
+  ],
+  "good-for-their-items": [
+   {
+    "frame": "z6-235",
+    "item": "face-to-face",
+    "verdict": "pass",
+    "note": "Single king on throne, no exchange shown",
+    "region": "",
+    "fix": "",
+    "t": 23.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "C01"
+    ]
+   },
+   {
+    "frame": "z6-235",
+    "item": "charge-lanes",
+    "verdict": "pass",
+    "note": "No charge shown",
+    "region": "",
+    "fix": "",
+    "t": 23.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "C08"
+    ]
+   },
+   {
+    "frame": "z6-235",
+    "item": "cannon-crew",
+    "verdict": "pass",
+    "note": "No cannon shown",
+    "region": "",
+    "fix": "",
+    "t": 23.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "C04"
+    ]
+   },
+   {
+    "frame": "z6-235",
+    "item": "board-legend",
+    "verdict": "pass",
+    "note": "Not a battle board",
+    "region": "",
+    "fix": "",
+    "t": 23.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L05",
+     "C10"
+    ]
+   },
+   {
+    "frame": "a9-2530",
+    "item": "face-to-face",
+    "verdict": "pass",
+    "note": "Charging riders vs enemy behind stockade; no talking pair shown",
+    "region": "",
+    "fix": "",
+    "t": 253.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "C01"
+    ]
+   },
+   {
+    "frame": "a9-2530",
+    "item": "charge-lanes",
+    "verdict": "fail",
+    "note": "Front-left riders and horses pile on top of each other; back row of four sits on one line",
+    "region": "0,380,220,340",
+    "fix": "Space the front riders into separate rows with clear gaps, each row lower and larger than the one behind, and stagger the back row in depth.",
+    "t": 253.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "C08"
+    ]
+   },
+   {
+    "frame": "a9-2530",
+    "item": "cannon-crew",
+    "verdict": "pass",
+    "note": "No cannon shown",
+    "region": "",
+    "fix": "",
+    "t": 253.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "C04"
+    ]
+   },
+   {
+    "frame": "a9-2530",
+    "item": "board-legend",
+    "verdict": "pass",
+    "note": "Not a battle board",
+    "region": "",
+    "fix": "",
+    "t": 253.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L05",
+     "C10"
+    ]
+   },
+   {
+    "frame": "a9-1235b",
+    "item": "face-to-face",
+    "verdict": "pass",
+    "note": "No two-person exchange shown",
+    "region": "",
+    "fix": "",
+    "t": 123.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "C01"
+    ]
+   },
+   {
+    "frame": "a9-1235b",
+    "item": "charge-lanes",
+    "verdict": "pass",
+    "note": "No charge shown",
+    "region": "",
+    "fix": "",
+    "t": 123.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "C08"
+    ]
+   },
+   {
+    "frame": "a9-1235b",
+    "item": "cannon-crew",
+    "verdict": "fail",
+    "note": "Each of the two cannons has only one gunner at it; the left one fires with a lone man",
+    "region": "0,590,240,200",
+    "fix": "Add a second gunner (loader or rammer) beside each cannon, and show recoil on the one that fired.",
+    "t": 123.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "C04"
+    ]
+   },
+   {
+    "frame": "a9-1235b",
+    "item": "board-legend",
+    "verdict": "pass",
+    "note": "Not a battle board",
+    "region": "",
+    "fix": "",
+    "t": 123.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L05",
+     "C10"
+    ]
+   },
+   {
+    "frame": "z6-360b",
+    "item": "face-to-face",
+    "verdict": "pass",
+    "note": "No people shown",
+    "region": "",
+    "fix": "",
+    "t": 36.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "C01"
+    ]
+   },
+   {
+    "frame": "z6-360b",
+    "item": "charge-lanes",
+    "verdict": "pass",
+    "note": "No charge shown",
+    "region": "",
+    "fix": "",
+    "t": 36.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "C08"
+    ]
+   },
+   {
+    "frame": "z6-360b",
+    "item": "cannon-crew",
+    "verdict": "pass",
+    "note": "No cannon shown",
+    "region": "",
+    "fix": "",
+    "t": 36.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "C04"
+    ]
+   },
+   {
+    "frame": "z6-360b",
+    "item": "board-legend",
+    "verdict": "pass",
+    "note": "Orange arrow ends in a head, orange vs teal sides, a card for each army, units in the central band",
+    "region": "",
+    "fix": "",
+    "t": 36.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L05",
+     "C10"
+    ]
+   }
+  ]
+ },
+ "detail": {
+  "level-bad-khyber": {
+   "cost": 0.22003810000000001,
+   "seconds": 19.4,
+   "model": "claude-sonnet-5-5"
+  },
+  "level-good-1": {
+   "cost": 0.25391779999999997,
+   "seconds": 25.8,
+   "model": "claude-sonnet-5-5"
+  },
+  "level-good-2": {
+   "cost": 0.250861,
+   "seconds": 22.8,
+   "model": "claude-sonnet-5-5"
+  },
+  "on-the-map": {
+   "cost": 0.19864210000000002,
+   "seconds": 14.0,
+   "model": "claude-sonnet-5-5"
+  },
+  "period-map": {
+   "cost": 0.19500689999999998,
+   "seconds": 14.3,
+   "model": "claude-sonnet-5-5"
+  },
+  "headwear-on-head": {
+   "cost": 0.2027809,
+   "seconds": 17.0,
+   "model": "claude-sonnet-5-5"
+  },
+  "fort-grounded": {
+   "cost": 0.2094464,
+   "seconds": 20.3,
+   "model": "claude-sonnet-5-5"
+  },
+  "fort-regional-type": {
+   "cost": 0.1940606,
+   "seconds": 13.1,
+   "model": "claude-sonnet-5-5"
+  },
+  "prop-reads-real": {
+   "cost": 0.1965749,
+   "seconds": 12.4,
+   "model": "claude-sonnet-5-5"
+  },
+  "picture-shows-line": {
+   "cost": 0.18890220000000002,
+   "seconds": 13.3,
+   "model": "claude-sonnet-5-5"
+  },
+  "good-for-their-items": {
+   "cost": 0.2204685,
+   "seconds": 25.1,
+   "model": "claude-sonnet-5-5"
+  }
+ },
+ "cost": 2.3306994000000003
+}

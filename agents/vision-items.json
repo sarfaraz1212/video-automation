@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "note": "One item per ledger vision entry, plus the level item and the transition item. scripts/vision_review.py hands the chosen items to the model; the model answers pass, fail or unsure for each frame and item. `model` (optional, one item so far): the model that item must be asked of, in its own call, because the default model missed a real bad frame; VP_VISION_MODEL still wins. `scope`: frame = judged on one frame; seam = judged on a strip of 6 frames across a cut; first = judged on the first frame of the film. `ledger` names the rules in prompts/notes-ledger.json.",
+  "items": [
+    {
+      "id": "level", "ledger": [], "scope": "frame",
+      "question": "Is this shot at the level of the reference frames for its kind: people, depth, detail and polish?",
+      "pass": "As rich as the references: several layers of depth (sky, far hills, middle ground, a foreground), people drawn with faces, clothes and a contact shadow, a real setting with props, light and small motion cues. Nothing looks unfinished. A shot built around drawn people (faces, clothes, contact shadow, a clear expression) may stand against a soft, plain wall or sky, as the references do, and still pass.",
+      "fail": "Flat or sparse: a plain or empty background, a few shapes, stick-like or floating people, no depth, big empty areas, the look of a test pattern or a diagram rather than a painted scene. Also a fail when a shot has no drawn person to look at and little else. A drawn person has a face, clothes and a pose of their own; rows of dark faceless silhouettes in one pose are scenery, not people. So a lone building, a table or a few map shapes, with bare ground or wall round it and at most such rows of silhouettes, fails (a bare lower third of plain sand is a sign of it). A deliberate mood shot with real layers and light (a glowing rider in the moon over a night village, backlit riders in a canyon haze) is not this fail."
+    },
+    {
+      "id": "on-the-map", "ledger": ["L01"], "scope": "frame",
+      "question": "When the plan says this battle is fought on the campaign map, is it shown ON the map (soldiers and blocks clashing on the parchment, dust, falling men), not cut away to a separate ground scene?",
+      "pass": "The parchment map is on screen and the two armies fight on it: many small soldiers or blocks on each side, swords, dust, some falling, a visible rout.",
+      "fail": "A side-on ground fight with a few big figures while the plan says map, or a map with only two or three tokens touching and no fight."
+    },
+    {
+      "id": "period-map", "ledger": ["L04"], "scope": "frame",
+      "question": "Is this a proper period campaign map: parchment with a frame, degree grid, compass, km scale, a year ribbon, territories and named real rivers, no modern borders?",
+      "pass": "Parchment colour, a ruled frame with degree marks, a compass and a km scale, a year ribbon, coloured territories and real river lines with names.",
+      "fail": "A plain flat colour or satellite-style map, modern state borders, no grid, compass or scale, invented rivers, a map with no frame."
+    },
+    {
+      "id": "board-legend", "ledger": ["L05", "C10"], "scope": "frame",
+      "question": "On a battle board, are the arrows and colours right: arrow heads on the last segment pointing where the blocks go, one colour legend (our side one colour, theirs another), an emblem card for each army, and the action inside the middle of the frame?",
+      "pass": "Every arrow ends in a head that points at its destination; the two sides have clearly different colours with a card each; units sit in the central band.",
+      "fail": "An arrow head off its line or pointing away, both armies in the same colour, no emblem cards, units pushed to the very top or bottom edge."
+    },
+    {
+      "id": "headwear-on-head", "ledger": ["L10"], "scope": "frame",
+      "question": "Does every hat, turban, helmet or crown sit ON the head: its lower edge on the brow, no gap to the skull, not floating above or beside the head?",
+      "pass": "Headwear rests on the head with its lower edge at the brow line; hair or forehead shows only where the headwear naturally leaves it.",
+      "fail": "A turban or cap hovering above the head with a gap, shifted to the side, sunk over the eyes, or not touching the skull; a hat whose brim sits clearly above the brow with hair or forehead showing between the brim and the eyebrows."
+    },
+    {
+      "id": "faces-readable", "ledger": ["L11"], "scope": "frame",
+      "question": "Can you read every main person's face: both eyes open (unless history says otherwise), a fitting expression (fierce at rest, angry in a fight), not covered by anything?",
+      "pass": "Faces are visible with both eyes and a clear expression.",
+      "fail": "Eyes closed or missing, a blank face, a face turned away with nothing readable, a face hidden behind a prop or a title."
+    },
+    {
+      "id": "props-in-hands", "ledger": ["L12"], "scope": "frame",
+      "question": "Are held things really in the hands (both hands for a tray or a bundle, a horn at the mouth) and are faces free of props and titles?",
+      "pass": "Swords, spears, trays, bundles and horns are gripped or carried at hand height; no prop or text sits over a face.",
+      "fail": "A bundle at head height, a sword floating beside the hand, a prop covering a face, a title written across a face."
+    },
+    {
+      "id": "feet-on-ground", "ledger": ["L13"], "scope": "frame",
+      "question": "Do all people and animals stand on the ground with a contact shadow, and does mist or fog stay off their feet so that nobody looks like floating?",
+      "pass": "Every foot touches the ground and has a small dark shadow under it; ranks stand on the same ground line as their row.",
+      "fail": "A rank or a person lifted above the ground line, no shadow under the feet, fog covering the feet so the men seem to hover."
+    },
+    {
+      "id": "riders-seated", "ledger": ["L14"], "scope": "frame",
+      "question": "Does everyone who rides sit on the horse (or elephant) properly, and are animals in scale with men at the same depth?",
+      "pass": "Riders are seated on the saddle with legs on the animal's flanks; horses are about as long as a man is tall.",
+      "fail": "A rider standing beside his horse, floating above it, or facing the wrong way; a horse as small as a dog or as large as a house."
+    },
+    {
+      "id": "fort-grounded", "ledger": ["L15"], "scope": "frame",
+      "question": "Does every building and fort stand on its ground at every point of its base: footing, plinth and shadow, no gap, no hard flat line cutting it off?",
+      "pass": "The base of the walls follows the rock or ground with a footing and a shadow; nothing floats above the ground or is sliced flat.",
+      "fail": "A fort hovering above the hill with a gap, a straight ruler-flat base on a sloping hill, walls cut off by a hard horizontal line."
+    },
+    {
+      "id": "fort-regional-type", "ledger": ["L16"], "scope": "frame",
+      "question": "Is the named place drawn in its own regional type (a Dogra fort: dressed stone, round burj, kangura crest, arched studded gate, jharokha, chhatri, the flag; a Tibetan dzong looks different), not as a generic European castle?",
+      "pass": "The place has the features of its region and period and does not look like another place in the same film.",
+      "fail": "A European-looking castle with pointed conical roofs and a drawbridge, or two different places drawn identically."
+    },
+    {
+      "id": "prop-reads-real", "ledger": ["L17", "L18"], "scope": "frame", "model": "claude-opus-5-5",
+      "question": "Does every prop read as the real thing with its real parts: a blade widest under the guard and tapering to the point (talwars curved, a planted sword point down), a tank with sloped hull, skirts, turret, gun with muzzle brake and road wheels?",
+      "pass": "The prop has its recognisable parts in the right places and the right shape.",
+      "fail": "A blade flipped (narrow under the guard and wider or blunt at the tip), a straight talwar, a planted sword pointing up, a tank that is a box with a stick. Compare the blade's width just under the guard with its width at the end: the end must be the narrowest part and end in a point."
+    },
+    {
+      "id": "background-depth", "ledger": ["L19"], "scope": "frame",
+      "question": "Does this ground shot have at least three depth layers (sky, far hills, middle ground, foreground) plus ambient life such as birds, smoke, water glints or people?",
+      "pass": "You can point at 3 or more layers at different depths and something small is alive in the scene.",
+      "fail": "Sky and one ridge only, or one flat colour behind the people; an empty background with nothing moving."
+    },
+    {
+      "id": "wall-breaks-after-cause", "ledger": ["L20"], "scope": "frame",
+      "question": "Is a wall intact until the shot that breaks it (a bridge shown whole before it breaks)? Is any damage visible before its cause?",
+      "pass": "The wall or bridge is whole before its cause (cannon fire, a charge) and broken only after it.",
+      "fail": "A wall already cracked or a bridge already broken before anything has hit it."
+    },
+    {
+      "id": "thumbnail", "ledger": ["L26"], "scope": "first",
+      "question": "Does the FIRST frame work as a thumbnail: a face or eyes clearly visible, never black or empty?",
+      "pass": "A big readable face or eyes, bright enough to catch the eye in a feed.",
+      "fail": "A black frame, a fade from black, a tiny far-away figure, a map or a landscape with no face."
+    },
+    {
+      "id": "picture-shows-line", "ledger": ["L28"], "scope": "frame",
+      "question": "Does the picture show the person or thing that the spoken line names, while it is said?",
+      "pass": "The named person, place or thing is on screen and recognisable.",
+      "fail": "The line names someone or something that is not in the picture, or the picture shows something unrelated."
+    },
+    {
+      "id": "respect", "ledger": ["L33", "C03"], "scope": "frame",
+      "question": "Is the picture respectful: death non-graphic (the hero never shown taking the hit, no pyre or samadh), a Nishan Sahib never on the ground, trampled or falling, the opposing side dignified and not caricatured?",
+      "pass": "Calm, dignified drawing; the opponent is an army with its own colours and flags drawn with the same care as the hero's side.",
+      "fail": "The hero struck or bleeding on screen, a pyre, a flag lying on the ground, a grotesque or mocking opponent."
+    },
+    {
+      "id": "flags-in-year", "ledger": ["L34"], "scope": "frame",
+      "question": "Are only symbols that existed in the film's year shown (no Khanda on 1841 flags, no Qing or snow-lion flags in 1841), each side's flag with its own army?",
+      "pass": "Flags match the year and the army they fly over.",
+      "fail": "A symbol that did not exist yet, or a flag of the wrong side over an army."
+    },
+    {
+      "id": "walk-natural", "ledger": ["L35"], "scope": "frame",
+      "question": "Does every walker move naturally: legs swinging about 13 degrees, a small bob, a slight forward lean, no extreme leg swing, no snapping or spinning limbs?",
+      "pass": "Legs and body in a believable walking pose.",
+      "fail": "Legs split far apart in a leap, twisted or detached limbs, a figure leaning at a strange angle."
+    },
+    {
+      "id": "face-to-face", "ledger": ["C01"], "scope": "frame",
+      "question": "Do two people who talk or meet stand face to face on the same ground line, close enough to read as one exchange?",
+      "pass": "They face each other on the same ground line, near enough to talk.",
+      "fail": "One stands much higher than the other, or far apart, or they look away from each other."
+    },
+    {
+      "id": "ages-and-robes", "ledger": ["C02"], "scope": "frame",
+      "question": "Does a baby have a baby face, an old man look old, and does a long robe end above the feet so it never reads as stilts?",
+      "pass": "Faces and bodies fit the ages; robes show the feet.",
+      "fail": "An adult face on a child, a young face on an old man, a robe so long the figure looks on stilts."
+    },
+    {
+      "id": "cannon-crew", "ledger": ["C04"], "scope": "frame",
+      "question": "Does a cannon have a crew of at least two men and a recoil, with no silent flash?",
+      "pass": "Every cannon on screen is manned: a gunner at each gun, and two or more men working the battery (several gunners, or a gunner at each of two guns with the line of soldiers behind).",
+      "fail": "A cannon with nobody at it, or a single gun with a single lone man and no one else near it."
+    },
+    {
+      "id": "hit-seen", "ledger": ["C06"], "scope": "frame",
+      "question": "Is a hit seen before it is heard: does the arrow, spear or shot fly in and strike (not appear already stuck)?",
+      "pass": "The missile is visibly in flight or just touching its target.",
+      "fail": "An arrow already stuck in its target with no flight shown."
+    },
+    {
+      "id": "fight-not-flat", "ledger": ["C07"], "scope": "frame",
+      "question": "Does a key fight look dynamic (slow motion, a punch-in or a follow camera, a leader's recoil) rather than a flat side-on exchange of two figures?",
+      "pass": "Some framing or motion emphasis: close, tilted, with effects and a recoil.",
+      "fail": "Two figures side-on in a flat exchange with the camera still and nothing else going on."
+    },
+    {
+      "id": "charge-lanes", "ledger": ["C08"], "scope": "frame",
+      "question": "Does a charge run in separate depth lanes, the nearest rider lowest and largest, with no random overlap?",
+      "pass": "Riders in two or more rows at different depths, the near ones larger and lower, the far ones smaller and higher; riders next to each other in a row may overlap a little, as a real charge does.",
+      "fail": "All riders on one line at one size, or riders stacked on the same spot so that one hides another."
+    },
+    {
+      "id": "impact-centered", "ledger": ["C09"], "scope": "frame",
+      "question": "Is a burst or shockwave centred on its impact point, and does no arrow cross the hero's face by accident?",
+      "pass": "The burst sits on its target.",
+      "fail": "A burst well away from what was hit; an arrow in front of a face."
+    },
+    {
+      "id": "transition-smooth", "ledger": ["T01", "T03"], "scope": "seam",
+      "question": "Across this cut (a strip of frames before, at and after it) is the transition smooth: a deliberate whip, gust, haze, flag wipe or crossfade, with no black or empty frame, no pop, no jump to an unrelated picture?",
+      "pass": "The change from one picture to the next is covered by a motion or haze effect and nothing flashes black or white.",
+      "fail": "A hard cut with a sudden jump, a frame of black or flat colour, a half-faded mess, a crossfade that ghosts two scenes together for too long."
+    }
+  ]
+}

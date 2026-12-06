@@ -1,0 +1,84 @@
+{
+ "score": {
+  "bad_total": 1,
+  "bad_caught": 1,
+  "good_total": 3,
+  "false_fails": 0,
+  "good_unsure": 0,
+  "missed": [],
+  "false": [],
+  "unsure_bad": []
+ },
+ "answers": {
+  "prop-reads-real": [
+   {
+    "frame": "z3-1400",
+    "item": "prop-reads-real",
+    "verdict": "fail",
+    "note": "Planted sword is hilt-up correctly, but the blade is thin just under the guard and widens toward where it enters the snow: the taper is flipped. Shield reads fine.",
+    "region": "225,400,50,245",
+    "fix": "Redraw the blade widest just under the guard, narrowing steadily down toward the snow so it reads as a point buried in the ground, with a slight talwar curve.",
+    "t": 140.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L17",
+     "L18"
+    ]
+   },
+   {
+    "frame": "z3-1360",
+    "item": "prop-reads-real",
+    "verdict": "pass",
+    "note": "Talwar at the hip is curved, widest under the hilt and tapers to a sharp point at the bottom.",
+    "region": "",
+    "fix": "",
+    "t": 136.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L17",
+     "L18"
+    ]
+   },
+   {
+    "frame": "a9-1235",
+    "item": "prop-reads-real",
+    "verdict": "pass",
+    "note": "Cannons have barrels on wooden carriages with spoked wheels, a stack of cannonballs, and spears and flags on staffs; all read as the real thing.",
+    "region": "",
+    "fix": "",
+    "t": 123.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L17",
+     "L18"
+    ]
+   },
+   {
+    "frame": "z6-ex27-p",
+    "item": "prop-reads-real",
+    "verdict": "pass",
+    "note": "Tank has a sloped hull front, side skirts, turret with hatches, a long gun with bore evacuator and muzzle brake, and seven road wheels on a track.",
+    "region": "",
+    "fix": "",
+    "t": 163.2,
+    "scene": "various",
+    "shot": null,
+    "ledger": [
+     "L17",
+     "L18"
+    ]
+   }
+  ]
+ },
+ "detail": {
+  "prop-reads-real": {
+   "cost": 0.4313766,
+   "seconds": 46.7,
+   "model": "claude-opus-5-5"
+  }
+ },
+ "cost": 0.4313766
+}

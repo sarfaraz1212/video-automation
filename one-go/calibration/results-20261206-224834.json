@@ -1,0 +1,170 @@
+{
+ "score": {
+  "bad_total": 0,
+  "bad_caught": 0,
+  "good_total": 12,
+  "false_fails": 0,
+  "good_unsure": 0,
+  "missed": [],
+  "false": [],
+  "unsure_bad": []
+ },
+ "answers": {
+  "level-good-2": [
+   {
+    "frame": "a9-ex30",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Fort, sunset sky, rows of drawn soldiers, cannons, smoke and dust. Layered and finished.",
+    "region": "",
+    "fix": "",
+    "t": 119.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "a9-ex33",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Two drawn men with faces, costumes and shadows stand before Darbar Sahib, with water and a tiled floor. Matches the references.",
+    "region": "",
+    "fix": "",
+    "t": 144.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "a9-ex35",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Charging soldiers with faces and poses, a breached fort wall, dusty ground and a sunset sky. Several layers.",
+    "region": "",
+    "fix": "",
+    "t": 167.7,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "a9-ex37",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Riders crossing a river, with mountains, sun, flags and reflections. Lead rider has a clear expression. The lower water is plain but acceptable.",
+    "region": "",
+    "fix": "",
+    "t": 181.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "a9-ex38",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Close-up of an angry warrior with a detailed turban, beard and sword against a red ray background. A drawn person with a clear expression, so a plain backdrop is fine.",
+    "region": "",
+    "fix": "",
+    "t": 238.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "a9-ex40",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Two characters with faces and costumes before a night temple, with a moon, a torch and soldiers behind. Rich and layered.",
+    "region": "",
+    "fix": "",
+    "t": 90.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex41",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Detailed portrait of a warrior with a face, turban, plumes and shield in front of canyon walls, a sun glow and hills. Has depth.",
+    "region": "",
+    "fix": "",
+    "t": 3.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex42",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Mood shot: backlit riders in canyon haze, with a winding road, a sun glow behind hills and a dusk sky. Real layers and light.",
+    "region": "",
+    "fix": "",
+    "t": 20.5,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex43",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Man with a drawn face and clothes beside a tiger in a forest, with trees, light rays and grass. Several depth layers.",
+    "region": "",
+    "fix": "",
+    "t": 45.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex47",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Three soldiers with distinct faces and weapons on a rampart under a starry sky, with a torch glow. The sky and wall are plain, but the people carry the shot.",
+    "region": "",
+    "fix": "",
+    "t": 132.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex48",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Two seated men with faces and costumes in a torch-lit fort room, with glows, a wall, battlements and stars.",
+    "region": "",
+    "fix": "",
+    "t": 148.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   },
+   {
+    "frame": "n5-ex49",
+    "item": "level",
+    "verdict": "pass",
+    "note": "Mood shot: a glowing rider on the moon over lit village houses and layered hills, with stars. A deliberate night scene with real layers and light.",
+    "region": "",
+    "fix": "",
+    "t": 162.0,
+    "scene": "various",
+    "shot": null,
+    "ledger": []
+   }
+  ]
+ },
+ "detail": {
+  "level-good-2": {
+   "cost": 0.2546,
+   "seconds": 25.4,
+   "models": [
+    "claude-sonnet-5-5"
+   ]
+  }
+ },
+ "cost": 0.2546
+}
