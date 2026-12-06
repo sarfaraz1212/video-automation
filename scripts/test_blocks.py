@@ -125,5 +125,45 @@ class SheetPlan(unittest.TestCase):
         self.assertEqual(plan, {"arrow": "reference-only", "jawan": "drawn", "shadow": "drawn"})
 
 
+class Scan(unittest.TestCase):
+    """scan() builds blocks.json from the modules, the group table, the usage maps and the overrides."""
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="blocks-scan-", dir=envcfg.load()["env"]["TMP"])
+        root = Path(self.tmp)
+        (root / "kit" / "blocks").mkdir(parents=True)
+        (root / "one-go").mkdir()
+        (root / "kit" / "rig.mjs").write_text(MODULE, encoding="utf-8")
+        cast = ["// a man of the other film", "export const hari = (id, x, y) => `<g id=\"${id}\"/>`;", "export const note = (a) => a;", ""]
+        (root / "kit" / "cast.mjs").write_text("\n".join(cast), encoding="utf-8")
+        table = ["## Already in the kit", "| Group | Blocks |", "|---|---|", "| People and rig | `jawan`, `pennant` |", "", "## To port", ""]
+        (root / "one-go" / "BLOCKS.md").write_text("\n".join(table), encoding="utf-8")
+        (root / "kit" / "blocks" / "usage-a.json").write_text(json.dumps({"blocks": {"jawan": {"shots": ["x"], "first": {"film_t": 12.0, "scene": "s", "shot": "A"}, "args": []}}}), encoding="utf-8")
+        cfg = {"modules": ["kit/rig.mjs", "kit/cast.mjs"], "usage": {"kit/blocks/usage-a.json": "film-a"}, "scene_sources": {},
+               "films": {"film-a": {"file": "A.mp4", "source": "a/"}, "film-b": {"file": "B.mp4", "source": "b/gen.mjs"}},
+               "extra_groups": {"hari": "People and rig"}}
+        (root / "kit" / "blocks" / "scan-config.json").write_text(json.dumps(cfg), encoding="utf-8")
+        self.root = root
+
+    def scan(self, over):
+        (self.root / "kit" / "blocks" / "overrides.json").write_text(json.dumps(over), encoding="utf-8")
+        return B.scan(self.root)["blocks"]
+
+    def test_a_block_from_another_film_takes_its_file_source_and_frame_from_the_config(self):
+        b = self.scan({"hari": {"reference": {"film": "film-b", "time": 83.5, "scene": "baghmar", "shot": ""}}})
+        ref = b["hari"]["reference"]
+        self.assertEqual((ref["film"], ref["film_file"], ref["source"], ref["time"]), ("film-b", "B.mp4", "b/gen.mjs", 83.5))
+        self.assertEqual(ref["frame"], "prompts/refs/frames/film-b-hari-0123.jpg")
+
+    def test_a_block_with_a_usage_entry_still_gets_its_reference_from_the_usage(self):
+        b = self.scan({})
+        self.assertEqual(b["jawan"]["reference"]["film"], "film-a")
+        self.assertEqual(b["jawan"]["reference"]["frame"], "prompts/refs/frames/film-a-jawan-0012.jpg")
+
+    def test_a_ported_export_not_in_the_table_is_a_helper_and_a_listed_one_is_a_block(self):
+        data = B.scan(self.root)
+        self.assertIn("note", data["helpers"])
+        self.assertIn("hari", data["blocks"])
+
+
 if __name__ == "__main__":
     unittest.main()

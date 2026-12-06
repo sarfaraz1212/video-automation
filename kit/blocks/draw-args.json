@@ -1,0 +1,455 @@
+{
+ "note": "Arguments for drawing each ported block alone (kit/tools/draw_block.mjs); the blocks are not in a kit film, so there is no usage file.",
+ "blocks": {
+  "hariSinghNalwa": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0,
+    {
+     "arms": {
+      "R": [
+       -10,
+       6
+      ],
+      "L": [
+       10,
+       -6
+      ]
+     }
+    }
+   ]
+  },
+  "youngNalwa": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0,
+    {
+     "arms": {
+      "R": [
+       -10,
+       6
+      ],
+      "L": [
+       10,
+       -6
+      ]
+     }
+    }
+   ]
+  },
+  "ranjitSingh": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0,
+    {
+     "arms": {
+      "R": [
+       -10,
+       6
+      ],
+      "L": [
+       10,
+       -6
+      ]
+     }
+    }
+   ]
+  },
+  "akbarKhan": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0,
+    {
+     "arms": {
+      "R": [
+       -10,
+       6
+      ],
+      "L": [
+       10,
+       -6
+      ]
+     }
+    }
+   ]
+  },
+  "azimKhan": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0,
+    {
+     "arms": {
+      "R": [
+       -10,
+       6
+      ],
+      "L": [
+       10,
+       -6
+      ]
+     }
+    }
+   ]
+  },
+  "mahanSingh": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0,
+    {
+     "arms": {
+      "R": [
+       -10,
+       6
+      ],
+      "L": [
+       10,
+       -6
+      ]
+     }
+    }
+   ]
+  },
+  "ghazi": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0,
+    {
+     "arms": {
+      "R": [
+       -10,
+       6
+      ],
+      "L": [
+       10,
+       -6
+      ]
+     }
+    }
+   ]
+  },
+  "afghanMother": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0,
+    {
+     "arms": {
+      "R": [
+       -10,
+       6
+      ],
+      "L": [
+       10,
+       -6
+      ]
+     }
+    }
+   ]
+  },
+  "akaliPhulaSingh": {
+   "args": [
+    "t",
+    {
+     "x": 540,
+     "y": 1500,
+     "s": 1.1,
+     "pose": "rest",
+     "item": "sword"
+    }
+   ]
+  },
+  "youngPhula": {
+   "args": [
+    "t",
+    {
+     "x": 540,
+     "y": 1500,
+     "s": 1.1
+    }
+   ]
+  },
+  "nainaSingh": {
+   "args": [
+    "t",
+    {
+     "x": 540,
+     "y": 1500,
+     "s": 1.1
+    }
+   ]
+  },
+  "nihangSikh": {
+   "args": [
+    "t",
+    {
+     "x": 540,
+     "y": 1500,
+     "s": 1.1,
+     "item": "sword"
+    }
+   ]
+  },
+  "sherSingh": {
+   "args": [
+    "t",
+    {
+     "x": 540,
+     "y": 1500,
+     "s": 0.9
+    }
+   ]
+  },
+  "naluaInAkali": {
+   "args": [
+    "t",
+    {
+     "x": 540,
+     "y": 1500,
+     "s": 0.9
+    }
+   ]
+  },
+  "akaliDumala": {
+   "args": [
+    {
+     "turban": "#182a7a",
+     "turbanD": "#0c1850",
+     "farla": "#1d3a8f"
+    }
+   ]
+  },
+  "akaliTalwar": {
+   "args": []
+  },
+  "akaliRider": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0,
+    {
+     "pal": "phula",
+     "pose": "swordUp"
+    }
+   ]
+  },
+  "akaliRiderRj": {
+   "args": [
+    "t",
+    540,
+    1500,
+    0.9,
+    {
+     "kind": "sher",
+     "eyes": "A",
+     "cloth": "#e8a02a"
+    }
+   ]
+  },
+  "akaliArmy": {
+   "args": [
+    "t",
+    [
+     [
+      1500,
+      0.5,
+      4,
+      260,
+      200
+     ]
+    ],
+    {}
+   ]
+  },
+  "akaliThrong": {
+   "args": [
+    100,
+    980,
+    1300,
+    3,
+    60,
+    "#33405e"
+   ]
+  },
+  "akaliElephant": {
+   "args": [
+    {
+     "x": 540,
+     "y": 1500,
+     "s": 0.8
+    }
+   ]
+  },
+  "akalTakht": {
+   "args": [
+    540,
+    1500,
+    1.0
+   ]
+  },
+  "harmandirSahib": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0
+   ]
+  },
+  "akaliBungas": {
+   "args": [
+    1500,
+    {}
+   ]
+  },
+  "akaliFort": {
+   "args": [
+    "t",
+    540,
+    1500,
+    0.8,
+    {}
+   ]
+  },
+  "akaliHillFort": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0
+   ]
+  },
+  "akaliCannon": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0,
+    false,
+    false
+   ]
+  },
+  "akaliBoat": {
+   "args": [
+    540,
+    1500,
+    1.5
+   ]
+  },
+  "akaliWater": {
+   "args": [
+    "t",
+    1400,
+    1700
+   ]
+  },
+  "nalwaTiger": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0,
+    false
+   ]
+  },
+  "nalwaCannon": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0,
+    false
+   ]
+  },
+  "nalwaNishan": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0,
+    false
+   ]
+  },
+  "afghanBanner": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0,
+    false
+   ]
+  },
+  "fortJamrud": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0
+   ]
+  },
+  "nalwaMap": {
+   "args": [
+    "t"
+   ]
+  },
+  "nalwaSwordsMark": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0
+   ]
+  },
+  "hariSinghiRupee": {
+   "args": [
+    "t",
+    540,
+    1200,
+    150
+   ]
+  },
+  "nalwaKhyberBg": {
+   "args": [
+    "t",
+    {}
+   ]
+  },
+  "nalwaDarbarBg": {
+   "args": [
+    "t"
+   ]
+  },
+  "nalwaThrone": {
+   "args": [
+    540,
+    1500,
+    1.0
+   ]
+  },
+  "nalwaJungleBg": {
+   "args": [
+    "t"
+   ]
+  },
+  "khanda": {
+   "args": [
+    1.5,
+    "#1f3a8a"
+   ]
+  }
+ }
+}

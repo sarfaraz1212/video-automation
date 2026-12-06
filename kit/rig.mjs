@@ -16,6 +16,17 @@ export const norm = (a) => { while (a > 180) a -= 360; while (a < -180) a += 360
 const thetaOf = (vx, vy) => deg(Math.atan2(-vx, vy));
 export const seedOf = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
+// the Sikh khanda (two swords, a circle and a double-edged blade), scale k: on the dastar, shield and flags of the Nalwa and Akali films
+export function khanda(k, col = '#1f3a8a') {
+  return `<g transform="scale(${k})">
+      <circle r="34" fill="none" stroke="${col}" stroke-width="9"/>
+      <path d="M0,-64 L7,-44 L6,30 L0,40 L-6,30 L-7,-44 Z" fill="${col}"/>
+      <rect x="-14" y="30" width="28" height="7" rx="3" fill="${col}"/><rect x="-4" y="36" width="8" height="18" rx="3" fill="${col}"/>
+      <path d="M-26,52 C-64,40 -70,-6 -50,-34 C-58,-4 -50,26 -20,40 Z" fill="${col}"/>
+      <path d="M26,52 C64,40 70,-6 50,-34 C58,-4 50,26 20,40 Z" fill="${col}"/>
+    </g>`;
+}
+
 // ---------------- the toon rig (after nalwa-generator.mjs) ----------------
 export const SH = { R: [74, -430], L: [-74, -430] };
 const L1 = 105, L2 = 105, ARM = L1 + L2;
@@ -62,7 +73,10 @@ function held(p, item) {
   if (item === 'khata') return `<path d="M-6,100 C-30,180 20,240 -10,330 L14,330 C40,240 -6,180 18,100 Z" fill="#f8f6ee" class="ol" style="stroke-width:3"/>`;
   return '';
 }
-function heldFront(p, item) {
+function heldFront(p, item, pal = {}) {
+  if (item === 'shield' && pal.shieldCol) return `<g id="${p}-shield" transform="translate(0,105)">
+            <circle r="68" fill="${pal.shieldCol}" class="ol"/><circle r="60" fill="none" stroke="#8a5a2a" stroke-width="4"/>
+            <g stroke="#5a5f6a" stroke-width="3">${khanda(0.62, '#e8ecf2')}</g></g>`;
   if (item === 'shield') return `<g id="${p}-shield" transform="translate(0,105)">
             <circle r="70" fill="#1e1a1a" class="ol"/><circle r="60" fill="none" stroke="#c9a040" stroke-width="5"/>
             ${[[-26, -24], [26, -24], [-26, 24], [26, 24]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#e0b040" class="ol" style="stroke-width:2"/>`).join('')}
@@ -80,10 +94,10 @@ function arm(p, side, pal, a1, a2, item) {
         ${pal.armband === false ? '' : `<rect x="-17" y="34" width="34" height="11" rx="4" fill="#f0c04a" class="ol" style="stroke-width:3"/>`}
         <g transform="translate(0,${L1}) rotate(${a2})"><g id="${p}-${side}F">
           <rect x="-14" y="-8" width="28" height="${L2 + 8}" rx="14" fill="${slv}" class="ol"/>
-          ${pal.vambrace ? `<rect x="-18" y="18" width="36" height="66" rx="9" fill="${pal.vambrace}" class="ol" style="stroke-width:3"/><path d="M-12,36 L12,36 M-12,56 L12,56" stroke="${OL}" stroke-width="2" opacity="0.5"/>` : `<rect x="-15" y="72" width="30" height="9" rx="4" fill="${band}" class="ol" style="stroke-width:3"/>`}
+          ${pal.vambrace === true ? `<rect x="-18" y="12" width="36" height="62" rx="9" fill="#d8a830" class="ol" style="stroke-width:3"/><path d="M-10,30 Q0,22 10,30 M-10,52 Q0,44 10,52" fill="none" stroke="#8a6a20" stroke-width="3"/><rect x="-15" y="72" width="30" height="9" rx="4" fill="${band}" class="ol" style="stroke-width:3"/>` : pal.vambrace ? `<rect x="-18" y="18" width="36" height="66" rx="9" fill="${pal.vambrace}" class="ol" style="stroke-width:3"/><path d="M-12,36 L12,36 M-12,56 L12,56" stroke="${OL}" stroke-width="2" opacity="0.5"/>` : `<rect x="-15" y="72" width="30" height="9" rx="4" fill="${band}" class="ol" style="stroke-width:3"/>`}
           ${held(p, item)}
           ${hand}
-          ${heldFront(p, item)}
+          ${heldFront(p, item, pal)}
         </g></g>
       </g></g>`;
 }
@@ -109,9 +123,13 @@ function head(p, pal, ex) {
       <path d="M-92,-600 Q-112,-470 -84,-410 Q0,-372 84,-410 Q112,-470 92,-600 Z" fill="none" stroke="#d4d8e0" stroke-width="5" stroke-dasharray="3 7"/>
       ${[-570, -540, -510, -480, -450, -420].map((y) => `<path d="M-100,${y} L100,${y}" stroke="#6a7280" stroke-width="2.5" stroke-dasharray="4 6"/>`).join('')}`;
   const braid = pal.braid ? `<path d="M52,-520 C70,-470 64,-420 74,-360" fill="none" stroke="${OL}" stroke-width="20" stroke-linecap="round"/><path d="M52,-520 C70,-470 64,-420 74,-360" fill="none" stroke="${pal.hair}" stroke-width="12" stroke-linecap="round" stroke-dasharray="10 4"/>` : '';
-  const hairBack = (pal.mail === 'coif' ? coif : pal.hairLong ? `<path d="M-70,-560 Q-92,-470 -64,-438 L64,-438 Q92,-470 70,-560 Z" fill="${pal.hair}" class="ol"/>` : '') + braid;
+  const mailN = `<path d="M-88,-600 Q-104,-470 -74,-404 L74,-404 Q104,-470 88,-600 Z" fill="#9aa2ae" class="ol"/>
+      <path d="M-88,-600 Q-104,-470 -74,-404 L74,-404 Q104,-470 88,-600 Z" fill="none" stroke="#c9ccd6" stroke-width="5" stroke-dasharray="3 7"/>
+      ${[-560, -530, -500, -470, -440].map((y) => `<path d="M-96,${y} L96,${y}" stroke="#6a7280" stroke-width="2.5" stroke-dasharray="4 6"/>`).join('')}`;
+  const hairBack = (pal.hw === 'nalwa' ? mailN : pal.hw === 'chadar' ? `<path d="M-94,-560 Q-104,-664 0,-672 Q104,-664 94,-560 L116,-418 Q0,-396 -116,-418 Z" fill="${pal.crown}" class="ol"/>` : pal.mail === 'coif' ? coif : pal.hairLong ? `<path d="M-70,-560 Q-92,-470 -64,-438 L64,-438 Q92,-470 70,-560 Z" fill="${pal.hair}" class="ol"/>` : '') + braid;
   const side = pal.sideHair ? `<path d="M-70,-560 C-88,-540 -90,-500 -76,-478 L-66,-500 Z M70,-560 C88,-540 90,-500 76,-478 L66,-500 Z" fill="${pal.sideHair}" class="ol" style="stroke-width:3"/>` : '';
   const ear = pal.earring ? `<circle cx="-68" cy="-494" r="8" fill="${pal.earring}" class="ol" style="stroke-width:2"/><circle cx="68" cy="-494" r="8" fill="${pal.earring}" class="ol" style="stroke-width:2"/>` : '';
+  const oneEyeSvg = pal.oneEye ? `<g transform="translate(27,-530) scale(1.15)"><path d="M-19,-2 Q0,-15 19,-2 Q0,12 -19,-2 Z" fill="${pal.skin}"/><path d="M-17,0 Q0,3 17,0" fill="none" stroke="${OL}" stroke-width="4" stroke-linecap="round"/><path d="M-15,-3 Q0,-7 15,-3" fill="none" stroke="${pal.skinSh}" stroke-width="3" stroke-linecap="round"/></g>` : '';
   const crown = ex.crown === false ? '' : headwear(p, pal);
   return `<g transform="translate(0,0)"><g id="${p}-nod">
       ${hairBack}
@@ -126,7 +144,7 @@ function head(p, pal, ex) {
       <g id="${p}-eO"${st('O')}>${eO}</g>
       <g id="${p}-eC"${st('C')}>${eC}</g>
       <g id="${p}-eG"${st('G')}>${eG}</g>
-      <g id="${p}-eW"${st('W')}>${eW}</g>
+      <g id="${p}-eW"${st('W')}>${eW}</g>${oneEyeSvg}
       ${brows}
       ${pal.beard ? beardSvg(pal) : ''}
       <g transform="translate(0,-473)">
@@ -141,7 +159,7 @@ function head(p, pal, ex) {
 }
 function beardSvg(pal) {
   const end = pal.beardType === 'young' ? -446 : pal.beardType === 'trim' ? -414 : pal.beardType === 'long' ? -350 : -386;
-  return `<path d="M-69,-548 C-76,-480 -60,${end + 40} 0,${end} C60,${end + 40} 76,-480 69,-548 L58,-546 C56,-506 44,-488 26,-486 Q0,-494 -26,-486 C-44,-488 -56,-506 -58,-546 Z" fill="${pal.beard}" class="ol"/>
+  return `<path d="M-69,-548 C-76,-480 -60,${end + 40} 0,${end} C60,${end + 40} 76,-480 69,-548 L58,-546 C56,-506 44,-488 26,-486 Q0,-494 -26,-486 C-44,-488 -56,-506 -58,-546 Z" fill="${pal.beard}" class="ol"${pal.beardType === 'young' ? ' opacity="0.9"' : ''}/>
       ${pal.beardType === 'young' ? '' : `<path d="M-34,-452 Q-30,${r1((end - 452) / 2)} -18,${end + 26} M0,-446 Q4,${r1((end - 446) / 2)} 0,${end + 12} M34,-452 Q30,${r1((end - 452) / 2)} 18,${end + 26}" fill="none" stroke="${pal.beardHi || '#3a2a22'}" stroke-width="3" stroke-linecap="round" opacity="0.7"/>`}
       <ellipse cx="0" cy="-470" rx="24" ry="13" fill="${pal.skin}"/>`;
 }
@@ -151,6 +169,7 @@ function stacheSvg(pal) {
     const k = pal.stacheK || 1;
     return `<g transform="translate(0,-486) scale(${k}) translate(0,486)">${[1, -1].map((s) => `<path transform="scale(${s},1)" d="M-2,-486 C-24,-502 -54,-496 -74,-480 C-90,-468 -96,-490 -84,-504 C-92,-486 -80,-476 -68,-488 C-50,-500 -24,-490 -2,-476 Z" fill="${col}" class="ol" style="stroke-width:2.5"/>`).join('')}</g>`;
   }
+  if (pal.stache === 'young') return `<path d="M-26,-484 Q0,-494 26,-484 Q14,-479 0,-481 Q-14,-479 -26,-484 Z" fill="${pal.beard}" opacity="0.85"/>`;
   if (pal.stache === 'thin') return `<path d="M-30,-484 Q0,-494 30,-484 Q16,-480 0,-482 Q-16,-480 -30,-484 Z" fill="${col}" opacity="0.9"/>`;
   return `<path d="M-44,-474 Q-30,-500 0,-489 Q30,-500 44,-474 Q48,-462 38,-468 Q20,-484 0,-479 Q-20,-484 -38,-468 Q-48,-462 -44,-474 Z" fill="${col}" class="ol" style="stroke-width:2.5"/>`;
 }
@@ -170,6 +189,53 @@ function headwear(p, pal) {
         ${hw === 'pagri' ? `<g transform="translate(0,-640)"><path d="M0,-34 C14,-18 16,6 0,24 C-16,6 -14,-18 0,-34 Z" fill="#e8b840" class="ol" style="stroke-width:3"/><circle cy="-4" r="7" fill="${pal.gem}" class="ol" style="stroke-width:2"/><path d="M0,-34 L0,-52" stroke="#e8b840" stroke-width="5"/></g>` : ''}
       </g>`;
   }
+  if (hw === 'dastar' || hw === 'dastarYoung') {
+    const top = hw === 'dastar' ? -730 : -700;
+    return `<g id="${p}-crown">
+        <path d="M-76,-566 C-94,-640 -66,${top + 18} 0,${top} C66,${top + 18} 94,-640 76,-566 Q0,-590 -76,-566 Z" fill="${c}" class="ol"/>
+        <path d="M-74,-600 Q-10,-628 62,-664 M-68,-634 Q-6,-662 48,-700 M74,-600 Q30,-622 10,-640" fill="none" stroke="${cs}" stroke-width="6" stroke-linecap="round"/>
+        <path d="M-76,-566 Q-34,-584 0,-612 Q34,-584 76,-566" fill="none" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M-70,-570 Q-32,-586 0,-606 Q32,-586 70,-570 L74,-578 Q36,-596 0,-620 Q-36,-596 -74,-578 Z" fill="${pal.dastarBand || cs}" opacity="0.8"/>
+        ${hw === 'dastar' ? `
+        <path d="M-70,-650 Q0,-622 70,-650" fill="none" stroke="${OL}" stroke-width="13" stroke-linecap="round"/>
+        <path d="M-70,-650 Q0,-622 70,-650" fill="none" stroke="#c9ccd6" stroke-width="7" stroke-linecap="round"/>
+        <path d="M0,${top + 8} L0,${top - 46}" stroke="${OL}" stroke-width="7"/><path d="M0,${top + 8} L0,${top - 46}" stroke="#e0b040" stroke-width="3.5"/>
+        <path d="M0,${top - 44} C30,${top - 96} 66,${top - 92} 84,${top - 60} C60,${top - 74} 32,${top - 70} 6,${top - 36} Z" fill="#fff6e8" class="ol" style="stroke-width:3"/>
+        <ellipse cx="0" cy="-640" rx="11" ry="14" fill="${pal.gem}" class="ol" style="stroke-width:3"/>
+        <circle cx="0" cy="${top - 40}" r="7" fill="${pal.gem}" class="ol" style="stroke-width:2"/>` : ''}
+      </g>`;
+  }
+  if (hw === 'nalwa') {
+    const plume = (x, y, a) => `<g transform="translate(${x},${y}) rotate(${a})"><path d="M0,0 L0,-34" stroke="#7a4a24" stroke-width="5"/><path d="M0,-30 C-20,-46 -16,-84 -4,-104 C-2,-86 4,-70 8,-60 C10,-78 14,-90 20,-96 C24,-66 16,-40 0,-30 Z" fill="#1a1210" class="ol" style="stroke-width:2.5"/></g>`;
+    return `<g id="${p}-crown">
+        ${plume(-46, -684, -16)}${plume(46, -684, 16)}${plume(0, -704, 0)}
+        <path d="M-82,-566 C-100,-632 -72,-704 0,-710 C72,-704 100,-632 82,-566 Q0,-590 -82,-566 Z" fill="${c}" class="ol"/>
+        <path d="M-88,-596 Q0,-640 86,-600" fill="none" stroke="${OL}" stroke-width="24" stroke-linecap="round"/><path d="M-88,-596 Q0,-640 86,-600" fill="none" stroke="#f0a020" stroke-width="16" stroke-linecap="round"/>
+        <path d="M-80,-640 Q0,-676 78,-646" fill="none" stroke="${OL}" stroke-width="18" stroke-linecap="round"/><path d="M-80,-640 Q0,-676 78,-646" fill="none" stroke="#f6c840" stroke-width="11" stroke-linecap="round"/>
+        <path d="M-80,-570 Q0,-592 80,-570" fill="none" stroke="${cs}" stroke-width="7"/>
+        <g transform="translate(0,-628)"><circle r="27" fill="${c}"/><g stroke="#5a5f6a" stroke-width="3">${khanda(0.36, '#eef1f6')}</g></g>
+      </g>`;
+  }
+  if (hw === 'royalN') return `<g id="${p}-crown">
+        <path d="M-80,-566 C-100,-630 -70,-702 0,-708 C70,-702 100,-630 80,-566 Q0,-588 -80,-566 Z" fill="${c}" class="ol"/>
+        <path d="M-78,-604 Q0,-636 72,-604 M-70,-642 Q0,-670 64,-646" fill="none" stroke="${cs}" stroke-width="6" stroke-linecap="round"/>
+        <path d="M-60,-596 Q0,-612 60,-596" fill="none" stroke="#f6f0e0" stroke-width="5" stroke-dasharray="1 10" stroke-linecap="round"/>
+        <path d="M0,-650 L0,-744" stroke="${OL}" stroke-width="7"/><path d="M0,-650 L0,-744" stroke="#e0b040" stroke-width="3.5"/>
+        <path d="M0,-742 C34,-790 70,-782 86,-748 C62,-762 34,-758 6,-732 Z" fill="#ffffff" class="ol" style="stroke-width:3"/>
+        <path d="M-22,-664 L0,-690 L22,-664 L0,-620 Z" fill="#e0b040" class="ol" style="stroke-width:3"/>
+        <ellipse cx="0" cy="-656" rx="9" ry="12" fill="${pal.gem}" class="ol" style="stroke-width:2"/>
+      </g>`;
+  if (hw === 'afghan') return `<g id="${p}-crown">
+        <path d="M70,-604 Q114,-560 100,-470 L82,-478 Q92,-556 58,-596 Z" fill="${c}" class="ol"/>
+        <path d="M-40,-612 L-28,-724 Q0,-744 28,-724 L40,-612 Z" fill="${pal.kulla}" class="ol"/>
+        <path d="M-34,-660 L34,-660 M-31,-694 L31,-694" stroke="#e0b040" stroke-width="5"/>
+        <path d="M-84,-560 C-108,-616 -70,-664 0,-662 C70,-664 108,-616 84,-560 Q0,-588 -84,-560 Z" fill="${c}" class="ol"/>
+        <path d="M-90,-592 Q0,-626 90,-592 M-84,-622 Q0,-652 80,-626" fill="none" stroke="${cs}" stroke-width="6" stroke-linecap="round"/>
+      </g>`;
+  if (hw === 'chadar') return `<g id="${p}-crown">
+        <path d="M-80,-560 Q-74,-646 0,-652 Q74,-646 80,-560 L66,-562 Q60,-628 0,-632 Q-60,-628 -66,-562 Z" fill="${cs}" class="ol"/>
+        <path d="M-70,-580 Q-62,-636 0,-640 Q62,-636 70,-580" fill="none" stroke="#e0b040" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+      </g>`;
   if (hw === 'royal') return `<g id="${p}-crown">
         <path d="M-84,-566 C-104,-630 -74,-704 0,-710 C74,-704 104,-630 84,-566 Q0,-588 -84,-566 Z" fill="${c}" class="ol"/>
         <path d="M-82,-604 Q0,-638 76,-604 M-74,-644 Q0,-672 68,-648" fill="none" stroke="${cs}" stroke-width="7" stroke-linecap="round"/>
@@ -244,16 +310,29 @@ export function toon(p, pal, o) {
   const pearls = pal.pearls ? `<path d="M-46,-452 Q0,-380 46,-452" fill="none" stroke="#f6f2e8" stroke-width="7" stroke-dasharray="1 9" stroke-linecap="round"/><path d="M-52,-452 Q0,-350 52,-452" fill="none" stroke="#f6f2e8" stroke-width="7" stroke-dasharray="1 9" stroke-linecap="round"/>` : '';
   const collar = pal.cloak ? `<path d="M-96,-446 Q-60,-480 0,-470 Q60,-480 96,-446 Q100,-410 70,-404 Q40,-440 0,-440 Q-40,-440 -70,-404 Q-100,-410 -96,-446 Z" fill="${pal.cloakHi}" class="ol"/>
       <path d="M-84,-440 L-80,-420 M-60,-452 L-56,-432 M-30,-458 L-28,-440 M30,-458 L28,-440 M60,-452 L56,-432 M84,-440 L80,-420" stroke="${pal.cloak}" stroke-width="4" stroke-linecap="round"/>` : '';
+  const armorSvg = pal.armor === 'gold' ? `<g id="${p}-armor">
+        <path d="M-60,-444 L60,-444 L64,-322 L-64,-322 Z" fill="#d8a830" class="ol"/>
+        <path d="M-46,-430 L-6,-430 L-6,-336 L-48,-336 Z M6,-430 L46,-430 L48,-336 L6,-336 Z" fill="#2e2418" stroke="#8a6a20" stroke-width="3"/>
+        <path d="M-40,-410 Q-26,-396 -12,-410 M-40,-376 Q-26,-362 -12,-376 M12,-410 Q26,-396 40,-410 M12,-376 Q26,-362 40,-376" fill="none" stroke="#e0b040" stroke-width="3"/>
+        <path d="M-74,-446 Q-92,-430 -86,-400 L-62,-408 Z M74,-446 Q92,-430 86,-400 L62,-408 Z" fill="#d8a830" class="ol" style="stroke-width:3"/>
+      </g>` : pal.armor ? `<g id="${p}-armor">
+        <path d="M-50,-436 L50,-436 L54,-344 L-54,-344 Z" fill="#b8c0cc" class="ol"/>
+        <path d="M-40,-426 L40,-426 L43,-354 L-43,-354 Z" fill="#dde3ec" stroke="#8a94a4" stroke-width="3"/>
+        <circle cx="0" cy="-390" r="20" fill="#e0b040" class="ol" style="stroke-width:3"/><circle cx="0" cy="-390" r="9" fill="${pal.gem}" class="ol" style="stroke-width:2"/>
+        ${[[-44, -428], [44, -428], [-47, -352], [47, -352]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#e0b040" class="ol" style="stroke-width:2"/>`).join('')}
+        <path d="M-74,-446 Q-90,-430 -84,-404 L-64,-410 Z M74,-446 Q90,-430 84,-404 L64,-410 Z" fill="#b8c0cc" class="ol" style="stroke-width:3"/>
+      </g>` : '';
+  const shawlSvg = pal.shawl ? `<path d="M-84,-452 Q-30,-474 26,-452 L72,-332 L40,-318 Q2,-392 -64,-396 Q-88,-410 -84,-452 Z" fill="${pal.shawl}" class="ol"/><path d="M-60,-440 Q-20,-450 14,-440 M-40,-414 Q-4,-420 30,-404" fill="none" stroke="#d8c8a0" stroke-width="4"/>` : '';
   const upper = `
       <path d="M-74,-448 Q-84,-380 -62,-318 L62,-318 Q84,-380 74,-448 Q0,-470 -74,-448 Z" fill="${pal.torso || pal.skin}" class="ol"/>
       ${quilt}
       ${pal.vest ? `<path d="M-34,-452 L34,-452 L24,-322 L-24,-322 Z" fill="${pal.vest}" class="ol" style="stroke-width:3"/><path d="M0,-440 L0,-324" stroke="#c8c4b4" stroke-width="3"/>${[-420, -392, -364].map((y) => `<circle cx="0" cy="${y}" r="5" fill="#d8a830" class="ol" style="stroke-width:2"/>`).join('')}` : ''}
       ${pal.lapel ? `<path d="M-34,-452 L-72,-440 L-60,-330 L-26,-322 Z M34,-452 L72,-440 L60,-330 L26,-322 Z" fill="${pal.lapel}" class="ol" style="stroke-width:3"/>${[[-48, -400], [-44, -366], [48, -400], [44, -366]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#d8a830" class="ol" style="stroke-width:2"/>`).join('')}` : ''}
-      ${pal.robe ? `<path d="M-74,-448 Q-86,-380 -72,-318 L-102,-44 L-56,-38 L-26,-452 Z" fill="${pal.robe}" class="ol"/><path d="M74,-448 Q86,-380 72,-318 L102,-44 L56,-38 L26,-452 Z" fill="${pal.robe}" class="ol"/><path d="M-30,-448 L-58,-42 M30,-448 L58,-42" stroke="${pal.border}" stroke-width="7"/>` : ''}
+      ${pal.robe ? `<path d="M-74,-448 Q-86,-380 -72,-318 L-102,-44 L-56,-38 L-26,-452 Z" fill="${pal.robe}" class="ol"/><path d="M74,-448 Q86,-380 72,-318 L102,-44 L56,-38 L26,-452 Z" fill="${pal.robe}" class="ol"/>${pal.robeStripe ? `<path d="M-50,-440 L-80,-50 M50,-440 L80,-50" stroke="${pal.robeStripe}" stroke-width="5"/>` : ''}<path d="M-30,-448 L-58,-42 M30,-448 L58,-42" stroke="${pal.border}" stroke-width="7"/>` : ''}
       ${pal.sash && pose !== 'kneel' ? `<path d="M-70,-446 L-48,-452 L66,-330 L44,-322 Z" fill="${pal.sash}" class="ol" style="stroke-width:3"/>` : ''}
-      ${strap}${pauld}${epau}${pearls}
+      ${strap}${pauld}${epau}${pearls}${armorSvg}${shawlSvg}
       ${pal.neck ? `<path d="M-40,-452 Q0,-404 40,-452" fill="none" stroke="#f0c04a" stroke-width="7"/><circle cx="0" cy="-420" r="8" fill="#f0c04a" class="ol" style="stroke-width:2"/>` : ''}
-      <rect x="-66" y="-322" width="132" height="24" rx="6" fill="${pal.belt || '#f0c04a'}" class="ol" style="stroke-width:3"/>
+      <rect x="-66" y="-322" width="132" height="${pal.beltH || 24}" rx="6" fill="${pal.belt || '#f0c04a'}" class="ol" style="stroke-width:3"/>
       ${pal.buckle ? `<rect x="-14" y="-324" width="28" height="28" rx="5" fill="#d8a830" class="ol" style="stroke-width:3"/>` : ''}
       ${collar}
       ${head(p, pal, ex)}
@@ -318,6 +397,41 @@ PAL.napoleon = { breeches: true, skin: '#e2bc96', skinSh: '#c29a74', cloth: '#f0
   legs: '#f0ede2', shoe: '#17171c', bootTop: true, belt: '#efece0', hw: 'bicorne', crown: '#17171e', crownSh: '#3a3a46', hair: '#4a3426', sideHair: '#4a3426',
   vest: '#f4f2ea', lapel: '#b8242c', epaulet: '#d8a830', cheek: 0.22, lid: 5, browW: 7 };
 PAL.zorawarGhost = { ...PAL.zorawar };
+
+// ---------------- the Nalwa film's cast (hari-singh-nalwa v5): ported from nalwa-generator.mjs PAL, lines 979-1011 ----------------
+const SAFF = '#f0902a', KBLUE = '#1f3a8a';
+Object.assign(PAL, {
+  // Sardar Hari Singh Nalwa: blue-and-red dastar with a saffron band, chakar and kalgi plumes; kesari chola under a char-aina plate; steel kara; full grey beard over a chainmail coif
+  nalwa: { skin: '#d9a476', skinSh: '#b8845a', cloth: '#c8283a', clothSh: '#9a1c2a', border: '#e0b040', sash: null, torso: '#c8283a', sleeve: '#c8283a', band: '#c9ccd6', armband: false,
+    vambrace: true, shawl: '#f2e6c8', legs: '#c8a040', shoe: '#a01a2a', belt: '#f0c030', beltH: 34, neck: false, armor: 'gold', gem: '#c8283a', shieldCol: '#b87a4a',
+    crown: '#c8283a', crownSh: '#9a1c2a', hw: 'nalwa', hair: '#1d1410', beard: '#8a8078', beardHi: '#c8c0b8', beardType: 'long', stache: 'curl',
+    glow: '#fff3b0', glowHalo: '#ffc64a', eg: 'lak', lid: 5, browW: 10, angry: true },
+  // the young Hari Singh: same face, first beard, a plain dastar, no armour
+  nalwaYoung: { skin: '#d9a476', skinSh: '#b8845a', cloth: '#eea040', clothSh: '#c8801a', border: KBLUE, sash: KBLUE, torso: '#eea040', sleeve: '#eea040', band: '#c9ccd6', armband: false,
+    legs: '#f4ead8', shoe: '#5a2a14', belt: '#f4ead8', beltH: 22, neck: false, gem: '#c8283a', crown: '#c8283a', crownSh: '#9a1c2a', dastarBand: '#f0a020', hw: 'dastarYoung',
+    hair: '#1d1410', beard: '#2a1a12', beardType: 'young', stache: 'young', glow: '#fff3b0', glowHalo: '#ffc64a', eg: 'lak', lid: 5, browW: 8 },
+  // Maharaja Ranjit Singh: white beard, cream attire, jewelled royal turban; blind in one eye (drawn closed, with dignity)
+  ranjit: { skin: '#d9a476', skinSh: '#b8845a', cloth: '#f6f0e0', clothSh: '#e0d6c0', border: '#e0b040', sash: '#e0b040', torso: '#f6f0e0', sleeve: '#f6f0e0', band: '#e0b040', armband: false,
+    legs: '#f6f0e0', shoe: '#8a2a1a', belt: '#e0b040', beltH: 22, neck: true, gem: '#2f8a4a', crown: '#f6f0e0', crownSh: '#d8ccb0', hw: 'royalN',
+    hair: '#f2eee6', beard: '#f2eee6', beardHi: '#c8c0b0', beardType: 'full', stache: 'plain', oneEye: true, glow: '#fff3b0', glowHalo: '#ffc64a', eg: 'lak', lid: 5, browW: 7 },
+  // Sardar Akbar Khan: white turban over a maroon kulla, green chapan robe, trimmed dark beard; eyes glow amber
+  akbar: { skin: '#d6a07a', skinSh: '#b8805a', cloth: '#2e5a3a', clothSh: '#1f4028', border: '#e0b040', sash: null, torso: '#e8dcc4', sleeve: '#2e5a3a', robe: '#2e5a3a', robeStripe: '#7a2a2a',
+    band: '#e0b040', armband: false, legs: '#e8dcc4', shoe: '#4a2a14', belt: '#7a2a2a', beltH: 22, neck: false, gem: '#2f8a4a', crown: '#ece6d8', crownSh: '#c8c0b0', kulla: '#7a2a2a', hw: 'afghan',
+    hair: '#1a1210', beard: '#1a1210', beardType: 'trim', stache: 'plain', glow: '#fff0d0', eg: 'amb', lid: 6, browW: 9 },
+  // Sardar Azim Khan (Nowshera): grey-blue turban over a green kulla, slate chapan, greying beard
+  azim: { skin: '#d6a07a', skinSh: '#b8805a', cloth: '#3a4a5a', clothSh: '#2a3644', border: '#e0b040', sash: null, torso: '#e8dcc4', sleeve: '#3a4a5a', robe: '#3a4a5a', robeStripe: '#5a7a8a',
+    band: '#e0b040', armband: false, legs: '#e8dcc4', shoe: '#4a2a14', belt: '#2e5a3a', beltH: 22, neck: false, gem: '#2f8a4a', crown: '#d8dce4', crownSh: '#a8b0bc', kulla: '#2e5a3a', hw: 'afghan',
+    hair: '#2a2420', beard: '#4a4440', beardHi: '#8a8480', beardType: 'trim', stache: 'plain', glow: '#fff0d0', eg: 'amb', lid: 6, browW: 9 },
+  // an Afghan mother in a chadar
+  mother: { skin: '#e0b088', skinSh: '#c08a68', cloth: '#8a2a3a', clothSh: '#6a1a2a', border: '#e0b040', sash: null, torso: '#8a2a3a', sleeve: '#8a2a3a', band: '#e0b040', armband: false,
+    legs: '#8a2a3a', shoe: '#4a2a14', belt: '#8a2a3a', beltH: 22, neck: false, gem: '#c8283a', crown: '#d8c8a8', crownSh: '#b8a888', hw: 'chadar', hair: '#1a1210', glow: '#fff3b0', lid: 5, browW: 6 },
+  // Mahan Singh, commander of the Jamrud garrison
+  mahan: { skin: '#c8946a', skinSh: '#a8744a', cloth: '#2a4a8a', clothSh: '#1f3a6a', border: SAFF, sash: SAFF, torso: '#2a4a8a', sleeve: '#2a4a8a', band: '#c9ccd6', armband: false,
+    legs: '#f4ead8', shoe: '#5a2a14', belt: SAFF, beltH: 22, neck: false, gem: '#2f6fd6', crown: SAFF, crownSh: '#c8701a', dastarBand: '#2a4a8a', hw: 'dastarYoung',
+    hair: '#1d1410', beard: '#2a1e18', beardType: 'full', stache: 'plain', glow: '#fff3b0', eg: 'lak', lid: 5, browW: 8 },
+});
+// a generic Afghan horseman / swordsman (unnamed; the rival army, drawn with respect)
+PAL.ghazi = { ...PAL.akbar, robe: '#5a4a3a', sleeve: '#5a4a3a', cloth: '#5a4a3a', clothSh: '#3e3226', robeStripe: '#2e5a3a', kulla: '#2e5a3a', crown: '#e0d8c8', beard: '#2a1e18' };
 
 // ---------------- the height table (LESSONS-FROM-AKALI §3) ----------------
 // Measured at k = 1 with gen-v3/measure.mjs (feet bottom +4): skull top toon -616 (620 tall), jawan -250 (254 tall);

@@ -183,9 +183,13 @@ def scan(root=ROOT):
                 b["usage"] = call[:260]
         b.update({k: v for k, v in o.items() if k not in ("time", "ref_like")})
         if "reference" in o and isinstance(o["reference"], dict):
-            b["reference"] = {**b.get("reference", {}), **o["reference"]}
-            if "time" in b["reference"] and "frame" not in o["reference"]:
-                b["reference"]["frame"] = frame_name(b["reference"]["film"], n, b["reference"]["time"])
+            ref = {**b.get("reference", {}), **o["reference"]}
+            film_cfg = cfg["films"].get(ref.get("film"), {})
+            ref.setdefault("film_file", film_cfg.get("file"))      # a block from another film names it in the override; the file and source come from the config
+            ref.setdefault("source", film_cfg.get("source"))
+            if "time" in ref and "frame" not in o["reference"]:
+                ref["frame"] = frame_name(ref["film"], n, ref["time"])
+            b["reference"] = ref
         blocks[n] = b
     for extra in cfg.get("ported", []):                 # blocks ported from the other films are listed by hand in overrides
         pass
@@ -230,6 +234,8 @@ def cards(root=ROOT):
                 lines.append(f"- **Size:** {b['size']}")
             if b.get("options"):
                 lines.append(f"- **Options:** {b['options']}")
+            if b.get("draws_note"):
+                lines.append(f"- **Note:** {b['draws_note']}")
             if b.get("usage"):
                 lines.append(f"- **Usage:** `{b['usage']}`")
             lines.append(f"- **Where:** `{b['module']}` lines {b['lines'][0]}-{b['lines'][1]}")
@@ -264,6 +270,9 @@ def sheets(root=ROOT, cfg=None):
     merged = {"blocks": {}}
     for up in scan_cfg.get("usage", {}):
         for k, v in json.loads((root / up).read_text(encoding="utf-8"))["blocks"].items():
+            merged["blocks"].setdefault(k, v)
+    for dp in scan_cfg.get("draw_args", []):                     # blocks of the other films: hand-written arguments, no usage file
+        for k, v in json.loads((root / dp).read_text(encoding="utf-8"))["blocks"].items():
             merged["blocks"].setdefault(k, v)
     tmp = Path(cfg["env"]["TMP"]) / "block-sheets"
     tmp.mkdir(parents=True, exist_ok=True)

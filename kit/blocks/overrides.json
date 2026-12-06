@@ -1,26 +1,436 @@
 {
-  "FONTS": { "ref_like": "title", "draws": "The @font-face CSS for the two fonts (Mukta Devanagari for Hindi, Inter 700 for Latin). Not drawn itself; the reference frame shows `title`, which uses it." },
-  "LEGEND": { "ref_like": "clash", "draws": "The colour and shape table for the units on a campaign map (attackers, defenders, fallen). Data; the reference frame shows `clash`, which reads it." },
-  "OUTFITS": { "ref_like": "denseRanks", "draws": "The uniform table for armies (turban and coat colours per side). Data; the reference frame shows `denseRanks`, which reads it." },
-  "P": { "ref_like": "jawan", "draws": "The pose table (arm and leg angles: stand, walk, aim, thrust, fall). Data; the reference frame shows `jawan`, which poses from it." },
-  "PAL": { "ref_like": "toon", "draws": "The cast: one palette per person or kind (zorawar, soldiers, envoy, tibet, ...). Data; the reference frame shows `toon`, which draws from a palette." },
-  "PLACES": { "ref_like": "campaignMap", "draws": "Real places with latitude and longitude (checked against Wikipedia coordinates). Data; the reference frame shows `campaignMap`, which places names from it." },
-  "birch": { "ref_like": "deodar", "draws": "A birch tree. The reference frame shows `deodar`, its neighbour in the trees." },
-  "brokenBridge": { "ref_like": "logBeam", "draws": "A rope or timber bridge that has broken. Not on screen in v6; the reference frame shows `logBeam`." },
-  "cairn": { "ref_like": "chorten", "draws": "A stack of stones with a flag. Not on screen in v6; the reference frame shows `chorten`, the other Tibetan stone landmark." },
-  "cloudBank": { "ref_like": "sky", "draws": "A bank of cloud across a sky. The reference frame shows `sky`." },
-  "counter": { "ref_like": "title", "draws": "A number that counts up on screen. The reference frame shows `title`." },
-  "drift": { "ref_like": "cam", "draws": "A slow drift of a layer (a camera move without a keyframe jump). The reference frame shows `cam`." },
-  "dzong": { "ref_like": "taklakot", "draws": "A Tibetan dzong (hill fort). The reference frame shows `taklakot`, the same family." },
-  "fk": { "ref_like": "toon", "draws": "Forward kinematics for a limb (angles to points). Rig internal; the reference frame shows `toon`." },
-  "gapCheck": { "ref_like": "denseRanks", "draws": "Checks that an army's ranks have no gap and reach past both frame edges. A check, not a drawing; the reference frame shows `denseRanks`." },
-  "glints": { "ref_like": "rays", "draws": "Small glints on metal or water. The reference frame shows `rays`." },
-  "headCount": { "ref_like": "denseRanks", "draws": "Counts the figures of a set of ranks. A helper for the 40-figure rule; the reference frame shows `denseRanks`." },
-  "horn": { "ref_like": "jawan", "draws": "A horn at a blower's mouth. The reference frame shows `jawan`." },
-  "lake": { "ref_like": "water", "draws": "A lake with shore and reflection. The reference frame shows `water`." },
-  "sawar": { "ref_like": "horse", "draws": "A rider seated on a horse. The reference frame shows `horse`." },
-  "shot": { "ref_like": "cam", "draws": "Opens a shot: its layers by depth, its start camera and its cross-fade. Every scene is a list of shots. The reference frame shows `cam`." },
-  "squeeze": { "ref_like": "formation", "draws": "Squeezes a formation together under pressure. The reference frame shows `formation`." },
-  "swarm": { "ref_like": "formation", "draws": "Scatters a crowd of small figures over an area. The reference frame shows `formation`." },
-  "weather": { "ref_like": "snow", "draws": "A weather preset table (snow, blizzard, dust). The reference frame shows `snow`." }
+ "FONTS": {
+  "ref_like": "title",
+  "draws": "The @font-face CSS for the two fonts (Mukta Devanagari for Hindi, Inter 700 for Latin). Not drawn itself; the reference frame shows `title`, which uses it."
+ },
+ "LEGEND": {
+  "ref_like": "clash",
+  "draws": "The colour and shape table for the units on a campaign map (attackers, defenders, fallen). Data; the reference frame shows `clash`, which reads it."
+ },
+ "OUTFITS": {
+  "ref_like": "denseRanks",
+  "draws": "The uniform table for armies (turban and coat colours per side). Data; the reference frame shows `denseRanks`, which reads it."
+ },
+ "P": {
+  "ref_like": "jawan",
+  "draws": "The pose table (arm and leg angles: stand, walk, aim, thrust, fall). Data; the reference frame shows `jawan`, which poses from it."
+ },
+ "PAL": {
+  "ref_like": "toon",
+  "draws": "The cast: one palette per person or kind (zorawar, soldiers, envoy, tibet, ...). Data; the reference frame shows `toon`, which draws from a palette."
+ },
+ "PLACES": {
+  "ref_like": "campaignMap",
+  "draws": "Real places with latitude and longitude (checked against Wikipedia coordinates). Data; the reference frame shows `campaignMap`, which places names from it."
+ },
+ "birch": {
+  "ref_like": "deodar",
+  "draws": "A birch tree. The reference frame shows `deodar`, its neighbour in the trees."
+ },
+ "brokenBridge": {
+  "ref_like": "logBeam",
+  "draws": "A rope or timber bridge that has broken. Not on screen in v6; the reference frame shows `logBeam`."
+ },
+ "cairn": {
+  "ref_like": "chorten",
+  "draws": "A stack of stones with a flag. Not on screen in v6; the reference frame shows `chorten`, the other Tibetan stone landmark."
+ },
+ "cloudBank": {
+  "ref_like": "sky",
+  "draws": "A bank of cloud across a sky. The reference frame shows `sky`."
+ },
+ "counter": {
+  "ref_like": "title",
+  "draws": "A number that counts up on screen. The reference frame shows `title`."
+ },
+ "drift": {
+  "ref_like": "cam",
+  "draws": "A slow drift of a layer (a camera move without a keyframe jump). The reference frame shows `cam`."
+ },
+ "dzong": {
+  "ref_like": "taklakot",
+  "draws": "A Tibetan dzong (hill fort). The reference frame shows `taklakot`, the same family."
+ },
+ "fk": {
+  "ref_like": "toon",
+  "draws": "Forward kinematics for a limb (angles to points). Rig internal; the reference frame shows `toon`."
+ },
+ "gapCheck": {
+  "ref_like": "denseRanks",
+  "draws": "Checks that an army's ranks have no gap and reach past both frame edges. A check, not a drawing; the reference frame shows `denseRanks`."
+ },
+ "glints": {
+  "ref_like": "rays",
+  "draws": "Small glints on metal or water. The reference frame shows `rays`."
+ },
+ "headCount": {
+  "ref_like": "denseRanks",
+  "draws": "Counts the figures of a set of ranks. A helper for the 40-figure rule; the reference frame shows `denseRanks`."
+ },
+ "horn": {
+  "ref_like": "jawan",
+  "draws": "A horn at a blower's mouth. The reference frame shows `jawan`."
+ },
+ "lake": {
+  "ref_like": "water",
+  "draws": "A lake with shore and reflection. The reference frame shows `water`."
+ },
+ "sawar": {
+  "ref_like": "horse",
+  "draws": "A rider seated on a horse. The reference frame shows `horse`."
+ },
+ "shot": {
+  "ref_like": "cam",
+  "draws": "Opens a shot: its layers by depth, its start camera and its cross-fade. Every scene is a list of shots. The reference frame shows `cam`."
+ },
+ "squeeze": {
+  "ref_like": "formation",
+  "draws": "Squeezes a formation together under pressure. The reference frame shows `formation`."
+ },
+ "swarm": {
+  "ref_like": "formation",
+  "draws": "Scatters a crowd of small figures over an area. The reference frame shows `formation`."
+ },
+ "weather": {
+  "ref_like": "snow",
+  "draws": "A weather preset table (snow, blizzard, dust). The reference frame shows `snow`."
+ },
+ "hariSinghNalwa": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 31.5,
+   "scene": "khyber",
+   "shot": ""
+  }
+ },
+ "youngNalwa": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 42,
+   "scene": "hunt",
+   "shot": ""
+  }
+ },
+ "ranjitSingh": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 36,
+   "scene": "baghmar",
+   "shot": ""
+  }
+ },
+ "akbarKhan": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 126,
+   "scene": "fort",
+   "shot": ""
+  }
+ },
+ "azimKhan": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 89.5,
+   "scene": "nowshera",
+   "shot": ""
+  }
+ },
+ "mahanSingh": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 146,
+   "scene": "siege",
+   "shot": ""
+  }
+ },
+ "ghazi": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 128,
+   "scene": "siege",
+   "shot": ""
+  }
+ },
+ "afghanMother": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 126,
+   "scene": "fort",
+   "shot": ""
+  },
+  "draws_note": "Not on screen as a close-up in v5; the reference frame shows Akbar Khan, who shares the Afghan costume."
+ },
+ "nalwaTiger": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 46,
+   "scene": "hunt",
+   "shot": ""
+  }
+ },
+ "nalwaCannon": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 96,
+   "scene": "nowshera",
+   "shot": ""
+  }
+ },
+ "nalwaNishan": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 86,
+   "scene": "nowshera",
+   "shot": ""
+  }
+ },
+ "afghanBanner": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 88,
+   "scene": "nowshera",
+   "shot": ""
+  }
+ },
+ "fortJamrud": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 122,
+   "scene": "fort",
+   "shot": ""
+  }
+ },
+ "nalwaMap": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 70,
+   "scene": "rise",
+   "shot": ""
+  }
+ },
+ "nalwaSwordsMark": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 72,
+   "scene": "rise",
+   "shot": ""
+  }
+ },
+ "hariSinghiRupee": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 80,
+   "scene": "rise",
+   "shot": ""
+  }
+ },
+ "nalwaKhyberBg": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 12,
+   "scene": "khyber",
+   "shot": ""
+  }
+ },
+ "nalwaDarbarBg": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 34,
+   "scene": "baghmar",
+   "shot": ""
+  }
+ },
+ "nalwaThrone": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 36,
+   "scene": "baghmar",
+   "shot": ""
+  }
+ },
+ "nalwaJungleBg": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 41.5,
+   "scene": "hunt",
+   "shot": ""
+  }
+ },
+ "khanda": {
+  "reference": {
+   "film": "nalwa-v5",
+   "time": 31.5,
+   "scene": "dastar",
+   "shot": ""
+  }
+ },
+ "akaliPhulaSingh": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 36,
+   "scene": "hook",
+   "shot": ""
+  }
+ },
+ "youngPhula": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 26,
+   "scene": "birth",
+   "shot": ""
+  }
+ },
+ "nainaSingh": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 26,
+   "scene": "birth",
+   "shot": ""
+  }
+ },
+ "nihangSikh": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 40,
+   "scene": "dal",
+   "shot": ""
+  }
+ },
+ "akaliDumala": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 36,
+   "scene": "dal",
+   "shot": ""
+  }
+ },
+ "akaliTalwar": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 36,
+   "scene": "dal",
+   "shot": ""
+  }
+ },
+ "sherSingh": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 206,
+   "scene": "nowshera",
+   "shot": ""
+  }
+ },
+ "naluaInAkali": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 206,
+   "scene": "nowshera",
+   "shot": ""
+  }
+ },
+ "akaliRider": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 158,
+   "scene": "wins",
+   "shot": ""
+  }
+ },
+ "akaliRiderRj": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 182,
+   "scene": "nowshera",
+   "shot": ""
+  }
+ },
+ "akaliArmy": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 158,
+   "scene": "wins",
+   "shot": ""
+  }
+ },
+ "akaliThrong": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 256,
+   "scene": "elephant",
+   "shot": ""
+  }
+ },
+ "akaliElephant": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 265.5,
+   "scene": "elephant",
+   "shot": ""
+  }
+ },
+ "akalTakht": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 54,
+   "scene": "takht",
+   "shot": ""
+  }
+ },
+ "harmandirSahib": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 148,
+   "scene": "wins",
+   "shot": ""
+  }
+ },
+ "akaliBungas": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 136.5,
+   "scene": "wins",
+   "shot": ""
+  }
+ },
+ "akaliFort": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 132,
+   "scene": "wins",
+   "shot": ""
+  }
+ },
+ "akaliHillFort": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 132,
+   "scene": "wins",
+   "shot": ""
+  },
+  "draws_note": "Not on screen in v9; the reference frame shows the brick fort of Multan, the nearest fort in the film."
+ },
+ "akaliCannon": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 123.5,
+   "scene": "wins",
+   "shot": ""
+  }
+ },
+ "akaliBoat": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 178,
+   "scene": "nowshera",
+   "shot": ""
+  }
+ },
+ "akaliWater": {
+  "reference": {
+   "film": "akali-v9",
+   "time": 182,
+   "scene": "nowshera",
+   "shot": ""
+  }
+ }
 }

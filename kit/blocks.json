@@ -22,7 +22,10 @@
   "kit/fight.mjs",
   "kit/mapfight.mjs",
   "kit/lib/forts.mjs",
-  "kit/lib/armies.mjs"
+  "kit/lib/armies.mjs",
+  "kit/cast.mjs",
+  "kit/akali/index.mjs",
+  "kit/nalwa/props.mjs"
  ],
  "groups": {
   "armies": {
@@ -77,6 +80,8 @@
   "SKARDU_SPUR",
   "Scene",
   "TAKLA_PROFILE",
+  "akaliScope",
+  "akaliSeed",
   "build",
   "deg",
   "flashRect",
@@ -96,8 +101,8 @@
    "module": "kit/rig.mjs",
    "export": "FIG",
    "lines": [
-    328,
-    334
+    442,
+    448
    ],
    "signature": "function FIG(kind, k = 1)",
    "draws": "FIG: see its source",
@@ -193,8 +198,8 @@
    "module": "kit/rig.mjs",
    "export": "P",
    "lines": [
-    38,
-    51
+    49,
+    62
    ],
    "signature": "const P",
    "draws": "The pose table (arm and leg angles: stand, walk, aim, thrust, fall). Data; the reference frame shows `jawan`, which poses from it.",
@@ -217,8 +222,8 @@
    "module": "kit/rig.mjs",
    "export": "PAL",
    "lines": [
-    283,
-    320
+    362,
+    399
    ],
    "signature": "const PAL",
    "draws": "The cast: one palette per person or kind (zorawar, soldiers, envoy, tibet, ...). Data; the reference frame shows `toon`, which draws from a palette.",
@@ -260,6 +265,422 @@
     "shots_using": 8
    }
   },
+  "afghanBanner": {
+   "group": "flags-and-small-things",
+   "module": "kit/nalwa/props.mjs",
+   "export": "afghanBanner",
+   "lines": [
+    254,
+    254
+   ],
+   "signature": "const afghanBanner = (id, x, y, k = 1, flip = false, col)",
+   "draws": "an Afghan army standard: plain green with a white border, no text",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/afghanBanner.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 88,
+    "scene": "nowshera",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-afghanBanner-0128.jpg"
+   }
+  },
+  "afghanMother": {
+   "group": "people-and-rig",
+   "module": "kit/cast.mjs",
+   "export": "afghanMother",
+   "lines": [
+    20,
+    20
+   ],
+   "signature": "const afghanMother = (id, X, Y, s = 1, o",
+   "draws": "an Afghan mother in a chadar",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/afghanMother.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 126,
+    "scene": "fort",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-afghanMother-0206.jpg"
+   },
+   "draws_note": "Not on screen as a close-up in v5; the reference frame shows Akbar Khan, who shares the Afghan costume."
+  },
+  "akalTakht": {
+   "group": "forts-and-ground",
+   "module": "kit/akali/index.mjs",
+   "export": "akalTakht",
+   "lines": [
+    491,
+    491
+   ],
+   "signature": "const akalTakht = (x, y, s)",
+   "draws": "the Akal Takht in white marble and gold, ground line at y",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/akalTakht.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 54,
+    "scene": "takht",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-akalTakht-0054.jpg"
+   }
+  },
+  "akaliArmy": {
+   "group": "armies",
+   "module": "kit/akali/index.mjs",
+   "export": "akaliArmy",
+   "lines": [
+    485,
+    485
+   ],
+   "signature": "const akaliArmy = (pfx, rows, o",
+   "draws": "rows of riders or foot soldiers, back to front: each row is [y, scale, count, x0, dx]; o.mounted draws horsemen",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/akaliArmy.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 158,
+    "scene": "wins",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-akaliArmy-0238.jpg"
+   }
+  },
+  "akaliBoat": {
+   "group": "flags-and-small-things",
+   "module": "kit/akali/index.mjs",
+   "export": "akaliBoat",
+   "lines": [
+    503,
+    503
+   ],
+   "signature": "const akaliBoat = (x, y, s = 1)",
+   "draws": "a river boat of the bridge of boats",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/akaliBoat.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 178,
+    "scene": "nowshera",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-akaliBoat-0258.jpg"
+   }
+  },
+  "akaliBungas": {
+   "group": "forts-and-ground",
+   "module": "kit/akali/index.mjs",
+   "export": "akaliBungas",
+   "lines": [
+    495,
+    495
+   ],
+   "signature": "const akaliBungas = (y, o",
+   "draws": "the buildings round the sarovar: white bungas with arcades, domes, trees",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/akaliBungas.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 136.5,
+    "scene": "wins",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-akaliBungas-0216.jpg"
+   }
+  },
+  "akaliCannon": {
+   "group": "flags-and-small-things",
+   "module": "kit/akali/index.mjs",
+   "export": "akaliCannon",
+   "lines": [
+    501,
+    501
+   ],
+   "signature": "const akaliCannon = (id, x, y, s, flip, bronze)",
+   "draws": "a field cannon facing right on spoked wheels; barrel group #<id>-br slides for recoil; bronze = true for a gold gun",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/akaliCannon.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 123.5,
+    "scene": "wins",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-akaliCannon-0203.jpg"
+   }
+  },
+  "akaliDumala": {
+   "group": "people-and-rig",
+   "module": "kit/akali/index.mjs",
+   "export": "akaliDumala",
+   "lines": [
+    473,
+    473
+   ],
+   "signature": "const akaliDumala = (P = PAL.phula)",
+   "draws": "Akali ji's own headgear alone, in the person rig's head space: pass his palette",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/akaliDumala.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 36,
+    "scene": "dal",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-akaliDumala-0036.jpg"
+   }
+  },
+  "akaliElephant": {
+   "group": "people-and-rig",
+   "module": "kit/akali/index.mjs",
+   "export": "akaliElephant",
+   "lines": [
+    489,
+    489
+   ],
+   "signature": "const akaliElephant = (o)",
+   "draws": "an elephant in side view facing right with a howdah; o = { x, y, s, rider }",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/akaliElephant.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 265.5,
+    "scene": "elephant",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-akaliElephant-0425.jpg"
+   }
+  },
+  "akaliFort": {
+   "group": "forts-and-ground",
+   "module": "kit/akali/index.mjs",
+   "export": "akaliFort",
+   "lines": [
+    497,
+    497
+   ],
+   "signature": "const akaliFort = (id, x, y, s, o",
+   "draws": "a brick fort with a gate tower and two round bastions; the wall can break (fortBreak): #<id>-ok intact, #<id>-br broken",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/akaliFort.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 132,
+    "scene": "wins",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-akaliFort-0212.jpg"
+   }
+  },
+  "akaliHillFort": {
+   "group": "forts-and-ground",
+   "module": "kit/akali/index.mjs",
+   "export": "akaliHillFort",
+   "lines": [
+    499,
+    499
+   ],
+   "signature": "const akaliHillFort = (id, x, y, s)",
+   "draws": "a stone hill fort drawn in depth: back wall, side walls, keep with a chhatri, front wall and an arched iron gate; front base at y",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/akaliHillFort.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 132,
+    "scene": "wins",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-akaliHillFort-0212.jpg"
+   },
+   "draws_note": "Not on screen in v9; the reference frame shows the brick fort of Multan, the nearest fort in the film."
+  },
+  "akaliPhulaSingh": {
+   "group": "people-and-rig",
+   "module": "kit/akali/index.mjs",
+   "export": "akaliPhulaSingh",
+   "lines": [
+    465,
+    465
+   ],
+   "signature": "const akaliPhulaSingh = (id, o",
+   "draws": "Akali Phula Singh ji, the Nihang jathedar: deep-blue robe, the three-tier steel and gold dumala, full white beard, saffron sash, regalia and a sheathed talwar",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/akaliPhulaSingh.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 36,
+    "scene": "hook",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-akaliPhulaSingh-0036.jpg"
+   }
+  },
+  "akaliRider": {
+   "group": "people-and-rig",
+   "module": "kit/akali/index.mjs",
+   "export": "akaliRider",
+   "lines": [
+    481,
+    481
+   ],
+   "signature": "const akaliRider = (id, x, y, s, o",
+   "draws": "a mounted Nihang (or any palette): the rider sits on the saddle, the near leg hangs to a stirrup; o = { pal, pose, item, coat, flip }",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/akaliRider.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 158,
+    "scene": "wins",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-akaliRider-0238.jpg"
+   }
+  },
+  "akaliRiderRj": {
+   "group": "people-and-rig",
+   "module": "kit/akali/index.mjs",
+   "export": "akaliRiderRj",
+   "lines": [
+    483,
+    483
+   ],
+   "signature": "const akaliRiderRj = (id, x, y, s, o",
+   "draws": "the Maharaja, Nalwa or Sher Singh on horseback (rjToon rig clipped at the saddle)",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/akaliRiderRj.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 182,
+    "scene": "nowshera",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-akaliRiderRj-0302.jpg"
+   }
+  },
+  "akaliTalwar": {
+   "group": "people-and-rig",
+   "module": "kit/akali/index.mjs",
+   "export": "akaliTalwar",
+   "lines": [
+    475,
+    475
+   ],
+   "signature": "const akaliTalwar = ()",
+   "draws": "a talwar drawn in forearm space: disc pommel, knuckle guard, curved blade with a bright edge; the fist is at (0,76)",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/akaliTalwar.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 36,
+    "scene": "dal",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-akaliTalwar-0036.jpg"
+   }
+  },
+  "akaliThrong": {
+   "group": "armies",
+   "module": "kit/akali/index.mjs",
+   "export": "akaliThrong",
+   "lines": [
+    487,
+    487
+   ],
+   "signature": "const akaliThrong = (x0, x1, y, rows, step, col, tip)",
+   "draws": "a far host as small silhouettes: dozens of heads and spear tips",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/akaliThrong.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 256,
+    "scene": "elephant",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-akaliThrong-0416.jpg"
+   }
+  },
+  "akaliWater": {
+   "group": "skies-and-land",
+   "module": "kit/akali/index.mjs",
+   "export": "akaliWater",
+   "lines": [
+    505,
+    505
+   ],
+   "signature": "const akaliWater = (id, wl, bottom, col, foam)",
+   "draws": "a band of river drawn in front of a rank of riders; the wavy top is the waterline over the horses' legs",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/akaliWater.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 182,
+    "scene": "nowshera",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-akaliWater-0302.jpg"
+   }
+  },
+  "akbarKhan": {
+   "group": "people-and-rig",
+   "module": "kit/cast.mjs",
+   "export": "akbarKhan",
+   "lines": [
+    12,
+    12
+   ],
+   "signature": "const akbarKhan = (id, X, Y, s = 1, o",
+   "draws": "Sardar Akbar Khan: white turban over a maroon kulla, green chapan, trimmed black beard, amber eyes",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/akbarKhan.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 126,
+    "scene": "fort",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-akbarKhan-0206.jpg"
+   }
+  },
   "arrow": {
    "group": "maps-and-battles",
    "module": "kit/war.mjs",
@@ -285,13 +706,36 @@
    },
    "usage": "${arrow('h-ar', [[lx + 18, ly + 8], M.pt(33.8, 78.7), [rx - 20, ry - 6], M.pt(32.4, 80.0), [gx - 6, gy - 20], M.pt(30.9, 80.9), [kx - 10, ky - 26]], '#ffe49a', 24)}"
   },
+  "azimKhan": {
+   "group": "people-and-rig",
+   "module": "kit/cast.mjs",
+   "export": "azimKhan",
+   "lines": [
+    14,
+    14
+   ],
+   "signature": "const azimKhan = (id, X, Y, s = 1, o",
+   "draws": "Sardar Azim Khan: grey-blue turban over a green kulla, slate chapan, greying beard",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/azimKhan.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 89.5,
+    "scene": "nowshera",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-azimKhan-0129.jpg"
+   }
+  },
   "banner": {
    "group": "flags-and-small-things",
    "module": "kit/rig.mjs",
    "export": "banner",
    "lines": [
-    517,
-    523
+    631,
+    637
    ],
    "signature": "function banner(id, x, y, k, flip, col = '#2a4a7a', edge = '#e8e0d0', h = 520)",
    "draws": "banner: see its source",
@@ -437,8 +881,8 @@
    "module": "kit/rig.mjs",
    "export": "cairn",
    "lines": [
-    489,
-    495
+    603,
+    609
    ],
    "signature": "function cairn(id, x, y, k)",
    "draws": "A stack of stones with a flag. Not on screen in v6; the reference frame shows `chorten`, the other Tibetan stone landmark.",
@@ -535,8 +979,8 @@
    "module": "kit/rig.mjs",
    "export": "campfire",
    "lines": [
-    531,
-    538
+    645,
+    652
    ],
    "signature": "function campfire(id, x, y, k)",
    "draws": "campfire: see its source",
@@ -585,8 +1029,8 @@
    "module": "kit/rig.mjs",
    "export": "chorten",
    "lines": [
-    497,
-    509
+    611,
+    623
    ],
    "signature": "function chorten(id, x, y, k)",
    "draws": "a white chorten: stepped base, dome, thirteen-ringed spire, gold finial",
@@ -955,8 +1399,8 @@
    "module": "kit/rig.mjs",
    "export": "fk",
    "lines": [
-    33,
-    36
+    44,
+    47
    ],
    "signature": "function fk(side, a1, a2)",
    "draws": "Forward kinematics for a limb (angles to points). Rig internal; the reference frame shows `toon`.",
@@ -1004,8 +1448,8 @@
    "module": "kit/rig.mjs",
    "export": "flames",
    "lines": [
-    524,
-    530
+    638,
+    644
    ],
    "signature": "function flames(id, x, y, k)",
    "draws": "flames: see its source",
@@ -1097,6 +1541,29 @@
    },
    "usage": "const ringPts = formation(7, 'ring', fort[0], fort[1] + 30, { r: 292, a0: 15, a1: 345, squash: 0.86 });"
   },
+  "fortJamrud": {
+   "group": "forts-and-ground",
+   "module": "kit/nalwa/props.mjs",
+   "export": "fortJamrud",
+   "lines": [
+    256,
+    256
+   ],
+   "signature": "const fortJamrud = (id, x, y, k = 1)",
+   "draws": "Jamrud fort: mud-brick walls, two round bastions, a tall central burj and a gate with doors; base at y",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/fortJamrud.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 122,
+    "scene": "fort",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-fortJamrud-0202.jpg"
+   }
+  },
   "frost": {
    "group": "effects",
    "module": "kit/engine.mjs",
@@ -1169,6 +1636,29 @@
     "scene": "wazir",
     "shot": "C",
     "shots_using": 5
+   }
+  },
+  "ghazi": {
+   "group": "people-and-rig",
+   "module": "kit/cast.mjs",
+   "export": "ghazi",
+   "lines": [
+    18,
+    18
+   ],
+   "signature": "const ghazi = (id, X, Y, s = 1, o",
+   "draws": "a ghazi, an Afghan swordsman of the rival army, in a brown chapan",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/ghazi.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 128,
+    "scene": "siege",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-ghazi-0208.jpg"
    }
   },
   "glints": {
@@ -1369,6 +1859,75 @@
    },
    "usage": "[0, `${hall('w-hl', { wall: '#6a2a24', hang: '#c8a040', floor: '#7a4a2e' })}${glow(S, 540, 1100, 520, 'glowL', [[tF, 0.5, 0.3, 0.8, 0.5]])}`],"
   },
+  "hariSinghNalwa": {
+   "group": "people-and-rig",
+   "module": "kit/cast.mjs",
+   "export": "hariSinghNalwa",
+   "lines": [
+    6,
+    6
+   ],
+   "signature": "const hariSinghNalwa = (id, X, Y, s = 1, o",
+   "draws": "Sardar Hari Singh Nalwa: red-and-blue dastar with chakar and kalgi plumes, grey beard over a chainmail coif, gold char-aina plate, a painted dhal and a talwar",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/hariSinghNalwa.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 31.5,
+    "scene": "khyber",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-hariSinghNalwa-0031.jpg"
+   }
+  },
+  "hariSinghiRupee": {
+   "group": "flags-and-small-things",
+   "module": "kit/nalwa/props.mjs",
+   "export": "hariSinghiRupee",
+   "lines": [
+    262,
+    262
+   ],
+   "signature": "const hariSinghiRupee = (id, x, y, r)",
+   "draws": "the Hari Singhi rupee (stylised): a coin face with Persian-style flourishes",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/hariSinghiRupee.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 80,
+    "scene": "rise",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-hariSinghiRupee-0120.jpg"
+   }
+  },
+  "harmandirSahib": {
+   "group": "forts-and-ground",
+   "module": "kit/akali/index.mjs",
+   "export": "harmandirSahib",
+   "lines": [
+    493,
+    493
+   ],
+   "signature": "const harmandirSahib = (pfx, x, y, s)",
+   "draws": "Harmandir Sahib on the sarovar: white marble below, a gilded upper storey (revealed by rect #<pfx>-gc), a fluted dome; base at y, about 720 wide",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/harmandirSahib.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 148,
+    "scene": "wins",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-harmandirSahib-0228.jpg"
+   }
+  },
   "headCount": {
    "group": "armies",
    "module": "kit/lib/armies.mjs",
@@ -1398,8 +1957,8 @@
    "module": "kit/rig.mjs",
    "export": "heroRide",
    "lines": [
-    443,
-    453
+    557,
+    567
    ],
    "signature": "function heroRide(p, pal, o)",
    "draws": "the hero on horseback (scales from the RIDER table): o = { X, Y, k, flip, arms, ex }",
@@ -1473,8 +2032,8 @@
    "module": "kit/rig.mjs",
    "export": "horn",
    "lines": [
-    617,
-    620
+    731,
+    734
    ],
    "signature": "function horn(x, y, k, flip)",
    "draws": "A horn at a blower's mouth. The reference frame shows `jawan`.",
@@ -1497,8 +2056,8 @@
    "module": "kit/rig.mjs",
    "export": "horse",
    "lines": [
-    415,
-    431
+    529,
+    545
    ],
    "signature": "function horse(id, x, y, k, coat = '#2a1a14', mane = '#0f0a08', tack = '#b8243a')",
    "draws": "---------------- animals ---------------- a horse facing +x, hooves near 0,0; leg groups <id>-lf / <id>-lb (after nalwa-generator.mjs)",
@@ -1521,8 +2080,8 @@
    "module": "kit/rig.mjs",
    "export": "ik",
    "lines": [
-    22,
-    32
+    33,
+    43
    ],
    "signature": "function ik(S, T, pick)",
    "draws": "ik: see its source",
@@ -1570,8 +2129,8 @@
    "module": "kit/rig.mjs",
    "export": "jawan",
    "lines": [
-    352,
-    411
+    466,
+    525
    ],
    "signature": "function jawan(id, x, y, k, flip, type, weapon = 'sword', o",
    "draws": "jawan: see its source",
@@ -1639,6 +2198,29 @@
     "shots_using": 4
    },
    "usage": "const kailashMark = (x, y) => `<g transform=\"translate(${x},${y}) scale(0.13)\">${kailash(0, 150, 1)}</g>`;"
+  },
+  "khanda": {
+   "group": "flags-and-small-things",
+   "module": "kit/rig.mjs",
+   "export": "khanda",
+   "lines": [
+    20,
+    28
+   ],
+   "signature": "function khanda(k, col = '#1f3a8a')",
+   "draws": "the Sikh khanda (two swords, a circle and a double-edged blade), scale k: on the dastar, shield and flags of the Nalwa and Akali films",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/khanda.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 31.5,
+    "scene": "dastar",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-khanda-0031.jpg"
+   }
   },
   "kw": {
    "group": "text",
@@ -1744,8 +2326,8 @@
    "module": "kit/rig.mjs",
    "export": "lamp",
    "lines": [
-    614,
-    616
+    728,
+    730
    ],
    "signature": "function lamp(x, y, k = 1)",
    "draws": "lamp: see its source",
@@ -1839,13 +2421,36 @@
    },
    "usage": "stampIn(S, 'l-s1', w('सुरु') + 0.12); pushBack(S, ['l-l1'], ['l-u1'], r2(w('सुरु') + 0.1), { dir: [1, -0.3], dist: 85, silent: true }); loss(S, 'l-l1', w('सुरु') + 0.2, 0.55, 0.4);"
   },
+  "mahanSingh": {
+   "group": "people-and-rig",
+   "module": "kit/cast.mjs",
+   "export": "mahanSingh",
+   "lines": [
+    16,
+    16
+   ],
+   "signature": "const mahanSingh = (id, X, Y, s = 1, o",
+   "draws": "Mahan Singh, commander of the Jamrud garrison: blue jama, saffron dastar and sash, full black beard",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/mahanSingh.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 146,
+    "scene": "siege",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-mahanSingh-0226.jpg"
+   }
+  },
   "man": {
    "group": "people-and-rig",
    "module": "kit/rig.mjs",
    "export": "man",
    "lines": [
-    338,
-    338
+    452,
+    452
    ],
    "signature": "const man = (p, pal, kind, k, o)",
    "draws": "a toon placed by depth: close-ups pass a large k",
@@ -1939,6 +2544,282 @@
    },
    "usage": "[0, `${sky('l-skyF', ['#040a1e', '#14204a', '#3a3460'])}${stars(90, 21, 900)}${moon(820, 620, 54)}`],"
   },
+  "nainaSingh": {
+   "group": "people-and-rig",
+   "module": "kit/akali/index.mjs",
+   "export": "nainaSingh",
+   "lines": [
+    469,
+    469
+   ],
+   "signature": "const nainaSingh = (id, o",
+   "draws": "Naina Singh, his father: blue robe and a single-ring dumala, long white beard",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/nainaSingh.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 26,
+    "scene": "birth",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-nainaSingh-0026.jpg"
+   }
+  },
+  "naluaInAkali": {
+   "group": "people-and-rig",
+   "module": "kit/akali/index.mjs",
+   "export": "naluaInAkali",
+   "lines": [
+    479,
+    479
+   ],
+   "signature": "const naluaInAkali = (id, o",
+   "draws": "Hari Singh Nalwa in the Nalwa rig as the Akali film draws him (rjToon): red jama, gold torso",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/naluaInAkali.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 206,
+    "scene": "nowshera",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-naluaInAkali-0326.jpg"
+   }
+  },
+  "nalwaCannon": {
+   "group": "flags-and-small-things",
+   "module": "kit/nalwa/props.mjs",
+   "export": "nalwaCannon",
+   "lines": [
+    250,
+    250
+   ],
+   "signature": "const nalwaCannon = (id, x, y, k = 1, flip = false)",
+   "draws": "a field cannon facing right, wheels at (0,0), muzzle near (196,-120) at scale 1",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/nalwaCannon.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 96,
+    "scene": "nowshera",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-nalwaCannon-0136.jpg"
+   }
+  },
+  "nalwaDarbarBg": {
+   "group": "skies-and-land",
+   "module": "kit/nalwa/props.mjs",
+   "export": "nalwaDarbarBg",
+   "lines": [
+    266,
+    266
+   ],
+   "signature": "const nalwaDarbarBg = (pre)",
+   "draws": "the Lahore darbar: marble floor, cusped gold arches",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/nalwaDarbarBg.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 34,
+    "scene": "baghmar",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-nalwaDarbarBg-0034.jpg"
+   }
+  },
+  "nalwaJungleBg": {
+   "group": "skies-and-land",
+   "module": "kit/nalwa/props.mjs",
+   "export": "nalwaJungleBg",
+   "lines": [
+    270,
+    270
+   ],
+   "signature": "const nalwaJungleBg = (pre)",
+   "draws": "a jungle clearing for the hunt: tall trunks, canopy, tall grass and light shafts",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/nalwaJungleBg.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 41.5,
+    "scene": "hunt",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-nalwaJungleBg-0041.jpg"
+   }
+  },
+  "nalwaKhyberBg": {
+   "group": "skies-and-land",
+   "module": "kit/nalwa/props.mjs",
+   "export": "nalwaKhyberBg",
+   "lines": [
+    264,
+    264
+   ],
+   "signature": "const nalwaKhyberBg = (pre, o",
+   "draws": "the Khyber Pass at dusk: violet-orange sky, steep ochre cliffs left and right, a road winding up into the gap",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/nalwaKhyberBg.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 12,
+    "scene": "khyber",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-nalwaKhyberBg-0012.jpg"
+   }
+  },
+  "nalwaMap": {
+   "group": "maps-and-battles",
+   "module": "kit/nalwa/props.mjs",
+   "export": "nalwaMap",
+   "lines": [
+    258,
+    258
+   ],
+   "signature": "const nalwaMap = (pre)",
+   "draws": "the parchment map of the frontier: mountains, the Indus and Kabul rivers, cities (lon/lat projected into the frame); pre = id prefix",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/nalwaMap.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 70,
+    "scene": "rise",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-nalwaMap-0110.jpg"
+   }
+  },
+  "nalwaNishan": {
+   "group": "flags-and-small-things",
+   "module": "kit/nalwa/props.mjs",
+   "export": "nalwaNishan",
+   "lines": [
+    252,
+    252
+   ],
+   "signature": "const nalwaNishan = (id, x, y, k = 1, flip = false)",
+   "draws": "the Nishan Sahib of the Nalwa film: saffron pennant with a khanda on a tall blue pole",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/nalwaNishan.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 86,
+    "scene": "nowshera",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-nalwaNishan-0126.jpg"
+   }
+  },
+  "nalwaSwordsMark": {
+   "group": "flags-and-small-things",
+   "module": "kit/nalwa/props.mjs",
+   "export": "nalwaSwordsMark",
+   "lines": [
+    260,
+    260
+   ],
+   "signature": "const nalwaSwordsMark = (id, x, y, k = 1)",
+   "draws": "crossed swords: a victory marker on the map",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/nalwaSwordsMark.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 72,
+    "scene": "rise",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-nalwaSwordsMark-0112.jpg"
+   }
+  },
+  "nalwaThrone": {
+   "group": "flags-and-small-things",
+   "module": "kit/nalwa/props.mjs",
+   "export": "nalwaThrone",
+   "lines": [
+    268,
+    268
+   ],
+   "signature": "const nalwaThrone = (x, y, k = 1)",
+   "draws": "a golden throne with cushion, centred at x, seat at y",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/nalwaThrone.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 36,
+    "scene": "baghmar",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-nalwaThrone-0036.jpg"
+   }
+  },
+  "nalwaTiger": {
+   "group": "people-and-rig",
+   "module": "kit/nalwa/props.mjs",
+   "export": "nalwaTiger",
+   "lines": [
+    248,
+    248
+   ],
+   "signature": "const nalwaTiger = (id, x, y, k = 1, flip = false)",
+   "draws": "======================= the blocks ======================= the tiger of the hunt, side view facing right, paws at (0,0)",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/nalwaTiger.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 46,
+    "scene": "hunt",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-nalwaTiger-0046.jpg"
+   }
+  },
+  "nihangSikh": {
+   "group": "people-and-rig",
+   "module": "kit/akali/index.mjs",
+   "export": "nihangSikh",
+   "lines": [
+    471,
+    471
+   ],
+   "signature": "const nihangSikh = (id, o",
+   "draws": "a nihang of the jatha: blue robe, a small dumala with one chakkar, black beard (every third one in a saffron turban)",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/nihangSikh.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 40,
+    "scene": "dal",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-nihangSikh-0040.jpg"
+   }
+  },
   "nishanSahib": {
    "group": "flags-and-small-things",
    "module": "kit/lib/armies.mjs",
@@ -2019,8 +2900,8 @@
    "module": "kit/rig.mjs",
    "export": "pennant",
    "lines": [
-    511,
-    516
+    625,
+    630
    ],
    "signature": "function pennant(id, x, y, k, flip, col = '#f0962a', col2 = '#b8243a', h = 520)",
    "draws": "a pennant on a pole: Dogra saffron/crimson swallow-tail (no text, no emblem), or a plain Tibetan banner",
@@ -2169,8 +3050,8 @@
    "module": "kit/rig.mjs",
    "export": "prayerFlags",
    "lines": [
-    479,
-    487
+    593,
+    601
    ],
    "signature": "function prayerFlags(id, a, b, n, size = 36, sag = 40)",
    "draws": "a string of prayer flags from a to b (sagging), each flag in group class \"pf\" for fluttering",
@@ -2262,6 +3143,29 @@
     "shots_using": 6
    },
    "usage": "stampIn(S, 'l-s1', w('सुरु') + 0.12); pushBack(S, ['l-l1'], ['l-u1'], r2(w('सुरु') + 0.1), { dir: [1, -0.3], dist: 85, silent: true }); loss(S, 'l-l1', w('सुरु') + 0.2, 0.55, 0.4);"
+  },
+  "ranjitSingh": {
+   "group": "people-and-rig",
+   "module": "kit/cast.mjs",
+   "export": "ranjitSingh",
+   "lines": [
+    10,
+    10
+   ],
+   "signature": "const ranjitSingh = (id, X, Y, s = 1, o",
+   "draws": "Maharaja Ranjit Singh: cream jama, jewelled royal turban with a white kalgi, white beard, his blind left eye drawn closed",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/ranjitSingh.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 36,
+    "scene": "baghmar",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-ranjitSingh-0036.jpg"
+   }
   },
   "rays": {
    "group": "effects",
@@ -2416,8 +3320,8 @@
    "module": "kit/rig.mjs",
    "export": "sack",
    "lines": [
-    549,
-    555
+    663,
+    669
    ],
    "signature": "function sack(x, y, k, bad = false, id = '')",
    "draws": "grain sacks; `bad` sacks are split, with dark spoiled grain spilling out",
@@ -2441,8 +3345,8 @@
    "module": "kit/rig.mjs",
    "export": "sawar",
    "lines": [
-    433,
-    441
+    547,
+    555
    ],
    "signature": "function sawar(id, x, y, k, flip, type, weapon = 'sword', coat)",
    "draws": "A rider seated on a horse. The reference frame shows `horse`.",
@@ -2484,6 +3388,29 @@
     "shots_using": 14
    },
    "usage": "shake(S, tS, 12, 6);"
+  },
+  "sherSingh": {
+   "group": "people-and-rig",
+   "module": "kit/akali/index.mjs",
+   "export": "sherSingh",
+   "lines": [
+    477,
+    477
+   ],
+   "signature": "const sherSingh = (id, o",
+   "draws": "Maharaja Sher Singh in the Nalwa rig (rjToon): blue jama, saffron sash and a jewelled turban",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/sherSingh.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 206,
+    "scene": "nowshera",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-sherSingh-0326.jpg"
+   }
   },
   "shot": {
    "group": "camera-and-transitions",
@@ -2811,8 +3738,8 @@
    "module": "kit/rig.mjs",
    "export": "tank",
    "lines": [
-    572,
-    613
+    686,
+    727
    ],
    "signature": "function tank(id, x, y, k)",
    "draws": "a modern light tank, side view facing +x (a generic design, not the real vehicle): low sloped hull with side skirts, a faceted turret with a bustle, a thick gun with thermal sleeve and muzzle brake, commander's MG, road wheels, drive sprocket and idler. Wheels carry class \"tw\" (spin them), the track run <id>-trk (animate stroke-dashoffset), the tricolour is painted on the turret.",
@@ -2836,8 +3763,8 @@
    "module": "kit/rig.mjs",
    "export": "tent",
    "lines": [
-    539,
-    547
+    653,
+    661
    ],
    "signature": "function tent(x, y, k, col = '#d8ccb0', col2 = '#b8243a', flip = false, id = '')",
    "draws": "tent: see its source",
@@ -2861,8 +3788,8 @@
    "module": "kit/rig.mjs",
    "export": "tiranga",
    "lines": [
-    557,
-    568
+    671,
+    682
    ],
    "signature": "function tiranga(id, x, y, k, h = 620)",
    "draws": "the Indian national flag (saffron, white with the 24-spoke navy Ashoka Chakra, green) on a pole",
@@ -2959,8 +3886,8 @@
    "module": "kit/rig.mjs",
    "export": "toon",
    "lines": [
-    214,
-    280
+    280,
+    359
    ],
    "signature": "function toon(p, pal, o)",
    "draws": "the character: o = { X, Y, s, flip, pose: 'stand'|'seated'|'kneel', arms: { R, L }, ex: { e, m } }",
@@ -3132,8 +4059,8 @@
    "module": "kit/rig.mjs",
    "export": "yak",
    "lines": [
-    455,
-    474
+    569,
+    588
    ],
    "signature": "function yak(id, x, y, k, flip, load = true, coat = '#2e2420')",
    "draws": "a yak facing +x, hooves at 0,0; shaggy skirt, horns; legs <id>-lf / <id>-lb; optional pack load",
@@ -3151,6 +4078,52 @@
     "shots_using": 1
    },
    "usage": "[1, `${field(93, 1480, '#c8b08a', { amp: 16 })}<g id=\"l-colA\">${ranks('l-a', denseRanks({ y0: 1500, y1: 1700, k0: 0.38, k1: 0.68, rows: 8, xL: -1000, xR: 1250, fit: 0.66 }), 'dogra', (i) => (i % 3 ? 'musket' : 'spear'), false, {}, 4)}${yak('l-y1', -300, 1700, "
+  },
+  "youngNalwa": {
+   "group": "people-and-rig",
+   "module": "kit/cast.mjs",
+   "export": "youngNalwa",
+   "lines": [
+    8,
+    8
+   ],
+   "signature": "const youngNalwa = (id, X, Y, s = 1, o",
+   "draws": "the young Hari Singh: saffron jama, plain red dastar, his first beard",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/youngNalwa.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 42,
+    "scene": "hunt",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-youngNalwa-0042.jpg"
+   }
+  },
+  "youngPhula": {
+   "group": "people-and-rig",
+   "module": "kit/akali/index.mjs",
+   "export": "youngPhula",
+   "lines": [
+    467,
+    467
+   ],
+   "signature": "const youngPhula = (id, o",
+   "draws": "young Phula Singh, the boy of the birth scene: plain blue pagri, no beard",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/youngPhula.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "akali-v9",
+    "time": 26,
+    "scene": "birth",
+    "shot": "",
+    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
+    "frame": "prompts/refs/frames/akali-v9-youngPhula-0026.jpg"
+   }
   }
  }
 }

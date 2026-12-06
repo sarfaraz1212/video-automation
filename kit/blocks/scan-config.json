@@ -1,11 +1,82 @@
 {
-  "modules": ["kit/rig.mjs", "kit/engine.mjs", "kit/settings.mjs", "kit/war.mjs", "kit/fight.mjs", "kit/mapfight.mjs", "kit/lib/forts.mjs", "kit/lib/armies.mjs"],
-  "usage": { "kit/blocks/usage-zorawar.json": "zorawar-v6" },
-  "scene_sources": { "zorawar-v6": "kit/fixtures/zorawar/scenes.mjs" },
-  "films": {
-    "zorawar-v6": { "file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4", "source": "zorawar-singh/gen-v6/ (now kit/)" },
-    "akali-v9": { "file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4", "source": "tools/akali-generator.mjs, tools/akali-assets.mjs" },
-    "nalwa-v5": { "file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4", "source": "tools/nalwa-generator.mjs" }
+ "modules": [
+  "kit/rig.mjs",
+  "kit/engine.mjs",
+  "kit/settings.mjs",
+  "kit/war.mjs",
+  "kit/fight.mjs",
+  "kit/mapfight.mjs",
+  "kit/lib/forts.mjs",
+  "kit/lib/armies.mjs",
+  "kit/cast.mjs",
+  "kit/akali/index.mjs",
+  "kit/nalwa/props.mjs"
+ ],
+ "usage": {
+  "kit/blocks/usage-zorawar.json": "zorawar-v6"
+ },
+ "scene_sources": {
+  "zorawar-v6": "kit/fixtures/zorawar/scenes.mjs"
+ },
+ "films": {
+  "zorawar-v6": {
+   "file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+   "source": "zorawar-singh/gen-v6/ (now kit/)"
   },
-  "extra_groups": {}
+  "akali-v9": {
+   "file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+   "source": "tools/akali-generator.mjs, tools/akali-assets.mjs"
+  },
+  "nalwa-v5": {
+   "file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+   "source": "tools/nalwa-generator.mjs"
+  }
+ },
+ "extra_groups": {
+  "hariSinghNalwa": "People and rig",
+  "youngNalwa": "People and rig",
+  "ranjitSingh": "People and rig",
+  "akbarKhan": "People and rig",
+  "azimKhan": "People and rig",
+  "mahanSingh": "People and rig",
+  "ghazi": "People and rig",
+  "afghanMother": "People and rig",
+  "akaliPhulaSingh": "People and rig",
+  "youngPhula": "People and rig",
+  "nainaSingh": "People and rig",
+  "nihangSikh": "People and rig",
+  "sherSingh": "People and rig",
+  "naluaInAkali": "People and rig",
+  "akaliDumala": "People and rig",
+  "akaliTalwar": "People and rig",
+  "akaliRider": "People and rig",
+  "akaliRiderRj": "People and rig",
+  "akaliElephant": "People and rig",
+  "nalwaTiger": "People and rig",
+  "akaliArmy": "Armies",
+  "akaliThrong": "Armies",
+  "khanda": "Flags and small things",
+  "nalwaNishan": "Flags and small things",
+  "afghanBanner": "Flags and small things",
+  "nalwaCannon": "Flags and small things",
+  "akaliCannon": "Flags and small things",
+  "hariSinghiRupee": "Flags and small things",
+  "nalwaSwordsMark": "Flags and small things",
+  "nalwaThrone": "Flags and small things",
+  "akaliBoat": "Flags and small things",
+  "fortJamrud": "Forts and ground",
+  "akaliFort": "Forts and ground",
+  "akaliHillFort": "Forts and ground",
+  "akalTakht": "Forts and ground",
+  "harmandirSahib": "Forts and ground",
+  "akaliBungas": "Forts and ground",
+  "nalwaKhyberBg": "Skies and land",
+  "nalwaDarbarBg": "Skies and land",
+  "nalwaJungleBg": "Skies and land",
+  "akaliWater": "Skies and land",
+  "nalwaMap": "Maps and battles"
+ },
+ "draw_args": [
+  "kit/blocks/draw-args.json"
+ ]
 }
