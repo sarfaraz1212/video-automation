@@ -1,0 +1,192 @@
+"""Tests for make_film.py (the finish in one command). Run from E:\\video automation: python -I -X utf8 scripts\\test_make_film.py"""
+import json, os, sys, tempfile, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import envcfg
+import make_film as mf
+
+BUILD_DATA = {
+    "film": "t", "total": 20, "fps": 30, "order": ["a", "b"],
+    "seams": [{"t": 10.0, "kind": "scene", "from": "a", "to": "b"}, {"t": 4.0, "kind": "shot", "scene": "a", "from": "A", "to": "B"}],
+    "scenes": [
+        {"id": "a", "off": 0, "dur": 10, "shots": [{"name": "A", "sid": "a-A", "t0": 0, "t1": 4, "kind": "shot"}, {"name": "B", "sid": "a-B", "t0": 4, "t1": 10, "kind": "shot"}],
+         "transitions": [{"kind": "whip", "t": 4.0, "from": "a-A", "to": "a-B"}, {"kind": "gust", "t": 6.5}]},
+        {"id": "b", "off": 10, "dur": 10, "shots": [{"name": "C", "sid": "b-C", "t0": 0, "t1": 10, "kind": "shot"}], "transitions": []},
+    ],
+}
+
+
+class AtList(unittest.TestCase):
+    def test_shot_starts_plus_a_third_of_a_second_are_in(self):
+        at = mf.at_list(BUILD_DATA)
+        for t in (0.3, 4.3, 10.3):
+            self.assertIn(t, at)
+
+    def test_shot_middles_seams_and_whip_midpoints_are_in(self):
+        at = mf.at_list(BUILD_DATA)
+        for t in (2.0, 7.0, 15.0):                  # middles of A, B, C
+            self.assertIn(t, at)
+        for t in (4.0, 10.0):                       # the seams
+            self.assertIn(t, at)
+        self.assertTrue(any(3.9 < t < 4.3 and t not in (4.0, 4.3) for t in at), at)   # inside the whip (it runs 4.0-0.17 .. 4.0+0.22)
+
+    def test_sorted_unique_and_inside_the_film(self):
+        at = mf.at_list(BUILD_DATA)
+        self.assertEqual(at, sorted(set(at)))
+        self.assertTrue(all(0 < t < 20 for t in at))
+
+
+EBU = """
+[Parsed_ebur128_0 @ 000001] Summary:
+
+  Integrated loudness:
+    I:         -13.1 LUFS
+    Threshold: -23.5 LUFS
+
+  Loudness range:
+    LRA:         6.0 LU
+
+  True peak:
+    Peak:       -0.4 dBFS
+"""
+
+
+class Loudness(unittest.TestCase):
+    def test_parses_integrated_and_true_peak(self):
+        self.assertEqual(mf.parse_ebur128(EBU), (-13.1, -0.4))
+
+    def test_no_summary_is_an_error(self):
+        with self.assertRaises(ValueError):
+            mf.parse_ebur128("nothing here")
+
+    def test_gain_brings_the_film_to_minus_14_5(self):
+        g, lim = mf.plan_gain(-13.1, -0.4)
+        self.assertAlmostEqual(g, -1.4, places=2)
+        self.assertFalse(lim)                       # -0.4 - 1.4 = -1.8 dBTP, under the ceiling
+
+    def test_a_quiet_film_that_would_clip_gets_the_limiter(self):
+        g, lim = mf.plan_gain(-16.0, -1.2)
+        self.assertAlmostEqual(g, 1.5, places=2)
+        self.assertTrue(lim)                        # -1.2 + 1.5 = +0.3 dBTP
+
+    def test_inside_the_window_the_check_passes_outside_it_fails(self):
+        self.assertTrue(mf.loudness_ok(-14.5, -2.2))
+        self.assertTrue(mf.loudness_ok(-14.05, -1.0))
+        self.assertFalse(mf.loudness_ok(-13.2, -2.0))
+        self.assertFalse(mf.loudness_ok(-14.5, -0.8))
+
+
+def fake_film(tmp, check_ok=True):
+    film = Path(tmp) / "film"
+    (film / "project").mkdir(parents=True)
+    (film / "film.json").write_text(json.dumps({"id": "t", "total": 20, "voice": "elevenlabs"}), encoding="utf-8")
+    (film / "narration").mkdir()
+    return film
+
+
+class Flow(unittest.TestCase):
+    """The steps in order with a stand-in for every external program."""
+
+    def make(self, fail_on=None, check_errors=0, loud=(-13.1, -0.4)):
+        calls = []
+
+        def runner(cmd, cwd=None, env=None):
+            joined = " ".join(str(c) for c in cmd)
+            calls.append(joined)
+            film = self.film
+            if "build.mjs" in joined:
+                (film / "project").mkdir(exist_ok=True)
+                (film / "project" / "build-data.json").write_text(json.dumps(BUILD_DATA), encoding="utf-8")
+                (film / "project" / "build-report.json").write_text(json.dumps({"problems": []}), encoding="utf-8")
+                rc, out = 0, "0 problems"
+            elif "ffprobe" in joined:
+                rc, out = 0, "20.000"
+            elif " check " in joined:
+                bad = [{"code": "contrast_aa_failure", "severity": "error", "message": "Contrast is 2.87:1; WCAG AA requires 3:1.", "time": 49.444, "text": "फिर लेह में"}] * check_errors
+                rc, out = 0, json.dumps({"ok": check_errors == 0, "lint": {"ok": True, "errorCount": 0, "findings": [{"code": "composition_file_too_large", "severity": "warning"}]},
+                                         "contrast": {"ok": check_errors == 0, "errorCount": check_errors, "findings": bad}, "saved": {"id": "x"}})
+            elif " render " in joined:
+                out_path = Path(cmd[cmd.index("-o") + 1]); out_path.parent.mkdir(parents=True, exist_ok=True); out_path.write_bytes(b"raw")
+                rc, out = 0, "rendered"
+            elif "ebur128" in joined:
+                rc, out = 0, EBU.replace("-13.1", str(loud[0])).replace("-0.4", str(loud[1]))
+            elif "verify_sync.py" in joined:
+                Path(cmd[-1]).write_text(json.dumps({"timed_words": 300, "script_words": 383, "median_abs_delta": 0.03, "p95_abs_delta": 0.5, "misses": [], "lines": []}), encoding="utf-8")
+                rc, out = 0, "ok"
+            elif "-af" in joined and "volume=" in joined:
+                Path(cmd[-1]).write_bytes(b"leveled"); rc, out = 0, ""
+            else:
+                if cmd and str(cmd[-1]).endswith((".jpg", ".png", ".mp4")):
+                    Path(cmd[-1]).parent.mkdir(parents=True, exist_ok=True); Path(cmd[-1]).write_bytes(b"x")
+                rc, out = 0, ""
+            if fail_on and fail_on in joined:
+                rc = 1
+            return rc, out
+        return runner, calls
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="mf-", dir=envcfg.load()["env"]["TMP"])
+        self.film = fake_film(self.tmp)
+        self.cfg = envcfg.load()
+
+    def test_all_steps_run_in_order_and_the_result_has_the_numbers(self):
+        runner, calls = self.make()
+        res = mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, measure=lambda p: (-14.5, -1.8) if "renders" in str(p) else (-13.1, -0.4), log=lambda s: None)
+        self.assertEqual(res["failed"], None, res)
+        self.assertEqual([s["name"] for s in res["steps"]], ["build", "check", "render", "loudness", "sync", "sheets", "result"])
+        order = [i for i, c in enumerate(calls) if any(k in c for k in ("build.mjs", " check ", " render ", "verify_sync.py"))]
+        self.assertEqual(len(order), 4)
+        self.assertTrue((self.film / "work" / "t-draft-raw.mp4").exists(), "the raw render is kept in work/")
+        self.assertTrue(res["film"].endswith("t-draft.mp4"), res["film"])
+        self.assertEqual(res["loudness"], {"before": [-13.1, -0.4], "gain_db": -1.4, "after": [-14.5, -1.8]})
+        self.assertTrue((self.film / "RESULT-draft.md").exists())
+
+    def test_the_first_failure_stops_the_run(self):
+        runner, calls = self.make(fail_on="build.mjs")
+        res = mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, log=lambda s: None)
+        self.assertEqual(res["failed"], "build")
+        self.assertFalse(any(" render " in c or " check " in c for c in calls))
+
+    def test_a_check_error_stops_the_run_before_the_render(self):
+        runner, calls = self.make(check_errors=1)
+        res = mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, log=lambda s: None)
+        self.assertEqual(res["failed"], "check")
+        self.assertFalse(any(" render " in c for c in calls), "the render must not start")
+        self.assertIn("contrast_aa_failure", json.dumps(res["steps"][-1]))
+        self.assertIn("2.87:1", json.dumps(res["steps"][-1]))
+
+    def test_build_problems_stop_the_run(self):
+        runner, calls = self.make()
+        def with_problems(cmd, cwd=None, env=None):
+            rc, out = runner(cmd, cwd, env)
+            if "build.mjs" in " ".join(map(str, cmd)):
+                (self.film / "project" / "build-report.json").write_text(json.dumps({"problems": ["hook: bad"]}), encoding="utf-8")
+                return 1, "PROBLEMS (1)"
+            return rc, out
+        res = mf.make_film(self.film, draft=True, runner=with_problems, cfg=self.cfg, log=lambda s: None)
+        self.assertEqual(res["failed"], "build")
+
+    def test_a_scratch_voice_render_ends_in_scratch_mp4(self):
+        (self.film / "film.json").write_text(json.dumps({"id": "t", "total": 20, "voice": "scratch"}), encoding="utf-8")
+        runner, calls = self.make()
+        res = mf.make_film(self.film, draft=False, runner=runner, cfg=self.cfg, measure=lambda p: (-14.5, -1.8), log=lambda s: None)
+        self.assertTrue(res["film"].endswith("t-scratch.mp4"), res["film"])
+
+    def test_loudness_outside_the_window_after_levelling_fails_the_step(self):
+        runner, calls = self.make()
+        res = mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, measure=lambda p: (-13.1, -0.4), log=lambda s: None)
+        self.assertEqual(res["failed"], "loudness")
+
+    def test_a_bad_sync_fails_the_step(self):
+        runner, calls = self.make()
+        def bad_sync(cmd, cwd=None, env=None):
+            if "verify_sync.py" in " ".join(map(str, cmd)):
+                Path(cmd[-1]).write_text(json.dumps({"timed_words": 40, "script_words": 383, "median_abs_delta": 1.4, "p95_abs_delta": 6.0, "misses": [], "lines": []}), encoding="utf-8")
+                return 0, "ok"
+            return runner(cmd, cwd, env)
+        res = mf.make_film(self.film, draft=True, runner=bad_sync, cfg=self.cfg, measure=lambda p: (-14.5, -1.8), log=lambda s: None)
+        self.assertEqual(res["failed"], "sync")
+
+
+if __name__ == "__main__":
+    unittest.main()

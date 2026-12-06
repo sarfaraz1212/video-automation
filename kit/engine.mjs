@@ -15,7 +15,7 @@ export const camC = (k, cx, cy) => `translate(${r2(540 - k * cx)},${r2(960 - k *
 // short id prefix per scene: shot groups are <pre>-<name> (the scenes address them as '#h-B', '#w-C', ...)
 const SHORT = { hook: 'h', wazir: 'w', ladakh: 'l', baltistan: 'b', tibet: 't', winter: 's', toyo: 'x', chorten: 'c', legacy: 'g', ending: 'e' };
 export class Scene {
-  constructor(id, dur) { Object.assign(this, { id, dur, pre: SHORT[id] || id, shots: '', over: '', top: '', html: '', defs: '', js: [], n: 0, fx: 0, R: rng(seedOf(id)), hazeIn: null, hazeOut: null, texts: [], shotList: [], beats: [], fights: [], mapFights: [] }); }
+  constructor(id, dur) { Object.assign(this, { id, dur, pre: SHORT[id] || id, shots: '', over: '', top: '', html: '', defs: '', js: [], n: 0, fx: 0, R: rng(seedOf(id)), hazeIn: null, hazeOut: null, texts: [], shotList: [], beats: [], fights: [], mapFights: [], transitions: [] }); }
   J(s) { this.js.push(s); }
 }
 
@@ -55,6 +55,7 @@ export function truckSet(sh, dx, dy) {
 // ---------------- transitions inside a scene (the cut happens at t) ----------------
 // snow-gust wipe: a wall of wind-blown snow sweeps across, the shots change behind it
 export function gust(S, t, dir = 1) {
+  S.transitions.push({ kind: 'gust', t: r2(t) });
   if (!S._gust) {
     const R = rng(seedOf(S.id) + 9);
     let edge = '';
@@ -70,6 +71,7 @@ export function gust(S, t, dir = 1) {
 }
 // prayer-flag wipe: a long string of prayer flags whips diagonally across the lens while the shots cross-fade
 export function flagWipe(S, t, from, to) {
+  S.transitions.push({ kind: 'flagWipe', t: r2(t) });
   if (!S._flag) {
     let f = '';
     for (let i = -14; i <= 14; i++) {
@@ -86,6 +88,7 @@ export function flagWipe(S, t, from, to) {
 }
 // breath-fog dissolve: cold vapour blooms from a point to fill the frame, the shot changes inside it, the fog thins out
 export function fog(S, t, x = 540, y = 960, col = '#eef4fb') {
+  S.transitions.push({ kind: 'fog', t: r2(t) });
   const id = `${S.id}-fog${S.fx++}`;
   S.defs += `<radialGradient id="${id}-g"><stop offset="0" stop-color="${col}"/><stop offset="0.62" stop-color="${col}" stop-opacity="0.97"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
   S.top += `      <circle id="${id}" cx="${x}" cy="${y}" r="0" fill="url(#${id}-g)" pointer-events="none"/>\n`;
@@ -94,6 +97,7 @@ export function fog(S, t, x = 540, y = 960, col = '#eef4fb') {
 }
 // whip pan: the old shot whips out (x or y), the new one whips in, with directional motion blur on the shots
 export function whip(S, t, from, to, axis = 'x', dir = 1, o = {}) {
+  S.transitions.push({ kind: 'whip', t: r2(t), from: from.sid, to: to.sid, axis, strong: !!o.strong });
   if (!S._mb) { S.defs += `<filter id="${S.id}-mbx" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="46 0"/></filter><filter id="${S.id}-mby" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="0 46"/></filter>`; S._mb = true; }
   // v6 (battle hit): o.strong = a heavier blur (std 96) and a longer, harder run-out, for the cut from a board to the ground fight
   if (o.strong && !S._mbs) { S.defs += `<filter id="${S.id}-mbsx" x="-30%" y="-5%" width="160%" height="110%"><feGaussianBlur stdDeviation="96 0"/></filter><filter id="${S.id}-mbsy" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="0 96"/></filter>`; S._mbs = true; }

@@ -1,0 +1,11 @@
+{
+  "modules": ["kit/rig.mjs", "kit/engine.mjs", "kit/settings.mjs", "kit/war.mjs", "kit/fight.mjs", "kit/mapfight.mjs", "kit/lib/forts.mjs", "kit/lib/armies.mjs"],
+  "usage": { "kit/blocks/usage-zorawar.json": "zorawar-v6" },
+  "scene_sources": { "zorawar-v6": "kit/fixtures/zorawar/scenes.mjs" },
+  "films": {
+    "zorawar-v6": { "file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4", "source": "zorawar-singh/gen-v6/ (now kit/)" },
+    "akali-v9": { "file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4", "source": "tools/akali-generator.mjs, tools/akali-assets.mjs" },
+    "nalwa-v5": { "file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4", "source": "tools/nalwa-generator.mjs" }
+  },
+  "extra_groups": {}
+}

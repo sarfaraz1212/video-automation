@@ -1,0 +1,3156 @@
+{
+ "version": 1,
+ "films": {
+  "zorawar-v6": {
+   "file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+   "source": "zorawar-singh/gen-v6/ (now kit/)"
+  },
+  "akali-v9": {
+   "file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+   "source": "tools/akali-generator.mjs, tools/akali-assets.mjs"
+  },
+  "nalwa-v5": {
+   "file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+   "source": "tools/nalwa-generator.mjs"
+  }
+ },
+ "modules": [
+  "kit/rig.mjs",
+  "kit/engine.mjs",
+  "kit/settings.mjs",
+  "kit/war.mjs",
+  "kit/fight.mjs",
+  "kit/mapfight.mjs",
+  "kit/lib/forts.mjs",
+  "kit/lib/armies.mjs"
+ ],
+ "groups": {
+  "armies": {
+   "title": "Armies",
+   "card": "kit/blocks/armies.md"
+  },
+  "camera-and-transitions": {
+   "title": "Camera and transitions",
+   "card": "kit/blocks/camera-and-transitions.md"
+  },
+  "effects": {
+   "title": "Effects",
+   "card": "kit/blocks/effects.md"
+  },
+  "flags-and-small-things": {
+   "title": "Flags and small things",
+   "card": "kit/blocks/flags-and-small-things.md"
+  },
+  "forts-and-ground": {
+   "title": "Forts and ground",
+   "card": "kit/blocks/forts-and-ground.md"
+  },
+  "maps-and-battles": {
+   "title": "Maps and battles",
+   "card": "kit/blocks/maps-and-battles.md"
+  },
+  "people-and-rig": {
+   "title": "People and rig",
+   "card": "kit/blocks/people-and-rig.md"
+  },
+  "skies-and-land": {
+   "title": "Skies and land",
+   "card": "kit/blocks/skies-and-land.md"
+  },
+  "text": {
+   "title": "Text",
+   "card": "kit/blocks/text.md"
+  }
+ },
+ "helpers": [
+  "DOGRA",
+  "DOGRA_PROFILE",
+  "DZONG_PROFILE",
+  "FLAGC",
+  "HILL_PROFILE",
+  "OL",
+  "PRELUDE",
+  "REASI",
+  "RIDER",
+  "RIG",
+  "SH",
+  "SKARDU_SPUR",
+  "Scene",
+  "TAKLA_PROFILE",
+  "build",
+  "deg",
+  "flashRect",
+  "lowestGround",
+  "norm",
+  "r1",
+  "r2",
+  "r3",
+  "rad",
+  "rng",
+  "russia",
+  "seedOf"
+ ],
+ "blocks": {
+  "FIG": {
+   "group": "people-and-rig",
+   "module": "kit/rig.mjs",
+   "export": "FIG",
+   "lines": [
+    328,
+    334
+   ],
+   "signature": "function FIG(kind, k = 1)",
+   "draws": "FIG: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/FIG.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 1.62,
+    "frame": "prompts/refs/frames/zorawar-v6-FIG-0001.jpg",
+    "scene": "hook",
+    "shot": "A",
+    "shots_using": 23
+   },
+   "usage": "const faceY = (Y, k, kind = 'hero') => r1(Y - 532 * FIG(kind, k));"
+  },
+  "FONTS": {
+   "group": "text",
+   "module": "kit/engine.mjs",
+   "export": "FONTS",
+   "lines": [
+    287,
+    287
+   ],
+   "signature": "const FONTS = `@font-face",
+   "draws": "The @font-face CSS for the two fonts (Mukta Devanagari for Hindi, Inter 700 for Latin). Not drawn itself; the reference frame shows `title`, which uses it.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/FONTS.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 4.835,
+    "frame": "prompts/refs/frames/zorawar-v6-FONTS-0004.jpg",
+    "scene": "hook",
+    "shot": "B",
+    "shots_using": 12
+   }
+  },
+  "LEGEND": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "LEGEND",
+   "lines": [
+    8,
+    13
+   ],
+   "signature": "const LEGEND",
+   "draws": "The colour and shape table for the units on a campaign map (attackers, defenders, fallen). Data; the reference frame shows `clash`, which reads it.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/LEGEND.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 47.667,
+    "frame": "prompts/refs/frames/zorawar-v6-LEGEND-0047.jpg",
+    "scene": "ladakh",
+    "shot": "G",
+    "shots_using": 4
+   }
+  },
+  "OUTFITS": {
+   "group": "flags-and-small-things",
+   "module": "kit/lib/armies.mjs",
+   "export": "OUTFITS",
+   "lines": [
+    54,
+    58
+   ],
+   "signature": "const OUTFITS",
+   "draws": "The uniform table for armies (turban and coat colours per side). Data; the reference frame shows `denseRanks`, which reads it.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/OUTFITS.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 16.407,
+    "frame": "prompts/refs/frames/zorawar-v6-OUTFITS-0016.jpg",
+    "scene": "wazir",
+    "shot": "C",
+    "shots_using": 5
+   }
+  },
+  "P": {
+   "group": "people-and-rig",
+   "module": "kit/rig.mjs",
+   "export": "P",
+   "lines": [
+    38,
+    51
+   ],
+   "signature": "const P",
+   "draws": "The pose table (arm and leg angles: stand, walk, aim, thrust, fall). Data; the reference frame shows `jawan`, which poses from it.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/P.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 16.407,
+    "frame": "prompts/refs/frames/zorawar-v6-P-0016.jpg",
+    "scene": "wazir",
+    "shot": "C",
+    "shots_using": 29
+   }
+  },
+  "PAL": {
+   "group": "people-and-rig",
+   "module": "kit/rig.mjs",
+   "export": "PAL",
+   "lines": [
+    283,
+    320
+   ],
+   "signature": "const PAL",
+   "draws": "The cast: one palette per person or kind (zorawar, soldiers, envoy, tibet, ...). Data; the reference frame shows `toon`, which draws from a palette.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/PAL.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 1.62,
+    "frame": "prompts/refs/frames/zorawar-v6-PAL-0001.jpg",
+    "scene": "hook",
+    "shot": "A",
+    "shots_using": 33
+   }
+  },
+  "PLACES": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "PLACES",
+   "lines": [
+    225,
+    228
+   ],
+   "signature": "const PLACES",
+   "draws": "Real places with latitude and longitude (checked against Wikipedia coordinates). Data; the reference frame shows `campaignMap`, which places names from it.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/PLACES.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 4.835,
+    "frame": "prompts/refs/frames/zorawar-v6-PLACES-0004.jpg",
+    "scene": "hook",
+    "shot": "B",
+    "shots_using": 8
+   }
+  },
+  "arrow": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "arrow",
+   "lines": [
+    92,
+    104
+   ],
+   "signature": "function arrow(id, pts, side, w = 34)",
+   "draws": "arrow: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/arrow.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 4.835,
+    "frame": "prompts/refs/frames/zorawar-v6-arrow-0004.jpg",
+    "scene": "hook",
+    "shot": "B",
+    "shots_using": 9
+   },
+   "usage": "${arrow('h-ar', [[lx + 18, ly + 8], M.pt(33.8, 78.7), [rx - 20, ry - 6], M.pt(32.4, 80.0), [gx - 6, gy - 20], M.pt(30.9, 80.9), [kx - 10, ky - 26]], '#ffe49a', 24)}"
+  },
+  "banner": {
+   "group": "flags-and-small-things",
+   "module": "kit/rig.mjs",
+   "export": "banner",
+   "lines": [
+    517,
+    523
+   ],
+   "signature": "function banner(id, x, y, k, flip, col = '#2a4a7a', edge = '#e8e0d0', h = 520)",
+   "draws": "banner: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/banner.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 38.972,
+    "frame": "prompts/refs/frames/zorawar-v6-banner-0038.jpg",
+    "scene": "ladakh",
+    "shot": "D",
+    "shots_using": 4
+   },
+   "usage": "[0.7, `<path d=\"M-900,1300 L200,1250 L700,1196 L1300,1230 L2000,1300 L2000,2600 L-900,2600 Z\" fill=\"#b09676\"/>${banner('l-lb', 880, 1290, 0.5, true, '#2f7f6f', '#f2c230')}`],"
+  },
+  "birch": {
+   "group": "skies-and-land",
+   "module": "kit/settings.mjs",
+   "export": "birch",
+   "lines": [
+    77,
+    78
+   ],
+   "signature": "const birch = (x, y, k)",
+   "draws": "A birch tree. The reference frame shows `deodar`, its neighbour in the trees.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/birch.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 25.797,
+    "frame": "prompts/refs/frames/zorawar-v6-birch-0025.jpg",
+    "scene": "wazir",
+    "shot": "G",
+    "shots_using": 2
+   }
+  },
+  "breath": {
+   "group": "effects",
+   "module": "kit/engine.mjs",
+   "export": "breath",
+   "lines": [
+    229,
+    233
+   ],
+   "signature": "function breath(S, x, y, t, k = 1, dx = 1)",
+   "draws": "breath vapour from a mouth at (x, y), puffing toward dx",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/breath.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 101.962,
+    "frame": "prompts/refs/frames/zorawar-v6-breath-0141.jpg",
+    "scene": "winter",
+    "shot": "D",
+    "shots_using": 1
+   },
+   "usage": "[1, `${field(222, 1620, '#9aa8c4', { amp: 20 })}${campfire('s-cf', 560, 1850, 0.55)}<g id=\"s-hud\">${hud}</g>${[[245, 1520], [458, 1585], [672, 1595], [885, 1520]].map(([x, y], i) => breath(S, x, y, r2(tD + 0.3 + i * 0.45), 0.7, i < 2 ? 1 : -1) + breath(S, x, y"
+  },
+  "brokenBridge": {
+   "group": "forts-and-ground",
+   "module": "kit/settings.mjs",
+   "export": "brokenBridge",
+   "lines": [
+    273,
+    279
+   ],
+   "signature": "function brokenBridge(id, x, y, k)",
+   "draws": "A rope or timber bridge that has broken. Not on screen in v6; the reference frame shows `logBeam`.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/brokenBridge.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 61.992,
+    "frame": "prompts/refs/frames/zorawar-v6-brokenBridge-0101.jpg",
+    "scene": "baltistan",
+    "shot": "D",
+    "shots_using": 1
+   }
+  },
+  "burning": {
+   "group": "maps-and-battles",
+   "module": "kit/fight.mjs",
+   "export": "burning",
+   "lines": [
+    14,
+    33
+   ],
+   "signature": "function burning(S, id, spec, t, t1)",
+   "draws": "flames, a glow and black smoke columns over a fort or camp that fell; the caller gives positions in world coordinates spec: { flames: [[x, y, k], ...], smoke: [[x, y], ...], glow: [x, y, r] }     t..t1: when it burns",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/burning.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 88.837,
+    "frame": "prompts/refs/frames/zorawar-v6-burning-0128.jpg",
+    "scene": "tibet",
+    "shot": "D",
+    "shots_using": 1
+   }
+  },
+  "burst": {
+   "group": "effects",
+   "module": "kit/engine.mjs",
+   "export": "burst",
+   "lines": [
+    214,
+    218
+   ],
+   "signature": "function burst(S, x, y, t, r = 160, grad = 'glowW', d = 0.5)",
+   "draws": "burst: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/burst.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 38.972,
+    "frame": "prompts/refs/frames/zorawar-v6-burst-0038.jpg",
+    "scene": "ladakh",
+    "shot": "D",
+    "shots_using": 9
+   },
+   "usage": "[1, `${hero('x-Z2', CU, { X: 540, Y: 1890, arms: P.swordDown() })}${burst(S, jx, jy, hitT, 120, 'flashG', 0.35)}${sparks(S, jx, jy, hitT, 10, 110, ['#ffe2a6', '#ffffff'])}${puff(S, jx, jy, r2(hitT + 0.02), 0.5, 0.8, 'snowDustG')}`],"
+  },
+  "cairn": {
+   "group": "flags-and-small-things",
+   "module": "kit/rig.mjs",
+   "export": "cairn",
+   "lines": [
+    489,
+    495
+   ],
+   "signature": "function cairn(id, x, y, k)",
+   "draws": "A stack of stones with a flag. Not on screen in v6; the reference frame shows `chorten`, the other Tibetan stone landmark.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/cairn.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 138.493,
+    "frame": "prompts/refs/frames/zorawar-v6-cairn-0218.jpg",
+    "scene": "chorten",
+    "shot": "A",
+    "shots_using": 2
+   }
+  },
+  "cam": {
+   "group": "camera-and-transitions",
+   "module": "kit/engine.mjs",
+   "export": "cam",
+   "lines": [
+    36,
+    39
+   ],
+   "signature": "function cam(sh, t, d, c, ease = 'power1.inOut')",
+   "draws": "zoom/re-centre the camera",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/cam.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 4.835,
+    "frame": "prompts/refs/frames/zorawar-v6-cam-0004.jpg",
+    "scene": "hook",
+    "shot": "B",
+    "shots_using": 42
+   },
+   "usage": "const drift_ = (sh, t0, t1) => cam(sh, t0, r2(t1 - t0), [1.045, 540, 940], 'none');"
+  },
+  "camC": {
+   "group": "camera-and-transitions",
+   "module": "kit/engine.mjs",
+   "export": "camC",
+   "lines": [
+    13,
+    13
+   ],
+   "signature": "const camC = (k, cx, cy)",
+   "draws": "camC: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/camC.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 1.62,
+    "frame": "prompts/refs/frames/zorawar-v6-camC-0001.jpg",
+    "scene": "hook",
+    "shot": "A",
+    "shots_using": 54
+   }
+  },
+  "campaignMap": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "campaignMap",
+   "lines": [
+    187,
+    224
+   ],
+   "signature": "function campaignMap(id, box, rect, file, o",
+   "draws": "---------------- the campaign map (Natural Earth 10 m rivers, public domain) ---------------- box = [lon0, lon1, lat0, lat1]; rect = [x, y, width] (height follows from the projection x = lon*cos(mid), y = -lat)",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/campaignMap.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 4.835,
+    "frame": "prompts/refs/frames/zorawar-v6-campaignMap-0004.jpg",
+    "scene": "hook",
+    "shot": "B",
+    "shots_using": 8
+   },
+   "usage": "const tibetMap = (id) => campaignMap(id, [77.0, 82.3, 29.8, 34.6], [90, 420, 900], RIVERS);"
+  },
+  "campfire": {
+   "group": "flags-and-small-things",
+   "module": "kit/rig.mjs",
+   "export": "campfire",
+   "lines": [
+    531,
+    538
+   ],
+   "signature": "function campfire(id, x, y, k)",
+   "draws": "campfire: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/campfire.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 101.962,
+    "frame": "prompts/refs/frames/zorawar-v6-campfire-0141.jpg",
+    "scene": "winter",
+    "shot": "D",
+    "shots_using": 2
+   },
+   "usage": "[1, `${field(222, 1620, '#9aa8c4', { amp: 20 })}${campfire('s-cf', 560, 1850, 0.55)}<g id=\"s-hud\">${hud}</g>${[[245, 1520], [458, 1585], [672, 1595], [885, 1520]].map(([x, y], i) => breath(S, x, y, r2(tD + 0.3 + i * 0.45), 0.7, i < 2 ? 1 : -1) + breath(S, x, y"
+  },
+  "card": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "card",
+   "lines": [
+    122,
+    134
+   ],
+   "signature": "function card(id, x, y, side, name)",
+   "draws": "---------------- emblem cards ---------------- side 'us': the general's face in a round medallion beside a Dogra swallow-tail pennant; opponents: a plain banner",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/card.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 36.232,
+    "frame": "prompts/refs/frames/zorawar-v6-card-0036.jpg",
+    "scene": "ladakh",
+    "shot": "C",
+    "shots_using": 10
+   },
+   "usage": "${card('l-cdU', 800, 1180, 'us')}${card('l-cdL', 900, 600, 'ladakh')}${northArrow(120, 620)}`],"
+  },
+  "chorten": {
+   "group": "flags-and-small-things",
+   "module": "kit/rig.mjs",
+   "export": "chorten",
+   "lines": [
+    497,
+    509
+   ],
+   "signature": "function chorten(id, x, y, k)",
+   "draws": "a white chorten: stepped base, dome, thirteen-ringed spire, gold finial",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/chorten.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 138.493,
+    "frame": "prompts/refs/frames/zorawar-v6-chorten-0218.jpg",
+    "scene": "chorten",
+    "shot": "A",
+    "shots_using": 2
+   },
+   "usage": "[1, `<path d=\"M-900,2600 L-900,1500 Q100,1320 540,1290 Q980,1320 2000,1500 L2000,2600 Z\" fill=\"#f4f0f2\"/>${chorten('c-ch', 540, 1360, 0.95)}${prayerFlags('c-pf1', [540, 940], [-300, 1430], 14, 40, 40)}${prayerFlags('c-pf2', [540, 940], [1400, 1450], 14, 40, 40"
+  },
+  "clash": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "clash",
+   "lines": [
+    59,
+    71
+   ],
+   "signature": "function clash(S, x, y, t, dur = 1.2, ids = [], o",
+   "draws": "where blocks meet: dust, crossed swords, shaking blocks, a sound",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/clash.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 47.667,
+    "frame": "prompts/refs/frames/zorawar-v6-clash-0047.jpg",
+    "scene": "ladakh",
+    "shot": "G",
+    "shots_using": 4
+   },
+   "usage": "${clash(S, lx - 20, ly + 6, tHit, 0.7, ['l-r1', 'l-r2'], { silent: true })}${dayWheel(S, 'l-day', 860, 1230, 10, w('दस') - 0.2, r2(tHit - w('दस') + 0.2))}${card('l-cdU2', 200, 930, 'us')}${card('l-cdL2', 900, 600, 'ladakh')}${northArrow(120, 620)}`],"
+  },
+  "cloudBank": {
+   "group": "skies-and-land",
+   "module": "kit/settings.mjs",
+   "export": "cloudBank",
+   "lines": [
+    59,
+    63
+   ],
+   "signature": "function cloudBank(x0, x1, y, h, n, seed, fill, top, rmin = 70, rmax = 150)",
+   "draws": "A bank of cloud across a sky. The reference frame shows `sky`.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/cloudBank.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 1.62,
+    "frame": "prompts/refs/frames/zorawar-v6-cloudBank-0001.jpg",
+    "scene": "hook",
+    "shot": "A",
+    "shots_using": 39
+   }
+  },
+  "contactShadow": {
+   "group": "forts-and-ground",
+   "module": "kit/lib/forts.mjs",
+   "export": "contactShadow",
+   "lines": [
+    208,
+    210
+   ],
+   "signature": "function contactShadow(x, y, w, o",
+   "draws": "---------------- a plain building (house, shrine) sitting on level ground ---------------- contactShadow(x, y, w): the dark ellipse under anything that stands on the ground (a house, a stone, a tent)",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/contactShadow.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 19.447,
+    "frame": "prompts/refs/frames/zorawar-v6-contactShadow-0019.jpg",
+    "scene": "wazir",
+    "shot": "D",
+    "shots_using": 2
+   },
+   "usage": "[1.2, `${tiranga('g-tg', 670, 1850, 1.4, 593)}${contactShadow(670, 1852, 150)}<path d=\"M590,1852 Q670,1816 750,1852 Z\" fill=\"#9a8a68\" class=\"ol\" style=\"stroke-width:3\"/>${prayerFlags('g-pf2', [-300, 1200], [800, 1060], 14, 46, 40)}`],"
+  },
+  "counter": {
+   "group": "text",
+   "module": "kit/engine.mjs",
+   "export": "counter",
+   "lines": [
+    277,
+    284
+   ],
+   "signature": "function counter(S, id, vals, t0, step, end, o",
+   "draws": "A number that counts up on screen. The reference frame shows `title`.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/counter.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 4.835,
+    "frame": "prompts/refs/frames/zorawar-v6-counter-0004.jpg",
+    "scene": "hook",
+    "shot": "B",
+    "shots_using": 12
+   }
+  },
+  "crevasses": {
+   "group": "skies-and-land",
+   "module": "kit/settings.mjs",
+   "export": "crevasses",
+   "lines": [
+    65,
+    69
+   ],
+   "signature": "function crevasses(seed, y0, y1, n = 8)",
+   "draws": "ice crevasses on a glacier",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/crevasses.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 35.142,
+    "frame": "prompts/refs/frames/zorawar-v6-crevasses-0035.jpg",
+    "scene": "ladakh",
+    "shot": "B",
+    "shots_using": 1
+   },
+   "usage": "[1, `<path d=\"M-900,2600 L-200,2300 L1300,720 L2000,560 L2000,2600 Z\" fill=\"#e8f0f8\"/><path d=\"M-200,2300 L1300,720 L1500,1100 L300,2600 Z\" fill=\"#c8daf0\"/>${crevasses(102, 1300, 2200, 6)}<g id=\"l-climb\"><polyline points=\"${bp.map((x) => `${x},${r1(sl(x) - 80)"
+  },
+  "dayWheel": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "dayWheel",
+   "lines": [
+    268,
+    284
+   ],
+   "signature": "function dayWheel(S, id, x, y, days, t0, d)",
+   "draws": "the day wheel in a corner: sun and moon never up together (the horizon hides the lower half), and a day count",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/dayWheel.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 47.667,
+    "frame": "prompts/refs/frames/zorawar-v6-dayWheel-0047.jpg",
+    "scene": "ladakh",
+    "shot": "G",
+    "shots_using": 2
+   },
+   "usage": "${clash(S, lx - 20, ly + 6, tHit, 0.7, ['l-r1', 'l-r2'], { silent: true })}${dayWheel(S, 'l-day', 860, 1230, 10, w('दस') - 0.2, r2(tHit - w('दस') + 0.2))}${card('l-cdU2', 200, 930, 'us')}${card('l-cdL2', 900, 600, 'ladakh')}${northArrow(120, 620)}`],"
+  },
+  "denseRanks": {
+   "group": "armies",
+   "module": "kit/lib/armies.mjs",
+   "export": "denseRanks",
+   "lines": [
+    15,
+    24
+   ],
+   "signature": "function denseRanks(o)",
+   "draws": "---------------- density ---------------- denseRanks(o) -> rows [[y, k, x0, n, dx], ...], back to front, for a film's ranks(prefix, rows, ...) helper. y0, y1     ground y of the back and the front rank k0, k1     jawan scale of the back and the front rank (the back ranks recede: smaller and higher) rows       how many ranks (12-14 reads as thousands at phone size; 4-5 reads as a patrol) xL, xR     the ranks run past both frame edges (default -140 .. 1220): never a bare edge fit        centre-to-centre spacing as a fraction of the man's width (1 = shoulder to shoulder; 0.62 packs tight) width      the man's width at k = 1 (the jawan rig is about 100 px across the shoulders)",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/denseRanks.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 16.407,
+    "frame": "prompts/refs/frames/zorawar-v6-denseRanks-0016.jpg",
+    "scene": "wazir",
+    "shot": "C",
+    "shots_using": 5
+   },
+   "usage": "const drill = ranks('w-r', denseRanks({ y0: 1600, y1: 1790, k0: 0.58, k1: 0.84, rows: 5, xL: -100, xR: 1180, fit: 0.7 }), 'dogra', (i) => (i % 3 === 1 ? 'spear' : 'musket'), false, {}, 3);"
+  },
+  "deodar": {
+   "group": "skies-and-land",
+   "module": "kit/settings.mjs",
+   "export": "deodar",
+   "lines": [
+    76,
+    76
+   ],
+   "signature": "const deodar = (x, y, k, snowy = false)",
+   "draws": "deodar: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/deodar.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 25.797,
+    "frame": "prompts/refs/frames/zorawar-v6-deodar-0025.jpg",
+    "scene": "wazir",
+    "shot": "G",
+    "shots_using": 2
+   },
+   "usage": "[0.7, `${field(82, 1350, '#3e6a44', { amp: 40 })}${[-400, -200, 60, 980, 1200, 1400].map((x, i) => deodar(x, 1420 + (i % 2) * 30, 0.9 + (i % 3) * 0.1)).join('')}`],"
+  },
+  "dograFort": {
+   "group": "forts-and-ground",
+   "module": "kit/lib/forts.mjs",
+   "export": "dograFort",
+   "lines": [
+    96,
+    150
+   ],
+   "signature": "function dograFort(x, y, k, o",
+   "draws": "dograFort: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/dograFort.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 19.447,
+    "frame": "prompts/refs/frames/zorawar-v6-dograFort-0019.jpg",
+    "scene": "wazir",
+    "shot": "D",
+    "shots_using": 2
+   }
+  },
+  "dograHill": {
+   "group": "forts-and-ground",
+   "module": "kit/settings.mjs",
+   "export": "dograHill",
+   "lines": [
+    227,
+    232
+   ],
+   "signature": "function dograHill(x, y, k, o",
+   "draws": "the Dogra fort on its own wooded hill, for a far layer (Kishtwar): hill, trees on its flanks, then the fort standing in it",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/dograHill.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 25.797,
+    "frame": "prompts/refs/frames/zorawar-v6-dograHill-0025.jpg",
+    "scene": "wazir",
+    "shot": "G",
+    "shots_using": 1
+   },
+   "usage": "[0.35, `${range1(81, 1150, { hMin: 300, hMax: 640 })}${dograHill(770, 1190, 0.34, { flag: 'w-kfl' })}`],"
+  },
+  "drawArrow": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "drawArrow",
+   "lines": [
+    105,
+    110
+   ],
+   "signature": "function drawArrow(S, id, t, d = 0.7, o",
+   "draws": "drawArrow: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/drawArrow.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 7.899,
+    "frame": "prompts/refs/frames/zorawar-v6-drawArrow-0007.jpg",
+    "scene": "hook",
+    "shot": "D",
+    "shots_using": 9
+   },
+   "usage": "drawArrow(S, 'h-ar', r2(w('तिब्बत') - 0.25), r2(w('तक') - w('तिब्बत') + 0.45), { silent: true });"
+  },
+  "drift": {
+   "group": "effects",
+   "module": "kit/engine.mjs",
+   "export": "drift",
+   "lines": [
+    152,
+    159
+   ],
+   "signature": "function drift(S, y0 = 1500, col = 'rgba(236,244,255,0.5)', n = 4)",
+   "draws": "A slow drift of a layer (a camera move without a keyframe jump). The reference frame shows `cam`.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/drift.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 4.835,
+    "frame": "prompts/refs/frames/zorawar-v6-drift-0004.jpg",
+    "scene": "hook",
+    "shot": "B",
+    "shots_using": 42
+   }
+  },
+  "dzong": {
+   "group": "forts-and-ground",
+   "module": "kit/lib/forts.mjs",
+   "export": "dzong",
+   "lines": [
+    155,
+    169
+   ],
+   "signature": "function dzong(x, y, k, o",
+   "draws": "A Tibetan dzong (hill fort). The reference frame shows `taklakot`, the same family.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/dzong.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 88.837,
+    "frame": "prompts/refs/frames/zorawar-v6-dzong-0128.jpg",
+    "scene": "tibet",
+    "shot": "D",
+    "shots_using": 1
+   }
+  },
+  "field": {
+   "group": "skies-and-land",
+   "module": "kit/settings.mjs",
+   "export": "field",
+   "lines": [
+    52,
+    58
+   ],
+   "signature": "function field(seed, y, fill, o",
+   "draws": "rolling snowfields (or grass / earth) from y down",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/field.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 1.62,
+    "frame": "prompts/refs/frames/zorawar-v6-field-0001.jpg",
+    "scene": "hook",
+    "shot": "A",
+    "shots_using": 29
+   },
+   "usage": "[0.8, `${field(14, 1700, '#d9d4c8', { amp: 26 })}`],"
+  },
+  "fk": {
+   "group": "people-and-rig",
+   "module": "kit/rig.mjs",
+   "export": "fk",
+   "lines": [
+    33,
+    36
+   ],
+   "signature": "function fk(side, a1, a2)",
+   "draws": "Forward kinematics for a limb (angles to points). Rig internal; the reference frame shows `toon`.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/fk.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 1.62,
+    "frame": "prompts/refs/frames/zorawar-v6-fk-0001.jpg",
+    "scene": "hook",
+    "shot": "A",
+    "shots_using": 33
+   }
+  },
+  "flagWipe": {
+   "group": "camera-and-transitions",
+   "module": "kit/engine.mjs",
+   "export": "flagWipe",
+   "lines": [
+    73,
+    88
+   ],
+   "signature": "function flagWipe(S, t, from, to)",
+   "draws": "prayer-flag wipe: a long string of prayer flags whips diagonally across the lens while the shots cross-fade",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/flagWipe.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 83.172,
+    "frame": "prompts/refs/frames/zorawar-v6-flagWipe-0123.jpg",
+    "scene": "tibet",
+    "shot": "C",
+    "shots_using": 3
+   },
+   "usage": "flagWipe(S, tB, A, B);"
+  },
+  "flames": {
+   "group": "flags-and-small-things",
+   "module": "kit/rig.mjs",
+   "export": "flames",
+   "lines": [
+    524,
+    530
+   ],
+   "signature": "function flames(id, x, y, k)",
+   "draws": "flames: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/flames.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 83.172,
+    "frame": "prompts/refs/frames/zorawar-v6-flames-0123.jpg",
+    "scene": "tibet",
+    "shot": "C",
+    "shots_using": 4
+   }
+  },
+  "fog": {
+   "group": "camera-and-transitions",
+   "module": "kit/engine.mjs",
+   "export": "fog",
+   "lines": [
+    90,
+    97
+   ],
+   "signature": "function fog(S, t, x = 540, y = 960, col = '#eef4fb')",
+   "draws": "breath-fog dissolve: cold vapour blooms from a point to fill the frame, the shot changes inside it, the fog thins out",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/fog.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 23.587,
+    "frame": "prompts/refs/frames/zorawar-v6-fog-0023.jpg",
+    "scene": "wazir",
+    "shot": "F",
+    "shots_using": 10
+   },
+   "usage": "fog(S, tE, 600, 1300, '#f4e4c8');"
+  },
+  "footing": {
+   "group": "forts-and-ground",
+   "module": "kit/lib/forts.mjs",
+   "export": "footing",
+   "lines": [
+    41,
+    55
+   ],
+   "signature": "function footing(profile, x0, x1, yBase, o",
+   "draws": "---------------- footing ---------------- footing(profile, x0, x1, yBase, o): SVG for the foundation of a wall whose base line is y = yBase between x0 and x1. - plinth: stone from yBase down to the ground wherever the ground is lower than the base (no gap, ever); - ledge: a terrace slab under the base, so a wall that stands in front of a slope still sits on a shelf; - shadow: a soft dark band along the foot, the contact shadow. Draw it AFTER the rock and BEFORE the wall. o: { wall, dark, sink, ledge (px), id }",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/footing.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 19.447,
+    "frame": "prompts/refs/frames/zorawar-v6-footing-0019.jpg",
+    "scene": "wazir",
+    "shot": "D",
+    "shots_using": 9
+   }
+  },
+  "formation": {
+   "group": "armies",
+   "module": "kit/war.mjs",
+   "export": "formation",
+   "lines": [
+    42,
+    57
+   ],
+   "signature": "function formation(n, shape, cx, cy, o",
+   "draws": "slots for n blocks",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/formation.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 65.912,
+    "frame": "prompts/refs/frames/zorawar-v6-formation-0105.jpg",
+    "scene": "baltistan",
+    "shot": "E",
+    "shots_using": 3
+   },
+   "usage": "const ringPts = formation(7, 'ring', fort[0], fort[1] + 30, { r: 292, a0: 15, a1: 345, squash: 0.86 });"
+  },
+  "frost": {
+   "group": "effects",
+   "module": "kit/engine.mjs",
+   "export": "frost",
+   "lines": [
+    161,
+    179
+   ],
+   "signature": "function frost(S, t, d = 2.5, peak = 0.85)",
+   "draws": "frost creeping in over the lens edges (three rings of ice needles, outer first)",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/frost.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 105.527,
+    "frame": "prompts/refs/frames/zorawar-v6-frost-0145.jpg",
+    "scene": "winter",
+    "shot": "E",
+    "shots_using": 1
+   },
+   "usage": "frost(S, r2(tD + 0.15), 2.6, 0.82); frostOff(S, r2(tE - 0.2), 0.3);"
+  },
+  "frostOff": {
+   "group": "effects",
+   "module": "kit/engine.mjs",
+   "export": "frostOff",
+   "lines": [
+    180,
+    180
+   ],
+   "signature": "function frostOff(S, t, d = 0.4)",
+   "draws": "frostOff: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/frostOff.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 105.527,
+    "frame": "prompts/refs/frames/zorawar-v6-frostOff-0145.jpg",
+    "scene": "winter",
+    "shot": "E",
+    "shots_using": 1
+   },
+   "usage": "frost(S, r2(tD + 0.15), 2.6, 0.82); frostOff(S, r2(tE - 0.2), 0.3);"
+  },
+  "gapCheck": {
+   "group": "armies",
+   "module": "kit/lib/armies.mjs",
+   "export": "gapCheck",
+   "lines": [
+    27,
+    31
+   ],
+   "signature": "function gapCheck(rows, torso = 130)",
+   "draws": "Checks that an army's ranks have no gap and reach past both frame edges. A check, not a drawing; the reference frame shows `denseRanks`.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/gapCheck.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 16.407,
+    "frame": "prompts/refs/frames/zorawar-v6-gapCheck-0016.jpg",
+    "scene": "wazir",
+    "shot": "C",
+    "shots_using": 5
+   }
+  },
+  "glints": {
+   "group": "effects",
+   "module": "kit/engine.mjs",
+   "export": "glints",
+   "lines": [
+    241,
+    246
+   ],
+   "signature": "function glints(S, pts, t0 = 0, t1)",
+   "draws": "Small glints on metal or water. The reference frame shows `rays`.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/glints.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 1.62,
+    "frame": "prompts/refs/frames/zorawar-v6-glints-0001.jpg",
+    "scene": "hook",
+    "shot": "A",
+    "shots_using": 4
+   }
+  },
+  "glow": {
+   "group": "effects",
+   "module": "kit/engine.mjs",
+   "export": "glow",
+   "lines": [
+    235,
+    239
+   ],
+   "signature": "function glow(S, x, y, r, grad, pulses)",
+   "draws": "a glow that pulses: [[t, peak, in, hold, out], ...]",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/glow.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 7.899,
+    "frame": "prompts/refs/frames/zorawar-v6-glow-0007.jpg",
+    "scene": "hook",
+    "shot": "D",
+    "shots_using": 6
+   },
+   "usage": "[0, `${sky('h-skyD', ['#1a2a50', '#8a5a6a', '#f8b878'])}${glow(S, 540, fD - 40, 560, 'glowGold', [[tz, 0.9, 0.3, 0.8, 0.6]])}${range2(53, 1520, { rock: '#6a6080', shade: '#524a66', snow: '#ffe8d0', snowS: '#f0c8b8' })}`],"
+  },
+  "goldIn": {
+   "group": "effects",
+   "module": "kit/engine.mjs",
+   "export": "goldIn",
+   "lines": [
+    187,
+    190
+   ],
+   "signature": "function goldIn(S, t, peak = 0.95, a = 0.25, out = 0.8)",
+   "draws": "goldIn: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/goldIn.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 130.827,
+    "frame": "prompts/refs/frames/zorawar-v6-goldIn-0210.jpg",
+    "scene": "toyo",
+    "shot": "F",
+    "shots_using": 1
+   },
+   "usage": "goldIn(S, tF, 1, r2(tF - land), 0.9);"
+  },
+  "ground": {
+   "group": "skies-and-land",
+   "module": "kit/war.mjs",
+   "export": "ground",
+   "lines": [
+    160,
+    167
+   ],
+   "signature": "function ground(seed, kind = 'plateau', rect = [-900, -400, 2900, 2800])",
+   "draws": "---------------- painted ground for boards and maps ----------------",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/ground.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 4.835,
+    "frame": "prompts/refs/frames/zorawar-v6-ground-0004.jpg",
+    "scene": "hook",
+    "shot": "B",
+    "shots_using": 11
+   },
+   "usage": "[1, `${ground(411, 'plateau')}${ridge(412, [[40, 520], [330, 560], [560, 600]], 1.25)}${ridge(413, [[820, 900], [960, 940], [1120, 1020]], 1.1)}${ridge(414, [[60, 1000], [190, 1080]], 1)}${ridge(415, [[620, 1330], [900, 1390]], 1.15)}"
+  },
+  "groundAt": {
+   "group": "forts-and-ground",
+   "module": "kit/lib/forts.mjs",
+   "export": "groundAt",
+   "lines": [
+    17,
+    25
+   ],
+   "signature": "function groundAt(profile, x)",
+   "draws": "---------------- ground profiles ---------------- A profile is a polyline [[x, y], ...] sorted by x (the ground line seen from the side). y grows downward.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/groundAt.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 19.447,
+    "frame": "prompts/refs/frames/zorawar-v6-groundAt-0019.jpg",
+    "scene": "wazir",
+    "shot": "D",
+    "shots_using": 9
+   }
+  },
+  "groundFight": {
+   "group": "maps-and-battles",
+   "module": "kit/fight.mjs",
+   "export": "groundFight",
+   "lines": [
+    47,
+    127
+   ],
+   "signature": "function groundFight(S, name, t0, t1, o)",
+   "draws": "groundFight(S, name, t0, t1, o)  ->  the shot (call whip(S, t0, board, sh, 'x', dir, { strong: true }) yourself) o.back     back layers [[depth, svg], ...] (sky, hills, a fort ...)            o.ground  { y, col, seed } o.atk      { type, weapon }  attackers, on the left facing right                o.def  { type, weapon }  defenders, on the right facing left o.hero     true: Zorawar fights in the attackers' front rank                    o.leader { pal, ex }  the losing leader (a toon) in the defenders' front rank o.burn     { t, flames, smoke, glow }  the fort or camp that fell burns from t   o.burnNeeded  the build refuses the fight without a burn o.falls    how many men fall (default 3: two defenders and one attacker)        o.cy  camera centre y (default 1250) o.yell     sound for the shout (default the yell bed)                           o.title  nothing; titles belong to the scene",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/groundFight.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 38.972,
+    "frame": "prompts/refs/frames/zorawar-v6-groundFight-0038.jpg",
+    "scene": "ladakh",
+    "shot": "D",
+    "shots_using": 5
+   },
+   "usage": "const D = groundFight(S, 'D', tD, tE, {"
+  },
+  "gust": {
+   "group": "camera-and-transitions",
+   "module": "kit/engine.mjs",
+   "export": "gust",
+   "lines": [
+    57,
+    71
+   ],
+   "signature": "function gust(S, t, dir = 1)",
+   "draws": "---------------- transitions inside a scene (the cut happens at t) ---------------- snow-gust wipe: a wall of wind-blown snow sweeps across, the shots change behind it",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/gust.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 4.835,
+    "frame": "prompts/refs/frames/zorawar-v6-gust-0004.jpg",
+    "scene": "hook",
+    "shot": "B",
+    "shots_using": 12
+   },
+   "usage": "gust(S, 0.5);"
+  },
+  "hall": {
+   "group": "forts-and-ground",
+   "module": "kit/settings.mjs",
+   "export": "hall",
+   "lines": [
+    250,
+    258
+   ],
+   "signature": "function hall(pre, o",
+   "draws": "---- a palace hall: carved wooden pillars, plain silk hangings, butter lamps (Leh tribute, treaty) ----",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/hall.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 23.587,
+    "frame": "prompts/refs/frames/zorawar-v6-hall-0023.jpg",
+    "scene": "wazir",
+    "shot": "F",
+    "shots_using": 3
+   },
+   "usage": "[0, `${hall('w-hl', { wall: '#6a2a24', hang: '#c8a040', floor: '#7a4a2e' })}${glow(S, 540, 1100, 520, 'glowL', [[tF, 0.5, 0.3, 0.8, 0.5]])}`],"
+  },
+  "headCount": {
+   "group": "armies",
+   "module": "kit/lib/armies.mjs",
+   "export": "headCount",
+   "lines": [
+    25,
+    25
+   ],
+   "signature": "const headCount = (rows)",
+   "draws": "Counts the figures of a set of ranks. A helper for the 40-figure rule; the reference frame shows `denseRanks`.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/headCount.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 16.407,
+    "frame": "prompts/refs/frames/zorawar-v6-headCount-0016.jpg",
+    "scene": "wazir",
+    "shot": "C",
+    "shots_using": 5
+   }
+  },
+  "heroRide": {
+   "group": "people-and-rig",
+   "module": "kit/rig.mjs",
+   "export": "heroRide",
+   "lines": [
+    443,
+    453
+   ],
+   "signature": "function heroRide(p, pal, o)",
+   "draws": "the hero on horseback (scales from the RIDER table): o = { X, Y, k, flip, arms, ex }",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/heroRide.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 29.567,
+    "frame": "prompts/refs/frames/zorawar-v6-heroRide-0029.jpg",
+    "scene": "ladakh",
+    "shot": "A",
+    "shots_using": 2
+   },
+   "usage": "[1, `${field(93, 1480, '#c8b08a', { amp: 16 })}<g id=\"l-colA\">${ranks('l-a', denseRanks({ y0: 1500, y1: 1700, k0: 0.38, k1: 0.68, rows: 8, xL: -1000, xR: 1250, fit: 0.66 }), 'dogra', (i) => (i % 3 ? 'musket' : 'spear'), false, {}, 4)}${yak('l-y1', -300, 1700, "
+  },
+  "hillFort": {
+   "group": "forts-and-ground",
+   "module": "kit/lib/forts.mjs",
+   "export": "hillFort",
+   "lines": [
+    62,
+    78
+   ],
+   "signature": "function hillFort(x, y, k, o",
+   "draws": "hillFort: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/hillFort.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 65.912,
+    "frame": "prompts/refs/frames/zorawar-v6-hillFort-0105.jpg",
+    "scene": "baltistan",
+    "shot": "E",
+    "shots_using": 2
+   },
+   "usage": "${hillFort(fort[0], fort[1] + 20, 0.34, { wall: '#c8b494', top: '#dcc8a8', rock: 'none' })}"
+  },
+  "hit": {
+   "group": "effects",
+   "module": "kit/engine.mjs",
+   "export": "hit",
+   "lines": [
+    219,
+    219
+   ],
+   "signature": "const hit = (S, x, y, t, k = 1)",
+   "draws": "hit: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/hit.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 38.972,
+    "frame": "prompts/refs/frames/zorawar-v6-hit-0038.jpg",
+    "scene": "ladakh",
+    "shot": "D",
+    "shots_using": 8
+   },
+   "usage": "[1, `${field(260, 1770, '#f2f6fa', { amp: 16 })}<g id=\"x-zd\">${hero('x-Z3', 1.8, { X: 320, Y: 1830, arms: P.swordUp(), ex: { e: 'O', m: 'O' } })}</g><g id=\"x-td\">${man('x-T1', { ...PAL.tibet, crown: '#2a4a7a', crownSh: '#1a3a6a' }, 'man', 1.9, { X: 780, Y: 183"
+  },
+  "horn": {
+   "group": "flags-and-small-things",
+   "module": "kit/rig.mjs",
+   "export": "horn",
+   "lines": [
+    617,
+    620
+   ],
+   "signature": "function horn(x, y, k, flip)",
+   "draws": "A horn at a blower's mouth. The reference frame shows `jawan`.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/horn.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 16.407,
+    "frame": "prompts/refs/frames/zorawar-v6-horn-0016.jpg",
+    "scene": "wazir",
+    "shot": "C",
+    "shots_using": 29
+   }
+  },
+  "horse": {
+   "group": "people-and-rig",
+   "module": "kit/rig.mjs",
+   "export": "horse",
+   "lines": [
+    415,
+    431
+   ],
+   "signature": "function horse(id, x, y, k, coat = '#2a1a14', mane = '#0f0a08', tack = '#b8243a')",
+   "draws": "---------------- animals ---------------- a horse facing +x, hooves near 0,0; leg groups <id>-lf / <id>-lb (after nalwa-generator.mjs)",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/horse.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 29.567,
+    "frame": "prompts/refs/frames/zorawar-v6-horse-0029.jpg",
+    "scene": "ladakh",
+    "shot": "A",
+    "shots_using": 2
+   }
+  },
+  "ik": {
+   "group": "people-and-rig",
+   "module": "kit/rig.mjs",
+   "export": "ik",
+   "lines": [
+    22,
+    32
+   ],
+   "signature": "function ik(S, T, pick)",
+   "draws": "ik: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/ik.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 1.62,
+    "frame": "prompts/refs/frames/zorawar-v6-ik-0001.jpg",
+    "scene": "hook",
+    "shot": "A",
+    "shots_using": 3
+   }
+  },
+  "jammu": {
+   "group": "forts-and-ground",
+   "module": "kit/settings.mjs",
+   "export": "jammu",
+   "lines": [
+    95,
+    108
+   ],
+   "signature": "function jammu(pre)",
+   "draws": "---- Jammu: a palace front with cusped arches, a jharokha balcony and chhatris over a parade ground ----",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/jammu.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 16.407,
+    "frame": "prompts/refs/frames/zorawar-v6-jammu-0016.jpg",
+    "scene": "wazir",
+    "shot": "C",
+    "shots_using": 1
+   },
+   "usage": "[0.5, jammu('w-jm')],"
+  },
+  "jawan": {
+   "group": "people-and-rig",
+   "module": "kit/rig.mjs",
+   "export": "jawan",
+   "lines": [
+    352,
+    411
+   ],
+   "signature": "function jawan(id, x, y, k, flip, type, weapon = 'sword', o",
+   "draws": "jawan: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/jawan.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 16.407,
+    "frame": "prompts/refs/frames/zorawar-v6-jawan-0016.jpg",
+    "scene": "wazir",
+    "shot": "C",
+    "shots_using": 29
+   },
+   "usage": "const squad = (pre, pts, type, weapon, o = {}) => pts.map(([x, y, k, fl], i) => jawan(`${pre}${i}`, x, y, k, fl, type, typeof weapon === 'function' ? weapon(i) : weapon, { ...o, phase: i % 2 === 1, shield: o.shield && i % 2 === 0 })).join('');"
+  },
+  "kahlur": {
+   "group": "forts-and-ground",
+   "module": "kit/settings.mjs",
+   "export": "kahlur",
+   "lines": [
+    81,
+    93
+   ],
+   "signature": "function kahlur(pre)",
+   "draws": "---- Kahlur (Bilaspur): green Shivalik hills, terraces, the Sutlej, a slate-roofed stone house and a small shikhara ----",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/kahlur.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 13.972,
+    "frame": "prompts/refs/frames/zorawar-v6-kahlur-0013.jpg",
+    "scene": "wazir",
+    "shot": "B",
+    "shots_using": 1
+   },
+   "usage": "[0.4, kahlur('w-kh')],"
+  },
+  "kailash": {
+   "group": "forts-and-ground",
+   "module": "kit/settings.mjs",
+   "export": "kailash",
+   "lines": [
+    234,
+    244
+   ],
+   "signature": "function kailash(x, y, k)",
+   "draws": "---- Mount Kailash: a steep snow pyramid with rock strata and the central gully down its south face ----",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/kailash.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 72.097,
+    "frame": "prompts/refs/frames/zorawar-v6-kailash-0112.jpg",
+    "scene": "tibet",
+    "shot": "A",
+    "shots_using": 4
+   },
+   "usage": "const kailashMark = (x, y) => `<g transform=\"translate(${x},${y}) scale(0.13)\">${kailash(0, 150, 1)}</g>`;"
+  },
+  "kw": {
+   "group": "text",
+   "module": "kit/engine.mjs",
+   "export": "kw",
+   "lines": [
+    258,
+    263
+   ],
+   "signature": "function kw(S, id, t, d, text, o",
+   "draws": "---------------- text ---------------- keywords in the Nalua v5 treatment: Mukta, one short word per beat, top centre, white (or dark on bright skies), blur-in",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/kw.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 16.407,
+    "frame": "prompts/refs/frames/zorawar-v6-kw-0016.jpg",
+    "scene": "wazir",
+    "shot": "C",
+    "shots_using": 35
+   },
+   "usage": "kw(S, 'k1', w('कहलूर'), r2(tn - w('कहलूर') - 0.1), 'कहलूर (बिलासपुर)', { dark: true });"
+  },
+  "label": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "label",
+   "lines": [
+    113,
+    115
+   ],
+   "signature": "function label(id, x, y, text, size = 80, o",
+   "draws": "---------------- labels ----------------",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/label.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 4.835,
+    "frame": "prompts/refs/frames/zorawar-v6-label-0004.jpg",
+    "scene": "hook",
+    "shot": "B",
+    "shots_using": 10
+   },
+   "usage": "const pl = (id, name, size, dx, dy) => { const [x, y] = M.pt(...PLACES[name]); return place_(id, x, y, '', { r: 11 }) + label(`${id}-n`, x + dx, y + dy, PLNAME[name], size, { fill: '#fff4cf', sw: 9 }); };"
+  },
+  "labelIn": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "labelIn",
+   "lines": [
+    116,
+    118
+   ],
+   "signature": "function labelIn(S, id, t, d = 0.3)",
+   "draws": "labelIn: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/labelIn.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 7.899,
+    "frame": "prompts/refs/frames/zorawar-v6-labelIn-0007.jpg",
+    "scene": "hook",
+    "shot": "D",
+    "shots_using": 10
+   },
+   "usage": "labelIn(S, 'h-lah-t', r2(tB + 0.15)); labelIn(S, 'h-amr', r2(tB + 0.3)); labelIn(S, 'h-sri', r2(tB + 0.45)); labelIn(S, 'h-jam-t', r2(w('ख़ालसा') + 0.15)); labelIn(S, 'h-khr', w('राज'));"
+  },
+  "lake": {
+   "group": "forts-and-ground",
+   "module": "kit/settings.mjs",
+   "export": "lake",
+   "lines": [
+    245,
+    248
+   ],
+   "signature": "function lake(y, h = 260, col = '#2a7ac8', hi = '#8ac4f0')",
+   "draws": "A lake with shore and reflection. The reference frame shows `water`.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/lake.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 56.382,
+    "frame": "prompts/refs/frames/zorawar-v6-lake-0056.jpg",
+    "scene": "baltistan",
+    "shot": "B",
+    "shots_using": 2
+   }
+  },
+  "lamp": {
+   "group": "flags-and-small-things",
+   "module": "kit/rig.mjs",
+   "export": "lamp",
+   "lines": [
+    614,
+    616
+   ],
+   "signature": "function lamp(x, y, k = 1)",
+   "draws": "lamp: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/lamp.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 21.482,
+    "frame": "prompts/refs/frames/zorawar-v6-lamp-0021.jpg",
+    "scene": "wazir",
+    "shot": "E",
+    "shots_using": 4
+   },
+   "usage": "[0, `<rect x=\"-900\" y=\"-1400\" width=\"2900\" height=\"4200\" fill=\"#4a3428\"/>${[...Array(12)].map((_, i) => `<path d=\"M${-900 + i * 260},400 L${-900 + i * 260},1700\" stroke=\"#3a281e\" stroke-width=\"8\"/>`).join('')}<path d=\"M-200,1100 L-200,700 Q100,480 400,700 L400"
+  },
+  "leh": {
+   "group": "forts-and-ground",
+   "module": "kit/settings.mjs",
+   "export": "leh",
+   "lines": [
+    110,
+    138
+   ],
+   "signature": "function leh(pre, o",
+   "draws": "---- Leh: the nine-storey palace on the ridge, the Tsemo gompa above, flat-roofed town and chortens below ----",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/leh.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 50.077,
+    "frame": "prompts/refs/frames/zorawar-v6-leh-0050.jpg",
+    "scene": "ladakh",
+    "shot": "H",
+    "shots_using": 4
+   },
+   "usage": "back: [[0.5, leh('l-lh', { sky: ['#2a3a7a', '#bf6a52', '#f8d090'], sun: [250, 760] })]],   // middle stop a little deeper than v5 (#d87a5a): the cream title \"फिर लेह में\" had only 2.9:1 on it, the check wants 3:1"
+  },
+  "logBeam": {
+   "group": "forts-and-ground",
+   "module": "kit/settings.mjs",
+   "export": "logBeam",
+   "lines": [
+    281,
+    281
+   ],
+   "signature": "const logBeam = (x, y, w, k = 1)",
+   "draws": "---- a felled pine trunk used as a crossing log (lying along x, length w) ----",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/logBeam.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 61.992,
+    "frame": "prompts/refs/frames/zorawar-v6-logBeam-0101.jpg",
+    "scene": "baltistan",
+    "shot": "D",
+    "shots_using": 1
+   },
+   "usage": "<g id=\"b-log1\">${logBeam(60, 1536, 960)}</g><g id=\"b-log2\">${logBeam(100, 1508, 900)}</g><g id=\"b-men\">${crossers}</g>"
+  },
+  "loss": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "loss",
+   "lines": [
+    73,
+    77
+   ],
+   "signature": "function loss(S, id, t, k = 0.7, d = 0.6)",
+   "draws": "a block takes losses: it shrinks and pales; k = 0 removes it",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/loss.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 38.972,
+    "frame": "prompts/refs/frames/zorawar-v6-loss-0038.jpg",
+    "scene": "ladakh",
+    "shot": "D",
+    "shots_using": 7
+   },
+   "usage": "stampIn(S, 'l-s1', w('सुरु') + 0.12); pushBack(S, ['l-l1'], ['l-u1'], r2(w('सुरु') + 0.1), { dir: [1, -0.3], dist: 85, silent: true }); loss(S, 'l-l1', w('सुरु') + 0.2, 0.55, 0.4);"
+  },
+  "man": {
+   "group": "people-and-rig",
+   "module": "kit/rig.mjs",
+   "export": "man",
+   "lines": [
+    338,
+    338
+   ],
+   "signature": "const man = (p, pal, kind, k, o)",
+   "draws": "a toon placed by depth: close-ups pass a large k",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/man.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 1.62,
+    "frame": "prompts/refs/frames/zorawar-v6-man-0001.jpg",
+    "scene": "hook",
+    "shot": "A",
+    "shots_using": 21
+   },
+   "usage": "const hero = (p, k, o) => man(p, PAL.zorawar, 'hero', k, o);"
+  },
+  "mapFight": {
+   "group": "maps-and-battles",
+   "module": "kit/mapfight.mjs",
+   "export": "mapFight",
+   "lines": [
+    17,
+    116
+   ],
+   "signature": "function mapFight(S, id, o)",
+   "draws": "mapFight: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/mapFight.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 83.172,
+    "frame": "prompts/refs/frames/zorawar-v6-mapFight-0123.jpg",
+    "scene": "tibet",
+    "shot": "C",
+    "shots_using": 2
+   },
+   "usage": "${mapFight(S, 't-mf', { x: gx + 8, y: gy - 4, dir: [0.9, 0.4], t0: r2(tg0 - 0.45), t1: tF1e, rout: 2.25, burn: [[gx + 34, gy - 2, 0.3], [gx - 6, gy + 24, 0.26], [gx + 12, gy - 30, 0.22]], burnAt: r2(tg0 + 1.6) })}"
+  },
+  "mapFrame": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "mapFrame",
+   "lines": [
+    233,
+    251
+   ],
+   "signature": "function mapFrame(M, id, o",
+   "draws": "mapFrame: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/mapFrame.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 4.835,
+    "frame": "prompts/refs/frames/zorawar-v6-mapFrame-0004.jpg",
+    "scene": "hook",
+    "shot": "B",
+    "shots_using": 1
+   },
+   "usage": "const FR = mapFrame(M, 'h-bm', { title: 'ख़ालसा राज · सन् १८४१' });"
+  },
+  "moon": {
+   "group": "skies-and-land",
+   "module": "kit/settings.mjs",
+   "export": "moon",
+   "lines": [
+    17,
+    22
+   ],
+   "signature": "function moon(x, y, r = 70, id = '')",
+   "draws": "moon: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/moon.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 45.452,
+    "frame": "prompts/refs/frames/zorawar-v6-moon-0045.jpg",
+    "scene": "ladakh",
+    "shot": "F",
+    "shots_using": 1
+   },
+   "usage": "[0, `${sky('l-skyF', ['#040a1e', '#14204a', '#3a3460'])}${stars(90, 21, 900)}${moon(820, 620, 54)}`],"
+  },
+  "nishanSahib": {
+   "group": "flags-and-small-things",
+   "module": "kit/lib/armies.mjs",
+   "export": "nishanSahib",
+   "lines": [
+    39,
+    50
+   ],
+   "signature": "function nishanSahib(id, x, y, k, o",
+   "draws": "---------------- flags ---------------- The Khalsa Raj's Nishan Sahib as research found it for 1841 (zorawar-singh/RESEARCH.md \"v4 additions\", C): a triangular saffron-yellow cloth on a tall pole, a tassel under a khanda-shaped finial. The Khanda emblem on the cloth is NOT established for 1841, so it is off unless o.emblem is set. It stands upright: there is no rotation option, and a Nishan Sahib is never drawn lying down, trampled or falling (CLAUDE.md rule 4). id-flag is the cloth group (wave('#id-flag')). o: { col, edge, h (pole height px at k=1), w (cloth width), emblem, flip }",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/nishanSahib.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 4.835,
+    "frame": "prompts/refs/frames/zorawar-v6-nishanSahib-0004.jpg",
+    "scene": "hook",
+    "shot": "B",
+    "shots_using": 4
+   },
+   "usage": "<g id=\"h-nsw\" opacity=\"0\">${nishanSahib('h-ns', kx, ky + 8, 0.3)}</g>`],"
+  },
+  "northArrow": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "northArrow",
+   "lines": [
+    183,
+    183
+   ],
+   "signature": "function northArrow(x, y)",
+   "draws": "northArrow: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/northArrow.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 36.232,
+    "frame": "prompts/refs/frames/zorawar-v6-northArrow-0036.jpg",
+    "scene": "ladakh",
+    "shot": "C",
+    "shots_using": 7
+   },
+   "usage": "${card('l-cdU', 800, 1180, 'us')}${card('l-cdL', 900, 600, 'ladakh')}${northArrow(120, 620)}`],"
+  },
+  "peaks": {
+   "group": "skies-and-land",
+   "module": "kit/settings.mjs",
+   "export": "peaks",
+   "lines": [
+    24,
+    50
+   ],
+   "signature": "function peaks(seed, base, o",
+   "draws": "a mountain range with faceted shadow sides and jagged snow caps",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/peaks.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 1.62,
+    "frame": "prompts/refs/frames/zorawar-v6-peaks-0001.jpg",
+    "scene": "hook",
+    "shot": "A",
+    "shots_using": 39
+   },
+   "usage": "const range1 = (seed, base, o = {}) => peaks(seed, base, { rock: '#4a5a7a', shade: '#33425e', hMin: 380, hMax: 760, n: 6, ...o });"
+  },
+  "pennant": {
+   "group": "flags-and-small-things",
+   "module": "kit/rig.mjs",
+   "export": "pennant",
+   "lines": [
+    511,
+    516
+   ],
+   "signature": "function pennant(id, x, y, k, flip, col = '#f0962a', col2 = '#b8243a', h = 520)",
+   "draws": "a pennant on a pole: Dogra saffron/crimson swallow-tail (no text, no emblem), or a plain Tibetan banner",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/pennant.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 7.899,
+    "frame": "prompts/refs/frames/zorawar-v6-pennant-0007.jpg",
+    "scene": "hook",
+    "shot": "D",
+    "shots_using": 10
+   },
+   "usage": "[0.7, `${nishanSahib('h-dn', 270, 1850, 1.05)}${pennant('h-dp', 810, 1850, 1.0, true)}`],"
+  },
+  "place": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "place",
+   "lines": [
+    34,
+    40
+   ],
+   "signature": "function place(S, id, t, d, to, ease = 'power1.inOut')",
+   "draws": "move a unit (attribute transform, short rotation); from defaults to where it was last placed",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/place.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 38.972,
+    "frame": "prompts/refs/frames/zorawar-v6-place-0038.jpg",
+    "scene": "ladakh",
+    "shot": "D",
+    "shots_using": 8
+   },
+   "usage": "place(S, 'l-u1', r2(tC + 0.25), 1.2, [sx - 20, sy + 80, -80]); place(S, 'l-u2', r2(tC + 0.4), 1.3, [sx - 70, sy + 160, -78]); place(S, 'l-u3', r2(tC + 0.5), 1.35, [sx + 50, sy + 165, -70]);"
+  },
+  "place_": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "place_",
+   "lines": [
+    253,
+    255
+   ],
+   "signature": "function place_(id, x, y, text, o",
+   "draws": "a place dot with its name; the name pops in on its word with labelIn(S, `${id}-t`, t)",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/place_.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 4.835,
+    "frame": "prompts/refs/frames/zorawar-v6-place_-0004.jpg",
+    "scene": "hook",
+    "shot": "B",
+    "shots_using": 8
+   },
+   "usage": "const pl = (id, name, size, dx, dy) => { const [x, y] = M.pt(...PLACES[name]); return place_(id, x, y, '', { r: 11 }) + label(`${id}-n`, x + dx, y + dy, PLNAME[name], size, { fill: '#fff4cf', sw: 9 }); };"
+  },
+  "plantedTalwar": {
+   "group": "forts-and-ground",
+   "module": "kit/settings.mjs",
+   "export": "plantedTalwar",
+   "lines": [
+    284,
+    293
+   ],
+   "signature": "function plantedTalwar(x, y, k)",
+   "draws": "---- the general's talwar planted point-down in the snow. v4 (Razz image 7: \"is the sword reversed?\" yes): the blade is widest under the guard and tapers to a point buried in the snow ---- (old note) with his shield leaning on it (the fall is not shown) ----",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/plantedTalwar.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 133.63,
+    "frame": "prompts/refs/frames/zorawar-v6-plantedTalwar-0213.jpg",
+    "scene": "toyo",
+    "shot": "G",
+    "shots_using": 1
+   },
+   "usage": "[1, `${field(267, 1560, '#e4e8f2', { amp: 16 })}${plantedTalwar(520, 1660, 1.05)}${field(268, 1840, '#f4f7fc', { amp: 12 })}`],"
+  },
+  "pop": {
+   "group": "effects",
+   "module": "kit/engine.mjs",
+   "export": "pop",
+   "lines": [
+    183,
+    186
+   ],
+   "signature": "function pop(S, t, peak = 0.7, out = 0.45, name = 'white', col = '#f4f9ff')",
+   "draws": "pop: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/pop.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 126.167,
+    "frame": "prompts/refs/frames/zorawar-v6-pop-0206.jpg",
+    "scene": "toyo",
+    "shot": "D",
+    "shots_using": 3
+   },
+   "usage": "shake(S, hitT, 18, 8); pop(S, hitT, 0.5, 0.3);"
+  },
+  "poplar": {
+   "group": "skies-and-land",
+   "module": "kit/settings.mjs",
+   "export": "poplar",
+   "lines": [
+    75,
+    75
+   ],
+   "signature": "const poplar = (x, y, k)",
+   "draws": "poplars (Ladakh), deodars (Kishtwar), birches (Russia)",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/poplar.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 29.567,
+    "frame": "prompts/refs/frames/zorawar-v6-poplar-0029.jpg",
+    "scene": "ladakh",
+    "shot": "A",
+    "shots_using": 5
+   },
+   "usage": "[0.55, `${range2(92, 1330, { rock: '#a08a72', shade: '#806c5a', line: 0.3 })}<path d=\"M-900,1420 Q540,1370 2000,1420 L2000,1470 Q540,1440 -900,1470 Z\" fill=\"#5a9ad0\"/>${[-300, 120, 900, 1300].map((x) => poplar(x, 1440, 0.55)).join('')}`],"
+  },
+  "prayerFlags": {
+   "group": "flags-and-small-things",
+   "module": "kit/rig.mjs",
+   "export": "prayerFlags",
+   "lines": [
+    479,
+    487
+   ],
+   "signature": "function prayerFlags(id, a, b, n, size = 36, sag = 40)",
+   "draws": "a string of prayer flags from a to b (sagging), each flag in group class \"pf\" for fluttering",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/prayerFlags.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 138.493,
+    "frame": "prompts/refs/frames/zorawar-v6-prayerFlags-0218.jpg",
+    "scene": "chorten",
+    "shot": "A",
+    "shots_using": 3
+   },
+   "usage": "[1, `<path d=\"M-900,2600 L-900,1500 Q100,1320 540,1290 Q980,1320 2000,1500 L2000,2600 Z\" fill=\"#f4f0f2\"/>${chorten('c-ch', 540, 1360, 0.95)}${prayerFlags('c-pf1', [540, 940], [-300, 1430], 14, 40, 40)}${prayerFlags('c-pf2', [540, 940], [1400, 1450], 14, 40, 40"
+  },
+  "puff": {
+   "group": "effects",
+   "module": "kit/engine.mjs",
+   "export": "puff",
+   "lines": [
+    221,
+    227
+   ],
+   "signature": "function puff(S, x, y, t, k = 1, d = 1.6, grad = 'smokeG', n = 5)",
+   "draws": "a puff of gun smoke or snow dust: soft discs that grow and fade",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/puff.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 21.482,
+    "frame": "prompts/refs/frames/zorawar-v6-puff-0021.jpg",
+    "scene": "wazir",
+    "shot": "E",
+    "shots_using": 11
+   },
+   "usage": "[1, `${sack(-80, 1640, 1.3)}${sack(120, 1660, 1.2)}${sack(980, 1650, 1.25, true)}${sack(1180, 1640, 1.3)}${sack(700, 1735, 1.5, true)}${man('w-Y3', PAL.young, 'young', 1.9, { X: 390, Y: 1800, arms: P.ledger() })}${puff(S, 680, 1490, tS, 1.2, 1.2, 'smokeG')}`],"
+  },
+  "punch": {
+   "group": "camera-and-transitions",
+   "module": "kit/engine.mjs",
+   "export": "punch",
+   "lines": [
+    111,
+    115
+   ],
+   "signature": "function punch(S, sh, t, k1 = 1.06, d = 0.1, blur = 0.1)",
+   "draws": "v6 (battle beat): a camera punch-in on the hit: the shot zooms k -> k1 in d seconds about its own centre, with a short blur over the picture",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/punch.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 42.292,
+    "frame": "prompts/refs/frames/zorawar-v6-punch-0042.jpg",
+    "scene": "ladakh",
+    "shot": "E",
+    "shots_using": 5
+   }
+  },
+  "pushBack": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "pushBack",
+   "lines": [
+    293,
+    312
+   ],
+   "signature": "function pushBack(S, defenders, attackers, t, o",
+   "draws": "---------------- push-back (v4, Razz image 4; WAR-SCENES-GUIDE.md \"Push-back and close fights\") ---------------- Where one side advances into another, the other side is pushed BACK: on contact it recoils (a quick jolt), gives ground along the advance, twists a little, and may shrink; the attacker takes the ground behind it. An arrow must never just arrive at a marker that does not move. Call it in time order for each id (place() remembers each block's last spot). defenders, attackers: unit ids (attackers may be [])    t: contact time o: { dir: [dx, dy] (default attacker centre -> defender centre), dist: 120, d: 0.7, twist: 9, loss: 0.7 (shrink factor), follow: 0.55 (how far the attackers advance, as a fraction of dist), flee: true (they turn and run: 1.6x further) }",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/pushBack.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 38.972,
+    "frame": "prompts/refs/frames/zorawar-v6-pushBack-0038.jpg",
+    "scene": "ladakh",
+    "shot": "D",
+    "shots_using": 6
+   },
+   "usage": "stampIn(S, 'l-s1', w('सुरु') + 0.12); pushBack(S, ['l-l1'], ['l-u1'], r2(w('सुरु') + 0.1), { dir: [1, -0.3], dist: 85, silent: true }); loss(S, 'l-l1', w('सुरु') + 0.2, 0.55, 0.4);"
+  },
+  "rays": {
+   "group": "effects",
+   "module": "kit/engine.mjs",
+   "export": "rays",
+   "lines": [
+    247,
+    254
+   ],
+   "signature": "function rays(id, cx, cy, n, len, col, op, w = 0.05)",
+   "draws": "rays: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/rays.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 1.62,
+    "frame": "prompts/refs/frames/zorawar-v6-rays-0001.jpg",
+    "scene": "hook",
+    "shot": "A",
+    "shots_using": 4
+   },
+   "usage": "[0, `${sky('h-skyA', ['#16243e', '#5a7aa4', '#f6dcae'])}${rays('h-ray', 540, 1230, 26, 1800, '#fff2c8', 0.2)}`],"
+  },
+  "reasi": {
+   "group": "forts-and-ground",
+   "module": "kit/settings.mjs",
+   "export": "reasi",
+   "lines": [
+    178,
+    225
+   ],
+   "signature": "function reasi(pre)",
+   "draws": "reasi: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/reasi.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 19.447,
+    "frame": "prompts/refs/frames/zorawar-v6-reasi-0019.jpg",
+    "scene": "wazir",
+    "shot": "D",
+    "shots_using": 1
+   },
+   "usage": "const RS = reasi('w-rs'), dD = r2(tE - tD);"
+  },
+  "recoil": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "recoil",
+   "lines": [
+    315,
+    320
+   ],
+   "signature": "function recoil(S, sel, t, dx, o",
+   "draws": "the same grammar on the ground: a rank (a group of puppets) is hit and rocks back, then stands upright again. sel: the group selector   dx: the way the knock goes (px, in the group's own frame)   o: { d: 0.5, dip: 12 (deg of lean-back during the hit) }",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/recoil.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 38.972,
+    "frame": "prompts/refs/frames/zorawar-v6-recoil-0038.jpg",
+    "scene": "ladakh",
+    "shot": "D",
+    "shots_using": 5
+   }
+  },
+  "ridge": {
+   "group": "skies-and-land",
+   "module": "kit/war.mjs",
+   "export": "ridge",
+   "lines": [
+    169,
+    177
+   ],
+   "signature": "function ridge(seed, pts, k = 1, o",
+   "draws": "a ridge: soft brown mounds with white caps along a polyline; size k",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/ridge.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 4.835,
+    "frame": "prompts/refs/frames/zorawar-v6-ridge-0004.jpg",
+    "scene": "hook",
+    "shot": "B",
+    "shots_using": 11
+   },
+   "usage": "[1, `${ground(411, 'plateau')}${ridge(412, [[40, 520], [330, 560], [560, 600]], 1.25)}${ridge(413, [[820, 900], [960, 940], [1120, 1020]], 1.1)}${ridge(414, [[60, 1000], [190, 1080]], 1)}${ridge(415, [[620, 1330], [900, 1390]], 1.15)}"
+  },
+  "ring": {
+   "group": "effects",
+   "module": "kit/engine.mjs",
+   "export": "ring",
+   "lines": [
+    209,
+    213
+   ],
+   "signature": "function ring(S, x, y, t, r = 120, d = 0.8, col = '#f4faff')",
+   "draws": "ring: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/ring.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 38.972,
+    "frame": "prompts/refs/frames/zorawar-v6-ring-0038.jpg",
+    "scene": "ladakh",
+    "shot": "D",
+    "shots_using": 8
+   }
+  },
+  "rocks": {
+   "group": "skies-and-land",
+   "module": "kit/settings.mjs",
+   "export": "rocks",
+   "lines": [
+    70,
+    73
+   ],
+   "signature": "function rocks(seed, pts, col = '#5a5a64', snowcap = true)",
+   "draws": "rocks: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/rocks.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 19.447,
+    "frame": "prompts/refs/frames/zorawar-v6-rocks-0019.jpg",
+    "scene": "wazir",
+    "shot": "D",
+    "shots_using": 4
+   },
+   "usage": "[1.4, rocks(94, [[-100, 1990, 1.4], [1150, 1970, 1.6]], '#7a6a5a', false)],"
+  },
+  "sack": {
+   "group": "flags-and-small-things",
+   "module": "kit/rig.mjs",
+   "export": "sack",
+   "lines": [
+    549,
+    555
+   ],
+   "signature": "function sack(x, y, k, bad = false, id = '')",
+   "draws": "grain sacks; `bad` sacks are split, with dark spoiled grain spilling out",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/sack.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 21.482,
+    "frame": "prompts/refs/frames/zorawar-v6-sack-0021.jpg",
+    "scene": "wazir",
+    "shot": "E",
+    "shots_using": 2
+   },
+   "usage": "[1, `${sack(-80, 1640, 1.3)}${sack(120, 1660, 1.2)}${sack(980, 1650, 1.25, true)}${sack(1180, 1640, 1.3)}${sack(700, 1735, 1.5, true)}${man('w-Y3', PAL.young, 'young', 1.9, { X: 390, Y: 1800, arms: P.ledger() })}${puff(S, 680, 1490, tS, 1.2, 1.2, 'smokeG')}`],"
+  },
+  "sawar": {
+   "group": "people-and-rig",
+   "module": "kit/rig.mjs",
+   "export": "sawar",
+   "lines": [
+    433,
+    441
+   ],
+   "signature": "function sawar(id, x, y, k, flip, type, weapon = 'sword', coat)",
+   "draws": "A rider seated on a horse. The reference frame shows `horse`.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/sawar.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 29.567,
+    "frame": "prompts/refs/frames/zorawar-v6-sawar-0029.jpg",
+    "scene": "ladakh",
+    "shot": "A",
+    "shots_using": 2
+   }
+  },
+  "shake": {
+   "group": "camera-and-transitions",
+   "module": "kit/engine.mjs",
+   "export": "shake",
+   "lines": [
+    191,
+    196
+   ],
+   "signature": "function shake(S, t, amp = 18, n = 8)",
+   "draws": "shake: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/shake.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 23.587,
+    "frame": "prompts/refs/frames/zorawar-v6-shake-0023.jpg",
+    "scene": "wazir",
+    "shot": "F",
+    "shots_using": 14
+   },
+   "usage": "shake(S, tS, 12, 6);"
+  },
+  "shot": {
+   "group": "camera-and-transitions",
+   "module": "kit/engine.mjs",
+   "export": "shot",
+   "lines": [
+    24,
+    34
+   ],
+   "signature": "function shot(S, name, t0, t1, o)",
+   "draws": "Opens a shot: its layers by depth, its start camera and its cross-fade. Every scene is a list of shots. The reference frame shows `cam`.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/shot.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 4.835,
+    "frame": "prompts/refs/frames/zorawar-v6-shot-0004.jpg",
+    "scene": "hook",
+    "shot": "B",
+    "shots_using": 42
+   },
+   "usage": "const A = shot(S, 'A', 0, tB, { cam: [1.2, 540, 1500], layers: ["
+  },
+  "skardu": {
+   "group": "forts-and-ground",
+   "module": "kit/settings.mjs",
+   "export": "skardu",
+   "lines": [
+    142,
+    151
+   ],
+   "signature": "function skardu(pre, o",
+   "draws": "skardu: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/skardu.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 68.942,
+    "frame": "prompts/refs/frames/zorawar-v6-skardu-0108.jpg",
+    "scene": "baltistan",
+    "shot": "F",
+    "shots_using": 1
+   },
+   "usage": "back: [[0.5, `<g transform=\"translate(0,250)\">${skardu('b-sk2', { sky: ['#3a3a7a', '#c87a5a', '#f8d090'], flag: 'b-skf' })}</g>`]],"
+  },
+  "sky": {
+   "group": "skies-and-land",
+   "module": "kit/settings.mjs",
+   "export": "sky",
+   "lines": [
+    7,
+    10
+   ],
+   "signature": "function sky(id, stops, y0 = -800, y1 = 2000)",
+   "draws": "sky: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/sky.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 1.62,
+    "frame": "prompts/refs/frames/zorawar-v6-sky-0001.jpg",
+    "scene": "hook",
+    "shot": "A",
+    "shots_using": 39
+   },
+   "usage": "const himal = (pre, o = {}) => `${sky(`${pre}-sky`, o.sky || ['#0e2350', '#2e5aa0', '#a8c8ec'])}${o.stars ? stars(o.stars, 7, 700) : ''}${o.sunAt ? sun(o.sunAt[0], o.sunAt[1], o.sunR || 90) : ''}`;"
+  },
+  "snow": {
+   "group": "effects",
+   "module": "kit/engine.mjs",
+   "export": "snow",
+   "lines": [
+    119,
+    141
+   ],
+   "signature": "function snow(S, o",
+   "draws": "---------------- screen effects ---------------- tiled snowfall: one tile of flakes repeated 2x2 (use), the tile group loops down (and sideways for wind) seamlessly",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/snow.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 13.972,
+    "frame": "prompts/refs/frames/zorawar-v6-snow-0013.jpg",
+    "scene": "wazir",
+    "shot": "B",
+    "shots_using": 9
+   }
+  },
+  "sparks": {
+   "group": "effects",
+   "module": "kit/engine.mjs",
+   "export": "sparks",
+   "lines": [
+    199,
+    208
+   ],
+   "signature": "function sparks(S, x, y, t, n = 16, dist = 200, cols = ['#ffe2a6', '#fff4d6', '#ffffff'])",
+   "draws": "---------------- in-shot effect markup (svg string; animated by the js they register) ----------------",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/sparks.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 38.972,
+    "frame": "prompts/refs/frames/zorawar-v6-sparks-0038.jpg",
+    "scene": "ladakh",
+    "shot": "D",
+    "shots_using": 11
+   },
+   "usage": "[1, `${field(423, 1640, '#e4e8f0', { amp: 20 })}${pine('b-p1', 330, 1700, 1.35)}${pine('b-p2', 760, 1730, 1.45)}${jawan('b-x1', 170, 1760, 1.35, false, 'dograW', 'axe', { pose: -70 })}${jawan('b-x2', 960, 1790, 1.4, true, 'dograW', 'axe', { pose: -70 })}${jawa"
+  },
+  "spurFort": {
+   "group": "forts-and-ground",
+   "module": "kit/lib/forts.mjs",
+   "export": "spurFort",
+   "lines": [
+    198,
+    204
+   ],
+   "signature": "function spurFort(fx, k, profile, o",
+   "draws": "---------------- a spur with a fort on its flat top (Skardu / Kharpocho) ---------------- spur(profileWorld): the rock polygon and its highlight in world coordinates; fort(): the hill fort standing on its plateau. Returns { rock, fort(o), profile }. The plateau must be at least 480 * k wide.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/spurFort.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 68.942,
+    "frame": "prompts/refs/frames/zorawar-v6-spurFort-0108.jpg",
+    "scene": "baltistan",
+    "shot": "F",
+    "shots_using": 1
+   }
+  },
+  "squeeze": {
+   "group": "armies",
+   "module": "kit/war.mjs",
+   "export": "squeeze",
+   "lines": [
+    153,
+    157
+   ],
+   "signature": "function squeeze(S, id, t, d, k = 0.35, o",
+   "draws": "Squeezes a formation together under pressure. The reference frame shows `formation`.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/squeeze.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 65.912,
+    "frame": "prompts/refs/frames/zorawar-v6-squeeze-0105.jpg",
+    "scene": "baltistan",
+    "shot": "E",
+    "shots_using": 3
+   }
+  },
+  "stamp": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "stamp",
+   "lines": [
+    257,
+    262
+   ],
+   "signature": "function stamp(id, x, y, kind = 'clash', k = 1)",
+   "draws": "a stamp slammed on the map (clash marks, the treaty seal)",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/stamp.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 36.232,
+    "frame": "prompts/refs/frames/zorawar-v6-stamp-0036.jpg",
+    "scene": "ladakh",
+    "shot": "C",
+    "shots_using": 3
+   },
+   "usage": "${stamp('l-s1', ...M.pt(34.42, 76.06), 'clash', 1)}${stamp('l-s2', ...M.pt(34.36, 76.66), 'clash', 1)}${stamp('l-s3', ...M.pt(34.13, 77.22), 'clash', 1)}"
+  },
+  "stampIn": {
+   "group": "maps-and-battles",
+   "module": "kit/war.mjs",
+   "export": "stampIn",
+   "lines": [
+    263,
+    266
+   ],
+   "signature": "function stampIn(S, id, t, o",
+   "draws": "stampIn: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/stampIn.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 38.972,
+    "frame": "prompts/refs/frames/zorawar-v6-stampIn-0038.jpg",
+    "scene": "ladakh",
+    "shot": "D",
+    "shots_using": 3
+   },
+   "usage": "stampIn(S, 'l-s1', w('सुरु') + 0.12); pushBack(S, ['l-l1'], ['l-u1'], r2(w('सुरु') + 0.1), { dir: [1, -0.3], dist: 85, silent: true }); loss(S, 'l-l1', w('सुरु') + 0.2, 0.55, 0.4);"
+  },
+  "stars": {
+   "group": "skies-and-land",
+   "module": "kit/settings.mjs",
+   "export": "stars",
+   "lines": [
+    11,
+    15
+   ],
+   "signature": "function stars(n, seed, yMax, yMin = -900)",
+   "draws": "stars: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/stars.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 45.452,
+    "frame": "prompts/refs/frames/zorawar-v6-stars-0045.jpg",
+    "scene": "ladakh",
+    "shot": "F",
+    "shots_using": 3
+   },
+   "usage": "const himal = (pre, o = {}) => `${sky(`${pre}-sky`, o.sky || ['#0e2350', '#2e5aa0', '#a8c8ec'])}${o.stars ? stars(o.stars, 7, 700) : ''}${o.sunAt ? sun(o.sunAt[0], o.sunAt[1], o.sunR || 90) : ''}`;"
+  },
+  "sun": {
+   "group": "skies-and-land",
+   "module": "kit/settings.mjs",
+   "export": "sun",
+   "lines": [
+    16,
+    16
+   ],
+   "signature": "function sun(x, y, r = 120, id = '')",
+   "draws": "sun: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/sun.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 13.972,
+    "frame": "prompts/refs/frames/zorawar-v6-sun-0013.jpg",
+    "scene": "wazir",
+    "shot": "B",
+    "shots_using": 5
+   },
+   "usage": "const himal = (pre, o = {}) => `${sky(`${pre}-sky`, o.sky || ['#0e2350', '#2e5aa0', '#a8c8ec'])}${o.stars ? stars(o.stars, 7, 700) : ''}${o.sunAt ? sun(o.sunAt[0], o.sunAt[1], o.sunR || 90) : ''}`;"
+  },
+  "swarm": {
+   "group": "armies",
+   "module": "kit/war.mjs",
+   "export": "swarm",
+   "lines": [
+    138,
+    151
+   ],
+   "signature": "function swarm(id, side, n, shape, seed = 5, o",
+   "draws": "Scatters a crowd of small figures over an area. The reference frame shows `formation`.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/swarm.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 65.912,
+    "frame": "prompts/refs/frames/zorawar-v6-swarm-0105.jpg",
+    "scene": "baltistan",
+    "shot": "E",
+    "shots_using": 3
+   }
+  },
+  "taklakot": {
+   "group": "forts-and-ground",
+   "module": "kit/lib/forts.mjs",
+   "export": "taklakot",
+   "lines": [
+    174,
+    193
+   ],
+   "signature": "function taklakot(x, y, k, o",
+   "draws": "taklakot: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/taklakot.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 88.837,
+    "frame": "prompts/refs/frames/zorawar-v6-taklakot-0128.jpg",
+    "scene": "tibet",
+    "shot": "D",
+    "shots_using": 1
+   },
+   "usage": "[0.7, `<g id=\"t-tkE\">${taklakot(580, 1280, 0.82, { flag: 't-tkf' })}</g><g id=\"t-tkU\">${pennant('t-tkp', 580, 968, 0.5)}</g>`],"
+  },
+  "tank": {
+   "group": "flags-and-small-things",
+   "module": "kit/rig.mjs",
+   "export": "tank",
+   "lines": [
+    572,
+    613
+   ],
+   "signature": "function tank(id, x, y, k)",
+   "draws": "a modern light tank, side view facing +x (a generic design, not the real vehicle): low sloped hull with side skirts, a faceted turret with a bustle, a thick gun with thermal sleeve and muzzle brake, commander's MG, road wheels, drive sprocket and idler. Wheels carry class \"tw\" (spin them), the track run <id>-trk (animate stroke-dashoffset), the tricolour is painted on the turret.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/tank.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 164.25,
+    "frame": "prompts/refs/frames/zorawar-v6-tank-0244.jpg",
+    "scene": "legacy",
+    "shot": "F",
+    "shots_using": 1
+   },
+   "usage": "[1, `${field(292, 1500, '#c8a87a', { amp: 16 })}<g id=\"g-tank\">${tank('g-tk', 290, 1700, 1.0)}${[0, 1, 2, 3].map((i) => puff(S, -10, 1680, r2(tF + 0.2 + i * 0.95), 1.0, 1.4, 'smokeG')).join('')}</g>${field(293, 1880, '#b89a6a', { amp: 10 })}`],"
+  },
+  "tent": {
+   "group": "flags-and-small-things",
+   "module": "kit/rig.mjs",
+   "export": "tent",
+   "lines": [
+    539,
+    547
+   ],
+   "signature": "function tent(x, y, k, col = '#d8ccb0', col2 = '#b8243a', flip = false, id = '')",
+   "draws": "tent: see its source",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/tent.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 94.497,
+    "frame": "prompts/refs/frames/zorawar-v6-tent-0134.jpg",
+    "scene": "winter",
+    "shot": "A",
+    "shots_using": 2
+   },
+   "usage": "[1, `${field(202, 1540, '#c8d4e8', { amp: 30 })}${tent(150, 1630, 0.92, '#b8b0a0', '#8a2a2a', false, 's-tn1')}${tent(560, 1590, 0.8, '#a8a090', '#8a2a2a', true, 's-tn2')}${tent(930, 1650, 0.95, '#b8b0a0', '#8a2a2a', false, 's-tn3')}${ranks('s-a', [[1700, 0.66,"
+  },
+  "tiranga": {
+   "group": "flags-and-small-things",
+   "module": "kit/rig.mjs",
+   "export": "tiranga",
+   "lines": [
+    557,
+    568
+   ],
+   "signature": "function tiranga(id, x, y, k, h = 620)",
+   "draws": "the Indian national flag (saffron, white with the 24-spoke navy Ashoka Chakra, green) on a pole",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/tiranga.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 161.23,
+    "frame": "prompts/refs/frames/zorawar-v6-tiranga-0241.jpg",
+    "scene": "legacy",
+    "shot": "E",
+    "shots_using": 1
+   },
+   "usage": "[1.2, `${tiranga('g-tg', 670, 1850, 1.4, 593)}${contactShadow(670, 1852, 150)}<path d=\"M590,1852 Q670,1816 750,1852 Z\" fill=\"#9a8a68\" class=\"ol\" style=\"stroke-width:3\"/>${prayerFlags('g-pf2', [-300, 1200], [800, 1060], 14, 46, 40)}`],"
+  },
+  "title": {
+   "group": "text",
+   "module": "kit/engine.mjs",
+   "export": "title",
+   "lines": [
+    265,
+    275
+   ],
+   "signature": "function title(S, id, t, d, text, o",
+   "draws": "titles: big gold letters revealed by a sweeping light edge with ice glints; o.blow = the wind blows them away at that time",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/title.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 4.835,
+    "frame": "prompts/refs/frames/zorawar-v6-title-0004.jpg",
+    "scene": "hook",
+    "shot": "B",
+    "shots_using": 12
+   },
+   "usage": "title(S, 't1', 0.04, r2(w('था?') + 0.35), 'भारत का नेपोलियन?', { top: 300, size: 104, sweep: 0.5 });"
+  },
+  "toLocal": {
+   "group": "forts-and-ground",
+   "module": "kit/lib/forts.mjs",
+   "export": "toLocal",
+   "lines": [
+    33,
+    33
+   ],
+   "signature": "const toLocal = (profile, fx, fy, k)",
+   "draws": "the same profile scaled and moved into another frame (world -> a fort's local frame: toLocal(profile, fx, fy, k))",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/toLocal.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 19.447,
+    "frame": "prompts/refs/frames/zorawar-v6-toLocal-0019.jpg",
+    "scene": "wazir",
+    "shot": "D",
+    "shots_using": 2
+   }
+  },
+  "toWorld": {
+   "group": "forts-and-ground",
+   "module": "kit/lib/forts.mjs",
+   "export": "toWorld",
+   "lines": [
+    92,
+    92
+   ],
+   "signature": "const toWorld = (profile, fx, fy, k)",
+   "draws": "a profile given in local units, moved into the world (the inverse of toLocal)",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/toWorld.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 19.447,
+    "frame": "prompts/refs/frames/zorawar-v6-toWorld-0019.jpg",
+    "scene": "wazir",
+    "shot": "D",
+    "shots_using": 2
+   }
+  },
+  "toon": {
+   "group": "people-and-rig",
+   "module": "kit/rig.mjs",
+   "export": "toon",
+   "lines": [
+    214,
+    280
+   ],
+   "signature": "function toon(p, pal, o)",
+   "draws": "the character: o = { X, Y, s, flip, pose: 'stand'|'seated'|'kneel', arms: { R, L }, ex: { e, m } }",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/toon.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 1.62,
+    "frame": "prompts/refs/frames/zorawar-v6-toon-0001.jpg",
+    "scene": "hook",
+    "shot": "A",
+    "shots_using": 33
+   }
+  },
+  "truck": {
+   "group": "camera-and-transitions",
+   "module": "kit/engine.mjs",
+   "export": "truck",
+   "lines": [
+    41,
+    48
+   ],
+   "signature": "function truck(sh, t, d, dx, dy, ease = 'sine.inOut')",
+   "draws": "truck / crane: the camera moves by (dx, dy) on the action plane; each layer moves by its depth (parallax)",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/truck.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 16.407,
+    "frame": "prompts/refs/frames/zorawar-v6-truck-0016.jpg",
+    "scene": "wazir",
+    "shot": "C",
+    "shots_using": 16
+   },
+   "usage": "truck(B, tB, r2(tC - tB), -r1(31 * tC), 0, 'none');"
+  },
+  "truckSet": {
+   "group": "camera-and-transitions",
+   "module": "kit/engine.mjs",
+   "export": "truckSet",
+   "lines": [
+    50,
+    53
+   ],
+   "signature": "function truckSet(sh, dx, dy)",
+   "draws": "set the starting truck offset (no motion)",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/truckSet.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 21.482,
+    "frame": "prompts/refs/frames/zorawar-v6-truckSet-0021.jpg",
+    "scene": "wazir",
+    "shot": "E",
+    "shots_using": 7
+   },
+   "usage": "truckSet(D, 0, 380); truck(D, tD, dD, 0, -380, 'power2.out');"
+  },
+  "unit": {
+   "group": "armies",
+   "module": "kit/war.mjs",
+   "export": "unit",
+   "lines": [
+    19,
+    31
+   ],
+   "signature": "function unit(id, side, kind, x, y, rot = 0, k = 1)",
+   "draws": "---------------- units ---------------- kind: infantry (X) | cavalry (one diagonal) | guns (dot) | supplies (bar) | light (small square, X)",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/unit.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 36.232,
+    "frame": "prompts/refs/frames/zorawar-v6-unit-0036.jpg",
+    "scene": "ladakh",
+    "shot": "C",
+    "shots_using": 10
+   },
+   "usage": "${unit('l-l1', 'ladakh', 'infantry', ...M.pt(34.55, 76.2), 20, 0.56)}${unit('l-l2', 'ladakh', 'infantry', ...M.pt(34.45, 76.85), -12, 0.56)}${unit('l-l3', 'ladakh', 'infantry', ...M.pt(34.06, 77.42), 24, 0.56)}"
+  },
+  "water": {
+   "group": "skies-and-land",
+   "module": "kit/war.mjs",
+   "export": "water",
+   "lines": [
+    179,
+    182
+   ],
+   "signature": "function water(pts, w = 40, id = '')",
+   "draws": "a river: dark bank, blue water, light edge; pts in board coordinates",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/water.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 56.382,
+    "frame": "prompts/refs/frames/zorawar-v6-water-0056.jpg",
+    "scene": "baltistan",
+    "shot": "B",
+    "shots_using": 2
+   },
+   "usage": "${water(riv, 118)}${flow}${half('b-br1', -1)}${half('b-br2', 1)}"
+  },
+  "weather": {
+   "group": "effects",
+   "module": "kit/engine.mjs",
+   "export": "weather",
+   "lines": [
+    143,
+    150
+   ],
+   "signature": "const weather",
+   "draws": "A weather preset table (snow, blizzard, dust). The reference frame shows `snow`.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/weather.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 13.972,
+    "frame": "prompts/refs/frames/zorawar-v6-weather-0013.jpg",
+    "scene": "wazir",
+    "shot": "B",
+    "shots_using": 9
+   }
+  },
+  "whip": {
+   "group": "camera-and-transitions",
+   "module": "kit/engine.mjs",
+   "export": "whip",
+   "lines": [
+    99,
+    108
+   ],
+   "signature": "function whip(S, t, from, to, axis = 'x', dir = 1, o",
+   "draws": "whip pan: the old shot whips out (x or y), the new one whips in, with directional motion blur on the shots",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/whip.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 7.899,
+    "frame": "prompts/refs/frames/zorawar-v6-whip-0007.jpg",
+    "scene": "hook",
+    "shot": "D",
+    "shots_using": 18
+   },
+   "usage": "whip(S, tB, A, B, 'y', 1);"
+  },
+  "yak": {
+   "group": "people-and-rig",
+   "module": "kit/rig.mjs",
+   "export": "yak",
+   "lines": [
+    455,
+    474
+   ],
+   "signature": "function yak(id, x, y, k, flip, load = true, coat = '#2e2420')",
+   "draws": "a yak facing +x, hooves at 0,0; shaggy skirt, horns; legs <id>-lf / <id>-lb; optional pack load",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/yak.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "zorawar-v6",
+    "source": "zorawar-singh/gen-v6/ (now kit/)",
+    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "time": 29.567,
+    "frame": "prompts/refs/frames/zorawar-v6-yak-0029.jpg",
+    "scene": "ladakh",
+    "shot": "A",
+    "shots_using": 1
+   },
+   "usage": "[1, `${field(93, 1480, '#c8b08a', { amp: 16 })}<g id=\"l-colA\">${ranks('l-a', denseRanks({ y0: 1500, y1: 1700, k0: 0.38, k1: 0.68, rows: 8, xL: -1000, xR: 1250, fit: 0.66 }), 'dogra', (i) => (i % 3 ? 'musket' : 'spear'), false, {}, 4)}${yak('l-y1', -300, 1700, "
+  }
+ }
+}

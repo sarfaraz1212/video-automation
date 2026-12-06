@@ -1,0 +1,4546 @@
+{
+ "film": "hook wazir ladakh baltistan tibet winter toyo chorten legacy ending",
+ "shots": [
+  {
+   "scene": "hook",
+   "shot": "A",
+   "t0": 0,
+   "t1": 3.24,
+   "blocks": [
+    "r3",
+    "r2",
+    "seedOf",
+    "rng",
+    "sky",
+    "r1",
+    "rays",
+    "peaks",
+    "field",
+    "ik",
+    "deg",
+    "norm",
+    "man",
+    "FIG",
+    "toon",
+    "camC"
+   ],
+   "film_t0": 0,
+   "film_t1": 3.24
+  },
+  {
+   "scene": "hook",
+   "shot": "B",
+   "t0": 3.24,
+   "t1": 6.43,
+   "blocks": [
+    "cam",
+    "camC",
+    "r2",
+    "r3",
+    "gust",
+    "seedOf",
+    "rng",
+    "r1",
+    "title",
+    "campaignMap",
+    "ridge",
+    "ground",
+    "mapFrame",
+    "arrow",
+    "label",
+    "place_",
+    "nishanSahib"
+   ],
+   "film_t0": 3.24,
+   "film_t1": 6.43
+  },
+  {
+   "scene": "hook",
+   "shot": "D",
+   "t0": 6.43,
+   "t1": 9.367,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "labelIn",
+    "drawArrow",
+    "r3",
+    "whip",
+    "FIG",
+    "r1",
+    "sky",
+    "glow",
+    "peaks",
+    "rng",
+    "nishanSahib",
+    "pennant",
+    "man",
+    "toon"
+   ],
+   "film_t0": 6.43,
+   "film_t1": 9.367
+  },
+  {
+   "scene": "wazir",
+   "shot": "B",
+   "t0": 0,
+   "t1": 9.21,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "whip",
+    "title",
+    "r3",
+    "snow",
+    "seedOf",
+    "rng",
+    "r1",
+    "FIG",
+    "kahlur",
+    "sky",
+    "sun",
+    "peaks",
+    "field",
+    "man",
+    "toon"
+   ],
+   "film_t0": 9.367,
+   "film_t1": 18.577
+  },
+  {
+   "scene": "wazir",
+   "shot": "C",
+   "t0": 4.87,
+   "t1": 9.21,
+   "blocks": [
+    "r2",
+    "r1",
+    "truck",
+    "kw",
+    "r3",
+    "denseRanks",
+    "rng",
+    "jawan",
+    "jammu",
+    "sky",
+    "peaks",
+    "man",
+    "FIG",
+    "toon",
+    "pennant",
+    "camC"
+   ],
+   "film_t0": 14.237,
+   "film_t1": 18.577
+  },
+  {
+   "scene": "wazir",
+   "shot": "D",
+   "t0": 9.21,
+   "t1": 10.95,
+   "blocks": [
+    "cam",
+    "camC",
+    "r2",
+    "whip",
+    "kw",
+    "r3",
+    "reasi",
+    "toWorld",
+    "groundAt",
+    "sky",
+    "r1",
+    "sun",
+    "peaks",
+    "rng",
+    "toLocal",
+    "dograFort",
+    "footing",
+    "lowestGround",
+    "contactShadow",
+    "field",
+    "rocks"
+   ],
+   "film_t0": 18.577,
+   "film_t1": 20.317
+  },
+  {
+   "scene": "wazir",
+   "shot": "E",
+   "t0": 10.95,
+   "t1": 13.28,
+   "blocks": [
+    "truckSet",
+    "r1",
+    "truck",
+    "r2",
+    "whip",
+    "kw",
+    "r3",
+    "lamp",
+    "sack",
+    "man",
+    "FIG",
+    "toon",
+    "puff",
+    "seedOf",
+    "rng",
+    "camC"
+   ],
+   "film_t0": 20.317,
+   "film_t1": 22.647
+  },
+  {
+   "scene": "wazir",
+   "shot": "F",
+   "t0": 13.28,
+   "t1": 15.16,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "fog",
+    "shake",
+    "seedOf",
+    "rng",
+    "r1",
+    "kw",
+    "r3",
+    "hall",
+    "glow",
+    "man",
+    "FIG",
+    "toon"
+   ],
+   "film_t0": 22.647,
+   "film_t1": 24.527
+  },
+  {
+   "scene": "wazir",
+   "shot": "G",
+   "t0": 15.16,
+   "t1": 17.7,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "fog",
+    "kw",
+    "r3",
+    "sky",
+    "r1",
+    "peaks",
+    "rng",
+    "dograHill",
+    "toWorld",
+    "groundAt",
+    "dograFort",
+    "footing",
+    "lowestGround",
+    "field",
+    "deodar",
+    "jawan",
+    "FIG",
+    "glow",
+    "man",
+    "toon"
+   ],
+   "film_t0": 24.527,
+   "film_t1": 27.067
+  },
+  {
+   "scene": "ladakh",
+   "shot": "A",
+   "t0": 0,
+   "t1": 5,
+   "blocks": [
+    "truckSet",
+    "r1",
+    "truck",
+    "r2",
+    "whip",
+    "title",
+    "r3",
+    "snow",
+    "seedOf",
+    "rng",
+    "sky",
+    "peaks",
+    "poplar",
+    "field",
+    "denseRanks",
+    "jawan",
+    "FIG",
+    "yak",
+    "heroRide",
+    "horse",
+    "toon",
+    "pennant",
+    "rocks",
+    "camC"
+   ],
+   "film_t0": 27.067,
+   "film_t1": 32.067
+  },
+  {
+   "scene": "ladakh",
+   "shot": "B",
+   "t0": 5,
+   "t1": 11.15,
+   "blocks": [
+    "truck",
+    "r1",
+    "r2",
+    "kw",
+    "r3",
+    "jawan",
+    "sky",
+    "peaks",
+    "rng",
+    "crevasses",
+    "camC"
+   ],
+   "film_t0": 32.067,
+   "film_t1": 38.217
+  },
+  {
+   "scene": "ladakh",
+   "shot": "C",
+   "t0": 7.18,
+   "t1": 11.15,
+   "blocks": [
+    "truckSet",
+    "r1",
+    "r2",
+    "truck",
+    "gust",
+    "seedOf",
+    "rng",
+    "kw",
+    "r3",
+    "campaignMap",
+    "ridge",
+    "ground",
+    "label",
+    "place_",
+    "arrow",
+    "unit",
+    "stamp",
+    "card",
+    "toon",
+    "northArrow",
+    "camC"
+   ],
+   "film_t0": 34.247,
+   "film_t1": 38.217
+  },
+  {
+   "scene": "ladakh",
+   "shot": "D",
+   "t0": 11.15,
+   "t1": 12.66,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "labelIn",
+    "drawArrow",
+    "r3",
+    "place",
+    "norm",
+    "r1",
+    "stampIn",
+    "pushBack",
+    "loss",
+    "gust",
+    "sky",
+    "peaks",
+    "rng",
+    "banner",
+    "groundFight",
+    "jawan",
+    "man",
+    "FIG",
+    "toon",
+    "recoil",
+    "puff",
+    "seedOf",
+    "hit",
+    "burst",
+    "ring",
+    "sparks",
+    "shake",
+    "field"
+   ],
+   "film_t0": 38.217,
+   "film_t1": 39.727
+  },
+  {
+   "scene": "ladakh",
+   "shot": "E",
+   "t0": 12.66,
+   "t1": 17.79,
+   "blocks": [
+    "r2",
+    "punch",
+    "cam",
+    "camC",
+    "whip",
+    "shake",
+    "seedOf",
+    "rng",
+    "r1",
+    "kw",
+    "r3",
+    "FIG",
+    "hall",
+    "lamp",
+    "ik",
+    "deg",
+    "norm",
+    "man",
+    "toon"
+   ],
+   "film_t0": 39.727,
+   "film_t1": 44.857
+  },
+  {
+   "scene": "ladakh",
+   "shot": "F",
+   "t0": 17.79,
+   "t1": 18.98,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "fog",
+    "kw",
+    "r3",
+    "rng",
+    "r1",
+    "jawan",
+    "sky",
+    "stars",
+    "moon",
+    "peaks"
+   ],
+   "film_t0": 44.857,
+   "film_t1": 46.047
+  },
+  {
+   "scene": "ladakh",
+   "shot": "G",
+   "t0": 18.98,
+   "t1": 22.22,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "gust",
+    "title",
+    "r3",
+    "campaignMap",
+    "r1",
+    "seedOf",
+    "ridge",
+    "rng",
+    "ground",
+    "label",
+    "place_",
+    "arrow",
+    "unit",
+    "clash",
+    "dayWheel",
+    "card",
+    "toon",
+    "northArrow"
+   ],
+   "film_t0": 46.047,
+   "film_t1": 49.287
+  },
+  {
+   "scene": "ladakh",
+   "shot": "H",
+   "t0": 22.22,
+   "t1": 23.8,
+   "blocks": [
+    "r2",
+    "labelIn",
+    "drawArrow",
+    "r3",
+    "r1",
+    "place",
+    "norm",
+    "pushBack",
+    "loss",
+    "whip",
+    "kw",
+    "leh",
+    "rng",
+    "sky",
+    "sun",
+    "peaks",
+    "footing",
+    "groundAt",
+    "lowestGround",
+    "field",
+    "poplar",
+    "groundFight",
+    "jawan",
+    "man",
+    "FIG",
+    "toon",
+    "recoil",
+    "puff",
+    "seedOf",
+    "hit",
+    "burst",
+    "ring",
+    "sparks",
+    "shake",
+    "camC"
+   ],
+   "film_t0": 49.287,
+   "film_t1": 50.867
+  },
+  {
+   "scene": "baltistan",
+   "shot": "A",
+   "t0": 0,
+   "t1": 2.59,
+   "blocks": [
+    "r2",
+    "punch",
+    "cam",
+    "camC",
+    "whip",
+    "kw",
+    "r3",
+    "snow",
+    "seedOf",
+    "rng",
+    "r1",
+    "sky",
+    "peaks",
+    "field",
+    "denseRanks",
+    "jawan",
+    "rocks"
+   ],
+   "film_t0": 50.867,
+   "film_t1": 53.457
+  },
+  {
+   "scene": "baltistan",
+   "shot": "B",
+   "t0": 2.59,
+   "t1": 8.44,
+   "blocks": [
+    "truck",
+    "r1",
+    "r2",
+    "title",
+    "r3",
+    "ground",
+    "rng",
+    "ridge",
+    "water",
+    "label",
+    "arrow",
+    "unit",
+    "puff",
+    "seedOf",
+    "card",
+    "toon",
+    "northArrow",
+    "camC"
+   ],
+   "film_t0": 53.457,
+   "film_t1": 59.307
+  },
+  {
+   "scene": "baltistan",
+   "shot": "C",
+   "t0": 8.44,
+   "t1": 9.41,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "labelIn",
+    "drawArrow",
+    "r3",
+    "place",
+    "norm",
+    "r1",
+    "gust",
+    "seedOf",
+    "rng",
+    "kw",
+    "sky",
+    "peaks",
+    "field",
+    "deodar",
+    "jawan",
+    "sparks"
+   ],
+   "film_t0": 59.307,
+   "film_t1": 60.277
+  },
+  {
+   "scene": "baltistan",
+   "shot": "D",
+   "t0": 9.41,
+   "t1": 12.84,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "whip",
+    "kw",
+    "r3",
+    "jawan",
+    "r1",
+    "sky",
+    "peaks",
+    "rng",
+    "logBeam",
+    "rocks"
+   ],
+   "film_t0": 60.277,
+   "film_t1": 63.707
+  },
+  {
+   "scene": "baltistan",
+   "shot": "E",
+   "t0": 12.84,
+   "t1": 17.25,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "fog",
+    "kw",
+    "r3",
+    "formation",
+    "r1",
+    "norm",
+    "ground",
+    "rng",
+    "ridge",
+    "water",
+    "hillFort",
+    "footing",
+    "groundAt",
+    "lowestGround",
+    "label",
+    "unit",
+    "dayWheel",
+    "card",
+    "toon",
+    "northArrow"
+   ],
+   "film_t0": 63.707,
+   "film_t1": 68.117
+  },
+  {
+   "scene": "baltistan",
+   "shot": "F",
+   "t0": 17.25,
+   "t1": 18.9,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "labelIn",
+    "place",
+    "norm",
+    "r1",
+    "pushBack",
+    "loss",
+    "fog",
+    "kw",
+    "r3",
+    "skardu",
+    "spurFort",
+    "groundAt",
+    "toLocal",
+    "hillFort",
+    "footing",
+    "lowestGround",
+    "sky",
+    "peaks",
+    "rng",
+    "field",
+    "groundFight",
+    "jawan",
+    "man",
+    "FIG",
+    "toon",
+    "recoil",
+    "puff",
+    "seedOf",
+    "hit",
+    "burst",
+    "ring",
+    "sparks",
+    "shake"
+   ],
+   "film_t0": 68.117,
+   "film_t1": 69.767
+  },
+  {
+   "scene": "tibet",
+   "shot": "A",
+   "t0": 0,
+   "t1": 4.66,
+   "blocks": [
+    "r2",
+    "punch",
+    "cam",
+    "camC",
+    "whip",
+    "title",
+    "r3",
+    "snow",
+    "seedOf",
+    "rng",
+    "r1",
+    "sky",
+    "peaks",
+    "kailash",
+    "denseRanks",
+    "jawan",
+    "nishanSahib"
+   ],
+   "film_t0": 69.767,
+   "film_t1": 74.427
+  },
+  {
+   "scene": "tibet",
+   "shot": "B",
+   "t0": 4.66,
+   "t1": 17.59,
+   "blocks": [
+    "cam",
+    "camC",
+    "r2",
+    "truck",
+    "r1",
+    "kw",
+    "title",
+    "r3",
+    "sky",
+    "peaks",
+    "rng",
+    "kailash",
+    "field",
+    "banner",
+    "jawan",
+    "pennant",
+    "heroRide",
+    "FIG",
+    "horse",
+    "toon"
+   ],
+   "film_t0": 74.427,
+   "film_t1": 87.357
+  },
+  {
+   "scene": "tibet",
+   "shot": "C",
+   "t0": 9.22,
+   "t1": 17.59,
+   "blocks": [
+    "truckSet",
+    "r1",
+    "r2",
+    "truck",
+    "cam",
+    "camC",
+    "flagWipe",
+    "kw",
+    "r3",
+    "campaignMap",
+    "seedOf",
+    "ridge",
+    "rng",
+    "ground",
+    "label",
+    "kailash",
+    "place_",
+    "arrow",
+    "unit",
+    "clash",
+    "mapFight",
+    "hit",
+    "burst",
+    "ring",
+    "sparks",
+    "shake",
+    "flames",
+    "card",
+    "toon",
+    "northArrow"
+   ],
+   "film_t0": 78.987,
+   "film_t1": 87.357
+  },
+  {
+   "scene": "tibet",
+   "shot": "D",
+   "t0": 17.59,
+   "t1": 20.55,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "labelIn",
+    "drawArrow",
+    "r3",
+    "place",
+    "norm",
+    "r1",
+    "pushBack",
+    "loss",
+    "gust",
+    "seedOf",
+    "rng",
+    "sky",
+    "peaks",
+    "taklakot",
+    "footing",
+    "groundAt",
+    "lowestGround",
+    "pennant",
+    "groundFight",
+    "jawan",
+    "man",
+    "FIG",
+    "toon",
+    "recoil",
+    "puff",
+    "hit",
+    "burst",
+    "ring",
+    "sparks",
+    "shake",
+    "burning",
+    "flames",
+    "field"
+   ],
+   "film_t0": 87.357,
+   "film_t1": 90.317
+  },
+  {
+   "scene": "tibet",
+   "shot": "E",
+   "t0": 20.55,
+   "t1": 23.2,
+   "blocks": [
+    "r2",
+    "punch",
+    "cam",
+    "camC",
+    "whip",
+    "shake",
+    "seedOf",
+    "rng",
+    "r1",
+    "kw",
+    "r3",
+    "sky",
+    "sun",
+    "peaks",
+    "kailash",
+    "pennant",
+    "jawan",
+    "man",
+    "FIG",
+    "toon"
+   ],
+   "film_t0": 90.317,
+   "film_t1": 92.967
+  },
+  {
+   "scene": "winter",
+   "shot": "A",
+   "t0": 0,
+   "t1": 3.06,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "flagWipe",
+    "title",
+    "r3",
+    "snow",
+    "seedOf",
+    "rng",
+    "r1",
+    "sky",
+    "peaks",
+    "field",
+    "tent",
+    "jawan"
+   ],
+   "film_t0": 92.967,
+   "film_t1": 96.027
+  },
+  {
+   "scene": "winter",
+   "shot": "B",
+   "t0": 3.06,
+   "t1": 7.41,
+   "blocks": [
+    "cam",
+    "camC",
+    "r2",
+    "kw",
+    "r3",
+    "campaignMap",
+    "r1",
+    "seedOf",
+    "ridge",
+    "rng",
+    "ground",
+    "arrow",
+    "unit",
+    "label",
+    "place_",
+    "card",
+    "toon"
+   ],
+   "film_t0": 96.027,
+   "film_t1": 100.377
+  },
+  {
+   "scene": "winter",
+   "shot": "C",
+   "t0": 5.66,
+   "t1": 7.41,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "labelIn",
+    "drawArrow",
+    "loss",
+    "gust",
+    "seedOf",
+    "rng",
+    "r1",
+    "kw",
+    "r3",
+    "sky",
+    "peaks",
+    "field",
+    "tent",
+    "sack",
+    "jawan"
+   ],
+   "film_t0": 98.627,
+   "film_t1": 100.377
+  },
+  {
+   "scene": "winter",
+   "shot": "D",
+   "t0": 7.41,
+   "t1": 10.58,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "fog",
+    "kw",
+    "r3",
+    "jawan",
+    "r1",
+    "sky",
+    "stars",
+    "rng",
+    "peaks",
+    "field",
+    "campfire",
+    "flames",
+    "breath"
+   ],
+   "film_t0": 100.377,
+   "film_t1": 103.547
+  },
+  {
+   "scene": "winter",
+   "shot": "E",
+   "t0": 10.58,
+   "t1": 14.54,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "gust",
+    "frost",
+    "seedOf",
+    "rng",
+    "r1",
+    "frostOff",
+    "kw",
+    "r3",
+    "sky",
+    "peaks",
+    "field",
+    "campfire",
+    "flames",
+    "man",
+    "FIG",
+    "toon",
+    "jawan",
+    "sparks"
+   ],
+   "film_t0": 103.547,
+   "film_t1": 107.507
+  },
+  {
+   "scene": "winter",
+   "shot": "F",
+   "t0": 14.54,
+   "t1": 16.85,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "r1",
+    "fog",
+    "kw",
+    "r3",
+    "campaignMap",
+    "seedOf",
+    "ridge",
+    "rng",
+    "ground",
+    "formation",
+    "label",
+    "place_",
+    "arrow",
+    "unit",
+    "card",
+    "toon"
+   ],
+   "film_t0": 107.507,
+   "film_t1": 109.817
+  },
+  {
+   "scene": "winter",
+   "shot": "G",
+   "t0": 16.85,
+   "t1": 19.4,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "labelIn",
+    "drawArrow",
+    "r3",
+    "place",
+    "norm",
+    "r1",
+    "gust",
+    "rng",
+    "jawan",
+    "sky",
+    "peaks",
+    "banner"
+   ],
+   "film_t0": 109.817,
+   "film_t1": 112.367
+  },
+  {
+   "scene": "toyo",
+   "shot": "A",
+   "t0": 0,
+   "t1": 4.35,
+   "blocks": [
+    "r2",
+    "truck",
+    "r1",
+    "cam",
+    "camC",
+    "whip",
+    "kw",
+    "r3",
+    "snow",
+    "seedOf",
+    "rng",
+    "sky",
+    "peaks",
+    "field",
+    "jawan",
+    "banner",
+    "pennant"
+   ],
+   "film_t0": 112.367,
+   "film_t1": 116.717
+  },
+  {
+   "scene": "toyo",
+   "shot": "B",
+   "t0": 4.35,
+   "t1": 6.62,
+   "blocks": [
+    "cam",
+    "camC",
+    "r2",
+    "kw",
+    "title",
+    "r3",
+    "formation",
+    "r1",
+    "ground",
+    "rng",
+    "ridge",
+    "arrow",
+    "unit",
+    "clash",
+    "seedOf",
+    "card",
+    "toon"
+   ],
+   "film_t0": 116.717,
+   "film_t1": 118.987
+  },
+  {
+   "scene": "toyo",
+   "shot": "B2",
+   "t0": 6.62,
+   "t1": 8.12,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "drawArrow",
+    "r3",
+    "r1",
+    "place",
+    "norm",
+    "pushBack",
+    "loss",
+    "gust",
+    "seedOf",
+    "rng",
+    "sky",
+    "peaks",
+    "groundFight",
+    "jawan",
+    "man",
+    "FIG",
+    "toon",
+    "recoil",
+    "puff",
+    "hit",
+    "burst",
+    "ring",
+    "sparks",
+    "shake",
+    "field"
+   ],
+   "film_t0": 118.987,
+   "film_t1": 120.487
+  },
+  {
+   "scene": "toyo",
+   "shot": "C1",
+   "t0": 8.12,
+   "t1": 8.93,
+   "blocks": [
+    "r2",
+    "punch",
+    "cam",
+    "camC",
+    "whip",
+    "sky",
+    "r1",
+    "peaks",
+    "rng",
+    "field",
+    "jawan",
+    "r3",
+    "puff",
+    "seedOf"
+   ],
+   "film_t0": 120.487,
+   "film_t1": 121.297
+  },
+  {
+   "scene": "toyo",
+   "shot": "C2",
+   "t0": 8.93,
+   "t1": 12.44,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "whip",
+    "r3",
+    "shake",
+    "seedOf",
+    "rng",
+    "r1",
+    "FIG",
+    "sky",
+    "peaks",
+    "man",
+    "toon",
+    "burst",
+    "sparks",
+    "puff"
+   ],
+   "film_t0": 121.297,
+   "film_t1": 124.807
+  },
+  {
+   "scene": "toyo",
+   "shot": "D",
+   "t0": 12.44,
+   "t1": 15.16,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "whip",
+    "shake",
+    "seedOf",
+    "rng",
+    "r1",
+    "pop",
+    "flashRect",
+    "kw",
+    "r3",
+    "sky",
+    "peaks",
+    "field",
+    "jawan",
+    "man",
+    "FIG",
+    "toon",
+    "hit",
+    "burst",
+    "ring",
+    "sparks"
+   ],
+   "film_t0": 124.807,
+   "film_t1": 127.527
+  },
+  {
+   "scene": "toyo",
+   "shot": "E",
+   "t0": 15.16,
+   "t1": 16.96,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "gust",
+    "shake",
+    "seedOf",
+    "rng",
+    "r1",
+    "pop",
+    "flashRect",
+    "r3",
+    "sky",
+    "peaks",
+    "field",
+    "jawan"
+   ],
+   "film_t0": 127.527,
+   "film_t1": 129.327
+  },
+  {
+   "scene": "toyo",
+   "shot": "F",
+   "t0": 16.96,
+   "t1": 19.96,
+   "blocks": [
+    "truckSet",
+    "r1",
+    "r2",
+    "truck",
+    "whip",
+    "r3",
+    "goldIn",
+    "flashRect",
+    "sky",
+    "rays",
+    "glow",
+    "peaks",
+    "rng",
+    "field",
+    "man",
+    "FIG",
+    "toon",
+    "camC"
+   ],
+   "film_t0": 129.327,
+   "film_t1": 132.327
+  },
+  {
+   "scene": "toyo",
+   "shot": "G",
+   "t0": 19.96,
+   "t1": 22.566,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "kw",
+    "title",
+    "sky",
+    "r1",
+    "glow",
+    "peaks",
+    "rng",
+    "field",
+    "plantedTalwar"
+   ],
+   "film_t0": 132.327,
+   "film_t1": 134.933
+  },
+  {
+   "scene": "chorten",
+   "shot": "A",
+   "t0": 0,
+   "t1": 7.12,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "r3",
+    "snow",
+    "seedOf",
+    "rng",
+    "r1",
+    "sky",
+    "stars",
+    "peaks",
+    "chorten",
+    "prayerFlags",
+    "glow",
+    "jawan"
+   ],
+   "film_t0": 134.933,
+   "film_t1": 142.053
+  },
+  {
+   "scene": "chorten",
+   "shot": "B",
+   "t0": 7.12,
+   "t1": 11.467,
+   "blocks": [
+    "truckSet",
+    "r1",
+    "r2",
+    "truck",
+    "kw",
+    "r3",
+    "sky",
+    "peaks",
+    "rng",
+    "field",
+    "chorten",
+    "prayerFlags",
+    "jawan",
+    "ik",
+    "deg",
+    "norm",
+    "man",
+    "FIG",
+    "toon",
+    "lamp",
+    "camC"
+   ],
+   "film_t0": 142.053,
+   "film_t1": 146.4
+  },
+  {
+   "scene": "legacy",
+   "shot": "A",
+   "t0": 0,
+   "t1": 3.34,
+   "blocks": [
+    "r2",
+    "truck",
+    "r1",
+    "cam",
+    "camC",
+    "fog",
+    "kw",
+    "r3",
+    "snow",
+    "seedOf",
+    "rng",
+    "leh",
+    "sky",
+    "peaks",
+    "footing",
+    "groundAt",
+    "lowestGround",
+    "field",
+    "poplar",
+    "jawan",
+    "pennant"
+   ],
+   "film_t0": 146.4,
+   "film_t1": 149.74
+  },
+  {
+   "scene": "legacy",
+   "shot": "B",
+   "t0": 3.34,
+   "t1": 8.66,
+   "blocks": [
+    "truck",
+    "r1",
+    "r2",
+    "kw",
+    "r3",
+    "campaignMap",
+    "seedOf",
+    "ridge",
+    "rng",
+    "ground",
+    "label",
+    "place_",
+    "arrow",
+    "unit",
+    "mapFight",
+    "hit",
+    "burst",
+    "ring",
+    "sparks",
+    "shake",
+    "clash",
+    "stamp",
+    "card",
+    "toon",
+    "northArrow",
+    "camC"
+   ],
+   "film_t0": 149.74,
+   "film_t1": 155.06
+  },
+  {
+   "scene": "legacy",
+   "shot": "C",
+   "t0": 8.66,
+   "t1": 10.39,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "labelIn",
+    "drawArrow",
+    "r3",
+    "place",
+    "norm",
+    "r1",
+    "pushBack",
+    "loss",
+    "stampIn",
+    "gust",
+    "seedOf",
+    "rng",
+    "kw",
+    "hall",
+    "lamp",
+    "man",
+    "FIG",
+    "toon",
+    "puff"
+   ],
+   "film_t0": 155.06,
+   "film_t1": 156.79
+  },
+  {
+   "scene": "legacy",
+   "shot": "D",
+   "t0": 10.39,
+   "t1": 13.8,
+   "blocks": [
+    "cam",
+    "camC",
+    "r2",
+    "fog",
+    "kw",
+    "r3",
+    "campaignMap",
+    "r1",
+    "seedOf",
+    "ridge",
+    "rng",
+    "ground",
+    "label",
+    "place_",
+    "unit",
+    "stamp",
+    "card",
+    "toon",
+    "northArrow"
+   ],
+   "film_t0": 156.79,
+   "film_t1": 160.2
+  },
+  {
+   "scene": "legacy",
+   "shot": "E",
+   "t0": 13.8,
+   "t1": 15.86,
+   "blocks": [
+    "r2",
+    "cam",
+    "camC",
+    "labelIn",
+    "stampIn",
+    "r3",
+    "whip",
+    "kw",
+    "leh",
+    "rng",
+    "sky",
+    "r1",
+    "sun",
+    "peaks",
+    "footing",
+    "groundAt",
+    "lowestGround",
+    "field",
+    "poplar",
+    "tiranga",
+    "contactShadow",
+    "prayerFlags"
+   ],
+   "film_t0": 160.2,
+   "film_t1": 162.26
+  },
+  {
+   "scene": "legacy",
+   "shot": "F",
+   "t0": 15.86,
+   "t1": 19.84,
+   "blocks": [
+    "r2",
+    "truck",
+    "r1",
+    "flagWipe",
+    "kw",
+    "r3",
+    "sky",
+    "peaks",
+    "rng",
+    "field",
+    "tank",
+    "puff",
+    "seedOf",
+    "camC"
+   ],
+   "film_t0": 162.26,
+   "film_t1": 166.24
+  },
+  {
+   "scene": "legacy",
+   "shot": "G",
+   "t0": 19.84,
+   "t1": 25.067,
+   "blocks": [
+    "r2",
+    "truck",
+    "r1",
+    "cam",
+    "camC",
+    "fog",
+    "kw",
+    "title",
+    "r3",
+    "shake",
+    "seedOf",
+    "rng",
+    "sky",
+    "rays",
+    "peaks",
+    "leh",
+    "footing",
+    "groundAt",
+    "lowestGround",
+    "field",
+    "poplar",
+    "pennant",
+    "man",
+    "FIG",
+    "toon"
+   ],
+   "film_t0": 166.24,
+   "film_t1": 171.467
+  },
+  {
+   "scene": "ending",
+   "shot": "A",
+   "t0": 0,
+   "t1": 6.533,
+   "blocks": [
+    "truckSet",
+    "r1",
+    "truck",
+    "r2",
+    "cam",
+    "camC",
+    "whip",
+    "title",
+    "pop",
+    "flashRect",
+    "r3",
+    "snow",
+    "seedOf",
+    "rng",
+    "denseRanks",
+    "sky",
+    "rays",
+    "peaks",
+    "field",
+    "nishanSahib",
+    "pennant",
+    "jawan"
+   ],
+   "film_t0": 171.467,
+   "film_t1": 178
+  }
+ ],
+ "blocks": {
+  "r3": {
+   "shots": 53,
+   "scenes": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy",
+    "ending"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "A",
+    "film_t": 1.62,
+    "film_t0": 0,
+    "film_t1": 3.24
+   },
+   "args": [
+    178
+   ]
+  },
+  "r2": {
+   "shots": 54,
+   "scenes": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy",
+    "ending"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "A",
+    "film_t": 1.62,
+    "film_t0": 0,
+    "film_t1": 3.24
+   },
+   "args": [
+    1.4791083881682072
+   ]
+  },
+  "seedOf": {
+   "shots": 39,
+   "scenes": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy",
+    "ending"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "A",
+    "film_t": 1.62,
+    "film_t0": 0,
+    "film_t1": 3.24
+   },
+   "args": [
+    "hook"
+   ]
+  },
+  "rng": {
+   "shots": 54,
+   "scenes": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy",
+    "ending"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "A",
+    "film_t": 1.62,
+    "film_t0": 0,
+    "film_t1": 3.24
+   },
+   "args": [
+    9673130
+   ]
+  },
+  "sky": {
+   "shots": 39,
+   "scenes": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy",
+    "ending"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "A",
+    "film_t": 1.62,
+    "film_t0": 0,
+    "film_t1": 3.24
+   },
+   "args": [
+    "h-skyA",
+    [
+     "#16243e",
+     "#5a7aa4",
+     "#f6dcae"
+    ]
+   ]
+  },
+  "r1": {
+   "shots": 54,
+   "scenes": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy",
+    "ending"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "A",
+    "film_t": 1.62,
+    "film_t0": 0,
+    "film_t1": 3.24
+   },
+   "args": [
+    0
+   ]
+  },
+  "rays": {
+   "shots": 4,
+   "scenes": [
+    "hook",
+    "toyo",
+    "legacy",
+    "ending"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "A",
+    "film_t": 1.62,
+    "film_t0": 0,
+    "film_t1": 3.24
+   },
+   "args": [
+    "h-ray",
+    540,
+    1230,
+    26,
+    1800,
+    "#fff2c8",
+    0.2
+   ]
+  },
+  "peaks": {
+   "shots": 39,
+   "scenes": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy",
+    "ending"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "A",
+    "film_t": 1.62,
+    "film_t0": 0,
+    "film_t1": 3.24
+   },
+   "args": [
+    11,
+    1420,
+    {
+     "rock": "#6a7e9c",
+     "shade": "#566a88",
+     "hMin": 220,
+     "hMax": 480,
+     "n": 7,
+     "snowS": "#d4e2f4"
+    }
+   ]
+  },
+  "field": {
+   "shots": 29,
+   "scenes": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy",
+    "ending"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "A",
+    "film_t": 1.62,
+    "film_t0": 0,
+    "film_t1": 3.24
+   },
+   "args": [
+    14,
+    1700,
+    "#d9d4c8",
+    {
+     "amp": 26
+    }
+   ]
+  },
+  "ik": {
+   "shots": 3,
+   "scenes": [
+    "hook",
+    "ladakh",
+    "chorten"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "A",
+    "film_t": 1.62,
+    "film_t0": 0,
+    "film_t1": 3.24
+   },
+   "args": null
+  },
+  "deg": {
+   "shots": 3,
+   "scenes": [
+    "hook",
+    "ladakh",
+    "chorten"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "A",
+    "film_t": 1.62,
+    "film_t0": 0,
+    "film_t1": 3.24
+   },
+   "args": [
+    0.41863307371101754
+   ]
+  },
+  "norm": {
+   "shots": 12,
+   "scenes": [
+    "hook",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "A",
+    "film_t": 1.62,
+    "film_t0": 0,
+    "film_t1": 3.24
+   },
+   "args": [
+    -126.04284237395457
+   ]
+  },
+  "man": {
+   "shots": 21,
+   "scenes": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "A",
+    "film_t": 1.62,
+    "film_t0": 0,
+    "film_t1": 3.24
+   },
+   "args": [
+    "h-N1",
+    {
+     "breeches": true,
+     "skin": "#e2bc96",
+     "skinSh": "#c29a74",
+     "cloth": "#f0ede2",
+     "clothSh": "#cfcab8",
+     "border": "#17171c",
+     "torso": "#1f3a7a",
+     "sleeve": "#1f3a7a",
+     "armband": false,
+     "band": "#b8242c",
+     "legs": "#f0ede2",
+     "shoe": "#17171c",
+     "bootTop": true,
+     "belt": "#efece0",
+     "hw": "bicorne",
+     "crown": "#17171e",
+     "crownSh": "#3a3a46",
+     "hair": "#4a3426",
+     "sideHair": "#4a3426",
+     "vest": "#f4f2ea",
+     "lapel": "#b8242c",
+     "epaulet": "#d8a830",
+     "cheek": 0.22,
+     "lid": 5,
+     "browW": 7
+    },
+    "man",
+    1.7,
+    {
+     "X": 400,
+     "Y": 1820,
+     "arms": {
+      "L": [
+       24,
+       -126
+      ],
+      "R": [
+       -8,
+       4
+      ]
+     }
+    }
+   ]
+  },
+  "FIG": {
+   "shots": 23,
+   "scenes": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "A",
+    "film_t": 1.62,
+    "film_t0": 0,
+    "film_t1": 3.24
+   },
+   "args": [
+    "man",
+    1.7
+   ]
+  },
+  "toon": {
+   "shots": 33,
+   "scenes": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "A",
+    "film_t": 1.62,
+    "film_t0": 0,
+    "film_t1": 3.24
+   },
+   "args": [
+    "h-N1",
+    {
+     "breeches": true,
+     "skin": "#e2bc96",
+     "skinSh": "#c29a74",
+     "cloth": "#f0ede2",
+     "clothSh": "#cfcab8",
+     "border": "#17171c",
+     "torso": "#1f3a7a",
+     "sleeve": "#1f3a7a",
+     "armband": false,
+     "band": "#b8242c",
+     "legs": "#f0ede2",
+     "shoe": "#17171c",
+     "bootTop": true,
+     "belt": "#efece0",
+     "hw": "bicorne",
+     "crown": "#17171e",
+     "crownSh": "#3a3a46",
+     "hair": "#4a3426",
+     "sideHair": "#4a3426",
+     "vest": "#f4f2ea",
+     "lapel": "#b8242c",
+     "epaulet": "#d8a830",
+     "cheek": 0.22,
+     "lid": 5,
+     "browW": 7
+    },
+    {
+     "X": 400,
+     "Y": 1820,
+     "arms": {
+      "L": [
+       24,
+       -126
+      ],
+      "R": [
+       -8,
+       4
+      ]
+     },
+     "s": 0.731
+    }
+   ]
+  },
+  "camC": {
+   "shots": 54,
+   "scenes": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy",
+    "ending"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "A",
+    "film_t": 1.62,
+    "film_t0": 0,
+    "film_t1": 3.24
+   },
+   "args": [
+    1.2,
+    540,
+    1500
+   ]
+  },
+  "cam": {
+   "shots": 42,
+   "scenes": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy",
+    "ending"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "B",
+    "film_t": 4.835,
+    "film_t0": 3.24,
+    "film_t1": 6.43
+   },
+   "args": null
+  },
+  "gust": {
+   "shots": 12,
+   "scenes": [
+    "hook",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "legacy"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "B",
+    "film_t": 4.835,
+    "film_t0": 3.24,
+    "film_t1": 6.43
+   },
+   "args": null
+  },
+  "title": {
+   "shots": 12,
+   "scenes": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "legacy",
+    "ending"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "B",
+    "film_t": 4.835,
+    "film_t0": 3.24,
+    "film_t1": 6.43
+   },
+   "args": null
+  },
+  "campaignMap": {
+   "shots": 8,
+   "scenes": [
+    "hook",
+    "ladakh",
+    "tibet",
+    "winter",
+    "legacy"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "B",
+    "film_t": 4.835,
+    "film_t0": 3.24,
+    "film_t1": 6.43
+   },
+   "args": [
+    "h-bm",
+    [
+     73.8,
+     83.2,
+     29.1,
+     36.7
+    ],
+    [
+     40,
+     400,
+     1000
+    ],
+    "E:\\video automation\\pipeline\\tmp\\usage-ezKvx4\\kit\\assets\\rivers\\ne_10m_rivers.geojson"
+   ]
+  },
+  "ridge": {
+   "shots": 11,
+   "scenes": [
+    "hook",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "legacy"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "B",
+    "film_t": 4.835,
+    "film_t0": 3.24,
+    "film_t1": 6.43
+   },
+   "args": [
+    9609303,
+    [
+     [
+      103.8,
+      450.7
+     ],
+     [
+      274,
+      501.4
+     ],
+     [
+      380.4,
+      539.4
+     ],
+     [
+      497.4,
+      590.1
+     ],
+     [
+      635.7,
+      615.4
+     ]
+    ],
+    1
+   ]
+  },
+  "ground": {
+   "shots": 11,
+   "scenes": [
+    "hook",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "legacy"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "B",
+    "film_t": 4.835,
+    "film_t0": 3.24,
+    "film_t1": 6.43
+   },
+   "args": [
+    9609303,
+    "plateau",
+    [
+     -860,
+     -400,
+     2800,
+     2900
+    ]
+   ]
+  },
+  "mapFrame": {
+   "shots": 1,
+   "scenes": [
+    "hook"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "B",
+    "film_t": 4.835,
+    "film_t0": 3.24,
+    "film_t1": 6.43
+   },
+   "args": null
+  },
+  "arrow": {
+   "shots": 9,
+   "scenes": [
+    "hook",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "legacy"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "B",
+    "film_t": 4.835,
+    "film_t0": 3.24,
+    "film_t1": 6.43
+   },
+   "args": [
+    "h-ar",
+    [
+     [
+      460.1,
+      731.1
+     ],
+     [
+      561.3,
+      767.4
+     ],
+     [
+      641.3,
+      809.6
+     ],
+     [
+      699.6,
+      944.8
+     ],
+     [
+      729.7,
+      1009.7
+     ],
+     [
+      795.3,
+      1134.9
+     ],
+     [
+      815.1,
+      1186.2
+     ]
+    ],
+    "#ffe49a",
+    24
+   ]
+  },
+  "label": {
+   "shots": 10,
+   "scenes": [
+    "hook",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "legacy"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "B",
+    "film_t": 4.835,
+    "film_t0": 3.24,
+    "film_t1": 6.43
+   },
+   "args": [
+    "h-khr",
+    476.2,
+    495,
+    "ख़ालसा राज",
+    84,
+    {
+     "fill": "#fff4cf"
+    }
+   ]
+  },
+  "place_": {
+   "shots": 8,
+   "scenes": [
+    "hook",
+    "ladakh",
+    "tibet",
+    "winter",
+    "legacy"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "B",
+    "film_t": 4.835,
+    "film_t0": 3.24,
+    "film_t1": 6.43
+   },
+   "args": [
+    "h-lah",
+    97.4,
+    1052.5,
+    "लाहौर",
+    {
+     "size": 50,
+     "dx": 6,
+     "dy": 56
+    }
+   ]
+  },
+  "nishanSahib": {
+   "shots": 4,
+   "scenes": [
+    "hook",
+    "tibet",
+    "ending"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "B",
+    "film_t": 4.835,
+    "film_t0": 3.24,
+    "film_t1": 6.43
+   },
+   "args": [
+    "h-ns",
+    825.1,
+    1220.2,
+    0.3
+   ]
+  },
+  "labelIn": {
+   "shots": 10,
+   "scenes": [
+    "hook",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "legacy"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "D",
+    "film_t": 7.899,
+    "film_t0": 6.43,
+    "film_t1": 9.367
+   },
+   "args": null
+  },
+  "drawArrow": {
+   "shots": 9,
+   "scenes": [
+    "hook",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "legacy"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "D",
+    "film_t": 7.899,
+    "film_t0": 6.43,
+    "film_t1": 9.367
+   },
+   "args": null
+  },
+  "whip": {
+   "shots": 18,
+   "scenes": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "toyo",
+    "legacy",
+    "ending"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "D",
+    "film_t": 7.899,
+    "film_t0": 6.43,
+    "film_t1": 9.367
+   },
+   "args": null
+  },
+  "glow": {
+   "shots": 6,
+   "scenes": [
+    "hook",
+    "wazir",
+    "toyo",
+    "chorten"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "D",
+    "film_t": 7.899,
+    "film_t0": 6.43,
+    "film_t1": 9.367
+   },
+   "args": null
+  },
+  "pennant": {
+   "shots": 10,
+   "scenes": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "tibet",
+    "toyo",
+    "legacy",
+    "ending"
+   ],
+   "first": {
+    "scene": "hook",
+    "shot": "D",
+    "film_t": 7.899,
+    "film_t0": 6.43,
+    "film_t1": 9.367
+   },
+   "args": [
+    "h-dp",
+    810,
+    1850,
+    1,
+    true
+   ]
+  },
+  "snow": {
+   "shots": 9,
+   "scenes": [
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy",
+    "ending"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "B",
+    "film_t": 13.972,
+    "film_t0": 9.367,
+    "film_t1": 18.577
+   },
+   "args": null
+  },
+  "kahlur": {
+   "shots": 1,
+   "scenes": [
+    "wazir"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "B",
+    "film_t": 13.972,
+    "film_t0": 9.367,
+    "film_t1": 18.577
+   },
+   "args": [
+    "w-kh"
+   ]
+  },
+  "sun": {
+   "shots": 5,
+   "scenes": [
+    "wazir",
+    "ladakh",
+    "tibet",
+    "legacy"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "B",
+    "film_t": 13.972,
+    "film_t0": 9.367,
+    "film_t1": 18.577
+   },
+   "args": [
+    860,
+    380,
+    90
+   ]
+  },
+  "truck": {
+   "shots": 16,
+   "scenes": [
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "toyo",
+    "chorten",
+    "legacy",
+    "ending"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "C",
+    "film_t": 16.407,
+    "film_t0": 14.237,
+    "film_t1": 18.577
+   },
+   "args": null
+  },
+  "kw": {
+   "shots": 35,
+   "scenes": [
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "C",
+    "film_t": 16.407,
+    "film_t0": 14.237,
+    "film_t1": 18.577
+   },
+   "args": null
+  },
+  "denseRanks": {
+   "shots": 5,
+   "scenes": [
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "ending"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "C",
+    "film_t": 16.407,
+    "film_t0": 14.237,
+    "film_t1": 18.577
+   },
+   "args": [
+    {
+     "y0": 1600,
+     "y1": 1790,
+     "k0": 0.58,
+     "k1": 0.84,
+     "rows": 5,
+     "xL": -100,
+     "xR": 1180,
+     "fit": 0.7
+    }
+   ]
+  },
+  "jawan": {
+   "shots": 29,
+   "scenes": [
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy",
+    "ending"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "C",
+    "film_t": 16.407,
+    "film_t0": 14.237,
+    "film_t1": 18.577
+   },
+   "args": [
+    "w-r0-0",
+    -102.6,
+    1600.1,
+    0.58,
+    false,
+    "dogra",
+    "musket",
+    {
+     "phase": false,
+     "shield": {
+      "__undef": true
+     }
+    }
+   ]
+  },
+  "jammu": {
+   "shots": 1,
+   "scenes": [
+    "wazir"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "C",
+    "film_t": 16.407,
+    "film_t0": 14.237,
+    "film_t1": 18.577
+   },
+   "args": [
+    "w-jm"
+   ]
+  },
+  "reasi": {
+   "shots": 1,
+   "scenes": [
+    "wazir"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "D",
+    "film_t": 19.447,
+    "film_t0": 18.577,
+    "film_t1": 20.317
+   },
+   "args": [
+    "w-rs"
+   ]
+  },
+  "toWorld": {
+   "shots": 2,
+   "scenes": [
+    "wazir"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "D",
+    "film_t": 19.447,
+    "film_t0": 18.577,
+    "film_t1": 20.317
+   },
+   "args": [
+    [
+     [
+      -820,
+      -20
+     ],
+     [
+      -800,
+      -50
+     ],
+     [
+      -760,
+      -68
+     ],
+     [
+      290,
+      -68
+     ],
+     [
+      310,
+      -62
+     ],
+     [
+      370,
+      -44
+     ],
+     [
+      430,
+      -40
+     ],
+     [
+      800,
+      -40
+     ],
+     [
+      830,
+      -32
+     ]
+    ],
+    540,
+    1330,
+    0.62
+   ]
+  },
+  "groundAt": {
+   "shots": 9,
+   "scenes": [
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "legacy"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "D",
+    "film_t": 19.447,
+    "film_t0": 18.577,
+    "film_t1": 20.317
+   },
+   "args": [
+    [
+     [
+      -700,
+      1730
+     ],
+     [
+      -260,
+      1590
+     ],
+     [
+      -40,
+      1440
+     ],
+     [
+      31.6,
+      1317.6
+     ],
+     [
+      44,
+      1299
+     ],
+     [
+      68.8,
+      1287.8
+     ],
+     [
+      719.8,
+      1287.8
+     ],
+     [
+      732.2,
+      1291.6
+     ],
+     [
+      769.4,
+      1302.7
+     ],
+     [
+      806.6,
+      1305.2
+     ],
+     [
+      1036,
+      1305.2
+     ],
+     [
+      1054.6,
+      1310.2
+     ],
+     [
+      1130,
+      1420
+     ],
+     [
+      1330,
+      1590
+     ],
+     [
+      1800,
+      1730
+     ]
+    ],
+    673.3
+   ]
+  },
+  "toLocal": {
+   "shots": 2,
+   "scenes": [
+    "wazir",
+    "baltistan"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "D",
+    "film_t": 19.447,
+    "film_t0": 18.577,
+    "film_t1": 20.317
+   },
+   "args": [
+    [
+     [
+      -700,
+      1730
+     ],
+     [
+      -260,
+      1590
+     ],
+     [
+      -40,
+      1440
+     ],
+     [
+      31.6,
+      1317.6
+     ],
+     [
+      44,
+      1299
+     ],
+     [
+      68.8,
+      1287.8
+     ],
+     [
+      719.8,
+      1287.8
+     ],
+     [
+      732.2,
+      1291.6
+     ],
+     [
+      769.4,
+      1302.7
+     ],
+     [
+      806.6,
+      1305.2
+     ],
+     [
+      1036,
+      1305.2
+     ],
+     [
+      1054.6,
+      1310.2
+     ],
+     [
+      1130,
+      1420
+     ],
+     [
+      1330,
+      1590
+     ],
+     [
+      1800,
+      1730
+     ]
+    ],
+    540,
+    1330,
+    0.62
+   ]
+  },
+  "dograFort": {
+   "shots": 2,
+   "scenes": [
+    "wazir"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "D",
+    "film_t": 19.447,
+    "film_t0": 18.577,
+    "film_t1": 20.317
+   },
+   "args": [
+    540,
+    1330,
+    0.62,
+    {
+     "rock": "none",
+     "profile": [
+      [
+       -2000,
+       645.2
+      ],
+      [
+       -1290.3,
+       419.4
+      ],
+      [
+       -935.5,
+       177.4
+      ],
+      [
+       -820,
+       -20
+      ],
+      [
+       -800,
+       -50
+      ],
+      [
+       -760,
+       -68.1
+      ],
+      [
+       290,
+       -68.1
+      ],
+      [
+       310,
+       -61.9
+      ],
+      [
+       370,
+       -44
+      ],
+      [
+       430,
+       -40
+      ],
+      [
+       800,
+       -40
+      ],
+      [
+       830,
+       -31.9
+      ],
+      [
+       951.6,
+       145.2
+      ],
+      [
+       1274.2,
+       419.4
+      ],
+      [
+       2032.3,
+       645.2
+      ]
+     ],
+     "flag": "w-rs-flag",
+     "wall": "#bf9a6c"
+    }
+   ]
+  },
+  "footing": {
+   "shots": 9,
+   "scenes": [
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "legacy"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "D",
+    "film_t": 19.447,
+    "film_t0": 18.577,
+    "film_t1": 20.317
+   },
+   "args": [
+    [
+     [
+      -2000,
+      645.2
+     ],
+     [
+      -1290.3,
+      419.4
+     ],
+     [
+      -935.5,
+      177.4
+     ],
+     [
+      -820,
+      -20
+     ],
+     [
+      -800,
+      -50
+     ],
+     [
+      -760,
+      -68.1
+     ],
+     [
+      290,
+      -68.1
+     ],
+     [
+      310,
+      -61.9
+     ],
+     [
+      370,
+      -44
+     ],
+     [
+      430,
+      -40
+     ],
+     [
+      800,
+      -40
+     ],
+     [
+      830,
+      -31.9
+     ],
+     [
+      951.6,
+      145.2
+     ],
+     [
+      1274.2,
+      419.4
+     ],
+     [
+      2032.3,
+      645.2
+     ]
+    ],
+    -771,
+    -519,
+    -68.1,
+    {
+     "wall": "#bf9a6c",
+     "dark": "#7a5a3a",
+     "ledge": 10,
+     "ledgeCol": "#7a5a3a",
+     "id": "dg0f0"
+    }
+   ]
+  },
+  "lowestGround": {
+   "shots": 9,
+   "scenes": [
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "legacy"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "D",
+    "film_t": 19.447,
+    "film_t0": 18.577,
+    "film_t1": 20.317
+   },
+   "args": [
+    [
+     [
+      -2000,
+      645.2
+     ],
+     [
+      -1290.3,
+      419.4
+     ],
+     [
+      -935.5,
+      177.4
+     ],
+     [
+      -820,
+      -20
+     ],
+     [
+      -800,
+      -50
+     ],
+     [
+      -760,
+      -68.1
+     ],
+     [
+      290,
+      -68.1
+     ],
+     [
+      310,
+      -61.9
+     ],
+     [
+      370,
+      -44
+     ],
+     [
+      430,
+      -40
+     ],
+     [
+      800,
+      -40
+     ],
+     [
+      830,
+      -31.9
+     ],
+     [
+      951.6,
+      145.2
+     ],
+     [
+      1274.2,
+      419.4
+     ],
+     [
+      2032.3,
+      645.2
+     ]
+    ],
+    -771,
+    -519
+   ]
+  },
+  "contactShadow": {
+   "shots": 2,
+   "scenes": [
+    "wazir",
+    "legacy"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "D",
+    "film_t": 19.447,
+    "film_t0": 18.577,
+    "film_t1": 20.317
+   },
+   "args": [
+    130,
+    1610,
+    64.48
+   ]
+  },
+  "rocks": {
+   "shots": 4,
+   "scenes": [
+    "wazir",
+    "ladakh",
+    "baltistan"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "D",
+    "film_t": 19.447,
+    "film_t0": 18.577,
+    "film_t1": 20.317
+   },
+   "args": [
+    97,
+    [
+     [
+      140,
+      1960,
+      0.9
+     ],
+     [
+      940,
+      1990,
+      1.1
+     ]
+    ],
+    "#7a7468",
+    false
+   ]
+  },
+  "truckSet": {
+   "shots": 7,
+   "scenes": [
+    "wazir",
+    "ladakh",
+    "tibet",
+    "toyo",
+    "chorten",
+    "ending"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "E",
+    "film_t": 21.482,
+    "film_t0": 20.317,
+    "film_t1": 22.647
+   },
+   "args": null
+  },
+  "lamp": {
+   "shots": 4,
+   "scenes": [
+    "wazir",
+    "ladakh",
+    "chorten",
+    "legacy"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "E",
+    "film_t": 21.482,
+    "film_t0": 20.317,
+    "film_t1": 22.647
+   },
+   "args": [
+    100,
+    980,
+    1.2
+   ]
+  },
+  "sack": {
+   "shots": 2,
+   "scenes": [
+    "wazir",
+    "winter"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "E",
+    "film_t": 21.482,
+    "film_t0": 20.317,
+    "film_t1": 22.647
+   },
+   "args": [
+    -80,
+    1640,
+    1.3
+   ]
+  },
+  "puff": {
+   "shots": 11,
+   "scenes": [
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "toyo",
+    "legacy"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "E",
+    "film_t": 21.482,
+    "film_t0": 20.317,
+    "film_t1": 22.647
+   },
+   "args": null
+  },
+  "fog": {
+   "shots": 10,
+   "scenes": [
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "winter",
+    "legacy"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "F",
+    "film_t": 23.587,
+    "film_t0": 22.647,
+    "film_t1": 24.527
+   },
+   "args": null
+  },
+  "shake": {
+   "shots": 14,
+   "scenes": [
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "toyo",
+    "legacy"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "F",
+    "film_t": 23.587,
+    "film_t0": 22.647,
+    "film_t1": 24.527
+   },
+   "args": null
+  },
+  "hall": {
+   "shots": 3,
+   "scenes": [
+    "wazir",
+    "ladakh",
+    "legacy"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "F",
+    "film_t": 23.587,
+    "film_t0": 22.647,
+    "film_t1": 24.527
+   },
+   "args": [
+    "w-hl",
+    {
+     "wall": "#6a2a24",
+     "hang": "#c8a040",
+     "floor": "#7a4a2e"
+    }
+   ]
+  },
+  "dograHill": {
+   "shots": 1,
+   "scenes": [
+    "wazir"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "G",
+    "film_t": 25.797,
+    "film_t0": 24.527,
+    "film_t1": 27.067
+   },
+   "args": [
+    770,
+    1190,
+    0.34,
+    {
+     "flag": "w-kfl"
+    }
+   ]
+  },
+  "deodar": {
+   "shots": 2,
+   "scenes": [
+    "wazir",
+    "baltistan"
+   ],
+   "first": {
+    "scene": "wazir",
+    "shot": "G",
+    "film_t": 25.797,
+    "film_t0": 24.527,
+    "film_t1": 27.067
+   },
+   "args": [
+    -400,
+    1420,
+    0.9
+   ]
+  },
+  "poplar": {
+   "shots": 5,
+   "scenes": [
+    "ladakh",
+    "legacy"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "A",
+    "film_t": 29.567,
+    "film_t0": 27.067,
+    "film_t1": 32.067
+   },
+   "args": [
+    -300,
+    1440,
+    0.55
+   ]
+  },
+  "yak": {
+   "shots": 1,
+   "scenes": [
+    "ladakh"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "A",
+    "film_t": 29.567,
+    "film_t0": 27.067,
+    "film_t1": 32.067
+   },
+   "args": [
+    "l-y1",
+    -300,
+    1700,
+    0.672,
+    false
+   ]
+  },
+  "heroRide": {
+   "shots": 2,
+   "scenes": [
+    "ladakh",
+    "tibet"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "A",
+    "film_t": 29.567,
+    "film_t0": 27.067,
+    "film_t1": 32.067
+   },
+   "args": [
+    "l-Z1",
+    {
+     "skin": "#c98e64",
+     "skinSh": "#a8704a",
+     "cloth": "#7a1e2c",
+     "clothSh": "#5a1420",
+     "border": "#c9a040",
+     "torso": "#7a1e2c",
+     "quilt": true,
+     "sleeve": "#7a1e2c",
+     "armband": false,
+     "vambrace": "#6a4428",
+     "glove": "#6a4428",
+     "legs": "#4a1a20",
+     "shoe": "#3a2618",
+     "bootTop": true,
+     "belt": "#5a3a22",
+     "buckle": true,
+     "pauldron": true,
+     "strap": "#5a3a22",
+     "cloak": "#7a5434",
+     "cloakHi": "#b08a5e",
+     "hw": "pagri",
+     "crown": "#f0962a",
+     "crownSh": "#c8701a",
+     "pagriTop": "#b8243a",
+     "gem": "#c8283a",
+     "mail": "coif",
+     "hair": "#2a2420",
+     "sideHair": "#b8b0a8",
+     "stache": "curl",
+     "stacheCol": "#1a1410",
+     "stacheK": 1.2,
+     "angry": true,
+     "eg": "lak",
+     "glow": "#fff3b0",
+     "lid": 5,
+     "browW": 11
+    },
+    {
+     "X": 770,
+     "Y": 1730,
+     "k": 0.86,
+     "arms": {
+      "R": [
+       -14,
+       8,
+       "sword"
+      ],
+      "L": [
+       12,
+       -10,
+       "shield"
+      ]
+     },
+     "ex": {
+      "e": "O"
+     },
+     "coat": "#f2eee6"
+    }
+   ]
+  },
+  "horse": {
+   "shots": 2,
+   "scenes": [
+    "ladakh",
+    "tibet"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "A",
+    "film_t": 29.567,
+    "film_t0": 27.067,
+    "film_t1": 32.067
+   },
+   "args": [
+    "l-Z1-h1",
+    0,
+    0,
+    1.0406,
+    "#f2eee6",
+    "#c8c0b0"
+   ]
+  },
+  "crevasses": {
+   "shots": 1,
+   "scenes": [
+    "ladakh"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "B",
+    "film_t": 35.142,
+    "film_t0": 32.067,
+    "film_t1": 38.217
+   },
+   "args": [
+    102,
+    1300,
+    2200,
+    6
+   ]
+  },
+  "unit": {
+   "shots": 10,
+   "scenes": [
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "legacy"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "C",
+    "film_t": 36.232,
+    "film_t0": 34.247,
+    "film_t1": 38.217
+   },
+   "args": [
+    "l-l1",
+    "ladakh",
+    "infantry",
+    433.9,
+    776.1,
+    20,
+    0.56
+   ]
+  },
+  "stamp": {
+   "shots": 3,
+   "scenes": [
+    "ladakh",
+    "legacy"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "C",
+    "film_t": 36.232,
+    "film_t0": 34.247,
+    "film_t1": 38.217
+   },
+   "args": [
+    "l-s1",
+    391.5,
+    823.7,
+    "clash",
+    1
+   ]
+  },
+  "card": {
+   "shots": 10,
+   "scenes": [
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "legacy"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "C",
+    "film_t": 36.232,
+    "film_t0": 34.247,
+    "film_t1": 38.217
+   },
+   "args": [
+    "l-cdU",
+    800,
+    1180,
+    "us"
+   ]
+  },
+  "northArrow": {
+   "shots": 7,
+   "scenes": [
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "legacy"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "C",
+    "film_t": 36.232,
+    "film_t0": 34.247,
+    "film_t1": 38.217
+   },
+   "args": [
+    120,
+    620
+   ]
+  },
+  "place": {
+   "shots": 8,
+   "scenes": [
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "legacy"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "D",
+    "film_t": 38.972,
+    "film_t0": 38.217,
+    "film_t1": 39.727
+   },
+   "args": null
+  },
+  "stampIn": {
+   "shots": 3,
+   "scenes": [
+    "ladakh",
+    "legacy"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "D",
+    "film_t": 38.972,
+    "film_t0": 38.217,
+    "film_t1": 39.727
+   },
+   "args": null
+  },
+  "pushBack": {
+   "shots": 6,
+   "scenes": [
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "toyo",
+    "legacy"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "D",
+    "film_t": 38.972,
+    "film_t0": 38.217,
+    "film_t1": 39.727
+   },
+   "args": null
+  },
+  "loss": {
+   "shots": 7,
+   "scenes": [
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "legacy"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "D",
+    "film_t": 38.972,
+    "film_t0": 38.217,
+    "film_t1": 39.727
+   },
+   "args": null
+  },
+  "banner": {
+   "shots": 4,
+   "scenes": [
+    "ladakh",
+    "tibet",
+    "winter",
+    "toyo"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "D",
+    "film_t": 38.972,
+    "film_t0": 38.217,
+    "film_t1": 39.727
+   },
+   "args": [
+    "l-lb",
+    880,
+    1290,
+    0.5,
+    true,
+    "#2f7f6f",
+    "#f2c230"
+   ]
+  },
+  "groundFight": {
+   "shots": 5,
+   "scenes": [
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "toyo"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "D",
+    "film_t": 38.972,
+    "film_t0": 38.217,
+    "film_t1": 39.727
+   },
+   "args": null
+  },
+  "recoil": {
+   "shots": 5,
+   "scenes": [
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "toyo"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "D",
+    "film_t": 38.972,
+    "film_t0": 38.217,
+    "film_t1": 39.727
+   },
+   "args": null
+  },
+  "hit": {
+   "shots": 8,
+   "scenes": [
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "toyo",
+    "legacy"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "D",
+    "film_t": 38.972,
+    "film_t0": 38.217,
+    "film_t1": 39.727
+   },
+   "args": null
+  },
+  "burst": {
+   "shots": 9,
+   "scenes": [
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "toyo",
+    "legacy"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "D",
+    "film_t": 38.972,
+    "film_t0": 38.217,
+    "film_t1": 39.727
+   },
+   "args": null
+  },
+  "ring": {
+   "shots": 8,
+   "scenes": [
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "toyo",
+    "legacy"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "D",
+    "film_t": 38.972,
+    "film_t0": 38.217,
+    "film_t1": 39.727
+   },
+   "args": null
+  },
+  "sparks": {
+   "shots": 11,
+   "scenes": [
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "legacy"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "D",
+    "film_t": 38.972,
+    "film_t0": 38.217,
+    "film_t1": 39.727
+   },
+   "args": null
+  },
+  "punch": {
+   "shots": 5,
+   "scenes": [
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "toyo"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "E",
+    "film_t": 42.292,
+    "film_t0": 39.727,
+    "film_t1": 44.857
+   },
+   "args": null
+  },
+  "stars": {
+   "shots": 3,
+   "scenes": [
+    "ladakh",
+    "winter",
+    "chorten"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "F",
+    "film_t": 45.452,
+    "film_t0": 44.857,
+    "film_t1": 46.047
+   },
+   "args": [
+    90,
+    21,
+    900
+   ]
+  },
+  "moon": {
+   "shots": 1,
+   "scenes": [
+    "ladakh"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "F",
+    "film_t": 45.452,
+    "film_t0": 44.857,
+    "film_t1": 46.047
+   },
+   "args": [
+    820,
+    620,
+    54
+   ]
+  },
+  "clash": {
+   "shots": 4,
+   "scenes": [
+    "ladakh",
+    "tibet",
+    "toyo",
+    "legacy"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "G",
+    "film_t": 47.667,
+    "film_t0": 46.047,
+    "film_t1": 49.287
+   },
+   "args": null
+  },
+  "dayWheel": {
+   "shots": 2,
+   "scenes": [
+    "ladakh",
+    "baltistan"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "G",
+    "film_t": 47.667,
+    "film_t0": 46.047,
+    "film_t1": 49.287
+   },
+   "args": null
+  },
+  "leh": {
+   "shots": 4,
+   "scenes": [
+    "ladakh",
+    "legacy"
+   ],
+   "first": {
+    "scene": "ladakh",
+    "shot": "H",
+    "film_t": 50.077,
+    "film_t0": 49.287,
+    "film_t1": 50.867
+   },
+   "args": [
+    "l-lh",
+    {
+     "sky": [
+      "#2a3a7a",
+      "#bf6a52",
+      "#f8d090"
+     ],
+     "sun": [
+      250,
+      760
+     ]
+    }
+   ]
+  },
+  "water": {
+   "shots": 2,
+   "scenes": [
+    "baltistan"
+   ],
+   "first": {
+    "scene": "baltistan",
+    "shot": "B",
+    "film_t": 56.382,
+    "film_t0": 53.457,
+    "film_t1": 59.307
+   },
+   "args": [
+    [
+     [
+      1500,
+      1370
+     ],
+     [
+      1120,
+      1235
+     ],
+     [
+      860,
+      1125
+     ],
+     [
+      600,
+      975
+     ],
+     [
+      350,
+      862
+     ],
+     [
+      80,
+      745
+     ],
+     [
+      -300,
+      600
+     ]
+    ],
+    118
+   ]
+  },
+  "logBeam": {
+   "shots": 1,
+   "scenes": [
+    "baltistan"
+   ],
+   "first": {
+    "scene": "baltistan",
+    "shot": "D",
+    "film_t": 61.992,
+    "film_t0": 60.277,
+    "film_t1": 63.707
+   },
+   "args": [
+    60,
+    1536,
+    960
+   ]
+  },
+  "formation": {
+   "shots": 3,
+   "scenes": [
+    "baltistan",
+    "winter",
+    "toyo"
+   ],
+   "first": {
+    "scene": "baltistan",
+    "shot": "E",
+    "film_t": 65.912,
+    "film_t0": 63.707,
+    "film_t1": 68.117
+   },
+   "args": [
+    7,
+    "ring",
+    540,
+    820,
+    {
+     "r": 292,
+     "a0": 15,
+     "a1": 345,
+     "squash": 0.86
+    }
+   ]
+  },
+  "hillFort": {
+   "shots": 2,
+   "scenes": [
+    "baltistan"
+   ],
+   "first": {
+    "scene": "baltistan",
+    "shot": "E",
+    "film_t": 65.912,
+    "film_t0": 63.707,
+    "film_t1": 68.117
+   },
+   "args": [
+    540,
+    810,
+    0.34,
+    {
+     "wall": "#c8b494",
+     "top": "#dcc8a8",
+     "rock": "none"
+    }
+   ]
+  },
+  "skardu": {
+   "shots": 1,
+   "scenes": [
+    "baltistan"
+   ],
+   "first": {
+    "scene": "baltistan",
+    "shot": "F",
+    "film_t": 68.942,
+    "film_t0": 68.117,
+    "film_t1": 69.767
+   },
+   "args": [
+    "b-sk2",
+    {
+     "sky": [
+      "#3a3a7a",
+      "#c87a5a",
+      "#f8d090"
+     ],
+     "flag": "b-skf"
+    }
+   ]
+  },
+  "spurFort": {
+   "shots": 1,
+   "scenes": [
+    "baltistan"
+   ],
+   "first": {
+    "scene": "baltistan",
+    "shot": "F",
+    "film_t": 68.942,
+    "film_t0": 68.117,
+    "film_t1": 69.767
+   },
+   "args": [
+    400,
+    0.7,
+    [
+     [
+      -200,
+      1700
+     ],
+     [
+      -60,
+      1300
+     ],
+     [
+      60,
+      1060
+     ],
+     [
+      150,
+      930
+     ],
+     [
+      200,
+      905
+     ],
+     [
+      600,
+      905
+     ],
+     [
+      660,
+      935
+     ],
+     [
+      820,
+      1200
+     ],
+     [
+      960,
+      1500
+     ],
+     [
+      1100,
+      1700
+     ]
+    ],
+    {
+     "wall": "#b8a888",
+     "top": "#ccbc9c",
+     "flag": "b-skf"
+    }
+   ]
+  },
+  "kailash": {
+   "shots": 4,
+   "scenes": [
+    "tibet"
+   ],
+   "first": {
+    "scene": "tibet",
+    "shot": "A",
+    "film_t": 72.097,
+    "film_t0": 69.767,
+    "film_t1": 74.427
+   },
+   "args": [
+    830,
+    1500,
+    0.62
+   ]
+  },
+  "flagWipe": {
+   "shots": 3,
+   "scenes": [
+    "tibet",
+    "winter",
+    "legacy"
+   ],
+   "first": {
+    "scene": "tibet",
+    "shot": "C",
+    "film_t": 83.172,
+    "film_t0": 78.987,
+    "film_t1": 87.357
+   },
+   "args": null
+  },
+  "mapFight": {
+   "shots": 2,
+   "scenes": [
+    "tibet",
+    "legacy"
+   ],
+   "first": {
+    "scene": "tibet",
+    "shot": "C",
+    "film_t": 83.172,
+    "film_t0": 78.987,
+    "film_t1": 87.357
+   },
+   "args": null
+  },
+  "flames": {
+   "shots": 4,
+   "scenes": [
+    "tibet",
+    "winter"
+   ],
+   "first": {
+    "scene": "tibet",
+    "shot": "C",
+    "film_t": 83.172,
+    "film_t0": 78.987,
+    "film_t1": 87.357
+   },
+   "args": [
+    "t-mf-ff0",
+    691.2,
+    993.9,
+    0.3
+   ]
+  },
+  "taklakot": {
+   "shots": 1,
+   "scenes": [
+    "tibet"
+   ],
+   "first": {
+    "scene": "tibet",
+    "shot": "D",
+    "film_t": 88.837,
+    "film_t0": 87.357,
+    "film_t1": 90.317
+   },
+   "args": [
+    580,
+    1280,
+    0.82,
+    {
+     "flag": "t-tkf"
+    }
+   ]
+  },
+  "burning": {
+   "shots": 1,
+   "scenes": [
+    "tibet"
+   ],
+   "first": {
+    "scene": "tibet",
+    "shot": "D",
+    "film_t": 88.837,
+    "film_t0": 87.357,
+    "film_t1": 90.317
+   },
+   "args": null
+  },
+  "tent": {
+   "shots": 2,
+   "scenes": [
+    "winter"
+   ],
+   "first": {
+    "scene": "winter",
+    "shot": "A",
+    "film_t": 94.497,
+    "film_t0": 92.967,
+    "film_t1": 96.027
+   },
+   "args": [
+    150,
+    1630,
+    0.92,
+    "#b8b0a0",
+    "#8a2a2a",
+    false,
+    "s-tn1"
+   ]
+  },
+  "campfire": {
+   "shots": 2,
+   "scenes": [
+    "winter"
+   ],
+   "first": {
+    "scene": "winter",
+    "shot": "D",
+    "film_t": 101.962,
+    "film_t0": 100.377,
+    "film_t1": 103.547
+   },
+   "args": [
+    "s-cf",
+    560,
+    1850,
+    0.55
+   ]
+  },
+  "breath": {
+   "shots": 1,
+   "scenes": [
+    "winter"
+   ],
+   "first": {
+    "scene": "winter",
+    "shot": "D",
+    "film_t": 101.962,
+    "film_t0": 100.377,
+    "film_t1": 103.547
+   },
+   "args": null
+  },
+  "frost": {
+   "shots": 1,
+   "scenes": [
+    "winter"
+   ],
+   "first": {
+    "scene": "winter",
+    "shot": "E",
+    "film_t": 105.527,
+    "film_t0": 103.547,
+    "film_t1": 107.507
+   },
+   "args": null
+  },
+  "frostOff": {
+   "shots": 1,
+   "scenes": [
+    "winter"
+   ],
+   "first": {
+    "scene": "winter",
+    "shot": "E",
+    "film_t": 105.527,
+    "film_t0": 103.547,
+    "film_t1": 107.507
+   },
+   "args": null
+  },
+  "pop": {
+   "shots": 3,
+   "scenes": [
+    "toyo",
+    "ending"
+   ],
+   "first": {
+    "scene": "toyo",
+    "shot": "D",
+    "film_t": 126.167,
+    "film_t0": 124.807,
+    "film_t1": 127.527
+   },
+   "args": null
+  },
+  "flashRect": {
+   "shots": 4,
+   "scenes": [
+    "toyo",
+    "ending"
+   ],
+   "first": {
+    "scene": "toyo",
+    "shot": "D",
+    "film_t": 126.167,
+    "film_t0": 124.807,
+    "film_t1": 127.527
+   },
+   "args": null
+  },
+  "goldIn": {
+   "shots": 1,
+   "scenes": [
+    "toyo"
+   ],
+   "first": {
+    "scene": "toyo",
+    "shot": "F",
+    "film_t": 130.827,
+    "film_t0": 129.327,
+    "film_t1": 132.327
+   },
+   "args": null
+  },
+  "plantedTalwar": {
+   "shots": 1,
+   "scenes": [
+    "toyo"
+   ],
+   "first": {
+    "scene": "toyo",
+    "shot": "G",
+    "film_t": 133.63,
+    "film_t0": 132.327,
+    "film_t1": 134.933
+   },
+   "args": [
+    520,
+    1660,
+    1.05
+   ]
+  },
+  "chorten": {
+   "shots": 2,
+   "scenes": [
+    "chorten"
+   ],
+   "first": {
+    "scene": "chorten",
+    "shot": "A",
+    "film_t": 138.493,
+    "film_t0": 134.933,
+    "film_t1": 142.053
+   },
+   "args": [
+    "c-ch",
+    540,
+    1360,
+    0.95
+   ]
+  },
+  "prayerFlags": {
+   "shots": 3,
+   "scenes": [
+    "chorten",
+    "legacy"
+   ],
+   "first": {
+    "scene": "chorten",
+    "shot": "A",
+    "film_t": 138.493,
+    "film_t0": 134.933,
+    "film_t1": 142.053
+   },
+   "args": [
+    "c-pf1",
+    [
+     540,
+     940
+    ],
+    [
+     -300,
+     1430
+    ],
+    14,
+    40,
+    40
+   ]
+  },
+  "tiranga": {
+   "shots": 1,
+   "scenes": [
+    "legacy"
+   ],
+   "first": {
+    "scene": "legacy",
+    "shot": "E",
+    "film_t": 161.23,
+    "film_t0": 160.2,
+    "film_t1": 162.26
+   },
+   "args": [
+    "g-tg",
+    670,
+    1850,
+    1.4,
+    593
+   ]
+  },
+  "tank": {
+   "shots": 1,
+   "scenes": [
+    "legacy"
+   ],
+   "first": {
+    "scene": "legacy",
+    "shot": "F",
+    "film_t": 164.25,
+    "film_t0": 162.26,
+    "film_t1": 166.24
+   },
+   "args": [
+    "g-tk",
+    290,
+    1700,
+    1
+   ]
+  }
+ },
+ "golden": {
+  "index.html": "a93092ddbd077acf849aac04994de2709f2065688b5f180386df902f4bb10955",
+  "timing.json": "c8d0f3d47fa79e4368f9de119f6c117e66ea61ac6b4cbfbde722cbb2185e0e17",
+  "compositions/baltistan.html": "1af54409deb7ea5c99588a9c6af525d33a9b24988b83bfa579a93eb2de8752ac",
+  "compositions/chorten.html": "8ea0d01d75956c75db8a6237771824085ef571f4097d32757f27abdcc125aef4",
+  "compositions/ending.html": "7a22bf497b3375b0592d29ee309d9945efb8be45601a9c364829db15328e6f7f",
+  "compositions/hook.html": "a5035b34aeb45c03f6ad73a2c265c4cd1c74b6f7e02db31a21750f9e793025a9",
+  "compositions/ladakh.html": "2970204aeef75ca885c0559639e8c9edd287387950436d9eb3c3ff1d7d087470",
+  "compositions/legacy.html": "8c6623095682dadac9ca12ed17d4a975ec4a16520ea6241b44a3c140e2f91eec",
+  "compositions/tibet.html": "151d8cccfa4a6b74d5676376fec5d35b7ecac8cd31d1622cb366f0b1be414621",
+  "compositions/toyo.html": "24d304285e0aa70db3a9ff42cdcb9b8eb594620b03db57f2e66882876f633e18",
+  "compositions/wazir.html": "636b3067096c2b7ba70fd38905c11fe72fce49e77f24265257ab11493aba731f",
+  "compositions/winter.html": "06fac22830301c4655f43c7613fd6d1f2d8b71aa5b20bab36ebf95419b1da772"
+ }
+}

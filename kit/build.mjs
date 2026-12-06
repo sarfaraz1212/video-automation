@@ -217,6 +217,23 @@ ${hosts.join('\n')}
 const WORDS = ORDER.flatMap((s) => words[LINE[s]].words.map((w) => ({ scene: s, w: w.w, t: r3(OFF[s] + LEAD + w.t), e: r3(OFF[s] + LEAD + w.e), rough: !!w.interp })));
 const TEXTS = scenes.flatMap((S) => S.texts.map((x) => ({ scene: S.id, text: x.text, t: r3(OFF[S.id] + x.t), e: r3(OFF[S.id] + x.e), top: x.top, h: x.h })));
 writeFileSync(join(OUT, 'timing.json'), JSON.stringify({ ORDER, DUR, OFF, frames, TOTAL, VOICE, TEXTS, CUES: CUES.map((c) => ({ ...c, at: r3(OFF[c.scene] + c.t) })), WORDS }, null, 1));
+// what the checks, the probe and make_film.py need: shots, transitions, beats, fights, texts per scene, and every seam in film time
+const seams = [];
+scenes.forEach((S, i) => {
+  if (i > 0) seams.push({ t: OFF[S.id], kind: 'scene', from: scenes[i - 1].id, to: S.id, haze: film.haze[`${scenes[i - 1].id}|${S.id}`] || null });
+  const sl = S.shotList.slice().sort((a, b) => a.t0 - b.t0);
+  for (let k = 1; k < sl.length; k++) seams.push({ t: r3(OFF[S.id] + sl[k].t0), kind: 'shot', scene: S.id, from: sl[k - 1].name, to: sl[k].name });
+});
+seams.sort((a, b) => a.t - b.t);
+const BUILD_DATA = {
+  film: film.id, total: TOTAL, fps: FPS, order: ORDER, seams,
+  scenes: scenes.map((S) => ({
+    id: S.id, off: OFF[S.id], dur: DUR[S.id],
+    shots: S.shotList.map(({ name, sid, t0, t1, kind }) => ({ name, sid, t0, t1, kind })),
+    transitions: S.transitions, beats: S.beats, fights: S.fights, mapFights: S.mapFights, texts: S.texts,
+  })),
+};
+writeFileSync(join(OUT, 'build-data.json'), JSON.stringify(BUILD_DATA, null, 1));
 writeFileSync(join(OUT, 'build-report.json'), JSON.stringify({ film: film.id, total: sumDur, frames: sumFrames, fps: FPS, problems }, null, 1) + '\n');
 console.log(ORDER.map((id) => `${id}(${DUR[id]}s ${frames[id]}f)`).join(' '));
 console.log(`total ${sumDur.toFixed(3)} s, ${sumFrames} frames at ${FPS} fps`);
