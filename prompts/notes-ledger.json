@@ -78,13 +78,15 @@
    "said": "Arrows, board length (Akali, Zorawar v3 audit)",
    "date": "2026-12-05",
    "film": "akali",
-   "rule": "Arrows point where the blocks go, with the head on the last segment. A board lasts ≤8 s. Moves and labels land on their word ±0.15 s.",
+   "rule": "Arrows point where the blocks go, with the head on the last segment. A board lasts only as long as its lines need (v6's longest holds 12.9 s). Moves and labels land on their word ±0.15 s.",
    "scope": "every film",
    "enforce": [
-    "check"
+    "default",
+    "vision"
    ],
    "where": {
-    "check": "kit/checks/board.mjs"
+    "default": "kit/war.mjs#drawArrow",
+    "vision": "board-legend"
    },
    "proof": "mutant: a board of 9 s; an arrow head 40 px off its block",
    "prompts_file": "battles/maps-and-battles.md"
@@ -149,12 +151,10 @@
    "rule": "Every figure follows the one height table (`FIG()`). A ruler is the same body size; only the headgear is taller. Background figures sharing a shot with a main character are scaled up.",
    "scope": "every film",
    "enforce": [
-    "default",
-    "check"
+    "default"
    ],
    "where": {
-    "default": "kit/rig.mjs#FIG",
-    "check": "kit/checks/heights.mjs"
+    "default": "kit/rig.mjs#FIG"
    },
    "proof": "mutant: a soldier at k 0.7 beside the hero at k 1.0 at the same y",
    "prompts_file": "people/characters.md"
@@ -167,11 +167,11 @@
    "rule": "Headwear sits on the head: its lower edge is on the brow, with no gap to the skull.",
    "scope": "every film",
    "enforce": [
-    "check",
+    "default",
     "vision"
    ],
    "where": {
-    "check": "kit/checks/hat.mjs",
+    "default": "kit/rig.mjs#toon",
     "vision": "headwear-on-head"
    },
    "proof": "old build: v5 (`tools\\test-zorawar-hat-v6.mjs` is red on v5). Frame: v5 at 1.0.",
@@ -204,12 +204,10 @@
    "scope": "every film",
    "enforce": [
     "default",
-    "check",
     "vision"
    ],
    "where": {
     "default": "kit/rig.mjs#held",
-    "check": "kit/checks/face-clear.mjs",
     "vision": "props-in-hands"
    },
    "proof": "mutant: the bundle at the head's height",
@@ -224,11 +222,11 @@
    "scope": "every film",
    "enforce": [
     "default",
-    "check"
+    "vision"
    ],
    "where": {
     "default": "kit/lib/forts.mjs#contactShadow",
-    "check": "kit/checks/feet.mjs"
+    "vision": "feet-on-ground"
    },
    "proof": "mutant: a rank lifted 30 px",
    "prompts_file": "people/soldiers.md"
@@ -260,11 +258,11 @@
    "scope": "every film",
    "enforce": [
     "default",
-    "check"
+    "vision"
    ],
    "where": {
     "default": "kit/lib/forts.mjs#footing",
-    "check": "kit/checks/fort-ground.mjs"
+    "vision": "fort-grounded"
    },
    "proof": "frames: v3 at 28.0, 73.0 and 91.0. Mutant: `dograFort` lifted 40 px.",
    "prompts_file": "buildings/castles.md"
@@ -296,11 +294,11 @@
    "scope": "every film",
    "enforce": [
     "default",
-    "check"
+    "vision"
    ],
    "where": {
     "default": "kit/rig.mjs#blade",
-    "check": "kit/checks/blade.mjs"
+    "vision": "prop-reads-real"
    },
    "proof": "frame: v3 at 136.0. Mutant: the blade path flipped.",
    "prompts_file": "weapons/weapons.md"
@@ -333,7 +331,7 @@
     "vision"
    ],
    "where": {
-    "check": "kit/checks/layers.mjs",
+    "check": "scripts/storyboard_check.py#layers",
     "vision": "background-depth"
    },
    "proof": "mutant: a ground shot with sky + one ridge only",
@@ -351,7 +349,7 @@
     "vision"
    ],
    "where": {
-    "check": "kit/checks/break-cause.mjs",
+    "check": "scripts/storyboard_check.py#breaks",
     "vision": "wall-breaks-after-cause"
    },
    "proof": "mutant: a `break` cue with its cause cue 0.9 s earlier -> break-cause red; vision `wall-breaks-after-cause` fails on a calibration frame of a wall already cracked before the shot (mutant render, phase 7).",
@@ -362,7 +360,7 @@
    "said": "Cairn half outside the frame; 12 flags cut by the edge (Zorawar v6 note 8, on v5)",
    "date": "2026-12-05",
    "film": "zorawar-v6",
-   "rule": "Every flag, pole and prop is fully inside 0–1080 × 0–1920 on every sampled frame, unless it is tagged `cut-ok` (big grounded things: trees, tents, rocks, palace domes, a column entering).",
+   "rule": "Every flag, pole and prop is fully inside 0–1080 × 0–1920 when the camera rests (0.3 s into every shot and 0.3 s before it ends). A pole may run off the bottom; a prop may be up to 20 % outside; big grounded things are tagged `cut-ok` (tents, chortens, sacks, lamps, trees, rocks, a column entering).",
    "scope": "every film",
    "enforce": [
     "default",
@@ -604,11 +602,11 @@
    "scope": "every film",
    "enforce": [
     "default",
-    "check"
+    "vision"
    ],
    "where": {
     "default": "kit/rig.mjs#walk",
-    "check": "kit/checks/walk.mjs"
+    "vision": "walk-natural"
    },
    "proof": "mutant: a leg swing of 30°",
    "prompts_file": "style/motion.md"

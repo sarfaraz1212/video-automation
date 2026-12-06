@@ -208,6 +208,12 @@ class Flow(unittest.TestCase):
         self.assertEqual(res["loudness"], {"before": [-13.1, -0.4], "gain_db": -1.4, "after": [-14.5, -1.8]})
         self.assertTrue((self.film / "RESULT-draft.md").exists())
 
+    def test_the_build_looks_at_the_scenes_in_the_browser_and_runs_every_kit_check(self):
+        runner, calls = self.make()
+        mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, measure=lambda p: (-14.5, -1.8), log=lambda s: None)
+        build = next(c for c in calls if "build.mjs" in c)
+        self.assertIn("--probe", build)
+
     def test_the_first_failure_stops_the_run(self):
         runner, calls = self.make(fail_on="build.mjs")
         res = mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, log=lambda s: None)

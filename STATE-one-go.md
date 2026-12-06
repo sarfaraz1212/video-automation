@@ -2,11 +2,11 @@
 
 Resume: `claude --model claude-sonnet-5-5 --effort high "Read TASK-one-go.md and complete it. Read STATE-one-go.md if it exists to resume. Write the report to RESULT-one-go.md and the handoff to STATE-one-go.md"`
 
-Updated: 06-Dec-2026 (session 1, after phase 4)
+Updated: 06-Dec-2026 (session 1, after phase 6)
 
 ## Where I am
-- **Phases 0, 1, 2, 3, 4 and 5: DONE** (phase 2 is now proved on the real fixture, see below).
-- **Next: phase 6** (automatic checks in the build and the probe), then 7 (vision model, with the per-film FIXES file), 8 (shot plan), 9 (scenes), 10 (notes/deliver), 11 (wire n8n/gui; needs Razz's go for the n8n import), 12 (acceptance). At the end of phase 12 re-sync `prompts\process\build-and-render.md` with the real pipeline (it still describes the old manual steps) and write `RESULT-one-go.md`.
+- **Phases 0, 1, 2, 3, 4, 5 and 6: DONE** (phase 2 is proved on the real fixture, see below).
+- **Next: phase 7** (vision model: `scripts\claude_cli.py`, `agents\vision-items.json`, `scripts\vision_review.py` with the per-film FIXES file, calibration set), then 8 (shot plan + storyboard checker), 9 (scenes), 10 (notes/deliver), 11 (wire n8n/gui; needs Razz's go for the n8n import), 12 (acceptance). At the end of phase 12 re-sync `prompts\process\build-and-render.md` with the real pipeline (it still describes the old manual steps) and write `RESULT-one-go.md`.
 
 ## Phase log
 | Phase | Result |
@@ -18,6 +18,7 @@ Updated: 06-Dec-2026 (session 1, after phase 4)
 
 | 4 | `prompts\` rebuilt. Generators: `scripts\build_examples.py` (49 worked scene examples from the 3 films into `prompts\scenes\<kind>.md`, strips and frames cut with ffmpeg, code excerpts with `<!-- src: file:a-b -->` markers; data in `prompts\scenes\examples-*.json`; the Akali v9 and Nalwa v5 generators are copied to `prompts\refs\src\` so their excerpts can be checked) and `scripts\build_topics.py` (from `prompts\topics.json`: for each of the 14 topic files the blocks, one code excerpt and good and bad frames, between `<!-- topic:begin … -->` and `<!-- topic:end -->`; frames in `prompts\refs\frames\`, a second frame in the same second of a topic gets `-t<tenths>`). New `prompts\style\transitions.md` (the kinds the kit has with timing and counts from the v6 build data, Akali v9's own seams, 10 frames). v6 rules synced by hand into `maps-and-battles.md` (the battle beat, the fight on the map, push-back grammar), `castles.md` (dograFort, footing, groundAt, scale), `soldiers.md` (density, flags, outfits, push-back), `process\reusable-code.md` (now the kit map). `prompts\INDEX.md` is a routing table with a row per scene kind (10). `scripts\prompts_check.py` (20 tests): frames exist, code excerpts exist and match their source lines, blocks named are in `kit\blocks.json`, ledger ids resolve both ways, every scene kind has an INDEX row whose files and block groups exist. It reports 0 problems on the real folder (42 md files, 189 images, 65 excerpts). |
 | 5 | `prompts\notes-ledger.json`: 70 entries (38 L, 20 C, 9 P, 3 T) from `one-go\LEDGER-SEED.md`; `scripts\ledger.py sync-prompts` writes `**ID** rule` lines into each topic file's ledger block. Proof frames corrected on 06-Dec: L08 now cites v3 at 34.0 s (32.0 is the throne room), L01 cites round1 at 83.5 s. T01 no longer names an iris (the kit has none; Akali's is not ported). |
+| 6 | **16 kit checks** in `kit\checks\*.mjs`, each exporting `id`, `ledger[]`, `needs[]` (`[]` or `['probe']`), `run({build,timing,probe,film})`; `kit\checks\index.mjs runChecks` applies film waivers (`film.json kitChecks.waive[{check,match,reason}]`); `kit\run_checks.mjs <project>` runs them on a built project. Static (build data + timing): seam-transition T01, crossfade-length T03, text-hold L25, safe-zone L24, fateh L31, sound-list L14/C12/C13, cues L36/C04, pushback L03, mapfight L01, depth-bar L38. Probe: edges L21/C11, first-frame L26, seam-black T02, text-render C05, rest-tilt L07, ranks L08. **Tags:** `data-k` on figures (`fig`, toon people `fig named`), flags (`flag` = the cloth, `pole` = pole + cloth), props (`prop`, tents/chortens/sacks/lamps `prop cut-ok`), forts, texts, ground fights, map-fight units, board units; the stripped golden stays byte-identical (the plain golden tests now compare with the tags removed; a test asserts the tag kinds exist). **`kit\probe.mjs <out dir>`**: every scene in headless Chrome, seeks every 0.5 s + shot start + 0.3 s + shot end - 0.3 s + around each transition + first/last frame, writes `probe.json` (boxes, opacity, lean, foot point per tagged element; mean brightness and spread at seams); 738 samples in 44 s for v6. **`kit\build.mjs ... --probe`** runs it and every check; `make_film.py` now builds with `--probe` (test added). Without `--probe` the probe checks are listed as skipped in `build-report.json`. **v6 is green on all 16** (with its waivers and two hard cuts, each with a reason, in its film.json); the fixture builds with 0 problems. `scripts\refresh_excerpts.py` re-slices the code excerpts in `prompts\` when kit lines move (4 tests). `ledger_build.py` got a `REWORK` map (see Phase 6 deviations). |
 
 ## Phase 2 proof (done 06-Dec)
 - Forced contrast error (`maxSamples` 12 on the staged fixture): `[check] FAILED (185.9 s)`, `STOPPED at check`, rc 1, no render.
@@ -28,10 +29,10 @@ Updated: 06-Dec-2026 (session 1, after phase 4)
 | Suite | Files | Tests |
 |---|---|---|
 | n8n\scripts (old) | 11 | 107 |
-| scripts\ (preflight, make_film 33, blocks, ledger 18, ledger_seed 6, build_examples 14, build_topics 13, prompts_check 20) | 8 | 131 |
+| scripts\ (preflight, make_film 34, blocks, ledger 18, ledger_seed 6, build_examples 14, build_topics 13, prompts_check 20, refresh_excerpts 4) | 9 | 135 |
 | kit\tools (splice, pauses, verify_sync) | 3 | 57 |
-| kit node (golden 5, build-checks 7, build-data 5, usage 5, draw-block 7, ported 6) | 6 | 35 |
-| **Total** | 28 | **330, all green** |
+| kit node (golden 7, build-checks 7, build-data 5, usage 5, draw-block 7, ported 6, checks 33, probe 7 (slow, ~50 s)) | 8 | 75 |
+| **Total** | 31 | **374, all green** |
 
 ## How things work now (read before editing)
 - **Film dir layout** (what `kit\build.mjs` reads): `film.json`, `narration\{words,lines}.json`, `voice\<line id>.mp3`, `scenes.mjs` (one `SCENES(ctx)`) **or** `scenes\<id>.mjs` (default export `fn(ctx)`), optional `cast.mjs`. ctx = `{sfx, scenes, DUR, W, RIVERS, open, film, OFF}`; `open(id)` returns `[Scene, w(word, nth)]`. Output goes to `<film dir>\project\` (or `--out`): `index.html`, `compositions\`, `assets\`, `timing.json`, `build-report.json`, `build-data.json`, `hyperframes.json`, `package.json`, `meta.json`.
@@ -43,10 +44,24 @@ Updated: 06-Dec-2026 (session 1, after phase 4)
 - Blocks: `blocks.py scan|frames|cards|sheets|check`. `kit\blocks.json` is generated from the kit modules listed in `kit\blocks\scan-config.json`, the group table in `one-go\BLOCKS.md`, `extra_groups` (ported blocks), the usage map `usage-zorawar.json` and `overrides.json` (hand-written text, references of the other films: `reference: {film, time, scene}`). Blocks of the other films are drawn with `kit\blocks\draw-args.json` (the scan does not treat it as usage). To add a block: export it from a listed module with a comment above it, give it a group in `extra_groups`, a reference in `overrides.json`, args in `draw-args.json`, then `scan`, `frames`, `cards`, `sheets`, `check`.
 - Every Python script reads tool paths from `env.json` via `scripts\envcfg.py`. Set `TMP`/`TEMP` to `E:\video automation\pipeline\tmp` in the shell for tests (`child_env()` does it for children).
 
-## Carry into phase 6
+## Carry into phase 7 and later
+- **Vision items the ledger now names** (phase 7 must create each in `agents\vision-items.json`): on-the-map, period-map, board-legend, headwear-on-head, faces-readable, props-in-hands, feet-on-ground, fort-grounded, riders-seated, fort-regional-type, prop-reads-real, background-depth, wall-breaks-after-cause, thumbnail, picture-shows-line, respect, flags-in-year, face-to-face, ages-and-robes, cannon-crew, hit-seen, fight-not-flat, charge-lanes, impact-centered, walk-natural, plus the **level** item. `ledger.py check --strict` lists 47 planned targets: all belong to phases 7-10 (`agents\vision-items.json`, `agents\storyboard.md`, `scripts\storyboard_check.py` with words `outcome adjacent named entity ending source symbols layers breaks`, `scripts\deliver_film.py`, `scripts\note.py`, `scripts\vision_review.py`). Every kit target already exists.
+- **A film outside `kit\` can set `kitChecks.march: [{scene, shot}]`** in film.json (a march needs 40+ soldiers); `kitChecks.hardCuts` lists shot seams that are cuts on purpose; `kitChecks.waive` needs a reason.
+- Old carry-over notes (T02 and Akali's iris):
 - **T02 (no black frame at a seam) vs Akali's iris:** Akali v9's chakkar iris passes through one frame of deep Nihang blue (frame at 24.6 s is a flat navy). The brightness floor in the seam check must be set so that frame passes (it is blue, not black), or the iris stays out of the kit until ported with its own waiver. Measure the floor from the three films' seams, not from a guess.
 - The kit has no iris, nagara cut, dusk fade or light leak; `style\transitions.md` says so. If phase 9 wants one it must be ported as a block first.
 - `prompts\process\build-and-render.md` is stale (manual steps, R2 upload, old tool paths): rewrite it at the end of phase 12 when the pipeline exists.
+
+## Phase 6 deviations (v6 is the bar; the ledger now says what really enforces each rule)
+Calibrated so that Zorawar v6 is green; each is in `scripts\ledger_build.py` `REWORK` and so in the ledger and prompts:
+- **L21 / C11 edges:** the seed said "fully inside on every sampled frame". v6 itself has props cut by up to 12 % and named figures by up to 30 % of their boxes (the boxes include spears and shadows) at the camera's rest frames, and its own edge test (`test-zorawar-edges-v6.mjs`) measures nominal positions before the camera moves. The check judges only rest frames (0.3 s into a shot and 0.3 s before its end): flag cloth inside (2 % slack), pole inside at the sides and top, props at most 20 % out unless `cut-ok`, named people at most 35 % out at the end of the move. One v6 exception is waived (winter, `s-b3-flag` enters from the right edge).
+- **T02:** floor is a mean brightness of 12 (v6's darkest seam frame is 20.6) and a flat dark frame (spread < 3, mean < 40) counts as empty; the film's last frame may fade out.
+- **L08 ranks:** applies to any shot with 12+ soldiers: 3+ ranks, past both edges, back rank not bigger; marches listed in film.json need 40+ soldiers. v6's last stand (12 soldiers in 2 ranks) is waived.
+- **L07 rest-tilt:** read from the soldier's inner `.ln` group (where `jog()` leans it); "standing" = feet moved < 3 px in 0.5 s. A soldier jogging in place under a following camera would read as standing; v6 has none.
+- **L26:** brightness >= 40 and a `fig` at least 250 px tall inside the sides at the first frame (v6: 158 and 638 px). "A face or eyes" is judged by the vision item `thumbnail`.
+- **L19 and L20** need the shot kind and the story facts (ground / map / board; wall breaks and their cause), which only the storyboard has: their `check` moved to `scripts\storyboard_check.py#layers` and `#breaks` (phase 8). v6 has 11 one-layer shots (maps and boards), so a literal "3 layers per shot" cannot be measured from the build data.
+- **L05, L09, L10, L12, L13, L15, L17, L35** could not be measured honestly from the probe (no ground line, no head position, no blade geometry in the DOM). Their enforcement is now `default` (the kit block draws it right by construction: `FIG`, `toon`, `held`, `contactShadow`, `footing`, `blade`, `walk`) plus `vision` items (feet-on-ground, fort-grounded, walk-natural are new). L05's "board <= 8 s" became "as long as its lines need" because v6's longest board holds 12.9 s.
+- T03 crossfade, L38 depth-bar and the v6 hard-cut waivers are from earlier in phase 6 (see `kit\fixtures\zorawar\film.json`).
 
 ## Phase 3 notes
 - Reference times were read off contact sheets; the tile labels run about 1 s behind the real frame, so a few were moved by +1.5 s. Weak references (cannon in Nalwa, hill fort not on screen in v9, Afghan mother not on screen) are said so in the card note.

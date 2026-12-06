@@ -25,7 +25,7 @@ export function mapFight(S, id, o) {
   const step = (eid, t, d, from, to, ease = 'none') => S.J(`tl.fromTo('#${eid}', { attr: { transform: '${tf(from)}' } }, { attr: { transform: '${tf(to)}' }, duration: ${r2(d)}, ease: '${ease}', immediateRender: false }, ${at(t)});`);
   const soldier = (sid, swid, role, [x, y], dir, falls) => {
     const c = sides[role], ang = dir > 0 ? face : face + 180;
-    return `<g id="${sid}" data-mf="${role}"${falls ? ' data-fall="1"' : ''} transform="${tf([x, y])}">
+    return `<g id="${sid}" data-k="mapfight" data-mf="${role}"${falls ? ' data-fall="1"' : ''} transform="${tf([x, y])}">
       <ellipse cx="0" cy="${r1(r * 1.15)}" rx="${r1(r * 0.9)}" ry="${r1(r * 0.3)}" fill="rgba(30,16,8,0.25)"/>
       <ellipse cx="0" cy="${r1(r * 0.55)}" rx="${r1(r * 0.9)}" ry="${r1(r * 0.62)}" fill="${c.fill}" stroke="${OL}" stroke-width="4"/>
       <circle cx="0" cy="${r1(-r * 0.2)}" r="${r1(r * 0.62)}" fill="#e8b88a" stroke="${OL}" stroke-width="4"/>

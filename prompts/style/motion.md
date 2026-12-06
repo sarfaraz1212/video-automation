@@ -59,9 +59,9 @@ Akali v8 image 2: "walking style is funny." The old ±26° scissor swing was rep
 
 **Blocks:** `cam`, `truck`, `punch`, `shake`, `whip`
 
-**Code** (`kit/engine.mjs:323-331`, zorawar-v6): one jog() for every walker: legs swing about 13 degrees, a small bob and a slight forward lean
+**Code** (`kit/engine.mjs:325-333`, zorawar-v6): one jog() for every walker: legs swing about 13 degrees, a small bob and a slight forward lean
 
-<!-- src: kit/engine.mjs:323-331 -->
+<!-- src: kit/engine.mjs:325-333 -->
 ```js
       const jog = (sc, t, d, per, a) => { per = per || 0.34; a = a || 13; const n = Math.max(1, Math.round(d / per)), end = Math.round((t + n * per) * 1000) / 1000;
         const leg = (sel, from) => tl.fromTo(sc + sel, { attr: { transform: 'rotate(' + from + ')' } }, { attr: { transform: 'rotate(' + -from + ')' }, duration: per, ease: 'sine.inOut', yoyo: true, r …
@@ -91,7 +91,7 @@ a charge staged in depth lanes with dust (akali-v9 at 248.0 s)
 ## Rules (ledger)
 
 - **L35** One walk for every walker: legs ±12–14°, a 6–8 px bob, a 6–8° lean. No 360° spins, no snapping limbs, no sliding without a cause.  
-  _(enforced by: default, check; said in all, 2026-12-05)_
+  _(enforced by: default, vision; said in all, 2026-12-05)_
 - **C06** A hit is seen before it is heard: the arrow, spear or shot flies in and strikes, and the sound lands within 0.1 s of the contact.  
   _(enforced by: vision; said in all, 2026-12-05)_
 - **C07** A key fight uses slow motion, a punch-in or a follow-cam, with a leader recoil; it is never a flat side-on exchange.  

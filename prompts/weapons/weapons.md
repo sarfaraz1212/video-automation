@@ -83,7 +83,7 @@ a sword drawn reversed (zorawar-v3 at 136.0 s; rule L17)
 ## Rules (ledger)
 
 - **L17** Every blade is widest under the guard and tapers to the point. A planted sword points down. Talwars are curved.  
-  _(enforced by: default, check; said in zorawar-v4, 2026-12-05)_
+  _(enforced by: default, vision; said in zorawar-v4, 2026-12-05)_
 - **C04** A cannon has a crew of at least two, a recoil on the shot and exactly one sound per shot; no silent flashes and no layered boom.  
   _(enforced by: check, vision; said in all, 2026-12-05)_
 

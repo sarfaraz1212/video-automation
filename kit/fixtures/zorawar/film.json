@@ -114,5 +114,18 @@
         "reason": "the title at 6.73 s is sampled during its light-sweep reveal (a white bar wipes across the letters on purpose); fully visible from 6.9 s; approved in v6"
       }
     ]
+  },
+  "kitChecks": {
+    "hardCuts": [
+      { "scene": "toyo", "from": "E", "to": "F", "reason": "the last stand is three quiet cuts on one hill at dusk (approved in v6)" },
+      { "scene": "toyo", "from": "F", "to": "G", "reason": "the last stand is three quiet cuts on one hill at dusk (approved in v6)" }
+    ],
+    "waive": [
+      { "check": "crossfade-length", "match": "toyo shot G", "reason": "v6 fades the last-stand shot in over 0.5 s and was approved; the golden film must not change. New films stay at 0.3 s or less." },
+      { "check": "depth-bar", "match": "ladakh shot G has no camera move", "reason": "v6's ladakh shot G is a still board held on the result; approved in v6. New films give every shot a camera move." },
+      { "check": "edges", "match": "s-b3-flag", "reason": "v6's winter scene ends with the Nishan Sahib coming in from the right edge (cloth 63 % outside at 110.1 s, and still partly outside at 112.1 s); approved in v6. New films keep every flag inside the frame at rest." },
+      { "check": "ranks", "match": "toyo shot D at 125.10 s", "reason": "the last stand is a small band of 12 soldiers in two ranks on one hill, not an army; approved in v6" },
+      { "check": "seam-transition", "match": "legacy to ending", "reason": "v6 cuts from the legacy scene to the Khalsa flag with no haze between them and was approved; new films put a haze there." }
+    ]
   }
 }

@@ -87,13 +87,13 @@ a gap between the hat and the head on Napoleon (zorawar-v5 at 1.0 s; rule L10)
 ## Rules (ledger)
 
 - **L09** Every figure follows the one height table (`FIG()`). A ruler is the same body size; only the headgear is taller. Background figures sharing a shot with a main character are scaled up.  
-  _(enforced by: default, check; said in zorawar, 2026-12-05)_
+  _(enforced by: default; said in zorawar, 2026-12-05)_
 - **L10** Headwear sits on the head: its lower edge is on the brow, with no gap to the skull.  
-  _(enforced by: check, vision; said in zorawar-v6, 2026-12-05)_
+  _(enforced by: default, vision; said in zorawar-v6, 2026-12-05)_
 - **L11** Both eyes are open except where history says otherwise. The hero is fierce at rest and angry in a fight.  
   _(enforced by: default, vision; said in all, 2026-12-05)_
 - **L12** Faces are never covered by props or titles. Held things sit in the hands (both hands for a tray). A horn is at the mouth.  
-  _(enforced by: default, check, vision; said in all, 2026-12-05)_
+  _(enforced by: default, vision; said in all, 2026-12-05)_
 - **C01** Two people who talk or meet stand face to face on the same ground line, close enough to read as one exchange.  
   _(enforced by: vision; said in all, 2026-12-05)_
 - **C02** A baby has a baby face, an old man looks old, and a long robe never reads as stilts: the hem ends above the feet.  

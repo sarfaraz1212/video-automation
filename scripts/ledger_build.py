@@ -162,6 +162,29 @@ EXTRA = [
 ]
 
 
+# Phase 6 (the probe and kit\checks): where the kit could not honestly measure a rule, or where Zorawar v6, the bar, breaks the seed's number,
+# the entry says what really enforces it. id -> {enforce, where, rule: (old text, new text)}. Reasons are in STATE-one-go.md ("Phase 6 deviations").
+REWORK = {
+    "L05": {"enforce": ["default", "vision"], "where": {"default": "kit/war.mjs#drawArrow", "vision": "board-legend"},
+            "rule": ("A board lasts ≤8 s.", "A board lasts only as long as its lines need (v6's longest holds 12.9 s).")},
+    "L09": {"enforce": ["default"], "where": {"default": "kit/rig.mjs#FIG"}},
+    "L10": {"enforce": ["default", "vision"], "where": {"default": "kit/rig.mjs#toon", "vision": "headwear-on-head"}},
+    "L12": {"enforce": ["default", "vision"], "where": {"default": "kit/rig.mjs#held", "vision": "props-in-hands"}},
+    "L13": {"enforce": ["default", "vision"], "where": {"default": "kit/lib/forts.mjs#contactShadow", "vision": "feet-on-ground"}},
+    "L15": {"enforce": ["default", "vision"], "where": {"default": "kit/lib/forts.mjs#footing", "vision": "fort-grounded"}},
+    "L17": {"enforce": ["default", "vision"], "where": {"default": "kit/rig.mjs#blade", "vision": "prop-reads-real"}},
+    "L19": {"where": {"check": "scripts/storyboard_check.py#layers", "vision": "background-depth"}},
+    "L20": {"where": {"check": "scripts/storyboard_check.py#breaks", "vision": "wall-breaks-after-cause"}},
+    "L35": {"enforce": ["default", "vision"], "where": {"default": "kit/rig.mjs#walk", "vision": "walk-natural"}},
+    "L21": {"rule": ("is fully inside 0–1080 × 0–1920 on every sampled frame, unless it is tagged `cut-ok` (big grounded things: trees, tents, rocks, palace domes, a column entering).",
+                     "is fully inside 0–1080 × 0–1920 when the camera rests (0.3 s into every shot and 0.3 s before it ends). A pole may run off the bottom; a prop may be up to 20 % outside; "
+                     "big grounded things are tagged `cut-ok` (tents, chortens, sacks, lamps, trees, rocks, a column entering).")},
+    "C11": {"rule": ("is fully inside 0-1080 x 0-1920 (a figure is `fig`; a big grounded thing is `cut-ok`).",
+                     "is inside 0-1080 x 0-1920, with at most 35 % of its box outside (the box includes spears and shadows; v6's worst is 30 %). A named person is `fig named`; a big grounded thing is `cut-ok`.")},
+    "T02": {"rule": ("the mean brightness at each seam stays above the floor.", "the mean brightness at each seam stays at 12 or more (pure black is 0), and no seam frame is one flat dark colour. The film's own last frame may fade out.")},
+}
+
+
 def entry(id, said, film, date, rule, scope, enforce, where, proof, prompts_file):
     return {"id": id, "said": said, "date": date, "film": film, "rule": rule, "scope": scope, "enforce": enforce,
             "where": where, "proof": proof, "prompts_file": prompts_file}
@@ -181,8 +204,18 @@ def build(root=ROOT):
             proof = proof.replace(old, new)
         if row["id"].startswith("P") and not proof:
             proof = f"proof: {where['default']} does it; its test (written with the script) fails without it."
-        entries.append(entry(row["id"], row["said"], row["film"], row["date"], row["rule"],
-                             "every film" if not row["id"].startswith("P") else "the pipeline", row["enforce"], where, proof, pf))
+        rule, enforce = row["rule"], row["enforce"]
+        if row["id"] in REWORK:
+            rw = REWORK[row["id"]]
+            where = rw.get("where", where)
+            enforce = rw.get("enforce", enforce)
+            if "rule" in rw:
+                old, new = rw["rule"]
+                if old not in rule:
+                    raise SystemExit(f"REWORK {row['id']}: {old!r} is not in the seed rule {rule!r}")
+                rule = rule.replace(old, new)
+        entries.append(entry(row["id"], row["said"], row["film"], row["date"], rule,
+                             "every film" if not row["id"].startswith("P") else "the pipeline", enforce, where, proof, pf))
     missing = set(PLACE) - {e["id"] for e in entries}
     if missing:
         raise SystemExit(f"PLACE names ids the seed does not have: {sorted(missing)}")

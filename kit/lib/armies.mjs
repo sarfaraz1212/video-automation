@@ -40,12 +40,12 @@ export function nishanSahib(id, x, y, k, o = {}) {
   const col = o.col || '#f2a81c', edge = o.edge || '#c47a10', H = o.h || 620, W = o.w || 150, cloth = Math.round(H * 0.36);
   const emblem = o.emblem
     ? `<g transform="translate(${r1(W * 0.3)},${r1(cloth * 0.5)}) scale(0.42)"><path d="M0,-70 L9,-40 L9,40 L0,52 L-9,40 L-9,-40 Z" fill="#1c2a5a"/><path d="M-34,0 C-34,-40 34,-40 34,0 C34,40 -34,40 -34,0 Z M-20,0 C-20,-24 20,-24 20,0 C20,24 -20,24 -20,0 Z" fill="#1c2a5a" fill-rule="evenodd"/></g>` : '';
-  return `<g transform="translate(${r1(x)},${r1(y)}) scale(${o.flip ? -k : k},${k})"><g id="${id}">
+  return `<g transform="translate(${r1(x)},${r1(y)}) scale(${o.flip ? -k : k},${k})" data-k="pole"><g id="${id}">
       <ellipse cx="0" cy="3" rx="26" ry="7" fill="rgba(24,14,8,0.3)"/>
       <rect x="-5" y="${-H}" width="10" height="${H}" rx="3" fill="#5a3a1e" class="ol" style="stroke-width:3"/>
       <path d="M0,${-H - 54} L9,${-H - 28} L5,${-H - 6} L-5,${-H - 6} L-9,${-H - 28} Z" fill="#e0b040" class="ol" style="stroke-width:3"/><path d="M-13,${-H - 22} L13,${-H - 22}" stroke="${OL}" stroke-width="5" stroke-linecap="round"/>
       <path d="M0,${-H + 4} Q-26,${-H + 34} -12,${-H + 70} L0,${-H + 60} Z" fill="${col}" class="ol" style="stroke-width:3"/>
-      <g transform="translate(0,${-H + 26})"><g id="${id}-flag"><path d="M0,0 L${W},${r1(cloth / 2)} L0,${cloth} Z" fill="${col}" class="ol" style="stroke-width:4" stroke-linejoin="round"/><path d="M0,${r1(cloth * 0.12)} L${r1(W * 0.62)},${r1(cloth / 2)} L0,${r1(cloth * 0.34)} Z" fill="${edge}" opacity="0.45"/>${emblem}</g></g>
+      <g transform="translate(0,${-H + 26})"><g id="${id}-flag" data-k="flag"><path d="M0,0 L${W},${r1(cloth / 2)} L0,${cloth} Z" fill="${col}" class="ol" style="stroke-width:4" stroke-linejoin="round"/><path d="M0,${r1(cloth * 0.12)} L${r1(W * 0.62)},${r1(cloth / 2)} L0,${r1(cloth * 0.34)} Z" fill="${edge}" opacity="0.45"/>${emblem}</g></g>
     </g></g>`;
 }
 

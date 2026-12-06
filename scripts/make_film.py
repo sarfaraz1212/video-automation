@@ -85,7 +85,8 @@ def budget_seconds(budget):
 
 def check_findings(report, waive=None):
     """(errors, warning count, waived) from a `hyperframes check --json` report.
-    errors: every finding of severity error that no waiver covers, with its category and time.
+    errors: every finding of severity error that no waiver covers, with its category and time. The contrast category is ledger L23 (text against its
+    background, 3:1 or better, at every --at time including inside whips and crossfades): its errors stop the film like any other.
     waive: [{code, reason, text?}] from film.json check.waive. A waiver needs a code and a reason; with `text` it covers only the finding with that text."""
     waive = waive or []
     for w in waive:
@@ -163,7 +164,7 @@ def make_film(film_dir, draft=False, runner=run_cmd, cfg=None, measure=None, ski
         return ok
 
     def build():
-        rc, out = runner([node, ROOT / "kit" / "build.mjs", film, "--out", project], cwd=str(ROOT), env=env)
+        rc, out = runner([node, ROOT / "kit" / "build.mjs", film, "--out", project, "--probe"], cwd=str(ROOT), env=env)   # --probe: the scenes are looked at in headless Chrome and every kit check runs
         report = {}
         try:
             report = json.loads((project / "build-report.json").read_text(encoding="utf-8"))

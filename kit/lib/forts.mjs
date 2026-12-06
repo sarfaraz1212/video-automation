@@ -65,7 +65,7 @@ export function hillFort(x, y, k, o = {}) {
   const merl = (x0, x1, yy) => { let s = ''; for (let xx = x0; xx < x1; xx += 40) s += `<rect x="${xx}" y="${yy - 22}" width="24" height="24" fill="${top}" class="ol" style="stroke-width:3"/>`; return s; };
   const rock = o.rock === 'none' ? '' : `<path d="M${profile.map((p) => p.join(',')).join(' L')} L${profile[profile.length - 1][0]},700 L${profile[0][0]},700 Z" fill="${o.rock || '#6a6a5a'}" class="ol"/>
       <path d="M${profile[Math.floor(profile.length / 2)][0]},${profile[Math.floor(profile.length / 2)][1]} L${profile[profile.length - 2][0]},${profile[profile.length - 2][1]} L${profile[profile.length - 1][0]},${profile[profile.length - 1][1]} L${profile[profile.length - 1][0] - 400},700 L0,700 Z" fill="rgba(0,0,0,.18)"/>`;
-  return `<g transform="translate(${x},${y}) scale(${k})">
+  return `<g transform="translate(${x},${y}) scale(${k})" data-k="fort">
       ${rock}
       ${footing(profile, -340, 340, -70, { wall, dark, ledge: o.ledge ?? 14 })}
       <rect x="-260" y="-260" width="520" height="190" fill="${wall}" class="ol"/>${merl(-256, 260, -260)}
@@ -73,7 +73,7 @@ export function hillFort(x, y, k, o = {}) {
       <rect x="-90" y="-420" width="180" height="170" fill="${wall}" class="ol"/>${merl(-86, 90, -420)}
       <path d="M-50,-70 L-50,-160 Q0,-210 50,-160 L50,-70 Z" fill="${dark}" class="ol"/>
       ${[-180, -120, 120, 180].map((xx) => `<rect x="${xx - 8}" y="-200" width="16" height="30" rx="8" fill="#2a1e1a"/>`).join('')}
-      ${o.flag ? `<path d="M0,-420 L0,-560" stroke="${OL}" stroke-width="7"/><g transform="translate(0,-556)"><g id="${o.flag}"><path d="M0,0 L120,18 L90,40 L120,64 L0,72 Z" fill="#f0962a" class="ol" style="stroke-width:3"/><path d="M0,26 L80,36 L66,40 L80,46 L0,50 Z" fill="#b8243a"/></g></g>` : ''}
+      ${o.flag ? `<path d="M0,-420 L0,-560" stroke="${OL}" stroke-width="7"/><g transform="translate(0,-556)"><g id="${o.flag}" data-k="flag"><path d="M0,0 L120,18 L90,40 L120,64 L0,72 Z" fill="#f0962a" class="ol" style="stroke-width:3"/><path d="M0,26 L80,36 L66,40 L80,46 L0,50 Z" fill="#b8243a"/></g></g>` : ''}
     </g>`;
 }
 
@@ -141,12 +141,12 @@ export function dograFort(x, y, k, o = {}) {
   // chhatri: four slim pillars under a dome, on the roof of the gate tower; the flag stands on its finial
   const cy = tt;
   const chhatri = `<g data-part="chhatri"><rect x="${tc - 52}" y="${cy - 8}" width="104" height="12" fill="${top}" class="ol" style="stroke-width:3"/>${[-40, -14, 14, 40].map((d) => `<rect x="${tc + d - 4.5}" y="${cy - 74}" width="9" height="66" fill="${top}" class="ol" style="stroke-width:2.5"/>`).join('')}<path d="M${tc - 56},${cy - 74} L${tc + 56},${cy - 74} L${tc + 50},${cy - 90} L${tc - 50},${cy - 90} Z" fill="${top}" class="ol" style="stroke-width:3"/><path d="M${tc - 46},${cy - 90} C${tc - 50},${cy - 170} ${tc + 50},${cy - 170} ${tc + 46},${cy - 90} Z" fill="#f2e6cc" class="ol" style="stroke-width:3"/><path d="M${tc},${cy - 150} L${tc},${cy - 176}" stroke="#d8b040" stroke-width="6"/><circle cx="${tc}" cy="${cy - 180}" r="6" fill="#d8b040" class="ol" style="stroke-width:2"/></g>`;
-  const flag = o.flag ? `<path d="M${tc},${cy - 186} L${tc},${cy - 330}" stroke="${OL}" stroke-width="7"/><g transform="translate(${tc},${cy - 326})"><g id="${o.flag}"><path d="M0,0 L120,18 L90,40 L120,64 L0,72 Z" fill="#f0962a" class="ol" style="stroke-width:3"/><path d="M0,26 L80,36 L66,40 L80,46 L0,50 Z" fill="#b8243a"/></g></g>` : '';
+  const flag = o.flag ? `<path d="M${tc},${cy - 186} L${tc},${cy - 330}" stroke="${OL}" stroke-width="7"/><g transform="translate(${tc},${cy - 326})"><g id="${o.flag}" data-k="flag"><path d="M0,0 L120,18 L90,40 L120,64 L0,72 Z" fill="#f0962a" class="ol" style="stroke-width:3"/><path d="M0,26 L80,36 L66,40 L80,46 L0,50 Z" fill="#b8243a"/></g></g>` : '';
   const tower = `${foot(tx0 - 4, tx1 + 4, tb)}<g data-part="tower" data-x0="${tx0}" data-x1="${tx1}" data-cx="${tc}" data-base="${tb}" data-h="${DOGRA.tower}">${chhatri}<path d="${tbody}" fill="${wall}" class="ol"/>${stones(tbody)}<path d="M${tx1 - 56},${tt + 26} L${tx1 - 4},${tt + 26} L${tx1 + 4},${tb} L${tx1 - 56},${tb} Z" fill="rgba(40,20,8,.2)"/><path d="M${tx0 - 6},${r1(tb - 250)} L${tx1 + 6},${r1(tb - 250)} L${tx1 + 6},${r1(tb - 236)} L${tx0 - 6},${r1(tb - 236)} Z" fill="${top}" class="ol" style="stroke-width:3"/>${slit(tc - 60, tb - 480, 30)}${slit(tc + 60, tb - 480, 30)}${slit(tc - 60, tb - 200, 26)}${slit(tc + 60, tb - 200, 26)}<path d="M${tx0 - 10},${tt} L${tx1 + 10},${tt} L${tx1 + 10},${tt + 30} L${tx0 - 10},${tt + 30} Z" fill="${top}" class="ol" style="stroke-width:3"/>${crest(tx0, tx1 + 4, tt, 26, 32, 44)}${jharokha}${gate}</g>`;
   // the hill under it, when the scene does not draw its own
   const rock = o.rock === 'none' ? '' : `<path d="M${profile.map((p) => p.join(',')).join(' L')} L${profile[profile.length - 1][0]},760 L${profile[0][0]},760 Z" fill="${o.rock || '#587a44'}" class="ol"/><path d="M${profile[6][0]},${profile[6][1]} L${profile[profile.length - 2][0]},${profile[profile.length - 2][1]} L${profile[profile.length - 1][0]},${profile[profile.length - 1][1]} L${profile[profile.length - 1][0] - 400},760 L0,760 Z" fill="rgba(0,0,0,.18)"/>`;
   const defs = `<defs><pattern id="${P}s" width="44" height="32" patternUnits="userSpaceOnUse"><path d="M0,16 L44,16 M0,32 L44,32" stroke="rgba(52,30,14,.34)" stroke-width="1.8"/><path d="M22,0 L22,16 M0,16 L0,32 M44,16 L44,32" stroke="rgba(52,30,14,.3)" stroke-width="1.6"/></pattern></defs>`;
-  return `<g data-fort="dogra" transform="translate(${x},${y}) scale(${k})">${defs}${rock}${walls[0].svg}${bA.svg}${walls[1].svg}${bB.svg}${walls[2].svg}${bC.svg}${tower}${flag}</g>`;
+  return `<g data-fort="dogra" data-k="fort" transform="translate(${x},${y}) scale(${k})">${defs}${rock}${walls[0].svg}${bA.svg}${walls[1].svg}${bB.svg}${walls[2].svg}${bC.svg}${tower}${flag}</g>`;
 }
 
 // ---------------- the Tibetan dzong (Rudok): white battered walls, a dark red band, on a cliff ----------------
@@ -155,7 +155,7 @@ export const DZONG_PROFILE = [[-780, 440], [-540, 90], [-380, -14], [-340, -38],
 export function dzong(x, y, k, o = {}) {
   const profile = o.profile || DZONG_PROFILE;
   const win = (xx, yy) => `<path d="M${xx - 12},${yy} L${xx + 12},${yy} L${xx + 10},${yy - 26} L${xx - 10},${yy - 26} Z" fill="#2a1e1a"/><path d="M${xx - 16},${yy - 26} L${xx + 16},${yy - 26}" stroke="#2a1e1a" stroke-width="5"/>`;
-  return `<g transform="translate(${x},${y}) scale(${k})">
+  return `<g transform="translate(${x},${y}) scale(${k})" data-k="fort">
       <path d="M${profile.map((p) => p.join(',')).join(' L')} L${profile[profile.length - 1][0]},440 L${profile[0][0]},440 Z" fill="${o.rock || '#8a7a66'}" class="ol"/>
       <path d="M-340,-20 L-260,-38 L-180,440 L-520,440 Z" fill="rgba(0,0,0,.15)"/>
       ${footing(profile, -310, 310, -40, { wall: '#d8d2c4', dark: '#a8a090', ledge: 12 })}
@@ -164,7 +164,7 @@ export function dzong(x, y, k, o = {}) {
       <path d="M-150,-300 L-130,-470 L130,-470 L150,-300 Z" fill="#f2eee4" class="ol"/><path d="M-134,-470 L134,-470 L132,-440 L-132,-440 Z" fill="#9a2a2a" class="ol" style="stroke-width:3"/>
       ${[-210, -130, -50, 50, 130, 210].map((xx) => win(xx, -120)).join('')}${[-60, 0, 60].map((xx) => win(xx, -360)).join('')}
       <path d="M-40,-470 L-40,-500 L40,-500 L40,-470" fill="#d8b040" class="ol" style="stroke-width:3"/>
-      ${o.flag ? `<path d="M0,-500 L0,-640" stroke="${OL}" stroke-width="7"/><g transform="translate(0,-636)"><g id="${o.flag}"><path d="M0,0 L120,18 L90,40 L120,64 L0,72 Z" fill="#f0962a" class="ol" style="stroke-width:3"/><path d="M0,26 L80,36 L66,40 L80,46 L0,50 Z" fill="#b8243a"/></g></g>` : ''}
+      ${o.flag ? `<path d="M0,-500 L0,-640" stroke="${OL}" stroke-width="7"/><g transform="translate(0,-636)"><g id="${o.flag}" data-k="flag"><path d="M0,0 L120,18 L90,40 L120,64 L0,72 Z" fill="#f0962a" class="ol" style="stroke-width:3"/><path d="M0,26 L80,36 L66,40 L80,46 L0,50 Z" fill="#b8243a"/></g></g>` : ''}
     </g>`;
 }
 
@@ -178,7 +178,7 @@ export function taklakot(x, y, k, o = {}) {
   const block = (x0, y0, w, h) => `${footing(profile, x0, x0 + w, y0, { wall, dark, ledge: 18, ledgeCol: '#9a7e58' })}<path d="M${x0},${y0} L${x0 + 12},${y0 - h} L${x0 + w - 12},${y0 - h} L${x0 + w},${y0} Z" fill="${wall}" class="ol"/>${merl(x0 + 16, x0 + w - 8, y0 - h)}`;
   const slit = (xx, yy) => `<rect x="${xx}" y="${yy}" width="12" height="30" fill="#2a1e1a"/>`;
   const tower = (xx, yy, h) => `${footing(profile, xx - 62, xx + 62, yy, { wall, dark, ledge: 16, ledgeCol: '#9a7e58' })}<path d="M${xx - 62},${yy} L${xx - 48},${yy - h} L${xx + 48},${yy - h} L${xx + 62},${yy} Z" fill="${wall}" class="ol"/><ellipse cx="${xx}" cy="${yy - h}" rx="52" ry="14" fill="${top}" class="ol" style="stroke-width:3"/>${merl(xx - 46, xx + 50, yy - h - 4)}${slit(xx - 6, yy - h + 50)}`;
-  return `<g transform="translate(${x},${y}) scale(${k})">
+  return `<g transform="translate(${x},${y}) scale(${k})" data-k="fort">
       <path d="M${profile.map((p) => p.join(',')).join(' L')} L${profile[profile.length - 1][0]},540 L${profile[0][0]},540 Z" fill="${o.rock || '#a8845e'}" class="ol"/>
       <path d="M130,-60 L330,-6 L470,60 L580,210 L780,540 L240,540 Z" fill="rgba(0,0,0,.18)"/>
       <path d="M-480,150 L-300,160 M-250,130 L-40,144 M60,160 L330,142 M-380,270 L-120,282 M160,260 L430,276" stroke="#8a6a48" stroke-width="7" stroke-linecap="round"/>
@@ -188,7 +188,7 @@ export function taklakot(x, y, k, o = {}) {
       <path d="M-150,-216 L-132,-384 L132,-384 L150,-216 Z" fill="${wall}" class="ol"/><path d="M-135,-356 L135,-356 L132,-384 L-132,-384 Z" fill="#7a2a22" class="ol" style="stroke-width:3"/>
       ${[-92, -36, 24, 80].map((xx) => slit(xx, -318)).join('')}${[-340, -300, -180, -120, 100, 220, 300].map((xx, i) => slit(xx, i > 1 && i < 5 ? -150 : -72)).join('')}
       <path d="M-40,34 L-40,-34 Q0,-74 40,-34 L40,34 Z" fill="#4a2e1c" class="ol"/>
-      ${o.flag ? `<path d="M0,-384 L0,-540" stroke="#2b1a14" stroke-width="8"/><g transform="translate(0,-536)"><g id="${o.flag}"><path d="M0,0 L130,20 L96,44 L130,70 L0,80 Z" fill="${o.flagCol || '#4a6a9a'}" class="ol" style="stroke-width:3"/></g></g>` : ''}
+      ${o.flag ? `<path d="M0,-384 L0,-540" stroke="#2b1a14" stroke-width="8"/><g transform="translate(0,-536)"><g id="${o.flag}" data-k="flag"><path d="M0,0 L130,20 L96,44 L130,70 L0,80 Z" fill="${o.flagCol || '#4a6a9a'}" class="ol" style="stroke-width:3"/></g></g>` : ''}
     </g>`;
 }
 

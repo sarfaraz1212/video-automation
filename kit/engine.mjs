@@ -26,7 +26,7 @@ export function shot(S, name, t0, t1, o) {
   const layers = o.layers.map(([, svg], i) => `<g id="${sid}-L${i}">${svg}</g>`).join('\n');
   const c = o.cam || [1, 540, 960];
   // v6: the build checks the shot order and the battle holds from this list (html lets it find which shot a unit lives in)
-  S.shotList.push({ name, sid, t0, t1, kind: o.kind || 'shot', html: o.layers.map((l) => l[1]).join('') });
+  S.shotList.push({ name, sid, t0, t1, kind: o.kind || 'shot', html: o.layers.map((l) => l[1]).join(''), layers: o.layers.length, depth: o.layers.map((l) => l[0]), fade: o.fade || 0, cam: c, moves: 0 });
   S.shots += `      <g id="${sid}" opacity="${t0 === 0 && !o.fade ? 1 : 0}"><g id="${sid}-tr"><g id="${sid}-cam" transform="${camC(...c)}">\n${layers}\n      </g></g></g>\n`;
   if (t0 > 0) S.J(o.fade ? `tl.fromTo('#${sid}', { opacity: 0 }, { opacity: 1, duration: ${o.fade}, ease: 'power1.inOut', immediateRender: false }, ${r2(t0)});` : `show('#${sid}', ${r2(t0)});`);
   if (t1 < S.dur) S.J(`hide('#${sid}', ${r2(t1)});`);
@@ -34,11 +34,13 @@ export function shot(S, name, t0, t1, o) {
 }
 // zoom/re-centre the camera
 export function cam(sh, t, d, c, ease = 'power1.inOut') {
+  const rec = sh.S.shotList.find((x) => x.sid === sh.sid); if (rec) rec.moves++;   // phase 6: build-data says which shots have a camera move
   sh.S.J(`tl.fromTo('#${sh.sid}-cam', { attr: { transform: '${camC(...sh.c)}' } }, { attr: { transform: '${camC(...c)}' }, duration: ${d}, ease: '${ease}', immediateRender: false }, ${r2(t)});`);
   sh.c = c;
 }
 // truck / crane: the camera moves by (dx, dy) on the action plane; each layer moves by its depth (parallax)
 export function truck(sh, t, d, dx, dy, ease = 'sine.inOut') {
+  const rec = sh.S.shotList.find((x) => x.sid === sh.sid); if (rec) rec.moves++;
   const [ox, oy] = sh.off, nx = ox + dx, ny = oy + dy;
   sh.depth.forEach((dp, i) => {
     if (dp === 0) return;
@@ -258,14 +260,14 @@ export function rays(id, cx, cy, n, len, col, op, w = 0.05) {
 export function kw(S, id, t, d, text, o = {}) {
   S.texts.push({ t, e: t + d, top: o.top || 300, h: Math.round((o.size || 64) * 1.3), text });
   const st = [o.top ? `top:${o.top}px` : '', o.size ? `font-size:${o.size}px` : ''].filter(Boolean).join(';');
-  S.html += `    <div id="${S.id}-${id}" class="kw clip${o.dark ? ' dark' : ''}" data-start="${r2(t)}" data-duration="${r2(d)}"${st ? ` style="${st}"` : ''}><span class="ln">${text}</span></div>\n`;
+  S.html += `    <div id="${S.id}-${id}" class="kw clip${o.dark ? ' dark' : ''}" data-k="text" data-start="${r2(t)}" data-duration="${r2(d)}"${st ? ` style="${st}"` : ''}><span class="ln">${text}</span></div>\n`;
   S.J(`kwIn('#${S.id}-${id}', ${r2(t)}${o.inD ? `, ${o.inD}` : ''});${o.hold ? '' : ` kwOut('#${S.id}-${id}', ${r2(t + d - 0.3)});`}`);
 }
 // titles: big gold letters revealed by a sweeping light edge with ice glints; o.blow = the wind blows them away at that time
 export function title(S, id, t, d, text, o = {}) {
   const size = o.size || 104, top = o.top || 300;
   S.texts.push({ t, e: o.blow !== undefined ? o.blow : t + d, top, h: Math.round(size * 1.25) + 48, text });
-  S.html += `    <div id="${S.id}-${id}" class="ttl clip" data-start="${r2(t)}" data-duration="${r2(d)}" style="top:${top}px;font-size:${size}px"><span class="ln">${text}</span><span class="bar"></span><span class="gl g1"></span><span class="gl g2"></span><span class="gl g3"></span></div>\n`;
+  S.html += `    <div id="${S.id}-${id}" class="ttl clip" data-k="text" data-start="${r2(t)}" data-duration="${r2(d)}" style="top:${top}px;font-size:${size}px"><span class="ln">${text}</span><span class="bar"></span><span class="gl g1"></span><span class="gl g2"></span><span class="gl g3"></span></div>\n`;
   const sw = o.sweep || 0.55;
   S.J(`tl.fromTo('#${S.id}-${id} .ln', { clipPath: 'inset(0% 100% 0% 0%)', opacity: 1 }, { clipPath: 'inset(0% 0% 0% 0%)', duration: ${sw}, ease: 'power2.out', immediateRender: true }, ${r2(t)});
       tl.fromTo('#${S.id}-${id} .bar', { left: '-8%', opacity: 1 }, { left: '104%', duration: ${sw}, ease: 'power2.out', immediateRender: true }, ${r2(t)}); tl.to('#${S.id}-${id} .bar', { opacity: 0, duration: 0.2 }, ${r2(t + sw)});
@@ -278,7 +280,7 @@ export function counter(S, id, vals, t0, step, end, o = {}) {
   S.texts.push({ t: t0, e: end, top: o.top || 1080, h: Math.round((o.size || 130) * 1.25), text: vals[vals.length - 1] });
   vals.forEach((v, i) => {
     const t = r2(t0 + i * step), d = i < vals.length - 1 ? step : r2(end - t);
-    S.html += `    <div id="${S.id}-${id}${i}" class="ttl clip" data-start="${t}" data-duration="${d}" style="top:${o.top || 1080}px;font-size:${o.size || 130}px"><span class="ln">${v}</span></div>\n`;
+    S.html += `    <div id="${S.id}-${id}${i}" class="ttl clip" data-k="text" data-start="${t}" data-duration="${d}" style="top:${o.top || 1080}px;font-size:${o.size || 130}px"><span class="ln">${v}</span></div>\n`;
     S.J(`tl.fromTo('#${S.id}-${id}${i} .ln', { opacity: 1, scale: 1.3 }, { opacity: 1, scale: 1, duration: ${Math.min(0.2, step)}, ease: 'power2.out', immediateRender: false }, ${t});${i === vals.length - 1 ? ` tl.to('#${S.id}-${id}${i} .ln', { opacity: 0, duration: 0.3 }, ${r2(end - 0.3)});` : ''}`);
   });
 }

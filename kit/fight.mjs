@@ -29,7 +29,7 @@ export function burning(S, id, spec, t, t1) {
     s += `<g id="${id}-f${i}" opacity="0">${flames(`${id}-ff${i}`, x, y, k)}</g>`;
     S.J(`tl.fromTo('#${id}-f${i}', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, ${r2(t + i * 0.1)}); flick('#${id}-f${i}', ${r2(t + 0.4 + i * 0.1)}, ${r2(Math.max(0.4, span - 0.4))});`);
   });
-  return `<g id="${id}" pointer-events="none">${s}</g>`;
+  return `<g id="${id}" data-k="fight" pointer-events="none">${s}</g>`;
 }
 
 // a dropped weapon lying on the ground (a sword or a spear), drawn along +x with its grip at the origin

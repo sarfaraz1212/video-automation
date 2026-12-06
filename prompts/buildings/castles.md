@@ -124,7 +124,7 @@ Reasi drawn in a European castle look (zorawar-v5 at 20.5 s; rule L16)
 ## Rules (ledger)
 
 - **L15** Every building stands on its ground at every x of its base: footing, plinth and shadow, with no gap and no hard flat line.  
-  _(enforced by: default, check; said in zorawar-v4, 2026-12-05)_
+  _(enforced by: default, vision; said in zorawar-v4, 2026-12-05)_
 - **L16** A named place is drawn in its regional type, from a reference. For a Dogra fort: dressed stone, round burj, a kangura crest, an arched studded gate, a jharokha, a chhatri and the flag. Different places do not share one drawing.  
   _(enforced by: default, vision; said in zorawar-v6, 2026-12-05)_
 - **L20** A wall is intact until the shot that breaks it, breaks after its cause, and has a sound. A bridge is shown whole before it breaks.  

@@ -128,7 +128,7 @@ a thin army: a handful of men stand for the whole force (zorawar-v3 at 34.0 s; r
 - **L08** An army on the ground has: 3+ ranks reaching past both frame edges; back ranks smaller (depth); at least 40 figures in a march shot.  
   _(enforced by: default, check; said in zorawar-v4, 2026-12-05)_
 - **L13** Feet are on the ground with contact shadows. Mist and fog never cover feet so that they look like floating.  
-  _(enforced by: default, check; said in all, 2026-12-05)_
+  _(enforced by: default, vision; said in all, 2026-12-05)_
 - **L14** Everyone who rides is on a horse, seated correctly. Animals are to scale with men at the same depth. No elephant sound.  
   _(enforced by: check, vision; said in akali, 2026-12-05)_
 

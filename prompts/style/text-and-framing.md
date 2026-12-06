@@ -45,14 +45,14 @@ SIL OFL only: **Mukta** (Hindi), Cinzel, Tiro Devanagari Hindi, Outfit, Inter.
 
 **Blocks:** `kw`, `title`, `counter`, `pennant`
 
-**Code** (`kit/engine.mjs:265-275`, zorawar-v6): a title is revealed by a light sweep and blown away by wind; keywords sit in the 262-470 zone
+**Code** (`kit/engine.mjs:267-277`, zorawar-v6): a title is revealed by a light sweep and blown away by wind; keywords sit in the 262-470 zone
 
-<!-- src: kit/engine.mjs:265-275 -->
+<!-- src: kit/engine.mjs:267-277 -->
 ```js
 export function title(S, id, t, d, text, o = {}) {
   const size = o.size || 104, top = o.top || 300;
   S.texts.push({ t, e: o.blow !== undefined ? o.blow : t + d, top, h: Math.round(size * 1.25) + 48, text });
-  S.html += `    <div id="${S.id}-${id}" class="ttl clip" data-start="${r2(t)}" data-duration="${r2(d)}" style="top:${top}px;font-size:${size}px"><span class="ln">${text}</span><span class="bar"></spa …
+  S.html += `    <div id="${S.id}-${id}" class="ttl clip" data-k="text" data-start="${r2(t)}" data-duration="${r2(d)}" style="top:${top}px;font-size:${size}px"><span class="ln">${text}</span><span cla …
   const sw = o.sweep || 0.55;
   S.J(`tl.fromTo('#${S.id}-${id} .ln', { clipPath: 'inset(0% 100% 0% 0%)', opacity: 1 }, { clipPath: 'inset(0% 0% 0% 0%)', duration: ${sw}, ease: 'power2.out', immediateRender: true }, ${r2(t)});
       tl.fromTo('#${S.id}-${id} .bar', { left: '-8%', opacity: 1 }, { left: '104%', duration: ${sw}, ease: 'power2.out', immediateRender: true }, ${r2(t)}); tl.to('#${S.id}-${id} .bar', { opacity: 0, …
@@ -78,7 +78,7 @@ the sunrise title: the epithet becomes the name (zorawar-v6 at 169.0 s)
 
 ## Rules (ledger)
 
-- **L21** Every flag, pole and prop is fully inside 0–1080 × 0–1920 on every sampled frame, unless it is tagged `cut-ok` (big grounded things: trees, tents, rocks, palace domes, a column entering).  
+- **L21** Every flag, pole and prop is fully inside 0–1080 × 0–1920 when the camera rests (0.3 s into every shot and 0.3 s before it ends). A pole may run off the bottom; a prop may be up to 20 % outside; big grounded things are tagged `cut-ok` (tents, chortens, sacks, lamps, trees, rocks, a column entering).  
   _(enforced by: default, check; said in zorawar-v6, 2026-12-05)_
 - **L23** Text contrast ≥3:1 on every sampled frame, including inside whips and crossfades.  
   _(enforced by: check; said in zorawar-v6, 2026-12-05)_

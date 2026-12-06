@@ -22,7 +22,7 @@ export function unit(id, side, kind, x, y, rot = 0, k = 1) {
     : kind === 'supplies' ? `M${-hw},${r1(hh * 0.45)} L${hw},${r1(hh * 0.45)}`
     : kind === 'guns' ? '' : `M${-hw},${-hh} L${hw},${hh} M${-hw},${hh} L${hw},${-hh}`;
   REG.set(id, { x, y, rot, k });
-  return `<g id="${id}" transform="translate(${x},${y}) rotate(${rot})"><g id="${id}-k" transform="scale(${k})"><g id="${id}-sh">
+  return `<g id="${id}" data-k="board" transform="translate(${x},${y}) rotate(${rot})"><g id="${id}-k" transform="scale(${k})"><g id="${id}-sh">
     <rect x="${-hw + 8}" y="${-hh + 10}" width="${w}" height="${h}" rx="5" fill="rgba(30,16,8,0.28)"/>
     <rect x="${-hw}" y="${-hh}" width="${w}" height="${h}" rx="5" fill="${c.fill}" stroke="${OL}" stroke-width="6"/>
     ${c.edge ? `<rect x="${-hw + 8}" y="${-hh + 8}" width="${w - 16}" height="${h - 16}" fill="none" stroke="${c.edge}" stroke-width="6"/>` : ''}
@@ -58,7 +58,7 @@ export function formation(n, shape, cx, cy, o = {}) {
 // where blocks meet: dust, crossed swords, shaking blocks, a sound
 export function clash(S, x, y, t, dur = 1.2, ids = [], o = {}) {
   const id = `${S.id}-cl${S.fx++}`, R = rng(seedOf(id));
-  if (S.beats && o.beat !== false) S.beats.push({ kind: 'clash', t: r2(t), ids: ids.slice() });   // v6: the build checks the battle hold from these
+  if (S.beats && o.beat !== false) S.beats.push({ kind: 'clash', t: r2(t), ids: ids.slice(), silent: !!o.silent });   // v6: the build checks the battle hold from these
   let dust = '';
   for (let i = 0; i < 6; i++) dust += `<circle cx="${r1((R() - 0.5) * 190)}" cy="${r1((R() - 0.5) * 90)}" r="${r1(34 + R() * 34)}" fill="url(#smokeG)"/>`;
   const sword = (a) => `<g transform="rotate(${a})"><path d="M-7,-62 L0,-80 L7,-62 L6,22 L-6,22 Z" fill="#eef2f8" stroke="${OL}" stroke-width="5" stroke-linejoin="round"/><rect x="-22" y="22" width="44" height="12" rx="5" fill="#e0b040" stroke="${OL}" stroke-width="4"/><rect x="-6" y="34" width="12" height="24" fill="#5a3a22" stroke="${OL}" stroke-width="4"/></g>`;
@@ -295,7 +295,7 @@ export function pushBack(S, defenders, attackers, t, o = {}) {
   let [dx, dy] = o.dir || (attackers.length ? (() => { const a = at(attackers), b = at(defenders); return [b[0] - a[0], b[1] - a[1]]; })() : [0, -1]);
   const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
   const dist = (o.dist || 120) * (o.flee ? 1.6 : 1), d = o.d || 0.7, tw = o.twist ?? 9;
-  if (S.beats && o.beat !== false) S.beats.push({ kind: 'pushBack', t: r2(t), ids: defenders.concat(attackers) });   // v6: battle hold check
+  if (S.beats && o.beat !== false) S.beats.push({ kind: 'pushBack', t: r2(t), ids: defenders.concat(attackers), silent: !!o.silent });   // v6: battle hold check
   defenders.forEach((id, i) => {
     const f = REG.get(id), j = 0.85 + (((i * 37) % 10) / 10) * 0.3, side = i % 2 ? 1 : -1;
     const ang = Math.atan2(dy, dx) * 180 / Math.PI + 90;                       // a block faces along its own advance; turn away on a rout

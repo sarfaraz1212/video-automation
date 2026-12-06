@@ -14,6 +14,7 @@ import { r2, r3 } from './rig.mjs';
 import { build, Scene } from './engine.mjs';
 import { loadFilm, timing } from './film.mjs';
 import { SFX, SFX_DUCK, BURST } from './sfx-table.mjs';
+import { runChecks } from './checks/index.mjs';
 
 const KIT = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -226,15 +227,22 @@ scenes.forEach((S, i) => {
 });
 seams.sort((a, b) => a.t - b.t);
 const BUILD_DATA = {
-  film: film.id, total: TOTAL, fps: FPS, order: ORDER, seams,
+  film: film.id, total: TOTAL, fps: FPS, order: ORDER, seams, kitChecks: film.kitChecks || {}, line: film.line, fatehLines: film.fatehLines || [],
   scenes: scenes.map((S) => ({
     id: S.id, off: OFF[S.id], dur: DUR[S.id],
-    shots: S.shotList.map(({ name, sid, t0, t1, kind }) => ({ name, sid, t0, t1, kind })),
+    shots: S.shotList.map(({ name, sid, t0, t1, kind, layers, depth, fade, moves }) => ({ name, sid, t0, t1, kind, layers, depth, fade, moves })),
     transitions: S.transitions, beats: S.beats, fights: S.fights, mapFights: S.mapFights, texts: S.texts,
   })),
 };
 writeFileSync(join(OUT, 'build-data.json'), JSON.stringify(BUILD_DATA, null, 1));
-writeFileSync(join(OUT, 'build-report.json'), JSON.stringify({ film: film.id, total: sumDur, frames: sumFrames, fps: FPS, problems }, null, 1) + '\n');
+// phase 6: the kit's checks. Those that need only the build data and the timing always run. With --probe the finished scenes are also looked at in
+// headless Chrome (kit/probe.mjs, about 45 s for a 3-minute film) and the checks that read what the film shows run too; without it they are skipped
+// and listed as skipped in build-report.json (run `node kit/probe.mjs <out>` and `node kit/run_checks.mjs <out>` later to fill them in).
+const timingJson = JSON.parse(readFileSync(join(OUT, 'timing.json'), 'utf8'));
+const probeData = args.includes('--probe') ? await (await import('./probe.mjs')).probe(OUT, { log: (m) => console.log(`probe ${m}`) }) : null;
+const checkResults = await runChecks({ build: BUILD_DATA, timing: timingJson, probe: probeData, film });
+for (const r of checkResults) for (const p of r.problems) problems.push(`[${r.id}] ${p}`);
+writeFileSync(join(OUT, 'build-report.json'), JSON.stringify({ film: film.id, total: sumDur, frames: sumFrames, fps: FPS, problems, checks: checkResults.map((r) => ({ id: r.id, ledger: r.ledger, ...(r.skipped ? { skipped: r.skipped } : {}), problems: r.problems.length, waived: r.waived.length })) }, null, 1) + '\n');
 console.log(ORDER.map((id) => `${id}(${DUR[id]}s ${frames[id]}f)`).join(' '));
 console.log(`total ${sumDur.toFixed(3)} s, ${sumFrames} frames at ${FPS} fps`);
 console.log(`${VOICE.length} voice clips (gains ${VOICE.map((v) => v.gain).join(' ')}), ${CUES.length} sound effects on ${laneEnds.length} lanes`);

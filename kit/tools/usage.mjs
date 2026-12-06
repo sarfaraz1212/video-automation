@@ -27,7 +27,7 @@ mkdirSync(T, { recursive: true });
 // ---- copy the kit; instrument the block modules ----
 const MODULES = ['rig.mjs', 'engine.mjs', 'settings.mjs', 'war.mjs', 'fight.mjs', 'mapfight.mjs', 'lib/forts.mjs', 'lib/armies.mjs'];
 for (const f of ['film.mjs', 'sfx-table.mjs', 'build.mjs']) cpSync(join(KIT, f), join(T, f));
-for (const d of ['assets', 'template']) cpSync(join(KIT, d), join(T, d), { recursive: true });
+for (const d of ['assets', 'template', 'checks']) cpSync(join(KIT, d), join(T, d), { recursive: true });
 cpSync(filmDir, join(T, rel), { recursive: true, filter: (s) => !s.endsWith('golden') });
 mkdirSync(join(T, 'lib'), { recursive: true });
 for (const m of MODULES) {
@@ -82,7 +82,8 @@ for (const s of shots) {
     if (!e.first) e.first = { scene: s.scene, shot: s.shot, film_t: r3((s.film_t0 + s.film_t1) / 2), film_t0: s.film_t0, film_t1: s.film_t1 };
   }
 }
-const sha = (f) => createHash('sha256').update(readFileSync(join(OUT, f))).digest('hex');
+// the blocks carry data-k tags (phase 6); the golden is the build with the tags removed
+const sha = (f) => createHash('sha256').update(f.endsWith('.html') ? Buffer.from(readFileSync(join(OUT, f), 'utf8').replace(/\sdata-k="[^"]*"/g, ''), 'utf8') : readFileSync(join(OUT, f))).digest('hex');
 const golden = { 'index.html': sha('index.html'), 'timing.json': sha('timing.json') };
 for (const f of readdirSync(join(OUT, 'compositions')).filter((x) => x.endsWith('.html')).sort()) golden[`compositions/${f}`] = sha(`compositions/${f}`);
 writeFileSync(outJson, JSON.stringify({ film: timing.ORDER.join(' '), shots, blocks, golden }, null, 1));

@@ -345,13 +345,13 @@ export function toon(p, pal, o) {
   const up = dy ? `<g transform="translate(0,${dy})">${upper}</g>` : upper;
   const backT = dy ? `<g transform="translate(0,${dy})">${cloakBack}</g>` : cloakBack;
   const shadow = o.noShadow ? '' : `<ellipse cx="0" cy="2" rx="${pose === 'seated' ? 175 : 132}" ry="22" fill="rgba(30,20,24,0.28)"/>`;
-  if (pose === 'stand') return `${at}${shadow}<g id="${p}-fig">
+  if (pose === 'stand') return `${at}${shadow}<g id="${p}-fig" data-k="fig named">
       <g id="${p}-back">${backT}</g>
       ${lower}
       <g id="${p}-upper">${skirt}
       ${up}</g>
     </g></g>`;
-  return `${at}${shadow}<g id="${p}-fig">
+  return `${at}${shadow}<g id="${p}-fig" data-k="fig named">
       ${backT}
       ${pose === 'kneel' ? skirt + lower : lower + skirt}
       ${up}
@@ -504,7 +504,7 @@ export function jawan(id, x, y, k, flip, type, weapon = 'sword', o = {}) {
   const shield = o.shield ? `<circle cx="-50" cy="-120" r="30" fill="#1e1a1a" class="ol" style="stroke-width:4"/><circle cx="-50" cy="-120" r="23" fill="none" stroke="#c9a040" stroke-width="4"/><circle cx="-50" cy="-120" r="6" fill="#e0b040"/>` : '';
   const lean = o.lean ? ` rotate(${o.lean} 0 -40)` : '';
   const shadow = o.noShadow ? '' : '<ellipse cx="2" cy="4" rx="56" ry="11" fill="rgba(30,20,24,0.30)"/>';
-  return `<g transform="translate(${r1(x)},${r1(y)}) scale(${r3(flip ? -k : k)},${r3(k)})"><g id="${id}" class="jw">${shadow}<g class="bb"><g class="ln"><g transform="translate(0,0)${lean}">
+  return `<g transform="translate(${r1(x)},${r1(y)}) scale(${r3(flip ? -k : k)},${r3(k)})"><g id="${id}" class="jw" data-k="fig">${shadow}<g class="bb"><g class="ln"><g transform="translate(0,0)${lean}">
       ${leg(la, -16)}${leg(lb, 16)}
       <g transform="translate(-44,-170) rotate(${o.poseL !== undefined ? o.poseL : 12})"><g class="sa"><rect x="-10" y="-6" width="20" height="82" rx="10" fill="${coat}" class="ol"/><circle cx="0" cy="78" r="11" fill="${skin}" class="ol" style="stroke-width:3"/></g></g>
       <path d="M-44,-180 Q-54,-124 -50,-44 L50,-44 Q54,-124 44,-180 Q0,-194 -44,-180 Z" fill="${coat}" class="ol"/>
@@ -528,7 +528,7 @@ export function jawan(id, x, y, k, flip, type, weapon = 'sword', o = {}) {
 // a horse facing +x, hooves near 0,0; leg groups <id>-lf / <id>-lb (after nalwa-generator.mjs)
 export function horse(id, x, y, k, coat = '#2a1a14', mane = '#0f0a08', tack = '#b8243a') {
   const leg = (lid, lx) => `<g transform="translate(${lx},-92)"><g id="${lid}" class="${lid.endsWith('lf') ? 'hf' : 'hb'}"><rect x="-11" y="0" width="22" height="92" rx="10" fill="${coat}" class="ol"/><rect x="-12" y="84" width="24" height="14" rx="4" fill="#3a2a1e" class="ol" style="stroke-width:3"/></g></g>`;
-  return `<g transform="translate(${r1(x)},${r1(y)}) scale(${r3(k)})"><g id="${id}">
+  return `<g transform="translate(${r1(x)},${r1(y)}) scale(${r3(k)})"><g id="${id}" data-k="fig">
       <ellipse cx="6" cy="6" rx="158" ry="18" fill="rgba(30,20,24,0.28)"/>
       <path d="M-116,-128 C-170,-118 -184,-60 -152,-26 C-154,-70 -138,-100 -110,-112 Z" fill="${mane}" class="ol"/>
       ${leg(`${id}-lb`, -78)}${leg(`${id}-lf`, 72)}
@@ -570,7 +570,7 @@ export function yak(id, x, y, k, flip, load = true, coat = '#2e2420') {
   const leg = (lid, lx, cls) => `<g transform="translate(${lx},-70)"><g id="${lid}" class="${cls}"><rect x="-12" y="0" width="24" height="70" rx="10" fill="${coat}" class="ol"/><rect x="-13" y="62" width="26" height="12" rx="4" fill="#1a1410" class="ol" style="stroke-width:3"/></g></g>`;
   let fringe = '';
   for (let i = -130; i <= 110; i += 20) fringe += `L${i + 10},${-40 + (i % 40 === 0 ? 10 : 0)} L${i + 20},-56 `;
-  return `<g transform="translate(${r1(x)},${r1(y)}) scale(${r2(flip ? -k : k)},${r2(k)})"><g id="${id}">
+  return `<g transform="translate(${r1(x)},${r1(y)}) scale(${r2(flip ? -k : k)},${r2(k)})"><g id="${id}" data-k="fig">
       <ellipse cx="0" cy="4" rx="165" ry="17" fill="rgba(30,20,24,0.28)"/>
       ${leg(`${id}-lb`, -86, 'hb')}${leg(`${id}-lf`, 80, 'hf')}
       <path d="M-140,-60 C-160,-120 -120,-180 -40,-176 C20,-210 100,-200 130,-150 C150,-110 140,-70 120,-56 ${fringe}L-140,-60 Z" fill="${coat}" class="ol"/>
@@ -604,12 +604,12 @@ export function cairn(id, x, y, k) {
   let st = '';
   const R = rng(seedOf(id));
   for (let r = 0; r < 5; r++) for (let c = 0; c < 5 - r; c++) st += `<ellipse cx="${r1(-80 + r * 18 + c * 36 + (R() - 0.5) * 8)}" cy="${-r * 26 - 12}" rx="${r1(20 + R() * 6)}" ry="14" fill="${['#8a8478', '#a8a090', '#6a6458'][Math.floor(R() * 3)]}" class="ol" style="stroke-width:3"/>`;
-  return `<g transform="translate(${x},${y}) scale(${k})">${st}<path d="M0,-130 L0,-330" stroke="${OL}" stroke-width="9"/><path d="M0,-130 L0,-330" stroke="#8a5a2a" stroke-width="5"/>
+  return `<g transform="translate(${x},${y}) scale(${k})" data-k="prop">${st}<path d="M0,-130 L0,-330" stroke="${OL}" stroke-width="9"/><path d="M0,-130 L0,-330" stroke="#8a5a2a" stroke-width="5"/>
     ${prayerFlags(`${id}-f1`, [0, -326], [420, -120], 9, 34, 30)}${prayerFlags(`${id}-f2`, [0, -320], [-400, -110], 9, 34, 30)}</g>`;
 }
 // a white chorten: stepped base, dome, thirteen-ringed spire, gold finial
 export function chorten(id, x, y, k) {
-  return `<g transform="translate(${x},${y}) scale(${k})"><g id="${id}">
+  return `<g transform="translate(${x},${y}) scale(${k})"><g id="${id}" data-k="prop cut-ok">
       <rect x="-150" y="-60" width="300" height="60" fill="#f4f2ec" class="ol"/><rect x="-124" y="-110" width="248" height="50" fill="#f4f2ec" class="ol"/><rect x="-100" y="-150" width="200" height="40" fill="#f4f2ec" class="ol"/>
       <path d="M-150,-30 L150,-30 M-124,-84 L124,-84" stroke="#c8c0b0" stroke-width="4"/>
       <path d="M-90,-150 C-96,-250 96,-250 90,-150 Z" fill="#f8f6f0" class="ol"/>
@@ -623,15 +623,15 @@ export function chorten(id, x, y, k) {
 }
 // a pennant on a pole: Dogra saffron/crimson swallow-tail (no text, no emblem), or a plain Tibetan banner
 export function pennant(id, x, y, k, flip, col = '#f0962a', col2 = '#b8243a', h = 520) {
-  return `<g transform="translate(${r1(x)},${r1(y)}) scale(${r2(flip ? -k : k)},${r2(k)})">
+  return `<g transform="translate(${r1(x)},${r1(y)}) scale(${r2(flip ? -k : k)},${r2(k)})" data-k="pole">
       <rect x="-6" y="${-h}" width="12" height="${h}" fill="#5a3a1e" class="ol" style="stroke-width:3"/><path d="M0,${-h - 30} L-9,${-h} L9,${-h} Z" fill="#c9ccd6" class="ol" style="stroke-width:3"/>
-      <g transform="translate(6,${-h + 6})"><g id="${id}-flag"><path d="M0,0 L210,30 L160,70 L210,110 L0,124 Z" fill="${col}" class="ol"/><path d="M0,40 L150,58 L120,70 L150,82 L0,90 Z" fill="${col2}"/></g></g>
+      <g transform="translate(6,${-h + 6})"><g id="${id}-flag" data-k="flag"><path d="M0,0 L210,30 L160,70 L210,110 L0,124 Z" fill="${col}" class="ol"/><path d="M0,40 L150,58 L120,70 L150,82 L0,90 Z" fill="${col2}"/></g></g>
     </g>`;
 }
 export function banner(id, x, y, k, flip, col = '#2a4a7a', edge = '#e8e0d0', h = 520) {
-  return `<g transform="translate(${r1(x)},${r1(y)}) scale(${r2(flip ? -k : k)},${r2(k)})">
+  return `<g transform="translate(${r1(x)},${r1(y)}) scale(${r2(flip ? -k : k)},${r2(k)})" data-k="pole">
       <rect x="-6" y="${-h}" width="12" height="${h}" fill="#4a2e1a" class="ol" style="stroke-width:3"/><circle cx="0" cy="${-h - 10}" r="12" fill="#e0b040" class="ol" style="stroke-width:3"/>
-      <g transform="translate(6,${-h + 6})"><g id="${id}-flag"><path d="M0,0 L150,6 L150,170 L0,176 Z" fill="${col}" class="ol"/><path d="M0,150 L150,146 L150,170 L0,176 Z M0,0 L150,6 L150,26 L0,22 Z" fill="${edge}"/>
+      <g transform="translate(6,${-h + 6})"><g id="${id}-flag" data-k="flag"><path d="M0,0 L150,6 L150,170 L0,176 Z" fill="${col}" class="ol"/><path d="M0,150 L150,146 L150,170 L0,176 Z M0,0 L150,6 L150,26 L0,22 Z" fill="${edge}"/>
         ${[20, 50, 80, 110, 140].map((xx, i) => `<path d="M${xx},170 L${xx + 15},214 L${xx + 30},170 Z" fill="${i % 2 ? edge : col}" class="ol" style="stroke-width:2"/>`).join('')}</g></g>
     </g>`;
 }
@@ -643,7 +643,7 @@ export function flames(id, x, y, k) {
     </g></g>`;
 }
 export function campfire(id, x, y, k) {
-  return `<g transform="translate(${x},${y}) scale(${k})">
+  return `<g transform="translate(${x},${y}) scale(${k})" data-k="prop">
       <circle cx="0" cy="-60" r="260" fill="url(#lampG)" opacity="0.7" id="${id}-glow"/>
       <path d="M-120,0 L110,-40 M-110,-40 L120,0 M-60,10 L60,-60" stroke="${OL}" stroke-width="26" stroke-linecap="round"/><path d="M-120,0 L110,-40 M-110,-40 L120,0 M-60,10 L60,-60" stroke="#5a3418" stroke-width="16" stroke-linecap="round"/>
       ${flames(`${id}-f`, 0, -10, 0.8)}
@@ -651,7 +651,7 @@ export function campfire(id, x, y, k) {
     </g>`;
 }
 export function tent(x, y, k, col = '#d8ccb0', col2 = '#b8243a', flip = false, id = '') {
-  return `<g transform="translate(${x},${y}) scale(${r2(flip ? -k : k)},${r2(k)})"><g ${id ? `id="${id}"` : ''}>
+  return `<g transform="translate(${x},${y}) scale(${r2(flip ? -k : k)},${r2(k)})" data-k="prop cut-ok"><g ${id ? `id="${id}"` : ''}>
       <path d="M-180,0 L0,-230 L180,0 Z" fill="${col}" class="ol"/><path d="M0,-230 L-40,0 L40,0 Z" fill="#2a1e1a" class="ol"/>
       <path d="M-180,0 L0,-230 L-90,0 Z" fill="rgba(0,0,0,.12)"/>
       <path d="M-150,-36 L150,-36" stroke="${col2}" stroke-width="10"/><path d="M0,-230 L0,-270" stroke="#5a3a1e" stroke-width="7"/>
@@ -661,7 +661,7 @@ export function tent(x, y, k, col = '#d8ccb0', col2 = '#b8243a', flip = false, i
 }
 // grain sacks; `bad` sacks are split, with dark spoiled grain spilling out
 export function sack(x, y, k, bad = false, id = '') {
-  return `<g transform="translate(${x},${y}) scale(${k})"><g ${id ? `id="${id}"` : ''}>
+  return `<g transform="translate(${x},${y}) scale(${k})" data-k="prop cut-ok"><g ${id ? `id="${id}"` : ''}>
       <path d="M-60,0 C-80,-60 -66,-130 -40,-150 Q0,-170 40,-150 C66,-130 80,-60 60,0 Q0,12 -60,0 Z" fill="${bad ? '#a8906a' : '#c8a878'}" class="ol"/>
       <path d="M-30,-156 Q0,-176 30,-156 L22,-176 Q0,-190 -22,-176 Z" fill="#b8986a" class="ol" style="stroke-width:3"/>
       ${bad ? `<path d="M20,-60 L46,-30 L30,-20 Z" fill="#3a2e1e" class="ol" style="stroke-width:3"/><ellipse cx="70" cy="-4" rx="50" ry="12" fill="#5a4a2e"/><circle cx="56" cy="-10" r="4" fill="#3a2a1a"/><circle cx="84" cy="-8" r="4" fill="#3a2a1a"/><path d="M-40,-90 Q-20,-80 -30,-60" stroke="#6a7a3a" stroke-width="6" fill="none"/>` : `<path d="M-40,-100 Q0,-90 40,-100" stroke="#a8885a" stroke-width="4" fill="none"/>`}
@@ -671,9 +671,9 @@ export function sack(x, y, k, bad = false, id = '') {
 export function tiranga(id, x, y, k, h = 620) {
   let spokes = '';
   for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; spokes += `<line x1="0" y1="0" x2="${r1(Math.cos(a) * 24)}" y2="${r1(Math.sin(a) * 24)}" stroke="#0a2a7a" stroke-width="2"/>`; }
-  return `<g transform="translate(${x},${y}) scale(${k})">
+  return `<g transform="translate(${x},${y}) scale(${k})" data-k="pole">
       <rect x="-6" y="${-h}" width="12" height="${h}" fill="#d8dce4" class="ol" style="stroke-width:3"/><circle cx="0" cy="${-h - 8}" r="11" fill="#e0b040" class="ol" style="stroke-width:3"/>
-      <g transform="translate(6,${-h + 6})"><g id="${id}-flag">
+      <g transform="translate(6,${-h + 6})"><g id="${id}-flag" data-k="flag">
         <rect x="0" y="0" width="240" height="160" fill="#f4f4f0" class="ol"/><rect x="0" y="0" width="240" height="53.3" fill="#ff9933"/><rect x="0" y="106.7" width="240" height="53.3" fill="#138808"/>
         <rect x="0" y="0" width="240" height="160" fill="none" class="ol" style="stroke-width:3"/>
         <g transform="translate(120,80)"><circle r="25" fill="none" stroke="#0a2a7a" stroke-width="3"/>${spokes}<circle r="5" fill="#0a2a7a"/></g>
@@ -692,7 +692,7 @@ export function tank(id, x, y, k) {
   const rollers = [-130, -20, 90, 200].map((rx) => `<circle cx="${rx}" cy="-92" r="13" fill="#3a3a32" class="ol" style="stroke-width:3"/>`).join('');
   const skirts = [0, 1, 2, 3, 4].map((i) => `<path d="M${-250 + i * 104},-84 L${-250 + i * 104 + 98},-84 L${-250 + i * 104 + 98},-112 L${-250 + i * 104},-118 Z" fill="${i % 2 ? '#56653a' : '#5c6c40'}" class="ol" style="stroke-width:3"/>`).join('');
   const smoke = [0, 1, 2].map((i) => `<rect x="${112 + i * 14}" y="-248" width="9" height="30" rx="3" fill="#3e4a2c" class="ol" style="stroke-width:2"/>`).join('');
-  return `<g transform="translate(${x},${y}) scale(${k})"><g id="${id}">
+  return `<g transform="translate(${x},${y}) scale(${k})" data-k="prop"><g id="${id}">
       <ellipse cx="10" cy="2" rx="350" ry="13" fill="rgba(0,0,0,.3)"/>
       <rect x="-326" y="-100" width="652" height="96" rx="46" fill="#23231e" class="ol"/>
       <path id="${id}-trk" d="M-290,-6 L290,-6" stroke="#5e5e4c" stroke-width="9" stroke-dasharray="16 10" fill="none"/>
@@ -726,9 +726,9 @@ export function tank(id, x, y, k) {
     </g></g>`;
 }
 export function lamp(x, y, k = 1) { // a butter lamp
-  return `<g transform="translate(${x},${y}) scale(${k})"><circle cx="0" cy="-40" r="90" fill="url(#lampG)" class="lmp"/><path d="M-22,0 L22,0 L16,-22 L-16,-22 Z" fill="#d8a830" class="ol" style="stroke-width:3"/><path d="M0,-24 C-10,-40 -4,-56 0,-64 C4,-56 10,-40 0,-24 Z" fill="#ffd36a"/></g>`;
+  return `<g transform="translate(${x},${y}) scale(${k})" data-k="prop cut-ok"><circle cx="0" cy="-40" r="90" fill="url(#lampG)" class="lmp"/><path d="M-22,0 L22,0 L16,-22 L-16,-22 Z" fill="#d8a830" class="ol" style="stroke-width:3"/><path d="M0,-24 C-10,-40 -4,-56 0,-64 C4,-56 10,-40 0,-24 Z" fill="#ffd36a"/></g>`;
 }
 export function horn(x, y, k, flip) { // a Tibetan long horn (dungchen) resting on the ground, blown by a figure at its mouthpiece
-  return `<g transform="translate(${x},${y}) scale(${r2(flip ? -k : k)},${r2(k)})"><path d="M0,0 L420,90" stroke="${OL}" stroke-width="26" stroke-linecap="round"/><path d="M0,0 L420,90" stroke="#c8a040" stroke-width="16" stroke-linecap="round"/>
+  return `<g transform="translate(${x},${y}) scale(${r2(flip ? -k : k)},${r2(k)})" data-k="prop"><path d="M0,0 L420,90" stroke="${OL}" stroke-width="26" stroke-linecap="round"/><path d="M0,0 L420,90" stroke="#c8a040" stroke-width="16" stroke-linecap="round"/>
     <path d="M100,22 L110,24 M220,48 L230,50 M330,72 L340,74" stroke="#8a6a20" stroke-width="20"/><ellipse cx="430" cy="92" rx="18" ry="40" transform="rotate(12 430 92)" fill="#e0b850" class="ol"/></g>`;
 }

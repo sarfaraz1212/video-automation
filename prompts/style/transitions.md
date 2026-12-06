@@ -50,9 +50,9 @@ Frames: the iris closing and opening at 24.5 s and 24.7 s, and the nagara cut's 
 
 **Blocks:** `whip`, `gust`, `flagWipe`, `fog`, `punch`, `cam`, `truck`
 
-**Code** (`kit/engine.mjs:99-108`, zorawar-v6): a whip pan: the old shot whips out, the new one whips in, with directional motion blur; strong = the heavier hit for the cut from a board to the ground fight
+**Code** (`kit/engine.mjs:101-110`, zorawar-v6): a whip pan: the old shot whips out, the new one whips in, with directional motion blur; strong = the heavier hit for the cut from a board to the ground fight
 
-<!-- src: kit/engine.mjs:99-108 -->
+<!-- src: kit/engine.mjs:101-110 -->
 ```js
 export function whip(S, t, from, to, axis = 'x', dir = 1, o = {}) {
   S.transitions.push({ kind: 'whip', t: r2(t), from: from.sid, to: to.sid, axis, strong: !!o.strong });

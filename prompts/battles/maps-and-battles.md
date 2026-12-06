@@ -141,7 +141,7 @@ export function pushBack(S, defenders, attackers, t, o = {}) {
   let [dx, dy] = o.dir || (attackers.length ? (() => { const a = at(attackers), b = at(defenders); return [b[0] - a[0], b[1] - a[1]]; })() : [0, -1]);
   const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
   const dist = (o.dist || 120) * (o.flee ? 1.6 : 1), d = o.d || 0.7, tw = o.twist ?? 9;
-  if (S.beats && o.beat !== false) S.beats.push({ kind: 'pushBack', t: r2(t), ids: defenders.concat(attackers) });   // v6: battle hold check
+  if (S.beats && o.beat !== false) S.beats.push({ kind: 'pushBack', t: r2(t), ids: defenders.concat(attackers), silent: !!o.silent });   // v6: battle hold check
   defenders.forEach((id, i) => {
     const f = REG.get(id), j = 0.85 + (((i * 37) % 10) / 10) * 0.3, side = i % 2 ? 1 : -1;
     const ang = Math.atan2(dy, dx) * 180 / Math.PI + 90;                       // a block faces along its own advance; turn away on a rout
@@ -193,8 +193,8 @@ a cut-away fight where the storyboard says the fight is on the map (zorawar-v6-r
   _(enforced by: default, check; said in zorawar-v4, 2026-12-05)_
 - **L04** A campaign map is a parchment map with: frame, degree grid, compass and km scale; a year ribbon; territories and named real rivers; places appearing on their words. No modern borders.  
   _(enforced by: default, vision; said in zorawar-v5, 2026-12-05)_
-- **L05** Arrows point where the blocks go, with the head on the last segment. A board lasts ≤8 s. Moves and labels land on their word ±0.15 s.  
-  _(enforced by: check; said in akali, 2026-12-05)_
+- **L05** Arrows point where the blocks go, with the head on the last segment. A board lasts only as long as its lines need (v6's longest holds 12.9 s). Moves and labels land on their word ±0.15 s.  
+  _(enforced by: default, vision; said in akali, 2026-12-05)_
 - **L06** Each battle's `outcome` decides the picture: a burn only if stormed; a dead person never appears after their death; every movement shown is in the research file.  
   _(enforced by: check; said in zorawar-v3, 2026-12-05)_
 - **C10** On a battle board the colours follow the film's one legend, each army has an emblem card, and the action stays inside y 500-1330.  

@@ -68,7 +68,7 @@ export function shot(S, name, t0, t1, o) {
   const layers = o.layers.map(([, svg], i) => `<g id="${sid}-L${i}">${svg}</g>`).join('\n');
   const c = o.cam || [1, 540, 960];
   // v6: the build checks the shot order and the battle holds from this list (html lets it find which shot a unit lives in)
-  S.shotList.push({ name, sid, t0, t1, kind: o.kind || 'shot', html: o.layers.map((l) => l[1]).join('') });
+  S.shotList.push({ name, sid, t0, t1, kind: o.kind || 'shot', html: o.layers.map((l) => l[1]).join(''), layers: o.layers.length, depth: o.layers.map((l) => l[0]), fade: o.fade || 0, cam: c, moves: 0 …
   S.shots += `      <g id="${sid}" opacity="${t0 === 0 && !o.fade ? 1 : 0}"><g id="${sid}-tr"><g id="${sid}-cam" transform="${camC(...c)}">\n${layers}\n      </g></g></g>\n`;
   if (t0 > 0) S.J(o.fade ? `tl.fromTo('#${sid}', { opacity: 0 }, { opacity: 1, duration: ${o.fade}, ease: 'power1.inOut', immediateRender: false }, ${r2(t0)});` : `show('#${sid}', ${r2(t0)});`);
   if (t1 < S.dur) S.J(`hide('#${sid}', ${r2(t1)});`);
