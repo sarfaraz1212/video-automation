@@ -1,0 +1,50 @@
+{
+ "index.html": {
+  "sha256": "a93092ddbd077acf849aac04994de2709f2065688b5f180386df902f4bb10955",
+  "bytes": 47202
+ },
+ "timing.json": {
+  "sha256": "c8d0f3d47fa79e4368f9de119f6c117e66ea61ac6b4cbfbde722cbb2185e0e17",
+  "bytes": 98062
+ },
+ "compositions/baltistan.html": {
+  "sha256": "1af54409deb7ea5c99588a9c6af525d33a9b24988b83bfa579a93eb2de8752ac",
+  "bytes": 1564435
+ },
+ "compositions/chorten.html": {
+  "sha256": "8ea0d01d75956c75db8a6237771824085ef571f4097d32757f27abdcc125aef4",
+  "bytes": 94841
+ },
+ "compositions/ending.html": {
+  "sha256": "7a22bf497b3375b0592d29ee309d9945efb8be45601a9c364829db15328e6f7f",
+  "bytes": 657317
+ },
+ "compositions/hook.html": {
+  "sha256": "a5035b34aeb45c03f6ad73a2c265c4cd1c74b6f7e02db31a21750f9e793025a9",
+  "bytes": 271606
+ },
+ "compositions/ladakh.html": {
+  "sha256": "2970204aeef75ca885c0559639e8c9edd287387950436d9eb3c3ff1d7d087470",
+  "bytes": 2580747
+ },
+ "compositions/legacy.html": {
+  "sha256": "8c6623095682dadac9ca12ed17d4a975ec4a16520ea6241b44a3c140e2f91eec",
+  "bytes": 656911
+ },
+ "compositions/tibet.html": {
+  "sha256": "151d8cccfa4a6b74d5676376fec5d35b7ecac8cd31d1622cb366f0b1be414621",
+  "bytes": 2071516
+ },
+ "compositions/toyo.html": {
+  "sha256": "24d304285e0aa70db3a9ff42cdcb9b8eb594620b03db57f2e66882876f633e18",
+  "bytes": 522076
+ },
+ "compositions/wazir.html": {
+  "sha256": "636b3067096c2b7ba70fd38905c11fe72fce49e77f24265257ab11493aba731f",
+  "bytes": 732699
+ },
+ "compositions/winter.html": {
+  "sha256": "06fac22830301c4655f43c7613fd6d1f2d8b71aa5b20bab36ebf95419b1da772",
+  "bytes": 634562
+ }
+}

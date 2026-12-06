@@ -1,0 +1,31 @@
+Sound effects used in this video
+
+CC BY (credit required; paste into the video description):
+- "Sword Clash 2" by CTCollab is licensed under CC BY 3.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/3.0/. Source: https://freesound.org/people/CTCollab/sounds/223632
+- "Dart-Thud-1" by CosmicEmbers is licensed under CC BY 3.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/3.0/. Source: https://freesound.org/people/CosmicEmbers/sounds/387478
+
+CC0 (no attribution required, listed for the record)
+New for this film (downloaded 2026-11-30 via the Openverse API, license filter cc0):
+- zs_blizzard: "S21-20 Blizzard wind cold.wav" by craigsmith - https://freesound.org/people/craigsmith/sounds/675701
+- zs_windstorm: "Windstorm.wav" by Bengalboss25 - https://freesound.org/people/Bengalboss25/sounds/262243
+- zs_snowstep: "Foley Snow Footsteps .wav" by jamesrodavidson - https://freesound.org/people/jamesrodavidson/sounds/187381
+- zs_fire: "campfire.wav" by aerror - https://freesound.org/people/aerror/sounds/350757
+- zs_snap: "twig snap.wav" by mrjingles - https://freesound.org/people/mrjingles/sounds/17184
+- zs_avalanche: "Avalanche Hit" by Breviceps - https://freesound.org/people/Breviceps/sounds/457528
+- zs_horn: "War Horn Blast" by jocmusic - https://freesound.org/people/jocmusic/sounds/482686
+- zs_bell: "BurmaBell.aif" by LozKaye - https://freesound.org/people/LozKaye/sounds/94024
+Reused from the Hari Singh Nalua film (see hari-singh-nalwa/CREDITS.txt):
+- nw_gallop "R13-27-Horse Gallops and Stops on Stone.wav" by craigsmith; nw_volley "S21-03 Musket volley.wav" by craigsmith;
+  nw_musket "Musket Shot.wav" by mlsulli; nw_drums "War Drums 5.MP3" by BuytheField; nw_yell "Rowdy Group Hype Yell 2" by WelvynZPorterSamples;
+  nw_slash "Sword Slash 1" by smokebomb99; sfx_034 "unsheath_sword.wav" by Qat
+- Earlier CC0 effects from Lakshmana vs Indrajit (energy impact, quake, deep whoosh, metal clang, spell tone, charge-up)
+- HyperFrames bundled library sounds (whoosh sfx_001, riser sfx_008, swell sfx_017, bass impact sfx_035): Pixabay Content License, no attribution required
+
+Voice (v1): edge-tts scratch voice hi-IN-MadhurNeural, for timing only; to be replaced by ElevenLabs takes (paid plan) before publishing.
+Art: original plates generated with Cloudflare Workers AI (black-forest-labs/flux-2-dev); prompts, seeds and references in assets/plates/manifest.json.
+Fonts: Mukta and Inter (SIL OFL).
+
+v3 (zorawar-singh-v3-scratch.mp4): the sound effects are from the lists above; no new downloads.
+Voice (v3): edge-tts scratch voice hi-IN-MadhurNeural, for timing only; to be replaced by an ElevenLabs take (paid plan) before publishing.
+Art (v3): original vector drawings made in gen-v3; no generated images or photographs.
+Maps (v3): rivers from Natural Earth 10 m (public domain, naturalearthdata.com); mountain ranges, places and fort shapes drawn by hand (approximate).

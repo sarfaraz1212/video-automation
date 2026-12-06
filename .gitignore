@@ -18,3 +18,4 @@ __pycache__/
 n8n/searxng/settings.yml
 n8n/logs/
 n8n/downloads/
+!kit/fixtures/**/*.mp3
