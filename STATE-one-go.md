@@ -29,7 +29,7 @@ Updated: 08-Dec-2026 (phase 8 built; consistency eval rerun in progress)
 **Items with no real bad frame (their miss rate is NOT measured; the manifest holds no planted-mutant frame for them either):** feet-on-ground, walk-natural, riders-seated, wall-breaks-after-cause, respect, flags-in-year, cannon-crew, hit-seen, fight-not-flat, charge-lanes, impact-centered, ages-and-robes, background-depth, board-legend, faces-readable, thumbnail, transition-smooth, and L18 (the tank). Only cannon-crew, charge-lanes, board-legend and face-to-face have been run on good frames (they pass). Phase 9's self-review will be the first real test of the rest; if a mutant of v6 is cheap to build with the kit, add its frames to `calibration.py` (bad side) then.
 
 ## Phase 9 drafts (untested, 08-Dec)
-- `pipeline	mp\p9\`: scene_agent.py, self_review.py, test_scene_agent.py (to `scripts\`), stills.mjs (to `kit\`), shim.mjs (to `kit	ools\`), scene-writer.md, cast-writer.md (to `agents\`). `pipeline	mp\p10\`: where.py, note.py, deliver_film.py, delivery.md and tests. See `one-gouto\HANDOFF.md`.
+- `pipeline\tmp\p9\`: scene_agent.py, self_review.py, test_scene_agent.py (to `scripts\`), stills.mjs (to `kit\`), shim.mjs (to `kit\tools\`), scene-writer.md, cast-writer.md (to `agents\`). `pipeline\tmp\p10\`: where.py, note.py, deliver_film.py, delivery.md and tests. See `one-go\auto\HANDOFF.md`.
 
 ## Phase 2 proof (done 06-Dec)
 - Forced contrast error (`maxSamples` 12 on the staged fixture): `[check] FAILED (185.9 s)`, `STOPPED at check`, rc 1, no render.
