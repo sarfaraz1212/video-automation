@@ -196,6 +196,29 @@ class Loop(Base):
         self.assertIn("fix the scene file", self.prompts()[0])
 
 
+class Finish(Base):
+    def test_what_the_final_check_finds_goes_back_to_that_scenes_writer_and_the_film_is_made_again(self):
+        # the first real run: every scene passed, then `hyperframes check` stopped the render on a hidden title nobody was told about
+        import make_film, self_review
+        (self.film / "project").mkdir()
+        (self.film / "project" / "build-data.json").write_text(json.dumps({"scenes": [{"id": "hook", "off": 0, "dur": 10}, {"id": "wazir", "off": 10, "dur": 20}]}), encoding="utf-8")
+        stopped = {"film": "x.mp4", "failed": "check", "steps": [{"name": "check", "ok": False, "detail": {"errors": [
+            {"code": "text_occluded", "message": "Text is hidden beneath an opaque element.", "time": 16.85, "text": "1836", "selector": "#x-t5 > span"}]}}]}
+        made, sent = [stopped, {"film": "x.mp4", "failed": None, "steps": []}], []
+        old = (sa.build_film, sa._session, sa.fix_prompt, make_film.make_film, self_review.write)
+        sa.build_film = lambda *a, **k: []
+        sa.fix_prompt = lambda film, sid, problems, fails, cfg: f"{sid}: {problems}"
+        sa._session = lambda prompt, film, sid, env, cfg: sent.append(prompt) or {"cost": 0.1}
+        make_film.make_film = lambda *a, **k: made.pop(0)
+        self_review.write = lambda film: {"fails": 0}
+        try:
+            r = sa.whole(self.film, look=False, log=lambda m: None)
+        finally:
+            sa.build_film, sa._session, sa.fix_prompt, make_film.make_film, self_review.write = old
+        self.assertEqual((r["failed_step"], r["film"], len(sent)), (None, "x.mp4", 1))
+        self.assertTrue(sent[0].startswith("wazir:") and "1836" in sent[0] and "hidden beneath" in sent[0], sent)
+
+
 class Setup(Base):
     def test_the_shim_and_silent_voice_are_made_and_a_scene_builds_alone(self):
         scene = '''import { sky, field, man, PAL, P, shot, cam, whip, kw, title, r2 } from '../kit.mjs';

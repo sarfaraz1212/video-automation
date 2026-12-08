@@ -69,9 +69,7 @@ def refs_for(kind, n=3):
     if len(found) <= n:
         return [str(p) for p in found]
     if n < 2:
-        return [str(found[len(found) // 2])]
-    if n <= 1:
-        return [str(found[0])] if n == 1 else []
+        return [str(found[len(found) // 2])] if n == 1 else []
     return [str(found[round(i * (len(found) - 1) / (n - 1))]) for i in range(n)]
 
 
@@ -478,6 +476,21 @@ def look_film(film_dir, env=None, cfg=None, log=print):
     return fails
 
 
+def check_problems(film_dir, made):
+    """{scene id: [problem]} from the errors that stopped the render at `hyperframes check`, placed by their time in the film."""
+    errors = [e for step in made.get("steps", []) if step.get("name") == "check" and not step.get("ok") for e in step.get("detail", {}).get("errors", [])]
+    if not errors:
+        return {}
+    spans = json.loads((Path(film_dir) / "project" / "build-data.json").read_text(encoding="utf-8"))["scenes"]
+    out = {}
+    for e in errors:
+        at = e.get("time") or 0
+        scene = next((s for s in spans if s["off"] <= at < s["off"] + s["dur"]), spans[-1])
+        out.setdefault(scene["id"], []).append(
+            f"[final check: {e.get('code')}] at {at - scene['off']:.2f} s of the scene: {e.get('message')} Text \"{e.get('text', '')}\" ({e.get('selector', '')})")
+    return out
+
+
 def whole(film_dir, env=None, cfg=None, render=True, look=True, draft=True, log=print):
     """After the scenes: the whole build with the probe, the vision review of the film, the render (a draft unless draft=False) and the self-review."""
     import make_film
@@ -491,6 +504,14 @@ def whole(film_dir, env=None, cfg=None, render=True, look=True, draft=True, log=
     if render and not problems:
         silent = any(film_dir.glob("voice/*.draft"))
         film = make_film.make_film(film_dir, draft=draft, skip_sync=silent, cfg=cfg, log=log)
+        found = check_problems(film_dir, film) if film.get("failed") == "check" else {}
+        if found:                                         # one fix round for what only the final check sees
+            for sid, wrong in found.items():
+                log(f"final check: {len(wrong)} problem(s) back to the writer of {sid}")
+                _session(fix_prompt(film_dir, sid, wrong, [], cfg), film_dir, sid, env, cfg)
+            problems = build_film(film_dir, cfg)
+            if not problems:
+                film = make_film.make_film(film_dir, draft=draft, skip_sync=silent, cfg=cfg, log=log)
     review = self_review.write(film_dir)
     return {"problems": problems, "fails": fails, "film": film and film.get("film"), "failed_step": film and film.get("failed"), "self_review": review}
 

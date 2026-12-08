@@ -27,6 +27,7 @@ import shutil
 import subprocess
 import sys
 import time
+import traceback
 import unicodedata
 from pathlib import Path
 
@@ -412,7 +413,11 @@ if __name__ == "__main__":
         sys.exit(2)
     try:
         print(json.dumps(run(args[0], approve="--approve" in sys.argv), ensure_ascii=False))
-    except (PermissionError, FileNotFoundError, ValueError, RuntimeError) as e:
-        print(json.dumps({"run_id": args[0], "status": "stopped", "problems": [str(e)]}, ensure_ascii=False))
-        print(f"video agent stopped: {e}", file=sys.stderr)
+    except Exception as e:                       # whatever happens, the last line of output says what stopped it
+        plain = isinstance(e, (PermissionError, FileNotFoundError, ValueError, RuntimeError))
+        why = str(e) if plain else f"{type(e).__name__}: {e}"
+        print(json.dumps({"run_id": args[0], "status": "stopped", "problems": [why]}, ensure_ascii=False))
+        if not plain:
+            traceback.print_exc()
+        print(f"video agent stopped: {why}", file=sys.stderr)
         sys.exit(1)

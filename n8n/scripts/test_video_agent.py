@@ -50,6 +50,8 @@ class Steps(va.Steps):
 
     def finish(self, film, final):
         self.note("finish final" if final else "finish draft")
+        if os.environ.get("VA_CRASH"):
+            1 / 0
         conf = json.loads((film / "film.json").read_text(encoding="utf-8"))
         name = conf["id"] + ("" if final else "-draft") + ("-scratch" if conf.get("voice") == "scratch" else "")
         (film / "renders").mkdir(exist_ok=True)
@@ -219,6 +221,15 @@ class Scratch(Whole):
         (self.d / "dead_tts.py").write_text("import sys\nsys.stderr.write('NoAudioReceived'); sys.exit(1)\n", encoding="utf-8")
         r = self.go(VP_TTS_CMD=f'"{sys.executable}" "{self.d / "dead_tts.py"}"')
         self.assertNotEqual(r.returncode, 0); self.assertIn("voice for n01_hook failed", r.stdout)
+
+    def test_a_crash_inside_a_step_still_ends_in_one_readable_line(self):
+        # the first real run ended in a bare traceback: the page had nothing to show
+        self.stage("script approved")
+        r = self.go(VA_CRASH="1")
+        out = self.out(r)
+        self.assertEqual((r.returncode, out["status"]), (1, "stopped"), r.stdout + r.stderr)
+        self.assertIn("ZeroDivisionError", out["problems"][0])
+        self.assertIn("Traceback", r.stderr)
 
     def test_a_square_video_is_refused_in_plain_words(self):
         self.run_id = self.brief("OmniVoice", "Square - 1:1 (1080x1080)", about="A square one")
