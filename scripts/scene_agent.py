@@ -193,6 +193,20 @@ def _context(film_dir, data, shots, frames):
             "frames": {f["file"]: {"t": f["t"], "scene": f["scene"], "shot": f["shot"], **({"view": ZOOM_VIEW} if f.get("why") == "zoom" else {})} for f in frames}}
 
 
+FOOT = "fort-grounded"
+
+
+def look_foot(film_dir, sid, data, shots, stills, env=None, cfg=None):
+    """Does each building stand on its ground? A question of its own, with no approved drawing beside it: asked among the others, or
+    next to the approved drawing, the reviewer passed a fort lifted 40 px (it saw a match instead of the gap)."""
+    frames = [f for f in stills if f["shot"] in {s["id"] for s in shots} and f.get("why") in ("middle", "zoom")]
+    context = _context(film_dir, data, shots, frames)
+    context["plan"] = "Judge only where the walls meet the ground, in each frame and in its 2x view. Fail a building when background shows between its base and the ground (it hovers). A straight base that touches the ground is how this art is drawn: pass it."
+    rv = vr.review([Path(film_dir) / "work" / sid / "stills" / f["file"] for f in frames], [FOOT], context, (),
+                   env=env, cfg=cfg, out=Path(film_dir) / "work" / sid / "review-foot.json")
+    return rv["results"], len(frames)
+
+
 def look_scene(film_dir, sid, data, env=None, cfg=None, only=None):
     """The vision review of one scene: one call for each kind of shot in it. Returns the fails; keeps the film's FIXES file.
     With `only` (shot ids) just those shots are looked at: the ones that failed, after a fix."""
@@ -208,7 +222,7 @@ def look_scene(film_dir, sid, data, env=None, cfg=None, only=None):
         frames = [f for f in stills if f["shot"] in {s["id"] for s in shots}]
         if not frames:
             continue
-        items = list(dict.fromkeys(i for s in shots for i in items_for(s, modes)))
+        items = list(dict.fromkeys(i for s in shots for i in items_for(s, modes) if i != FOOT))
         refs, note = references(data["kind"], shots)
         context = _context(film_dir, data, shots, frames)
         context["plan"] = f"{context['plan']}. {note}".strip(". ") if note else context["plan"]
@@ -218,6 +232,12 @@ def look_scene(film_dir, sid, data, env=None, cfg=None, only=None):
         for i in items:
             asked[i] = asked.get(i, 0) + len(frames)
         fails += [x for x in rv["results"] if x["verdict"] == "fail"]
+    standing = [s for s in looked if s["id"] in building_shots(looked) and FOOT in items_for(s, modes)]
+    if standing:
+        results, count = look_foot(film_dir, sid, data, standing, stills, env=env, cfg=cfg)
+        vr.update_fixes(film_dir, film_conf(film_dir).get("id"), results)
+        asked[FOOT] = asked.get(FOOT, 0) + count
+        fails += [x for x in results if x["verdict"] == "fail"]
     if not only:                                          # a second look adds nothing to what the scene was asked
         (film_dir / "work" / sid / "asked.json").write_text(json.dumps(asked) + "\n", encoding="utf-8")
     return fails

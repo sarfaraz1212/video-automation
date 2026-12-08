@@ -2,11 +2,17 @@
 
 Resume: `claude --model claude-sonnet-5-5 --effort high "Read TASK-one-go.md and complete it. Read STATE-one-go.md if it exists to resume. Write the report to RESULT-one-go.md and the handoff to STATE-one-go.md"`
 
-Updated: 08-Dec-2026 (phase 8 built; consistency eval rerun in progress)
+Updated: 08-Dec-2026 23:05 (phases 0 to 11 done; phase 12 partly)
 
 ## Where I am
-- **Phases 0 to 11 built (11 except the n8n import, a gate for Razz).** Phase 8 eval passed on its second try.
-- **Next: 12 (acceptance).** At the end of phase 12 re-sync `prompts\process\build-and-render.md` with the real pipeline and write `RESULT-one-go.md`. Live detail: `one-go\auto\HANDOFF.md`.
+- **Phases 0 to 11 built** (11 except the n8n import, a gate for Razz). Report: `RESULT-one-go.md`.
+- **Phase 12 partly:** the Khyber test went through the whole pipeline (43 s, scratch draft, 6 open vision findings). Left, in this order:
+  1. One full planted-fault run (`pipeline\tmp\proof9\make_proof.py`, then `scene_agent.py pipeline\tmp\proof9\film --only wazir --keep`): the loop should now also move the lifted fort down.
+  2. Zorawar from its script: `pipeline\tmp\accept-zorawar\film`; `storyboard.py <film> --research pipeline\tmp\eval-zorawar\inputs\RESEARCH.md`, then `scene_agent.py <film>`; sheet beside v6.
+  3. The new 2:30 film (Multan): form, Approve, scratch voice.
+  4. Add both to `RESULT-one-go.md`.
+- Cost: about 16 USD of API-price calls for the 43 s Khyber film; a 3-minute film is likely a fifth to a quarter of a week's limit (estimate).
+- Never run two sessions on this repo at once: the late unattended restart collided with an open session on 08-Dec. `one-go\auto\DONE.flag` keeps the runner off.
 
 ## Phase log
 | Phase | Result |
@@ -24,8 +30,7 @@ Updated: 08-Dec-2026 (phase 8 built; consistency eval rerun in progress)
 
 | 8 | **The shot plan.** `scripts\draft_words.py` (estimated word times before there is a voice; silent clips marked `voice\<line>.draft`), `scripts\storyboard_check.py` (45 tests; `--fit` writes the voice pauses a battle beat needs), `agents\storyboard.md`, examples in `agents\examples\`, `scripts\storyboard.py` (writer session, check, fix rounds, `storyboard-report.json`; `setup` and `apply_plan` write the film dir), `scripts\guard.py` (a writer that touches kit, prompts, agents or scripts is reported), `scripts\storyboard_eval.py` (two runs, `CONSISTENCY.md`). `claude_cli` now passes `--strict-mcp-config` and, unless the tools include `Skill`, `--disable-slash-commands`. **Real eval 1:** both plans passed the check (74 and 64 shots, 1 call each, 2.19 and 2.60 USD, about 11 min each), same shot kinds on 90 % of lines, but Ladakh's battle was `map` in one and `ground` in the other: FAIL. Step 3 of the prompt now says what a battle is and which mode it gets. **Real eval 2 (08-Dec): PASS.** Both plans pass the check (73 and 65 shots, 1 call each, 2.09 and 2.20 USD, 9-11 min each), battle modes match, same shot kinds on 80 % of the lines (the bar; the differences are a map shot in Ladakh and in the winter scene in one run only). |
 | 9 | **Scenes.** `scripts\scene_agent.py` (a fresh writer per scene, build with checks, stills, vision review with the building zoom view, up to 3 fix rounds, then the whole film: probe, 2 s sheets, seam strips, render), `scripts\self_review.py` (every ledger rule pass / fail / n.a. into `review\SELF-REVIEW.md`), `kit\build.mjs --only`, `kit\stills.mjs`, `kit\tools\shim.mjs`, `agents\scene-writer.md`, `agents\cast-writer.md`. |
-| 10 | **Notes in, film out.** `scripts\where.py` (a time to the shot, words, blocks, code), `scripts
-ote.py` (draft rule, failing test, NOTES.md row), `scripts\deliver_film.py` (rclone to `gdrive:YouTube Shorts/` only with `--go`; DELIVERY.md; CC BY credits), `agents\delivery.md`. |
+| 10 | **Notes in, film out.** `scripts\where.py` (a time to the shot, words, blocks, code), `scripts\note.py` (draft rule, failing test, NOTES.md row), `scripts\deliver_film.py` (rclone to `gdrive:YouTube Shorts/` only with `--go`; DELIVERY.md; CC BY credits), `agents\delivery.md`. |
 | 11 | `n8n\scripts\video_agent.py` runs the shot plan, scene loop and whole film (stages storyboard ready, scenes built, self-review passed / N open, waiting for voice, film ready; ElevenLabs briefs wait for `voice\take.mp3`, `scripts\cut_take.py`); form option "Scratch voice". `gui_server.py`: **Approve** starts the video agent in the background, the run page shows the storyboard table, stills, vision fixes, SELF-REVIEW, the film path and notes (nothing plays), a **notes box** runs `note.py`, a **Go** button runs `deliver_film.py --go` (409 until a film exists). `pipeline\make_video.py` moved to `pipeline\old\`. **Not done, waiting on Razz: importing `n8n\video-pipeline.json` into n8n.** |
 
 **Vision cost per film (ESTIMATE, to be measured in phase 12):** per scene and per round one Sonnet call for all the scene's stills and items (about 0.22 USD), plus one Opus call when the scene has swords or props (about 0.40 USD, say 6 scenes of 10); one Sonnet call per seam strip (about 0.18 USD, 9 seams); about 3 calls for the whole-film level pass (0.7 USD); about one fix round per scene on average, re-asking only the failed items (half the cost). That is **about 8-10 USD and 40-50 calls (about 15 min) per 2:30-3:00 film**, on top of the scene writer's own Claude calls. A real call batches frames almost for free, so group every frame of a scene into one call.
@@ -43,11 +48,11 @@ ote.py` (draft rule, failing test, NOTES.md row), `scripts\deliver_film.py` (rcl
 ## Test counts (run `python -I -X utf8 scripts\run_all_tests.py`; `--quick` skips node)
 | Suite | Files | Tests |
 |---|---|---|
-| n8n\scripts (old) | 11 | 107 |
-| scripts\ (preflight, make_film 34, blocks, ledger 18, ledger_seed 6, build_examples 14, build_topics 13, prompts_check 20, refresh_excerpts 4, claude_cli 20, vision_review 33, calibration 10, draft_words 14, storyboard_check 45, storyboard 13) | 15 | 271 |
-| kit\tools (splice, pauses, verify_sync) | 3 | 57 |
-| kit node (golden 7, build-checks 7, build-data 5, usage 5, draw-block 7, ported 6, checks 33, probe 7 (slow, ~50 s)) | 8 | 75 |
-| **Total** | 37 | **510, all green** |
+| n8n\scripts | 11 | 119 |
+| scripts\ | 19 | 313 |
+| kit\tools | 3 | 57 |
+| kit node | 9 | 79 |
+| **Total** | 42 | **568, all green** (08-Dec) |
 
 ## How things work now (read before editing)
 - **Film dir layout** (what `kit\build.mjs` reads): `film.json`, `narration\{words,lines}.json`, `voice\<line id>.mp3`, `scenes.mjs` (one `SCENES(ctx)`) **or** `scenes\<id>.mjs` (default export `fn(ctx)`), optional `cast.mjs`. ctx = `{sfx, scenes, DUR, W, RIVERS, open, film, OFF}`; `open(id)` returns `[Scene, w(word, nth)]`. Output goes to `<film dir>\project\` (or `--out`): `index.html`, `compositions\`, `assets\`, `timing.json`, `build-report.json`, `build-data.json`, `hyperframes.json`, `package.json`, `meta.json`.

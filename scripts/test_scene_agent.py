@@ -90,6 +90,7 @@ class Parts(Base):
 
         def review(frames, items, ctx, refs, **kw):
             seen["frames"], seen["ctx"] = [Path(f).name for f in frames], ctx
+            seen.setdefault("calls", []).append((list(items), seen["frames"]))
             return {"results": []}
 
         old = (sa.take_stills, sa.vr.review, sa.vr.update_fixes)
@@ -102,6 +103,9 @@ class Parts(Base):
         self.assertIn("wazir-D-m-zoom.png", seen["frames"])
         self.assertIn("2x", seen["ctx"]["frames"]["wazir-D-m-zoom.png"]["view"])
         self.assertNotIn("view", seen["ctx"]["frames"]["wazir-D-m.png"])
+        # asked among ten other questions the lifted fort still passed: the footing is a question of its own
+        foot = [(items, frames) for items, frames in seen["calls"] if "fort-grounded" in items]
+        self.assertEqual(foot, [(["fort-grounded"], ["wazir-D-m.png", "wazir-D-m-zoom.png"])])
 
     def test_the_scene_data_carries_shot_times_and_words(self):
         d = sa.scene_data(self.film, "wazir")
