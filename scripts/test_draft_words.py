@@ -117,6 +117,40 @@ class Film(unittest.TestCase):
         self.assertFalse((self.tmp / "voice" / "n2.draft").exists())
 
 
+class Tails(unittest.TestCase):
+    """edge-tts ends every clip with about 1 s of silence, so the default tail made the scene hang on after its voice."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="draft-tail-", dir=CFG["env"]["TMP"]))
+        self.conf = {"id": "t", "order": ["a", "b", "c"], "line": {"a": "n1", "b": "n2", "c": "n3"}, "tail": {"a": dw.HOOK_TAIL, "b": dw.TAIL}}
+        (self.tmp / "film.json").write_text(json.dumps(self.conf), encoding="utf-8")
+
+    def fit(self, quiet):
+        words = {k: {"dur": 5.0, "words": [{"w": "क", "t": 0.2, "e": 5.0 - quiet}]} for k in ("n1", "n2", "n3")}
+        dw.fit_total(self.tmp, words)
+        return json.loads((self.tmp / "film.json").read_text(encoding="utf-8"))
+
+    def cut(self, film, sid):
+        return film["tail"][sid] + self.quiet
+
+    def test_a_clip_with_a_quiet_end_gets_a_shorter_tail(self):
+        self.quiet = 1.0
+        film = self.fit(self.quiet)
+        for sid in ("a", "b"):
+            self.assertTrue(0.45 <= self.cut(film, sid) <= 1.55, (sid, film["tail"]))
+        self.assertAlmostEqual(film["tail"]["b"], 0.25, places=3)
+
+    def test_a_trimmed_real_take_later_gets_the_normal_tail_back(self):
+        self.fit(1.0)
+        film = self.fit(0.35)
+        self.assertEqual((film["tail"]["a"], film["tail"]["b"]), (dw.HOOK_TAIL, dw.TAIL))
+
+    def test_a_tail_set_by_hand_that_is_in_range_stays(self):
+        (self.tmp / "film.json").write_text(json.dumps({**self.conf, "tail": {"a": 0.4, "b": 0.5}}), encoding="utf-8")
+        film = self.fit(0.8)
+        self.assertEqual(film["tail"], {"a": 0.4, "b": 0.5})
+
+
 class Total(unittest.TestCase):
     def test_a_draft_sets_the_films_total_to_what_its_lines_need(self):
         tmp = Path(tempfile.mkdtemp(prefix="draft-total-", dir=CFG["env"]["TMP"]))

@@ -24,6 +24,7 @@ PAUSE = {",": 0.25, ";": 0.3, ":": 0.3, "…": 0.5, "।": 0.55, ".": 0.5, "?": 
 ONSET, TRAIL = 0.25, 0.3
 LEAST = 0.16                                               # no word gets less speech than this on average
 LEAD, ENDING_HOLD, TAIL, HOOK_TAIL = 0.3, 1.5, 0.9, 0.6    # film.json defaults for a film that has none yet
+CLIP_QUIET, TAIL_RANGE = 0.35, (0.4, 1.6)                  # the silence a cut take keeps at its end; the kit's limits for a cut after the last word
 
 
 def strip(w):
@@ -102,12 +103,44 @@ def _film(film_dir):
     return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
 
 
+def fit_tails(film, words):
+    """The tails again, for these clips. A voice that ends in silence (edge-tts: about 1 s) would make the scene hang on after its
+    last word, so a normal tail gives up what the clip already has; a tail set by hand stays unless the cut leaves the kit's range."""
+    order, tail, fitted = film["order"], dict(film.get("tail", {})), set(film.get("tailFit", []))
+    ranges = film.get("tailRange", {})
+    for i, sid in enumerate(order[:-1]):
+        line = words.get(film["line"][sid]) or {}
+        if not line.get("words"):
+            continue
+        quiet = max(0.0, line["dur"] - line["words"][-1]["e"])
+        normal = HOOK_TAIL if i == 0 else TAIL
+        before = tail.get(sid, normal)
+        ours = sid in fitted or before == normal
+        now = round(max(0.0, normal - max(0.0, quiet - CLIP_QUIET)), 3) if ours else before
+        low, high = ranges.get(sid) or ranges.get("default") or TAIL_RANGE
+        if not low + 0.04 <= now + quiet <= high - 0.04:
+            now = round(max(0.0, min(max(normal + CLIP_QUIET, low + 0.05), high - 0.05) - quiet), 3)
+        tail[sid] = now
+        if now == normal:
+            fitted.discard(sid)
+        elif ours or now != before:
+            fitted.add(sid)
+    if tail:
+        film["tail"] = tail
+    film.pop("tailFit", None)
+    if fitted:
+        film["tailFit"] = sorted(fitted)
+    return film
+
+
 def fit_total(film_dir, words=None):
-    """Writes film.json "total" = the whole second the current lines need (draft or real). Returns it, or None without a film.json."""
+    """Fits the tails to the current lines (draft or real), then writes film.json "total" = the whole second they need.
+    Returns it, or None without a film.json."""
     film = _film(film_dir)
     if not film.get("order"):
         return None
     words = words or json.loads((Path(film_dir) / "narration" / "words.json").read_text(encoding="utf-8"))
+    film = fit_tails(film, words)
     times = scene_times({**film, "total": None}, words)
     last = film["order"][-1]
     film["total"] = int(round(times[last][0] + times[last][1]))
