@@ -86,3 +86,11 @@ The two videos exist to answer one question: which model makes the better film w
 | Script: facts wrong or unsupported | | |
 | What Razz said | | |
 
+## Progress log (newest last)
+- 08/09-Dec-2026, Sonnet run started by the executor session. Tests 571 green; respect rule committed (53f604d). Workflow imported (id 6dOC4gKPzfsY3C1Q). Docker Desktop was off: started from E:\Docker\DockerDesktop (the first start stopped at the checks dashboard because Docker and SearXNG were down).
+- n8n editor needs a password (Razz's), so the executor started the workflow with `n8n execute --id=6dOC4gKPzfsY3C1Q` (mode "cli"), then filled the n8n form at its signed form-waiting link. Env for that: VP_CLAUDE_MODEL=claude-sonnet-5-5, VP_CLAUDE_EFFORT=high, VP_PYTHON, VP_BASH, ffmpeg on PATH, N8N_USER_FOLDER=E:
+8n\data, NODES_EXCLUDE=[], N8N_RUNNERS_BROKER_PORT=5691. Server: start-n8n.cmd (also with VP_CLAUDE_MODEL=claude-sonnet-5-5).
+- Form values (use the same for Opus): topic "Battle of Chamkaur (1704): 40 Sikhs against the army called ten lakh"; references empty; length 0 h / 1 min / 0 s; Instagram Reel - 9:16 (1080x1920); voice "ElevenLabs Maahir (made in the browser)".
+- **Sonnet:** n8n execution id **11** (research + script, status success). Run folder `pipelineuns61208-234329-battle-of-chamkaur-1704-40-sikhs-against`. Script written by claude-sonnet-5-5 (writer row in `logs\claude-usage.jsonl`, 0.85 USD, 149 words). Research ran on the local model.
+- **WAITING ON RAZZ:** read the script on the findings page (http://127.0.0.1:8765, run page for that run id) and click Approve. The executor does not approve. Then the video agent builds; at the voice stage `voice\ELEVENLABS-one-take.txt` needs Razz's yes (credits).
+- Opus not started (starts only after the Sonnet film is finished; stop n8n and the findings server first, set VP_CLAUDE_MODEL=claude-opus-5-5).
