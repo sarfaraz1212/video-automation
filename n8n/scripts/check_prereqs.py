@@ -471,7 +471,6 @@ def check_project():
         "" if not gone else "Restore the pipeline\\scripts folder")
     items = [("PIPELINE.md", PIPE / "PIPELINE.md", f"Copy PIPELINE.md into {PIPE}"),
              ("downloads\\ folder", PROJECT / "downloads", f'mkdir "{PROJECT / "downloads"}"'),
-             ("make_video.py (orchestrator)", PIPE / "make_video.py", f"Copy make_video.py into {PIPE}"),
              ("style\\frame.md (Phase 1)", PIPE / "style" / "frame.md", "Created in Phase 1"),
              ("library\\ (Phase 1)", PIPE / "library", "Created in Phase 1")]
     for label, path, fix in items:

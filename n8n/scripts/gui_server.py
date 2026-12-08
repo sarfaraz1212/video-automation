@@ -7,21 +7,29 @@ Pages:  /                list of runs
         /run/<id>        brief, stage log, sources (credibility), facts, script draft, approve button
         /file/<id>/<rel> a file from inside that run's folder (raw pages, transcripts, DOSSIER.md, script files)
         POST /shutdown   stops the server
-        POST /run/<id>/approve   sets the stage "script approved" (nothing is built before this)
+        POST /run/<id>/approve   sets the stage "script approved" and starts the video agent in the background
+        POST /run/<id>/note      a note from Razz (words + time) goes to scripts/note.py
+        POST /run/<id>/go        scripts/deliver_film.py --go (Razz's go: the film to Google Drive)
 """
 import argparse
 import html
 import json
 import os
+import re
+import subprocess
 import sys
 import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import parse_qs, unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import db
+
+ROOT = Path(__file__).resolve().parents[2]
+PY = [sys.executable, "-X", "utf8", "-B"]
+PYI = [sys.executable, "-I", "-X", "utf8", "-B"]
 
 CSS = """
 body{font:15px/1.5 system-ui,Segoe UI,sans-serif;margin:0;background:#f6f5f2;color:#222}
@@ -37,7 +45,39 @@ button{font-size:16px;padding:8px 18px;background:#1f7a3c;color:#fff;border:0;bo
 .muted{color:#777;font-size:13px}
 """
 
-TEXT_TYPES = {".md": "text/plain", ".txt": "text/plain", ".json": "application/json", ".vtt": "text/plain"}
+TEXT_TYPES = {".md": "text/plain", ".txt": "text/plain", ".json": "application/json", ".vtt": "text/plain",
+              ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
+TIME = re.compile(r"^\s*\d+(?::\d{1,2}){0,2}(?:\.\d+)?\s*(?:(?:-|\u2013|\u2014|to)\s*\d+(?::\d{1,2}){0,2}(?:\.\d+)?\s*)?$")
+
+
+def command(kind, run_id, args, run_dir):
+    """The command line of one thing the page can start: video (the agent), note (a note into the ledger), deliver (Drive, on go)."""
+    film = Path(run_dir) / "video"
+    if kind == "video":
+        return PY + [str(Path(__file__).resolve().parent / "video_agent.py"), run_id]
+    if kind == "note":
+        words, at = args
+        return PYI + [str(ROOT / "scripts" / "note.py"), words, "--at", at, "--film", str(film)]
+    if kind == "deliver":
+        return PYI + [str(ROOT / "scripts" / "deliver_film.py"), str(film), *args]
+    raise ValueError(kind)
+
+
+def spawn(kind, run_id, args, root):
+    """Starts it. The agent and the delivery run in the background with a log in the video folder; a note is quick, so its answer is kept."""
+    run_dir = Path(root) / "runs" / run_id
+    film = run_dir / "video"
+    film.mkdir(parents=True, exist_ok=True)
+    cmd = command(kind, run_id, args, run_dir)
+    env = dict(os.environ, VP_PIPELINE_DIR=str(Path(root)))
+    log = film / {"video": "video-agent.log", "note": "note-last.txt", "deliver": "deliver.log"}[kind]
+    if kind == "note":
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=300)
+        log.write_text((r.stdout or "") + (r.stderr or ""), encoding="utf-8")
+        return log.read_text(encoding="utf-8")
+    with open(log, "ab") as f:
+        subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, cwd=str(ROOT))
+    return f"started: {kind}"
 
 
 def e(x):
@@ -95,6 +135,8 @@ def page_run(con, run_id, root):
         out.append(f'<form method="post" action="/run/{e(run_id)}/approve"><button>Approve this script</button> '
                    f'<span class="muted">Nothing is built from the script until you approve it. Edit script/narration.txt first if you want changes.</span></form>')
 
+    out.append(film_section(run_id, run_dir / "video"))
+
     sources = db.get_sources(con, run_id)
     out.append(f"<h2>Sources ({len(sources)})</h2>")
     if "dossier" in arts:
@@ -124,6 +166,58 @@ def page_run(con, run_id, root):
     return shell(r["topic"] or run_id, "".join(out))
 
 
+def film_section(run_id, film):
+    """What the video agent made: the stage log is above; here the shot plan, the stills, the verdicts, the self-review and the film's path. Nothing plays."""
+    film = Path(film)
+    if not film.is_dir():
+        return ""
+    r = e(run_id)
+    out = ["<h2>The film</h2>"]
+    board = _read(film / "storyboard.json")
+    try:
+        scenes = json.loads(board)["scenes"] if board else []
+    except (ValueError, KeyError, TypeError):
+        scenes = []
+    if scenes:
+        rows = []
+        for sc in scenes:
+            for sh in sc.get("shots", []):
+                rows.append(f'<tr><td>{e(sc.get("id"))}</td><td>{e(sh.get("id"))}</td><td>{e(sh.get("kind"))}</td><td>{e(sh.get("setting"))}</td>'
+                            f'<td>{e(sh.get("shows"))}</td><td>{e(sh.get("camera"))}</td><td>{e(" / ".join(sh.get("texts") or []))}</td></tr>')
+        out.append("<h3>Storyboard</h3><table><tr><th>Scene</th><th>Shot</th><th>Kind</th><th>Setting</th><th>Shows</th><th>Camera</th><th>Text</th></tr>" + "".join(rows) + "</table>")
+    stills = sorted((film / "work").glob("*/stills/*.png")) if (film / "work").is_dir() else []
+    if stills:
+        out.append(f"<h3>Stills ({len(stills)})</h3><p>" + " ".join(
+            f'<a href="/file/{r}/video/{e(p.relative_to(film).as_posix())}"><img src="/file/{r}/video/{e(p.relative_to(film).as_posix())}" height="240" loading="lazy" title="{e(p.name)}"></a>'
+            for p in stills[:120]) + "</p>")
+    for title, path in (("What the vision model found (fixes for this film)", next(iter(sorted((film / "review").glob("FIXES-*.md"))), None) if (film / "review").is_dir() else None),
+                        ("Self-review", film / "review" / "SELF-REVIEW.md")):
+        text = _read(path) if path else None
+        if text:
+            out.append(f"<h3>{e(title)}</h3><pre>{e(text)}</pre>")
+    made = _read(film / "make-film.json")
+    try:
+        path = json.loads(made).get("film") if made else None
+    except ValueError:
+        path = None
+    if path:
+        out.append(f"<h3>The film</h3><p><code>{e(path)}</code> (open it in VLC; nothing plays here)</p>")
+    notes = _read(film / "NOTES.md")
+    if notes:
+        out.append(f"<h3>Notes so far</h3><pre>{e(notes)}</pre>")
+    last = _read(film / "note-last.txt")
+    if last:
+        out.append(f'<p class="muted">Last note: {e(last.strip())}</p>')
+    out.append(f'<h3>A note on the film</h3><form method="post" action="/run/{r}/note">'
+               f'<p>Time (for example 1:21 or 1:21-1:27): <input name="at" size="12"></p>'
+               f'<p><textarea name="words" rows="3" cols="70" placeholder="What is wrong, in your words"></textarea></p>'
+               f'<button>Send the note</button> <span class="muted">It becomes a draft rule, a failing test and a row in NOTES.md.</span></form>')
+    if path:
+        out.append(f'<h3>Go</h3><form method="post" action="/run/{r}/go"><button>Go: deliver to Google Drive</button> '
+                   f'<span class="muted">Only press this when you have watched the film and want it uploaded. A scratch-voice or draft film is refused.</span></form>')
+    return "".join(out)
+
+
 def safe_path(run_dir, rel):
     """The file inside run_dir that rel names, or None (outside the folder, absolute, or missing)."""
     try:
@@ -135,8 +229,10 @@ def safe_path(run_dir, rel):
     return p if p.is_file() else None
 
 
-def make_server(root, port=8765):
+def make_server(root, port=8765, runner=None):
+    """runner(kind, run_id, args) starts the video agent, a note or the delivery; tests give a stand-in."""
     root = Path(root)
+    runner = runner or (lambda kind, run_id, args: spawn(kind, run_id, args, root))
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -171,22 +267,45 @@ def make_server(root, port=8765):
                     p = safe_path(root / "runs" / parts[1], rel)
                     if not p:
                         return self._send(404, "not found", "text/plain")
-                    return self._send(200, p.read_bytes(), TEXT_TYPES.get(p.suffix.lower(), "text/plain") + "; charset=utf-8")
+                    ctype = TEXT_TYPES.get(p.suffix.lower(), "text/plain")
+                    return self._send(200, p.read_bytes(), ctype if ctype.startswith("image/") else ctype + "; charset=utf-8")
                 return self._send(404, shell("Not found", "<p>Not found.</p>"))
             finally:
                 con.close()
 
         def do_POST(self):
             parts = self._parts()
-            if len(parts) == 3 and parts[0] == "run" and parts[2] == "approve":
+            if len(parts) == 3 and parts[0] == "run" and parts[2] in ("approve", "note", "go"):
+                run_id, action = parts[1], parts[2]
                 con = db.connect(root / "runs.db")
                 try:
-                    if not db.get_run(con, parts[1]):
+                    if not db.get_run(con, run_id) or ".." in run_id:
                         return self._send(404, "not found", "text/plain")
-                    db.set_stage(con, parts[1], "script approved", "ok", "approved in the findings page")
+                    form = parse_qs(self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode("utf-8", "replace"))
+                    field = lambda k: (form.get(k) or [""])[0].strip()
+                    film = root / "runs" / run_id / "video"
+                    if action == "approve":
+                        db.set_stage(con, run_id, "script approved", "ok", "approved in the findings page")
+                        args = None
+                    elif action == "note":
+                        if not field("words") or not TIME.match(field("at")):
+                            return self._send(400, "a note needs your words and a time such as 1:21 or 1:21-1:27", "text/plain")
+                        if not film.is_dir():
+                            return self._send(409, "there is no film to note yet", "text/plain")
+                        args = [field("words"), field("at")]
+                    else:
+                        if not (film / "make-film.json").is_file():
+                            return self._send(409, "there is no film to deliver yet", "text/plain")
+                        db.set_stage(con, run_id, "delivery started", "ok", "Go pressed in the findings page")
+                        args = ["--go"]
                 finally:
                     con.close()
-                return self._send(303, "", "text/plain", {"Location": f"/run/{parts[1]}"})
+                kind = {"approve": "video", "note": "note", "go": "deliver"}[action]
+                try:
+                    runner(kind, run_id, [] if action == "approve" else args)
+                except Exception as err:      # the page must still answer; the log has the rest
+                    return self._send(500, f"could not start: {err}", "text/plain")
+                return self._send(303, "", "text/plain", {"Location": f"/run/{run_id}"})
             if parts == ["shutdown"]:
                 self._send(200, "bye", "text/plain")
                 threading.Thread(target=self.server.shutdown, daemon=True).start()

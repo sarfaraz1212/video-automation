@@ -1,0 +1,1 @@
+Old orchestrator for the video steps (phase 3 of the first plan). Nothing calls it since the one-go pipeline: the video steps run from n8n/scripts/video_agent.py (started by the Approve button of the findings page).
