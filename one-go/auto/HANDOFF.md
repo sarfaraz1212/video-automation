@@ -1,19 +1,19 @@
 # Handoff (live; newest facts win)
 
-Updated 08-Dec-2026 15:30 by the unattended session. Week usage 74% (resets 09-Dec 20:29), window 0% at 15:10.
-The older text of this file (written 10:40) was stale: phases 9 and 10 were finished and committed after it.
+Updated 08-Dec-2026 22:30 by the interactive session. Week usage was 83% at 22:00 (resets 09-Dec 20:29).
 
-## Done (all committed and pushed; HEAD 96434d3; 552 tests green: `python -I -X utf8 scripts\run_all_tests.py`)
-- Phases 0 to 10.
-- Phase 11 step 1: `n8n\scripts\video_agent.py` runs storyboard -> scene loop -> whole film; stages `storyboard ready`, `scenes built`, `self-review passed|self-review: N open`, `waiting for voice`, `film ready`; ElevenLabs briefs write the one-take text and wait for `voice\take.mp3`; `scripts\cut_take.py` cuts the take into lines. Form option renamed "Scratch voice" (save_brief maps old OmniVoice briefs). `n8n\video-pipeline.json` has the renamed option (NOT imported into n8n: gate).
+## Done (committed and pushed)
+- Phases 0 to 11 (563 tests green: `python -I -X utf8 scripts\run_all_tests.py`).
+- Phase 12 so far: tail fit for a voice that ends in silence; `prompts\process\build-and-render.md` rewritten.
 
-## Open
-- Phase 8 eval: PASSED 08-Dec 16:00 (80 %, modes match). Nothing else open before phase 12.
+## Running now
+- Khyber test: `python -X utf8 -B n8n\scripts\video_agent.py 20261205-201146-hari-singh-nalwa-and-the-khyber-pass --approve` (log `pipeline\tmp\khyber-run.err`, result `khyber-run.json`). The old flat film to compare with: its `video\renders\*-scratch.mp4` of 05-Dec.
 
-## Next, in this order
-1. (Phase 11 done 08-Dec 16:00: gui_server Approve/notes/Go, make_video moved to pipeline\old; only the n8n import waits for Razz.)
-2. Phase 12 (Zorawar from script, then a new 2:30 film with scratch voice, then the Khyber rerun). Check `/usage` before each; one finished film beats three half ones.
-3. At the end: re-sync prompts\process\build-and-render.md, write RESULT-one-go.md, create one-go\auto\DONE.flag.
+## Next, in this order (check `/usage` before each; one finished film beats three half ones)
+1. Khyber sheet beside the old flat one.
+2. Zorawar from its script: `pipeline\tmp\accept-zorawar\film` (real voice and words): `storyboard.py <film> --research pipeline\tmp\eval-zorawar\inputs\RESEARCH.md`, then `scene_agent.py <film>`, sheet beside v6.
+3. New 2:30 film, "Maharaja Ranjit Singh and the capture of Multan" (form, Approve, scratch voice).
+4. RESULT-one-go.md, STATE-one-go.md, create `one-go\auto\DONE.flag`.
 
 ## Waiting on Razz
 - n8n workflow import (phase 11). Any upload / Drive delivery (`deliver_film.py --go`).
