@@ -62,6 +62,42 @@ class Parts(Base):
         self.assertEqual(len(refs), 3)
         self.assertTrue(all(Path(r).is_file() for r in refs))
 
+    def test_the_reviewer_sees_the_approved_drawing_of_each_building_it_judges(self):
+        shots = [{"id": "D", "kind": "scene", "blocks": ["sky", "reasi", "man"]}]
+        refs, note = sa.references("wazir-unknown-kind", shots)
+        self.assertEqual(Path(refs[0]).name, "zorawar-v6-reasi-0019.jpg")
+        self.assertTrue(all(Path(r).is_file() for r in refs) and len(refs) <= 5)
+        self.assertIn("r01.jpg is the approved drawing of reasi (shot D)", note)
+        refs, note = sa.references("battles", [{"id": "A", "kind": "scene", "blocks": ["sky", "man"]}])
+        self.assertEqual((len(refs), note), (3, ""))
+
+    def test_a_shot_with_a_building_is_also_shown_to_the_reviewer_zoomed_on_its_foot(self):
+        # a fort lifted 40 px was passed on the whole 540x960 frame and failed once the reviewer also got a 2x view of its foot
+        data = {"scene": "wazir", "kind": "places", "line": "x", "date": "1821", "battles": [],
+                "shots": [{"id": "C", "kind": "scene", "blocks": ["sky", "man"], "shows": "a man"}, {"id": "D", "kind": "scene", "blocks": ["reasi"], "shows": "the fort"}]}
+        (self.film / "work" / "wazir").mkdir(parents=True)
+        seen = {}
+
+        def stills(film, sid, cfg=None, seams=False, zoom=()):
+            seen["zoom"] = list(zoom)
+            return [{"file": f, "scene": sid, "shot": s, "why": w, "t": 1.0, "ts": 1.0} for f, s, w in
+                    (("wazir-C-m.png", "C", "middle"), ("wazir-D-m.png", "D", "middle"), ("wazir-D-m-zoom.png", "D", "zoom"))]
+
+        def review(frames, items, ctx, refs, **kw):
+            seen["frames"], seen["ctx"] = [Path(f).name for f in frames], ctx
+            return {"results": []}
+
+        old = (sa.take_stills, sa.vr.review, sa.vr.update_fixes)
+        sa.take_stills, sa.vr.review, sa.vr.update_fixes = stills, review, lambda *a, **k: None
+        try:
+            sa.look_scene(self.film, "wazir", data)
+        finally:
+            sa.take_stills, sa.vr.review, sa.vr.update_fixes = old
+        self.assertEqual(seen["zoom"], ["D"])
+        self.assertIn("wazir-D-m-zoom.png", seen["frames"])
+        self.assertIn("2x", seen["ctx"]["frames"]["wazir-D-m-zoom.png"]["view"])
+        self.assertNotIn("view", seen["ctx"]["frames"]["wazir-D-m.png"])
+
     def test_the_scene_data_carries_shot_times_and_words(self):
         d = sa.scene_data(self.film, "wazir")
         self.assertEqual(d["scene"], "wazir")
@@ -161,6 +197,13 @@ export default function ({ open, sfx, scenes }) {
         self.assertEqual([s["id"] for s in data["scenes"]], ["chorten"])
         stills = sa.take_stills(self.film, "chorten")
         self.assertEqual(sorted(x["file"] for x in stills), ["chorten-A-a.png", "chorten-A-m.png", "chorten-B-a.png", "chorten-B-m.png"])
+        stills = sa.take_stills(self.film, "chorten", zoom=["B"])
+        self.assertEqual([x["file"] for x in stills if x["why"] == "zoom"], ["chorten-B-m-zoom.png"])
+        folder = self.film / "work" / "chorten" / "stills"
+        from PIL import Image
+        whole, zoomed = Image.open(folder / "chorten-B-m.png"), Image.open(folder / "chorten-B-m-zoom.png")
+        self.assertEqual((zoomed.size, whole.size), ((540, 960), (540, 960)))
+        self.assertNotEqual(zoomed.tobytes(), whole.tobytes())
 
 
 class SelfReview(Base):

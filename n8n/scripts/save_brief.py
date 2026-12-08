@@ -26,7 +26,7 @@ PLATFORMS = {
     "Square": ("1:1", 1080, 1080),
     "YouTube landscape": ("16:9", 1920, 1080),
 }
-VOICES = {"elevenlabs": "ElevenLabs Maahir (made in the browser)", "omnivoice": "OmniVoice (local)"}
+VOICES = {"elevenlabs": "ElevenLabs Maahir (made in the browser)", "scratch": "Scratch voice (edge-tts; drafts and timing only)"}
 SHORTS_MAX_S = 179   # YouTube Shorts upload rule used for this channel: 2:59 at most
 
 
@@ -91,11 +91,11 @@ def build_brief(fields):
     else:
         warnings.append(f"platform not recognised: {choice!r}")
     vchoice = str(_pick(fields, "voice") or "").lower()
-    voice = "elevenlabs" if "elevenlabs" in vchoice else "omnivoice" if "omnivoice" in vchoice else None
+    voice = "elevenlabs" if "elevenlabs" in vchoice else "scratch" if "scratch" in vchoice or "omnivoice" in vchoice else None
     if voice is None:
         warnings.append("no voice chosen")
-    if voice == "omnivoice":
-        warnings.append("OmniVoice is non-commercial (CC-BY-NC): use it for drafts and timing, not for a published film")
+    if voice == "scratch":
+        warnings.append("the scratch voice is for drafts and timing only: never publish a film that has it")
     if not topic:
         warnings.append("no topic given")
     if length_s is None:

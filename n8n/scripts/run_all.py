@@ -19,7 +19,7 @@ PY = [sys.executable, "-X", "utf8", "-B"]
 
 
 def steps(topic, length, platform, approve):
-    fields = {"about": topic, "references": "", "length": length, "platform": platform, "voice": "OmniVoice"}
+    fields = {"about": topic, "references": "", "length": length, "platform": platform, "voice": "Scratch voice"}
     arg = base64.b64encode(json.dumps(fields, ensure_ascii=False).encode("utf-8")).decode()
     out = [
         {"name": "brief", "cmd": lambda rid: PY + [str(HERE / "save_brief.py"), arg]},

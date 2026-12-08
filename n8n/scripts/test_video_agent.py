@@ -1,12 +1,73 @@
-"""Tests for video_agent.py: pure parts, then the whole agent with a fake voice, a fake Claude and a fake HyperFrames.
-Run: python -I -X utf8 scripts/test_video_agent.py   (needs ffprobe on PATH or in the hermes tools folder)"""
-import base64, json, os, subprocess, sys, tempfile, unittest
+"""Tests for video_agent.py: an approved script becomes a film. The slow and paid steps (voice service, Whisper, Claude, render) are
+stand-ins; the gate, the stages, the files and the voice flow are real.
+Run: python -I -X utf8 scripts/test_video_agent.py   (needs ffmpeg and ffprobe as named in env.json)"""
+import base64, json, os, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import video_agent as va
 
 NARR = ('पहला वाक्य यहाँ है <break time="1.5s" />\n\nदूसरा वाक्य यहाँ है। <break time="1.5s" />\n\n'
-        'तीसरा वाक्य आख़िरी है')
+        'आख़िर में मिली फ़तेह!')
+SCRIPT = "# script\n| # | id | what |\n|---|---|---|\n| 1 | n01_hook | a |\n| 2 | n02_siege | b |\n| 3 | n03_ending | c |\n"
+
+# what stands in for the paid and slow steps; every call is written down in <run>/calls.txt
+STEPS = r'''
+import json, os, sys
+from pathlib import Path
+sys.path.insert(0, os.environ["VA_SCRIPTS"])
+import video_agent as va
+
+
+class Steps(va.Steps):
+    def note(self, what):
+        with (self.run_dir / "calls.txt").open("a", encoding="utf-8") as f:
+            f.write(what + "\n")
+
+    def time_words(self, film):
+        self.note("words")
+        lines = json.loads((film / "narration" / "lines.json").read_text(encoding="utf-8"))["lines"]
+        words = {l["id"]: {"dur": 2.0, "words": [{"w": w, "t": 0.1 * i, "e": 0.1 * i + 0.09} for i, w in enumerate(l["text"].split())]} for l in lines}
+        (film / "narration" / "words.json").write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
+
+    def plan(self, film, brief, script, research, voice):
+        self.note("plan " + " ".join(Path(r).name for r in research))
+        conf = json.loads((film / "film.json").read_text(encoding="utf-8"))
+        sb = {"scenes": [{"id": s, "line": conf["line"][s], "shots": [{"id": "A", "kind": "scene", "shows": "picture of " + s}]} for s in conf["order"]], "battles": []}
+        (film / "storyboard.json").write_text(json.dumps(sb, ensure_ascii=False), encoding="utf-8")
+        problems = ["story: something"] if os.environ.get("VA_PLAN_BAD") else []
+        (film / "storyboard-report.json").write_text(json.dumps({"problems": problems}), encoding="utf-8")
+        return {"problems": problems, "calls": 1, "cost": 1.0}
+
+    def pauses(self, film):
+        self.note("pauses")
+
+    def refit(self, film):
+        self.note("refit")
+
+    def scenes(self, film):
+        self.note("scenes")
+        return {"problems": [], "scenes": [], "cast": {"cost": 0}}
+
+    def finish(self, film, final):
+        self.note("finish final" if final else "finish draft")
+        conf = json.loads((film / "film.json").read_text(encoding="utf-8"))
+        name = conf["id"] + ("" if final else "-draft") + ("-scratch" if conf.get("voice") == "scratch" else "")
+        (film / "renders").mkdir(exist_ok=True)
+        (film / "renders" / (name + ".mp4")).write_bytes(b"mp4")
+        (film / "review").mkdir(exist_ok=True)
+        (film / "review" / "SELF-REVIEW.md").write_text("# review", encoding="utf-8")
+        return {"problems": [], "fails": [], "film": str(film / "renders" / (name + ".mp4")), "failed_step": None,
+                "self_review": {"file": str(film / "review" / "SELF-REVIEW.md"), "fails": int(os.environ.get("VA_OPEN", "0"))}}
+
+    def cut(self, film, take):
+        self.note("cut " + Path(take).name)
+        for lid in ("n01_hook", "n02_siege", "n03_ending"):
+            (film / "voice" / (lid + ".scratch")).unlink(missing_ok=True)
+        return {"problems": ["n02_siege: not heard"] if os.environ.get("VA_BAD_TAKE") else [], "lines": []}
+
+    def splice(self, film, line):
+        self.note("splice " + line)
+'''
 
 
 class Pure(unittest.TestCase):
@@ -20,143 +81,128 @@ class Pure(unittest.TestCase):
     def test_split_beats_ignores_headings(self):
         self.assertEqual([x["text"] for x in va.split_beats("# title\n\nएक दो")], ["एक दो"])
 
-    def test_plan_timeline_adds_lead_and_pad_and_is_gapless(self):
-        plan = va.plan_timeline([("n01", 4.0), ("n02", 6.5)])
-        self.assertEqual(plan[0]["start"], 0)
-        self.assertAlmostEqual(plan[0]["duration"], 4.0 + va.LEAD + va.PAD)
-        self.assertAlmostEqual(plan[1]["start"], plan[0]["duration"])
-        self.assertAlmostEqual(plan[0]["voice_start"], va.LEAD)
-        self.assertAlmostEqual(plan[1]["voice_start"], plan[1]["start"] + va.LEAD)
-
-    def test_index_html_has_every_scene_and_voice_clip(self):
-        plan = va.plan_timeline([("n01", 4.0), ("n02", 6.0)])
-        h = va.index_html(plan, 1080, 1920)
-        for s in ('data-composition-src="compositions/n01.html"', 'data-composition-src="compositions/n02.html"',
-                  'src="assets/voice/n01.mp3"', 'src="assets/voice/n02.mp3"', 'data-width="1080"', 'data-height="1920"',
-                  'window.__timelines["main"]'):
-            self.assertIn(s, h)
-        self.assertIn(f'data-duration="{plan[0]["duration"] + plan[1]["duration"]:.3f}"', h)
-
-    def test_scene_problems(self):
-        entry = {"id": "n01", "duration": 5.0}
-        ok = ('<template><div id="root" data-composition-id="n01" data-duration="5.0" data-width="1080" data-height="1920"></div>'
-              '<script>window.__timelines = window.__timelines || {}; window.__timelines["n01"] = gsap.timeline({paused:true});</script></template>')
-        self.assertEqual(va.scene_problems(ok, entry), [])
-        self.assertTrue(va.scene_problems("<div></div>", entry))
-        self.assertTrue(any("timeline" in p for p in va.scene_problems(ok.replace('window.__timelines["n01"]', 'x'), entry)))
-        self.assertTrue(any("svgOrigin" in p for p in va.scene_problems(ok.replace("</script>", "gsap.to('a',{svgOrigin:'1 1'})</script>"), entry)))
-        self.assertTrue(any("duration" in p for p in va.scene_problems(ok.replace('data-duration="5.0"', 'data-duration="9"'), entry)))
-
-    def test_prompt_names_beats_rules_and_tool(self):
-        plan = va.plan_timeline([("n01", 4.0)])
-        beats = [{"id": "n01", "text": "पहला", "words": 1}]
-        p = va.build_scene_prompt({"run_id": "r1", "topic": "Zorawar Singh", "width": 1080, "height": 1920}, beats, plan, Path("E:/prompts"))
-        for s in ("n01", "पहला", "Zorawar Singh", "compositions/n01.html", "window.__timelines", "style/style.md",
-                  "research/DOSSIER.md", "svgOrigin", "1080", "DONE"):
-            self.assertIn(s, p)
-
-    def test_prompt_gives_the_library_card_of_every_person_it_mentions(self):
-        with tempfile.TemporaryDirectory() as d:
-            lib = Path(d) / "library"; (lib / "cast").mkdir(parents=True)
-            (lib / "cast" / "hari-singh-nalwa.md").write_text("# card", encoding="utf-8")
-            (lib / "library.json").write_text(json.dumps({"entries": [
-                {"id": "nalwa", "kind": "cast", "title": "Hari Singh Nalwa", "names": ["Hari Singh Nalwa", "नलुआ"],
-                 "card": "cast/hari-singh-nalwa.md", "approved_in": "Nalwa v5", "refs": [], "source": [], "kit": "port"}]}), encoding="utf-8")
-            plan = va.plan_timeline([("n01", 4.0)])
-            brief = {"run_id": "r1", "topic": "the Khyber Pass", "width": 1080, "height": 1920}
-            p = va.build_scene_prompt(brief, [{"id": "n01", "text": "तब नलुआ आए", "words": 3}], plan, Path(d))
-            self.assertIn(f"{lib.as_posix()}/LIBRARY.md", p)
-            mentions = p.split("This film mentions", 1)[1].split("READ FIRST", 1)[0]
-            self.assertIn(f"card: {lib.as_posix()}/cast/hari-singh-nalwa.md", mentions)
-            self.assertIn("Nalwa v5", mentions)
-            self.assertNotIn("Do not draw faces or people", p)
-            other = va.build_scene_prompt({**brief, "topic": "Rani Lakshmibai"}, [{"id": "n01", "text": "झाँसी", "words": 1}], plan, Path(d))
-            self.assertIn(f"{lib.as_posix()}/LIBRARY.md", other)
-            self.assertNotIn("This film mentions", other)
-            self.assertIn("No entry matches", other)
+    def test_the_lines_take_their_names_from_the_scripts_beat_table(self):
+        self.assertEqual(va.beat_names(SCRIPT, 3), [("n01_hook", "hook"), ("n02_siege", "siege"), ("n03_ending", "ending")])
+        self.assertEqual(va.beat_names("no table", 2), [("n01", "s01"), ("n02", "s02")])
+        self.assertEqual(va.beat_names(SCRIPT, 4), [("n01", "s01"), ("n02", "s02"), ("n03", "s03"), ("n04", "s04")])
+        self.assertEqual([s for _, s in va.beat_names("n01_march n02_march", 2)], ["march", "march2"])
 
     def test_gate_needs_approval(self):
         self.assertFalse(va.is_approved("script drafted"))
-        self.assertTrue(va.is_approved("script approved"))
-        self.assertTrue(va.is_approved("video drafted"))     # later stages stay approved
+        self.assertFalse(va.is_approved(None))
+        for stage in ("script approved", "storyboard ready", "scenes built", "self-review passed", "self-review: 3 open", "waiting for voice", "film ready", "video drafted"):
+            self.assertTrue(va.is_approved(stage), stage)
+
+    def test_the_one_take_text_is_the_lines_a_blank_line_apart(self):
+        self.assertEqual(va.one_take([{"text": "एक।"}, {"text": "दो!"}]), "एक।\n\nदो!\n")
 
 
 class Whole(unittest.TestCase):
+    voice = "OmniVoice"
+
     def setUp(self):
-        self.d = tempfile.TemporaryDirectory()
-        here = Path(__file__).resolve().parent
-        self.here = here
-        d = self.d.name
-        self.env = {**os.environ, "VP_PIPELINE_DIR": d}
-        fields = {"about": "Zorawar Singh", "length": 30, "platform": "YouTube Shorts", "voice": "OmniVoice"}
-        r = subprocess.run([sys.executable, "-X", "utf8", str(here / "save_brief.py"), base64.b64encode(json.dumps(fields).encode()).decode()],
-                           capture_output=True, env=self.env, encoding="utf-8")
-        self.run_id = json.loads(r.stdout)["run_id"]
-        self.run_dir = Path(d) / "runs" / self.run_id
+        self.d = Path(tempfile.mkdtemp(prefix="va-", dir=va.CFG["env"]["TMP"]))
+        self.here = Path(__file__).resolve().parent
+        self.env = {**os.environ, "VP_PIPELINE_DIR": str(self.d), "VA_SCRIPTS": str(self.here), "VP_CLAUDE_USAGE_LOG": str(self.d / "usage.jsonl")}
+        self.run_id = self.brief(self.voice)
+        self.run_dir = self.d / "runs" / self.run_id
         (self.run_dir / "script").mkdir()
         (self.run_dir / "script" / "narration.txt").write_text(NARR, encoding="utf-8")
-        (self.run_dir / "research").mkdir()
+        (self.run_dir / "script" / "script.md").write_text(SCRIPT, encoding="utf-8")
+        (self.run_dir / "research" / "raw").mkdir(parents=True)
         (self.run_dir / "research" / "DOSSIER.md").write_text("# dossier", encoding="utf-8")
-        # fake voice: writes a 2 s silent WAV; fake Claude: writes a valid scene per beat; fake HyperFrames: check/snapshot/render
-        (Path(d) / "fake_tts.py").write_text(
+        (self.run_dir / "research" / "raw" / "01-a.md").write_text("page", encoding="utf-8")
+        (self.d / "steps.py").write_text(STEPS, encoding="utf-8")
+        (self.d / "fake_tts.py").write_text(
             "import sys, wave\nout = sys.argv[2]\nw = wave.open(out, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)\n"
             "w.writeframes(b'\\0\\0' * 32000); w.close()\n", encoding="utf-8")
-        (Path(d) / "fake_claude.py").write_text(
-            "import json, pathlib, re\nidx = pathlib.Path('index.html').read_text(encoding='utf-8')\n"
-            "pathlib.Path('compositions').mkdir(exist_ok=True)\n"
-            "for m in re.finditer(r'data-composition-id=\"(n\\d+)\"[^>]*data-duration=\"([\\d.]+)\"', idx):\n"
-            "    i, dur = m.group(1), m.group(2)\n"
-            "    pathlib.Path('compositions', i + '.html').write_text('<template><div id=\"root\" data-composition-id=\"' + i + '\" data-start=\"0\" data-duration=\"' + dur + '\" data-width=\"1080\" data-height=\"1920\"></div><script>window.__timelines = window.__timelines || {}; window.__timelines[\"' + i + '\"] = gsap.timeline({paused:true});</script></template>', encoding='utf-8')\n"
-            "print('{}')\n", encoding="utf-8")
-        (Path(d) / "fake_hf.py").write_text(
-            "import sys, pathlib\ncmd = sys.argv[1]\n"
-            "if cmd == 'render':\n    out = sys.argv[sys.argv.index('-o') + 1]\n    pathlib.Path(out).parent.mkdir(parents=True, exist_ok=True)\n    pathlib.Path(out).write_bytes(b'mp4')\n"
-            "elif cmd == 'snapshot':\n    out = pathlib.Path(sys.argv[sys.argv.index('-o') + 1]); out.mkdir(parents=True, exist_ok=True); (out / 'a.png').write_bytes(b'png')\n"
-            "print('ok')\n", encoding="utf-8")
-        py = f'"{sys.executable}"'
-        self.env.update({"VP_TTS_CMD": f'{py} "{Path(d) / "fake_tts.py"}"', "VP_CLAUDE_CMD": f'{py} "{Path(d) / "fake_claude.py"}"',
-                         "VP_HYPERFRAMES_CMD": f'{py} "{Path(d) / "fake_hf.py"}"', "VP_FILM_NOTES_DIR": str(Path(d) / "none")})
+        self.env.update({"VP_VIDEO_STEPS": str(self.d / "steps.py"), "VP_TTS_CMD": f'"{sys.executable}" "{self.d / "fake_tts.py"}"', "VP_TTS_WAIT": "0"})
+
+    def brief(self, voice, platform="YouTube Shorts", about="Zorawar Singh"):
+        fields = {"about": about, "length": 30, "platform": platform, "voice": voice}
+        r = subprocess.run([sys.executable, "-X", "utf8", str(self.here / "save_brief.py"), base64.b64encode(json.dumps(fields).encode()).decode()],
+                           capture_output=True, env=self.env, encoding="utf-8")
+        return json.loads(r.stdout)["run_id"]
 
     def tearDown(self):
-        self.d.cleanup()
+        shutil.rmtree(self.d, ignore_errors=True)
 
-    def go(self, *extra):
+    def go(self, *extra, **env):
         return subprocess.run([sys.executable, "-X", "utf8", str(self.here / "video_agent.py"), self.run_id, *extra],
-                              capture_output=True, env=self.env, encoding="utf-8")
+                              capture_output=True, env={**self.env, **env}, encoding="utf-8")
+
+    def out(self, r):
+        self.assertTrue(r.stdout.strip(), r.stderr)
+        return json.loads(r.stdout.strip().splitlines()[-1])
 
     def stage(self, stage):
         import db
-        con = db.connect(Path(self.d.name) / "runs.db"); db.set_stage(con, self.run_id, stage); con.close()
+        con = db.connect(self.d / "runs.db"); db.set_stage(con, self.run_id, stage); con.close()
 
+    def stages(self):
+        import db
+        con = db.connect(self.d / "runs.db")
+        try:
+            return [e["stage"] for e in db.get_events(con, self.run_id)]
+        finally:
+            con.close()
+
+    def calls(self):
+        p = self.run_dir / "calls.txt"
+        return p.read_text(encoding="utf-8").splitlines() if p.is_file() else []
+
+
+class Scratch(Whole):
     def test_refuses_an_unapproved_script(self):
         r = self.go()
         self.assertNotEqual(r.returncode, 0); self.assertIn("approv", (r.stdout + r.stderr).lower())
         self.assertFalse((self.run_dir / "video").exists())
 
-    def test_full_run_after_approval(self):
+    def test_an_approved_script_becomes_a_scratch_film_through_every_stage(self):
         self.stage("script approved")
         r = self.go()
-        self.assertEqual(r.returncode, 0, r.stderr)
-        out = json.loads(r.stdout)
-        self.assertEqual(out["status"], "draft ready")
-        self.assertEqual(out["scenes"], 3)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        out = self.out(r)
+        self.assertEqual((out["status"], out["scenes"], out["voice"], out["problems"]), ("draft ready", 3, "scratch", []))
+        self.assertTrue(out["video"].endswith("-draft-scratch.mp4") and Path(out["video"]).is_file())
         v = self.run_dir / "video"
-        for rel in ("index.html", "hyperframes.json", "beats.json", "assets/voice/n01.mp3", "assets/voice/n03.mp3",
-                    "compositions/n01.html", "compositions/n03.html"):
-            self.assertTrue((v / rel).exists(), rel)
-        self.assertTrue(out["video"].endswith("-scratch.mp4"))       # a scratch voice is never published
-        self.assertTrue(Path(out["video"]).exists())
-        self.assertAlmostEqual(out["seconds"], 3 * (2.0 + va.LEAD + va.PAD), places=1)
+        lines = json.loads((v / "narration" / "lines.json").read_text(encoding="utf-8"))["lines"]
+        self.assertEqual([(l["id"], l["scene"]) for l in lines], [("n01_hook", "hook"), ("n02_siege", "siege"), ("n03_ending", "ending")])
+        self.assertTrue((v / "voice" / "n02_siege.mp3").is_file() and (v / "voice" / "n02_siege.scratch").is_file())
+        self.assertEqual(self.calls(), ["words", "plan DOSSIER.md 01-a.md", "pauses", "scenes", "finish draft"])
+        self.assertEqual(self.stages()[-4:], ["storyboard ready", "scenes built", "self-review passed", "film ready"])
         import db
-        con = db.connect(Path(self.d.name) / "runs.db")
-        self.assertEqual(db.get_run(con, self.run_id)["stage"], "video drafted")
-        self.assertIn("video", [a["kind"] for a in db.get_artifacts(con, self.run_id)])
-        con.close()
+        con = db.connect(self.d / "runs.db"); self.assertIn("video", [a["kind"] for a in db.get_artifacts(con, self.run_id)]); con.close()
+
+    def test_the_same_script_is_not_planned_twice_and_a_changed_one_is(self):
+        self.stage("script approved")
+        self.go()
+        self.go()
+        self.assertEqual(sum(c.startswith("plan") for c in self.calls()), 1)
+        (self.run_dir / "video" / "scenes").mkdir(exist_ok=True)
+        (self.run_dir / "video" / "scenes" / "hook.mjs").write_text("old", encoding="utf-8")
+        (self.run_dir / "script" / "narration.txt").write_text(NARR.replace("पहला", "नया"), encoding="utf-8")
+        self.go()
+        self.assertEqual(sum(c.startswith("plan") for c in self.calls()), 2)
+        self.assertFalse((self.run_dir / "video" / "scenes" / "hook.mjs").exists())
+
+    def test_open_findings_are_said_in_the_stage_and_the_status(self):
+        self.stage("script approved")
+        out = self.out(self.go(VA_OPEN="2"))
+        self.assertEqual(out["status"], "needs review")
+        self.assertTrue(any("self-review: 2 open" in p for p in out["problems"]))
+        self.assertIn("self-review: 2 open", self.stages())
+
+    def test_a_plan_that_fails_its_check_stops_before_any_scene_is_paid_for(self):
+        self.stage("script approved")
+        r = self.go(VA_PLAN_BAD="1")
+        out = self.out(r)
+        self.assertEqual(out["status"], "needs review")
+        self.assertNotIn("scenes", self.calls())
 
     def test_a_flaky_voice_service_is_retried(self):
         self.stage("script approved")
-        d = Path(self.d.name)
-        (d / "flaky_tts.py").write_text("\n".join([
+        (self.d / "flaky_tts.py").write_text("\n".join([
             "import sys, wave, pathlib",
             "out = sys.argv[2]",
             "mark = pathlib.Path(out + '.tried')",
@@ -164,30 +210,65 @@ class Whole(unittest.TestCase):
             "    mark.write_text('x'); sys.stderr.write('NoAudioReceived'); sys.exit(1)",
             "w = wave.open(out, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)",
             "w.writeframes(bytes(64000)); w.close()", ""]), encoding="utf-8")
-        self.env["VP_TTS_CMD"] = f'"{sys.executable}" "{d / "flaky_tts.py"}"'
-        self.env["VP_TTS_WAIT"] = "0"
-        r = self.go()
+        r = self.go(VP_TTS_CMD=f'"{sys.executable}" "{self.d / "flaky_tts.py"}"')
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual(json.loads(r.stdout)["status"], "draft ready")
+        self.assertEqual(self.out(r)["status"], "draft ready")
 
     def test_a_voice_that_always_fails_stops_with_a_clear_message(self):
         self.stage("script approved")
-        d = Path(self.d.name)
-        (d / "dead_tts.py").write_text("import sys\nsys.stderr.write('NoAudioReceived'); sys.exit(1)\n", encoding="utf-8")
-        self.env["VP_TTS_CMD"] = f'"{sys.executable}" "{d / "dead_tts.py"}"'
-        self.env["VP_TTS_WAIT"] = "0"
-        r = self.go()
-        self.assertNotEqual(r.returncode, 0); self.assertIn("voice for n01 failed", r.stdout)
+        (self.d / "dead_tts.py").write_text("import sys\nsys.stderr.write('NoAudioReceived'); sys.exit(1)\n", encoding="utf-8")
+        r = self.go(VP_TTS_CMD=f'"{sys.executable}" "{self.d / "dead_tts.py"}"')
+        self.assertNotEqual(r.returncode, 0); self.assertIn("voice for n01_hook failed", r.stdout)
 
-    def test_bad_scene_is_retried_once_then_reported(self):
+    def test_a_square_video_is_refused_in_plain_words(self):
+        self.run_id = self.brief("OmniVoice", "Square - 1:1 (1080x1080)", about="A square one")
+        run = self.d / "runs" / self.run_id
+        shutil.copytree(self.run_dir / "script", run / "script")
         self.stage("script approved")
-        (Path(self.d.name) / "fake_claude.py").write_text("print('{}')\n", encoding="utf-8")   # writes nothing
         r = self.go()
-        out = json.loads(r.stdout)
-        self.assertEqual(out["status"], "needs review"); self.assertTrue(out["problems"])
-        import db
-        con = db.connect(Path(self.d.name) / "runs.db")
-        self.assertEqual(db.get_run(con, self.run_id)["stage"], "video drafted"); con.close()
+        self.assertNotEqual(r.returncode, 0); self.assertIn("9:16", r.stdout)
+
+    def test_a_second_agent_for_the_same_video_is_turned_away(self):
+        self.stage("script approved")
+        held = va.lock(self.run_dir)
+        try:
+            r = self.go()
+            self.assertNotEqual(r.returncode, 0); self.assertIn("already", r.stdout)
+        finally:
+            held.close()
+        self.assertEqual(self.go().returncode, 0)
+
+
+class ElevenLabs(Whole):
+    voice = "ElevenLabs Maahir (made in the browser)"
+
+    def test_the_draft_is_built_then_the_agent_waits_for_the_take_and_finishes(self):
+        self.stage("script approved")
+        out = self.out(self.go())
+        self.assertEqual((out["status"], out["voice"]), ("waiting for voice", "scratch"))
+        text = (self.run_dir / "voice" / "ELEVENLABS-one-take.txt").read_text(encoding="utf-8")
+        self.assertEqual(text, "पहला वाक्य यहाँ है\n\nदूसरा वाक्य यहाँ है।\n\nआख़िर में मिली फ़तेह!\n")
+        self.assertEqual(self.stages()[-1], "waiting for voice")
+        self.assertEqual(self.out(self.go())["status"], "waiting for voice")       # still no take: nothing is paid for again
+        self.assertEqual(self.calls().count("scenes"), 1)
+
+        (self.run_dir / "voice" / "take.mp3").write_bytes(b"take")
+        (self.run_dir / "calls.txt").unlink()
+        r = self.go()
+        out = self.out(r)
+        self.assertEqual((out["status"], out["voice"]), ("film ready", "eleven"), r.stderr)
+        self.assertEqual(self.calls(), ["cut take.mp3", "words", "splice n03_ending", "refit", "pauses", "finish final"])
+        self.assertTrue(out["video"].endswith(f"{self.run_id}.mp4"))
+        self.assertEqual(self.stages()[-1], "film ready")
+
+    def test_a_take_that_does_not_hold_every_line_is_sent_back(self):
+        self.stage("script approved")
+        self.go()
+        (self.run_dir / "voice" / "take.mp3").write_bytes(b"take")
+        out = self.out(self.go(VA_BAD_TAKE="1"))
+        self.assertEqual(out["status"], "needs review")
+        self.assertTrue(any("n02_siege" in p for p in out["problems"]))
+        self.assertEqual(self.stages()[-1], "waiting for voice")
 
 
 if __name__ == "__main__":

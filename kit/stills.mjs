@@ -1,6 +1,7 @@
-// node kit/stills.mjs <built project> --scene <id> [--out <dir>] [--seams] [--every 2]
+// node kit/stills.mjs <built project> --scene <id> [--out <dir>] [--seams] [--every 2] [--zoom A,B]
 // Stills at 540x960 of a built scene, without rendering the film: every shot at +0.3 s and at its middle; with --seams also six
 // frames across every cut inside the scene; with --every n (and no --scene) one frame every n seconds of the whole film.
+// --zoom: for these shots also a 2x view of the lower middle of the middle frame (<name>-zoom.png), where buildings meet the ground.
 // Writes <out>/stills.json: [{ file, scene, shot, why, t (film seconds), ts (scene seconds) }].
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
@@ -12,6 +13,8 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 const r2 = (n) => Math.round(n * 100) / 100;
 export const SEAM = [-0.25, -0.12, -0.04, 0.04, 0.12, 0.25];
+// the lower middle of the 1080x1920 frame; at scale 2 on a half-size page it comes out 540x960, twice as sharp as the still
+export const ZOOM = { x: 270, y: 760, width: 540, height: 960, scale: 2 };
 
 // [{ name, ts, why, shot }] for one scene of build-data.json; prev / next (whole-film runs) add this scene's half of the strip
 // across each scene boundary: frames 1-3 are the end of the earlier scene, 4-6 the start of the later one
@@ -30,7 +33,7 @@ export function wanted(scene, { seams = false, prev = null, next = null } = {}) 
   return out;
 }
 
-export async function stills(project, { scene = null, out, seams = false, every = null } = {}) {
+export async function stills(project, { scene = null, out, seams = false, every = null, zoom = [] } = {}) {
   project = resolve(project);
   out = resolve(out || join(project, '..', 'stills'));
   mkdirSync(out, { recursive: true });
@@ -60,6 +63,10 @@ export async function stills(project, { scene = null, out, seams = false, every 
           const png = join(out, `${w.name}.png`);
           await page.screenshot({ path: png });
           list.push({ file: `${w.name}.png`, scene: S.id, shot: w.shot, why: w.why, t: r2(S.off + w.ts), ts: w.ts });
+          if (w.why === 'middle' && zoom.includes(w.shot)) {
+            await page.screenshot({ path: join(out, `${w.name}-zoom.png`), clip: ZOOM });
+            list.push({ file: `${w.name}-zoom.png`, scene: S.id, shot: w.shot, why: 'zoom', t: r2(S.off + w.ts), ts: w.ts });
+          }
         }
       } finally {
         try { rmSync(file); } catch { /* ignore */ }
@@ -75,8 +82,8 @@ export async function stills(project, { scene = null, out, seams = false, every 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const args = process.argv.slice(2);
   const val = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
-  const dir = args.find((a, i) => !a.startsWith('--') && !['--scene', '--out', '--every'].includes(args[i - 1]));
-  if (!dir) { console.error('usage: node kit/stills.mjs <built project> [--scene id] [--out dir] [--seams] [--every s]'); process.exit(2); }
-  const list = await stills(dir, { scene: val('--scene'), out: val('--out'), seams: args.includes('--seams'), every: val('--every') ? Number(val('--every')) : null });
+  const dir = args.find((a, i) => !a.startsWith('--') && !['--scene', '--out', '--every', '--zoom'].includes(args[i - 1]));
+  if (!dir) { console.error('usage: node kit/stills.mjs <built project> [--scene id] [--out dir] [--seams] [--every s] [--zoom A,B]'); process.exit(2); }
+  const list = await stills(dir, { scene: val('--scene'), out: val('--out'), seams: args.includes('--seams'), every: val('--every') ? Number(val('--every')) : null, zoom: (val('--zoom') || '').split(',').filter(Boolean) });
   console.log(`${list.length} stills -> ${resolve(val('--out') || join(dir, '..', 'stills'))}`);
 }

@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Video-make agent: turns an APPROVED script into a draft video for Razz to watch locally.
+"""Video-make agent: turns an APPROVED script into a film for Razz to watch locally.
 
 Usage: video_agent.py <run id> [--approve]      (--approve marks the script approved first; for tests only)
 
-Steps (everything lands in pipeline/runs/<id>/video/):
- 1. Gate: the run's stage must be "script approved" (the findings page button). Nothing is built before that.
- 2. Voice: one clip per paragraph of script/narration.txt. Razz's own cut takes in <run>/voice/nNN.mp3 are used when
-    they exist; otherwise the scratch voice (edge-tts hi-IN-MadhurNeural) is made, and the video is named -scratch
-    (never publish a scratch voice). Nothing is ever played aloud.
- 3. Timeline: each scene lasts its voice clip plus a short lead and tail; index.html places scenes and voice.
- 4. Scenes: a Claude session (the Claude CLI) writes compositions/nNN.html for each beat, reading the rule files in
-    prompts\\ (style, motion, text-and-framing, characters, ...) and the research. This program checks every scene
-    file, runs `hyperframes check`, and gives Claude one more try with the problems named.
- 5. Snapshots (a few frames to look at) and a draft render (hyperframes render -q draft). Stage "video drafted".
-Nothing is uploaded. The film is local until Razz says go.
+Everything lands in pipeline/runs/<id>/video/ (the film folder):
+ 1. Gate: the run's script must be approved (the findings page button). Nothing is built before that.
+ 2. Scratch voice (edge-tts, one clip per paragraph) timed with Whisper; Razz's own cut takes in <run>/voice/<line>.mp3
+    are used when they exist. A scratch-voice film ends in -scratch.mp4 and is never published. Nothing is played aloud.
+ 3. Shot plan (scripts/storyboard.py). A plan that fails its check stops here, before any scene is paid for.
+ 4. Scenes written, built, looked at and fixed (scripts/scene_agent.py), then the whole film: checks, vision, draft render, self-review.
+ 5. ElevenLabs briefs: the one-take text is written to <run>/voice/ELEVENLABS-one-take.txt and the agent waits. When
+    <run>/voice/take.mp3 is there, the next run cuts it into lines, times them, splices Razz's फ़तेह and renders the film.
+Nothing is uploaded: delivery is scripts/deliver_film.py, only on Razz's go.
 
-Env: VP_CLAUDE_CMD / CLAUDE_MODEL (see script_agent.py), VP_TTS_CMD (stand-in voice: <cmd> <text file> <out file>),
-VP_TTS_VOICE (default hi-IN-MadhurNeural), VP_HYPERFRAMES_CMD (default: node + the HyperFrames CLI installed with the
-Hari Singh Nalwa project), VP_RENDER_QUALITY (default draft), VP_PIPELINE_DIR, VP_PROMPTS_DIR, VP_FILM_NOTES_DIR.
+Stages: storyboard ready, scenes built, self-review passed | self-review: N open, waiting for voice, film ready.
+Env: VP_CLAUDE_CMD (see scripts/claude_cli.py), VP_TTS_CMD (stand-in voice: <cmd> <text file> <out file>), VP_TTS_VOICE,
+VP_TTS_WAIT, VP_PIPELINE_DIR, VP_VIDEO_STEPS (a python file whose class Steps stands in for the slow and paid steps).
 """
+import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -27,26 +27,29 @@ import shutil
 import subprocess
 import sys
 import time
+import unicodedata
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))      # scripts/claude_cli.py: the only code that starts Claude
-import claude_cli
+sys.path.insert(0, str(ROOT / "scripts"))
 import db
-import library
-import script_agent as sa
+import draft_words as dw
+import envcfg
+import storyboard as st
+import storyboard_check as sc
 import vp_common as vp
 
-LEAD = 0.3          # silence before a line starts, inside its scene
-PAD = 0.6           # silence after a line, inside its scene
-STAGES = ["script approved", "video drafted"]
+CFG = envcfg.load()
+STAGES = ("script approved", "storyboard ready", "scenes built", "waiting for voice", "film ready", "video drafted")
 TTS_TRIES = 4
 TTS_VOICE = os.environ.get("VP_TTS_VOICE", "hi-IN-MadhurNeural")
-HF_CLI = Path(os.environ.get("VP_HF_CLI") or "E:/coding/shorts-github/hari-singh-nalwa/node_modules/hyperframes/dist/cli.js")
-FONTS = Path(os.environ.get("VP_FONTS_DIR") or "E:/coding/shorts-github/hari-singh-nalwa/assets/fonts")
+FATEH_TAKE = ROOT / "kit" / "fixtures" / "zorawar" / "takes" / "fateh.mp3"      # Razz's own recording of the word
+REDONE = ("storyboard.json", "storyboard-report.json", "draft-done.json", "cast.mjs", "kit.mjs", "narration/words.json",
+          "scenes", "new", "work", "voice", "project", "review")                  # what a changed script makes stale (renders are kept)
 
 
-# ---------- pure helpers (tested) ----------
+# ---------- small parts (tested) ----------
 def split_beats(narration):
     """One beat per paragraph of narration.txt: {"id": "n01", "text", "words"}; break tags and headings are dropped."""
     beats = []
@@ -58,142 +61,58 @@ def split_beats(narration):
     return beats
 
 
-def plan_timeline(durations):
-    """[(id, voice seconds)] -> scenes in order, back to back: start, duration, voice_start."""
-    plan, t = [], 0.0
-    for bid, sec in durations:
-        d = sec + LEAD + PAD
-        plan.append({"id": bid, "start": round(t, 3), "duration": round(d, 3), "voice": round(sec, 3), "voice_start": round(t + LEAD, 3)})
-        t += d
-    return plan
-
-
-def total_seconds(plan):
-    return round(sum(p["duration"] for p in plan), 3)
-
-
-def index_html(plan, width, height):
-    total = total_seconds(plan)
-    scenes = "\n".join(
-        f'      <div id="{p["id"]}" data-composition-id="{p["id"]}" data-composition-src="compositions/{p["id"]}.html" data-start="{p["start"]}" '
-        f'data-duration="{p["duration"]}" data-track-index="1" data-track-kind="graphics" data-width="{width}" data-height="{height}"></div>' for p in plan)
-    voice = "\n".join(
-        f'      <audio id="v-{p["id"]}" class="clip" src="assets/voice/{p["id"]}.mp3" data-start="{p["voice_start"]}" data-duration="{p["voice"]}" '
-        f'data-media-start="0" data-volume="1" data-track-index="2"></audio>' for p in plan)
-    return f"""<!doctype html>
-<html lang="hi" data-resolution="{'portrait' if height > width else 'landscape'}">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width={width}, height={height}" />
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-    <style>
-      * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-      html, body {{ margin: 0; width: {width}px; height: {height}px; overflow: hidden; background: #0b0816; }}
-      #root {{ width: 100%; height: 100%; position: relative; }}
-    </style>
-  </head>
-  <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="{total:.3f}" data-width="{width}" data-height="{height}">
-{scenes}
-{voice}
-    </div>
-    <script>
-      window.__timelines = window.__timelines || {{}};
-      window.__timelines["main"] = gsap.timeline({{ paused: true }});
-    </script>
-  </body>
-</html>
-"""
-
-
-def scene_problems(html, entry):
-    """What is wrong with one scene file (empty list = fine)."""
-    i, problems = entry["id"], []
-    if "<template" not in html:
-        problems.append("not wrapped in <template>")
-    if not re.search(rf'data-composition-id="{i}"', html):
-        problems.append(f'the root element must have data-composition-id="{i}"')
-    if not re.search(rf'__timelines\[\s*["\']{i}["\']\s*\]\s*=', html):
-        problems.append(f'no window.__timelines["{i}"] = <paused gsap timeline>')
-    m = re.search(r'data-composition-id="%s"[^>]*?data-duration="([\d.]+)"' % i, html) or re.search(r'data-duration="([\d.]+)"', html)
-    if m and abs(float(m.group(1)) - entry["duration"]) > 0.05:
-        problems.append(f"data-duration must be {entry['duration']} (found {m.group(1)})")
-    elif not m and "<template" in html:
-        problems.append(f"no data-duration={entry['duration']} on the root element")
-    if "svgOrigin" in html:
-        problems.append("svgOrigin is forbidden (use attribute transforms)")
-    return problems
+def beat_names(script_md, n):
+    """[(line id, scene name)]: the ids of the script's beat table (n03_baghmar) when they match the paragraphs, else n01/s01."""
+    ids = list(dict.fromkeys(re.findall(r"(?<![\w-])n\d+[a-z]?_[a-z0-9_]+", script_md or "")))
+    if len(ids) != n:
+        return [(f"n{i:02d}", f"s{i:02d}") for i in range(1, n + 1)]
+    out, seen = [], {}
+    for lid in ids:
+        name = lid.split("_", 1)[1].replace("_", "-").strip("-") or "scene"
+        name = name if name[0].isalpha() else f"s-{name}"
+        seen[name] = seen.get(name, 0) + 1
+        out.append((lid, name if seen[name] == 1 else f"{name}{seen[name]}"))
+    return out
 
 
 def is_approved(stage):
-    return stage in STAGES
+    return bool(stage) and (stage in STAGES or stage.startswith("self-review"))
 
 
-def build_scene_prompt(brief, beats, plan, prompts):
-    p = prompts.as_posix()
-    w, h = brief.get("width") or 1080, brief.get("height") or 1920
-    rows = "\n".join(f"- {b['id']}  starts {e['start']} s, lasts {e['duration']} s (voice {e['voice']} s)\n    narration: {b['text']}\n    write: compositions/{b['id']}.html"
-                     for b, e in zip(beats, plan))
-    listing = "\n".join(f"   - {p}/{f}" for f in sa.prompt_files(prompts)) or "   (the folder could not be listed)"
-    films = sa.film_notes_dir()
-    example = films.parent / "hari-singh-nalwa" / "compositions" / "hook.html"
-    lib_dir = library.library_dir(prompts)
-    said = " ".join([brief.get("topic") or ""] + [b["text"] for b in beats])
-    cards = library.prompt_block(library.match(said, library.load(lib_dir)), lib_dir)
-    cards = (f"This film mentions these entries. Read each card and look at its frames before drawing:\n{cards}" if cards
-             else "No entry matches this film's words. Still check LIBRARY.md for anyone or anything you draw.")
-    return f"""You are the video builder for a short Hindi history video ({brief.get('topic')}). The script is approved and the voice is recorded.
-Build the SCENES. You are working in the HyperFrames project folder (index.html is already written: it places each scene and its voice).
-Read the HyperFrames skill first (invoke /hyperframes) for the composition contract.
-
-THE FILM: {w}x{h}, {total_seconds(plan)} s in {len(beats)} scenes. Write ONE file per scene:
-{rows}
-
-THE CONTRACT FOR EACH compositions/<id>.html (the checker enforces it)
-- Wrap everything in <template>. Root element: <div id="root" data-composition-id="<id>" data-start="0" data-duration="<scene seconds>" data-width="{w}" data-height="{h}">.
-- Register a paused GSAP timeline: window.__timelines = window.__timelines || {{}}; window.__timelines["<id>"] = tl;  (gsap is loaded by index.html)
-- Duration in the root element must equal the scene length above. Animate for the whole scene; never leave a still stretch longer than 2 seconds.
-- Never use GSAP svgOrigin, or transformOrigin with scale, on SVG groups; ids unique inside the scene; no external images or fonts. The Devanagari font is
-  already in assets/fonts/Mukta-Deva.woff2 (declare it with @font-face as in the example). Do not touch index.html, assets/ or other scenes.
-- One Devanagari keyword per scene, top centre about 196 px from the top (safe zones for the Shorts UI), dark on bright or white on dark.
-- Do not generate audio. Keep the flat 2D puppet look with dark outlines. Soft transitions at scene edges (fade or bloom), no hard cuts.
-- People, animals, buildings and maps that have a library entry are drawn exactly as their card says: copy the palette and drawing functions the
-  card names from its source file, unchanged in look, and compare your drawing with the card's frames. Their look is approved; keep it.
-  For someone with no entry, follow {p}/people/characters.md.
-
-THE LIBRARY: {lib_dir.as_posix()}/LIBRARY.md (read it first)
-{cards}
-
-READ FIRST (all paths are readable)
-0. {p}/INDEX.md and these rule files (the full list; open the ones that matter, style and process always):
-{listing}
-1. {p}/style/style.md, {p}/style/motion.md, {p}/style/text-and-framing.md : the look, motion and text rules. {p}/process/review-checklist.md : past mistakes.
-2. research/DOSSIER.md is at ../research/DOSSIER.md and the script at ../script/script.md (beats, what each scene should show). Use them so the pictures match the facts.
-   The database tool is allowed too: {sa.db_tool_command()} facts {brief['run_id']}
-3. A finished scene to copy the technique from (read only the top and the last 60 lines): {example.as_posix()}
-
-When all {len(beats)} files are written, reply with the single word DONE."""
+def one_take(lines):
+    """The text to paste into ElevenLabs: Eleven v4 ignores break tags, a blank line is the pause (prompts/audio/voice.md)."""
+    return "\n\n".join(l["text"] for l in lines) + "\n"
 
 
-# ---------- tools ----------
-def find_tool(name):
-    exe = shutil.which(name)
-    if exe:
-        return exe
-    for d in sorted((Path(os.environ.get("LOCALAPPDATA", "")) / "hermes" / "tools").glob("ffmpeg*/bin")):
-        for cand in (d / f"{name}.exe", d / name):
-            if cand.exists():
-                return str(cand)
-    raise RuntimeError(f"{name} was not found; put ffmpeg on PATH")
+def ends_in_fateh(text):
+    words = [w for w in re.split(r"[\s.,;:!?\"'()\-–—…।]+", unicodedata.normalize("NFC", text)) if w]
+    return bool(words) and words[-1] in {unicodedata.normalize("NFC", x) for x in ("फ़तेह", "फ़तह", "फतेह", "फतह")}
 
 
-def audio_seconds(path):
-    r = subprocess.run([find_tool("ffprobe"), "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
-                       capture_output=True, text=True)
+def lock(run_dir):
+    """An open file that holds the video's lock, or None when another agent holds it. Closing it (or dying) frees it."""
+    f = open(Path(run_dir) / "video-agent.lock", "a+b")
+    f.seek(0)
     try:
-        return float(r.stdout.strip())
-    except ValueError:
-        raise RuntimeError(f"cannot read the length of {path}: {r.stderr.strip()[:200]}")
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.close()
+        return None
+    return f
+
+
+def _json(path, default=None):
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else default
+
+
+def _write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def tts_cmd(text_file, out):
@@ -202,18 +121,41 @@ def tts_cmd(text_file, out):
     return [sys.executable, "-X", "utf8", "-m", "edge_tts", "--voice", TTS_VOICE, "--file", str(text_file), "--write-media", str(out)]
 
 
-def make_voice(run_dir, vdir, beats):
-    """Fills assets/voice/nNN.mp3 for every beat. Returns ("eleven" | "scratch", [(id, seconds)])."""
-    (vdir / "assets" / "voice").mkdir(parents=True, exist_ok=True)
-    own = run_dir / "voice"
-    kinds, durs = set(), []
-    for b in beats:
-        out = vdir / "assets" / "voice" / f"{b['id']}.mp3"
-        if (own / f"{b['id']}.mp3").exists():
-            shutil.copyfile(own / f"{b['id']}.mp3", out); kinds.add("eleven")
-        else:
-            txt = vdir / "assets" / "voice" / f"{b['id']}.txt"
-            txt.write_text(b["text"], encoding="utf-8")
+def audio_seconds(path):
+    r = subprocess.run([CFG["ffprobe"], "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)], capture_output=True, text=True)
+    try:
+        return round(float(r.stdout.strip()), 3)
+    except ValueError:
+        return None
+
+
+# ---------- the slow and paid steps ----------
+class Steps:
+    def __init__(self, run_dir):
+        self.run_dir = Path(run_dir)
+
+    def _tool(self, *args):
+        """A kit tool, with the pipeline's Python (it has Whisper) and everything on E:."""
+        r = subprocess.run([CFG["python"], "-I", "-X", "utf8", *[str(a) for a in args]], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", env=envcfg.child_env(CFG), stdin=subprocess.DEVNULL)
+        if r.returncode:
+            raise RuntimeError(f"{Path(str(args[0])).name} failed: {(r.stderr or r.stdout).strip()[-600:]}")
+        return r.stdout
+
+    def scratch_voice(self, film, lines):
+        """voice/<line>.mp3 for every line: Razz's own cut take when there is one, else the scratch voice (marked .scratch)."""
+        (film / "voice").mkdir(parents=True, exist_ok=True)
+        for line in lines:
+            lid = line["id"]
+            out, mark, own = film / "voice" / f"{lid}.mp3", film / "voice" / f"{lid}.scratch", self.run_dir / "voice" / f"{lid}.mp3"
+            if own.is_file():
+                shutil.copyfile(own, out)
+                mark.unlink(missing_ok=True)
+                continue
+            if out.is_file():
+                continue
+            txt = film / "voice" / f"{lid}.txt"
+            txt.write_text(line["text"], encoding="utf-8")
             r = None
             for attempt in range(1, TTS_TRIES + 1):   # the free voice service sometimes answers "no audio" for text that works a moment later
                 r = subprocess.run(tts_cmd(txt, out), capture_output=True, text=True, encoding="utf-8", timeout=300, stdin=subprocess.DEVNULL)
@@ -224,57 +166,216 @@ def make_voice(run_dir, vdir, beats):
                     time.sleep(float(os.environ.get("VP_TTS_WAIT", "3")) * attempt)
             txt.unlink(missing_ok=True)
             if not out.exists():
-                raise RuntimeError(f"voice for {b['id']} failed after {TTS_TRIES} tries: {(r.stderr or r.stdout).strip()[-200:]}")
-            kinds.add("scratch")
-        durs.append((b["id"], audio_seconds(out)))
-    return ("scratch" if "scratch" in kinds else "eleven"), durs
+                raise RuntimeError(f"voice for {lid} failed after {TTS_TRIES} tries: {(r.stderr or r.stdout).strip()[-200:]}")
+            mark.write_text("scratch voice (edge-tts): for timing only, never publish\n", encoding="utf-8")
+
+    def time_words(self, film):
+        self._tool(ROOT / "kit" / "tools" / "film_words.py", film)
+
+    def plan(self, film, brief, script, research, voice):
+        return st.make(film, brief=brief, script=script if script.is_file() else None, research=research, voice=voice)
+
+    def pauses(self, film):
+        if _json(film / "film.json", {}).get("pauses"):
+            self._tool(ROOT / "kit" / "tools" / "pauses.py", film, "--all")
+        dw.fit_total(film)
+
+    def refit(self, film):
+        """The battle pauses of the plan, worked out again for the real voice."""
+        sb = _json(film / "storyboard.json")
+        sb.pop("pauses", None)
+        sc.fit_pauses(sb, sc.load_film(film))
+        _write(film / "storyboard.json", sb)
+        st.apply_plan(film, sb, "elevenlabs")
+
+    def scenes(self, film):
+        import scene_agent
+        return scene_agent.scenes(film, keep=True, log=lambda m: print(m, file=sys.stderr))
+
+    def finish(self, film, final):
+        import scene_agent
+        return scene_agent.whole(film, draft=not final, log=lambda m: print(m, file=sys.stderr))
+
+    def cut(self, film, take):
+        import cut_take
+        return cut_take.cut(film, take)
+
+    def splice(self, film, line_id):
+        self._tool(ROOT / "kit" / "tools" / "splice_fateh.py", film, line_id)
 
 
-def hf(vdir, *args, timeout=3600):
-    """Run the HyperFrames CLI in the video folder (temp files go to the pipeline folder, on E:)."""
-    if os.environ.get("VP_HYPERFRAMES_CMD"):
-        base = [t.strip('"') for t in shlex.split(os.environ["VP_HYPERFRAMES_CMD"], posix=False)]
-    else:
-        node = shutil.which("node")
-        if not node or not HF_CLI.exists():
-            raise RuntimeError(f"HyperFrames CLI not found ({HF_CLI}); set VP_HF_CLI")
-        base = [node, str(HF_CLI)]
-    tmp = vp.PIPE / "tmp"
-    tmp.mkdir(parents=True, exist_ok=True)
-    env = {**os.environ, "TMP": str(tmp), "TEMP": str(tmp)}
-    ff = None
-    try:
-        ff = str(Path(find_tool("ffprobe")).parent)
-    except RuntimeError:
-        pass
-    if ff:
-        env["PATH"] = ff + os.pathsep + env.get("PATH", "")
-    return subprocess.run(base + list(args), cwd=vdir, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          timeout=timeout, env=env, stdin=subprocess.DEVNULL)
+def load_steps(run_dir):
+    path = os.environ.get("VP_VIDEO_STEPS")
+    if not path:
+        return Steps(run_dir)
+    spec = importlib.util.spec_from_file_location("vp_video_steps", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.Steps(run_dir)
 
 
-def call_claude(prompt, vdir, run_dir, prompts):
-    """The video writer: a Claude session in the video folder with the prompts, the run folder and the finished films readable (see scripts/claude_cli.py)."""
-    films = library.source_root(library.library_dir(prompts))      # the cards' source code (the finished films)
-    dirs = sa.read_dirs(prompts) + [run_dir] + ([films] if films else [])
-    r = claude_cli.run(prompt, role="writer", cwd=vdir, tools=[f"Read,Write,Edit,Glob,Grep,Skill,Bash({sa.db_tool_command()}:*)"], add_dirs=dirs,
-                       permission_mode="acceptEdits", timeout=3600, label=f"video {Path(vdir).name}")
-    return r["raw"]
+# ---------- the film folder ----------
+def prepare(run_dir, run_id, narration):
+    """The film folder for this script: lines, film.json, the फ़तेह take. A changed script clears what was made from the old one."""
+    film = run_dir / "video"
+    film.mkdir(exist_ok=True)
+    digest = hashlib.sha1(narration.encode("utf-8")).hexdigest()
+    mark = film / "script.sha1"
+    if not mark.is_file() or mark.read_text(encoding="utf-8").strip() != digest:
+        for name in REDONE:
+            old = film / name
+            if old.is_dir():
+                shutil.rmtree(old)
+            else:
+                old.unlink(missing_ok=True)
+        (film / "film.json").unlink(missing_ok=True)
+        beats = split_beats(narration)
+        script = run_dir / "script" / "script.md"
+        names = beat_names(script.read_text(encoding="utf-8") if script.is_file() else "", len(beats))
+        _write(film / "narration" / "lines.json", {"lines": [{"id": lid, "scene": scene, "text": b["text"]} for (lid, scene), b in zip(names, beats)]})
+        _write(film / "film.json", {"id": run_id, "voice": "scratch"})
+        mark.write_text(digest + "\n", encoding="utf-8")
+    if FATEH_TAKE.is_file() and not (film / "takes" / "fateh.mp3").is_file():
+        (film / "takes").mkdir(exist_ok=True)
+        shutil.copyfile(FATEH_TAKE, film / "takes" / "fateh.mp3")
+    return film
+
+
+def _set_voice(film, voice):
+    conf = _json(film / "film.json", {})
+    conf["voice"] = voice
+    _write(film / "film.json", conf)
+
+
+def _needs_timing(film):
+    words = _json(film / "narration" / "words.json")
+    return not words or any(w.get("draft") for w in words.values())
+
+
+def _planned(film):
+    return (film / "storyboard.json").is_file() and (_json(film / "storyboard-report.json", {}) or {}).get("problems") == []
+
+
+class Log:
+    def __init__(self, run_id):
+        self.run_id = run_id
+
+    def __call__(self, stage, ok, message=""):
+        con = db.connect()
+        try:
+            db.set_stage(con, self.run_id, stage, "ok" if ok else "check", message[:600])
+        finally:
+            con.close()
+
+
+def _collect(done):
+    """(problems, the film's path or "", open self-review findings) from scene_agent.whole()."""
+    problems = list(done.get("problems") or [])
+    if done.get("failed_step"):
+        problems.append(f"render: stopped at {done['failed_step']} (video/make-film.json)")
+    video = done.get("film") or ""
+    video = video if video and not done.get("failed_step") and Path(video).is_file() else ""
+    open_count = (done.get("self_review") or {}).get("fails", 0)
+    if open_count:
+        problems.append(f"self-review: {open_count} open (video/review/SELF-REVIEW.md)")
+    return problems, video, open_count
+
+
+def _review_stage(stage, open_count):
+    stage("self-review passed" if not open_count else f"self-review: {open_count} open", not open_count, "video/review/SELF-REVIEW.md")
 
 
 # ---------- the agent ----------
-def all_scene_problems(vdir, plan):
-    out = []
-    for e in plan:
-        f = vdir / "compositions" / f"{e['id']}.html"
-        if not f.exists():
-            out.append(f"compositions/{e['id']}.html was not written")
-        else:
-            out += [f"{e['id']}: {p}" for p in scene_problems(f.read_text(encoding="utf-8"), e)]
-    return out
+def _draft(run_dir, film, lines, steps, stage, eleven):
+    """Scratch voice, plan, scenes, draft film. Returns (problems, video, stopped_at_the_plan)."""
+    steps.scratch_voice(film, lines)
+    _set_voice(film, "scratch" if any((film / "voice").glob("*.scratch")) else "elevenlabs")
+    st.setup(film, voice="scratch")
+    if _needs_timing(film):
+        steps.time_words(film)
+        dw.fit_total(film)
+    if not _planned(film):
+        research = [p for p in [run_dir / "research" / "DOSSIER.md", *sorted((run_dir / "research" / "raw").glob("*.md"))] if p.is_file()]
+        r = steps.plan(film, run_dir / "brief.json", run_dir / "script" / "script.md", research, "elevenlabs" if eleven else "scratch")
+        board = _json(film / "storyboard.json", {"scenes": []})
+        shots = sum(len(s.get("shots", [])) for s in board["scenes"])
+        stage("storyboard ready", not r["problems"], f"{shots} shots in {len(board['scenes'])} scenes, {r.get('cost', 0)} USD" + "".join(f"; {p}" for p in r["problems"][:5]))
+        if r["problems"]:
+            return [f"storyboard: {p}" for p in r["problems"]], "", True
+    steps.pauses(film)
+    made = steps.scenes(film)
+    stage("scenes built", not made["problems"], "; ".join(made["problems"][:5]) or "every scene built and looked at")
+    problems, video, open_count = _collect(steps.finish(film, final=False))
+    problems = list(dict.fromkeys(made["problems"] + problems))
+    _review_stage(stage, open_count)
+    _write(film / "draft-done.json", {"video": video, "problems": problems})
+    return problems, video, False
 
 
-def run(run_id, approve=False):
+def _final(film, lines, take, steps, stage):
+    """The take is in: cut, time, splice, rebuild, render. Returns (status, problems, video)."""
+    cut = steps.cut(film, take)
+    if cut["problems"]:
+        stage("waiting for voice", False, "the take could not be cut: " + "; ".join(cut["problems"]))
+        return "needs review", [f"take: {p}" for p in cut["problems"]], ""
+    _set_voice(film, "elevenlabs")
+    steps.time_words(film)
+    dw.fit_total(film)
+    for line in lines:
+        if ends_in_fateh(line["text"]):
+            steps.splice(film, line["id"])
+    steps.refit(film)
+    steps.pauses(film)
+    done = steps.finish(film, final=True)
+    if done.get("problems"):                     # the real timing broke something in a scene: let the loop fix it, once
+        steps.scenes(film)
+        done = steps.finish(film, final=True)
+    problems, video, open_count = _collect(done)
+    _review_stage(stage, open_count)
+    if video:
+        stage("film ready", not problems, f"video/renders/{Path(video).name}; check by ear every फ़तेह and the names")
+    return ("film ready" if video and not problems else "needs review"), problems, video
+
+
+def _make(run_id, run_dir, brief, narration, steps):
+    stage = Log(run_id)
+    film = prepare(run_dir, run_id, narration)
+    lines = _json(film / "narration" / "lines.json")["lines"]
+    eleven = brief.get("voice") == "elevenlabs"
+    done = _json(film / "draft-done.json")
+    if eleven and done:                          # the draft is there and only the take is missing: nothing is paid for again
+        problems, video, stopped = done["problems"], done["video"], False
+    else:
+        problems, video, stopped = _draft(run_dir, film, lines, steps, stage, eleven)
+    take = run_dir / "voice" / "take.mp3"
+    if stopped:
+        status = "needs review"
+    elif not eleven:
+        if video:
+            stage("film ready", not problems, f"video/renders/{Path(video).name}; scratch voice, for timing only: never publish it")
+        status = "draft ready" if video and not problems else "needs review"
+    elif take.is_file():
+        status, problems, video = _final(film, lines, take, steps, stage)
+    else:
+        text = run_dir / "voice" / "ELEVENLABS-one-take.txt"
+        text.parent.mkdir(exist_ok=True)
+        text.write_text(one_take(lines), encoding="utf-8")
+        stage("waiting for voice", True, "paste voice/ELEVENLABS-one-take.txt into ElevenLabs (Maahir), save the take as voice/take.mp3, run again")
+        status = "needs review" if problems else "waiting for voice"
+    conf = _json(film / "film.json", {})
+    if video:
+        con = db.connect()
+        try:
+            db.add_artifact(con, run_id, "video", f"video/renders/{Path(video).name}")
+        finally:
+            con.close()
+    return {"run_id": run_id, "status": status, "scenes": len(conf.get("order", [])), "seconds": conf.get("total"),
+            "measured_seconds": audio_seconds(video) if video else None, "target_seconds": brief.get("length_s"),
+            "voice": "scratch" if conf.get("voice") == "scratch" else "eleven", "problems": problems, "video": video,
+            "snapshots": str(film / "review")}
+
+
+def run(run_id, approve=False, steps=None):
     run_dir = vp.PIPE / "runs" / run_id
     brief = json.loads((run_dir / "brief.json").read_text(encoding="utf-8"))
     brief["run_id"] = run_id
@@ -290,67 +391,18 @@ def run(run_id, approve=False):
     narration = run_dir / "script" / "narration.txt"
     if not narration.exists():
         raise FileNotFoundError("script/narration.txt is missing; run the script agent first")
-    beats = split_beats(narration.read_text(encoding="utf-8"))
-    if not beats:
+    text = narration.read_text(encoding="utf-8")
+    if not split_beats(text):
         raise ValueError("script/narration.txt has no text")
-    width, height = brief.get("width") or 1080, brief.get("height") or 1920
-    vdir = run_dir / "video"
-    vdir.mkdir(exist_ok=True)
-
-    kind, durs = make_voice(run_dir, vdir, beats)
-    plan = plan_timeline(durs)
-    (vdir / "beats.json").write_text(json.dumps({"voice": kind, "beats": [{**b, **e} for b, e in zip(beats, plan)]}, ensure_ascii=False, indent=2), encoding="utf-8")
-    (vdir / "index.html").write_text(index_html(plan, width, height), encoding="utf-8")
-    (vdir / "hyperframes.json").write_text(json.dumps({
-        "$schema": "https://hyperframes.heygen.com/schema/hyperframes.json",
-        "paths": {"blocks": "compositions", "components": "compositions/components", "assets": "assets"}}, indent=2), encoding="utf-8")
-    (vdir / "compositions").mkdir(exist_ok=True)
-    if FONTS.is_dir():
-        (vdir / "assets" / "fonts").mkdir(parents=True, exist_ok=True)
-        for f in FONTS.glob("*.woff2"):
-            shutil.copyfile(f, vdir / "assets" / "fonts" / f.name)
-
-    prompts = sa.prompts_dir()
-    prompt = build_scene_prompt(brief, beats, plan, prompts)
-    problems = []
-    for attempt in (1, 2):
-        call_claude(prompt if attempt == 1 else prompt + "\n\nYOUR LAST ATTEMPT FAILED THESE CHECKS, FIX THEM (rewrite only the files named): " + "; ".join(problems),
-                    vdir, run_dir, prompts)
-        problems = all_scene_problems(vdir, plan)
-        if not problems:
-            r = hf(vdir, "check")
-            if r.returncode != 0:
-                problems = ["hyperframes check failed: " + (r.stdout + r.stderr).strip()[-600:]]
-        if not problems:
-            break
-
-    video, measured = "", None
-    if not any("was not written" in p for p in problems):
-        hf(vdir, "snapshot", "--at", ",".join(f"{e['start'] + e['duration'] / 2:.2f}" for e in plan), "--no-end", "-o", str(vdir / "snapshots"), timeout=900)
-        out = vdir / "renders" / (f"{run_id}-scratch.mp4" if kind == "scratch" else f"{run_id}.mp4")
-        out.parent.mkdir(exist_ok=True)
-        r = hf(vdir, "render", "-q", os.environ.get("VP_RENDER_QUALITY", "draft"), "-o", str(out))
-        if r.returncode != 0 or not out.exists():
-            problems.append("render failed: " + (r.stdout + r.stderr).strip()[-400:])
-        else:
-            video = str(out)
-            try:
-                measured = round(audio_seconds(out), 3)
-            except RuntimeError:
-                pass
-
-    status = "draft ready" if not problems and video else "needs review"
-    con = db.connect()
+    if (brief.get("ratio") or "9:16") != "9:16":
+        raise ValueError(f"the film kit draws 9:16 only; this brief asks for {brief.get('ratio')}")
+    held = lock(run_dir)
+    if not held:
+        raise RuntimeError("a video agent is already working on this video")
     try:
-        if video:
-            db.add_artifact(con, run_id, "video", f"video/renders/{Path(video).name}")
-        db.set_stage(con, run_id, "video drafted", "ok" if status == "draft ready" else "check",
-                     f"{len(plan)} scenes, {total_seconds(plan)} s, {kind} voice" + ("" if not problems else "; " + "; ".join(problems)[:500]))
+        return _make(run_id, run_dir, brief, text, steps or load_steps(run_dir))
     finally:
-        con.close()
-    return {"run_id": run_id, "status": status, "scenes": len(plan), "seconds": total_seconds(plan), "measured_seconds": measured,
-            "target_seconds": brief.get("length_s"), "voice": kind, "problems": problems, "video": video,
-            "snapshots": str(vdir / "snapshots")}
+        held.close()
 
 
 if __name__ == "__main__":

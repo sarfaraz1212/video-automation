@@ -54,10 +54,11 @@ class Mapping(unittest.TestCase):
         b = sb.build_brief({"about": "x", "length": 60, "platform": "Square - 1:1 (1080x1080)",
                             "Voice (who reads the script)": "ElevenLabs Maahir (made in the browser)"})
         self.assertEqual(b["voice"], "elevenlabs"); self.assertEqual(b["warnings"], [])
-        b = sb.build_brief({"about": "x", "length": 60, "platform": "Square - 1:1 (1080x1080)",
-                            "Voice (who reads the script)": "OmniVoice (local; drafts only, non-commercial licence)"})
-        self.assertEqual(b["voice"], "omnivoice")
-        self.assertTrue(any("non-commercial" in w for w in b["warnings"]))
+        # the draft voice is edge-tts (OmniVoice was never used by the builder); a form that still says OmniVoice means the same thing
+        for choice in ("Scratch voice (edge-tts; drafts and timing only)", "OmniVoice (local; drafts only, non-commercial licence)"):
+            b = sb.build_brief({"about": "x", "length": 60, "platform": "Square - 1:1 (1080x1080)", "Voice (who reads the script)": choice})
+            self.assertEqual(b["voice"], "scratch")
+            self.assertTrue(any("never publish" in w for w in b["warnings"]), b["warnings"])
         b = sb.build_brief({"about": "x", "length": 60, "platform": "Square - 1:1 (1080x1080)"})
         self.assertIsNone(b["voice"]); self.assertTrue(any("voice" in w for w in b["warnings"]))
 

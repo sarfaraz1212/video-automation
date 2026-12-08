@@ -70,6 +70,32 @@ def refs_for(kind, n=3):
     return [str(found[round(i * (len(found) - 1) / (n - 1))]) for i in range(n)]
 
 
+def block_index():
+    return json.loads((ROOT / "kit" / "blocks.json").read_text(encoding="utf-8"))["blocks"]
+
+
+def building_shots(shots):
+    """The ids of the shots that draw a fort or another building on its ground."""
+    blocks = block_index()
+    return [s["id"] for s in shots if any(blocks.get(b, {}).get("group") == "forts-and-ground" for b in s.get("blocks", []))]
+
+
+def references(kind, shots):
+    """(reference frames, a note for the reviewer): the approved drawing of each building the shots use, then frames of the kind."""
+    blocks = block_index()
+    named, seen = [], set()
+    for s in shots:
+        for b in s.get("blocks", []):
+            entry = blocks.get(b, {})
+            frame = (entry.get("reference") or {}).get("frame")
+            if entry.get("group") == "forts-and-ground" and frame and frame not in seen and (ROOT / frame).is_file() and len(named) < 3:
+                seen.add(frame)
+                named.append((b, s["id"], str(ROOT / frame)))
+    refs = [p for _, _, p in named] + refs_for(kind, 2 if named else 3)
+    note = "".join(f" Reference r{i:02d}.jpg is the approved drawing of {b} (shot {sid}): it must meet its ground as it does there." for i, (b, sid, _) in enumerate(named, 1))
+    return refs, note.strip()
+
+
 def storyboard(film_dir):
     return json.loads((Path(film_dir) / "storyboard.json").read_text(encoding="utf-8"))
 
@@ -142,30 +168,33 @@ def build_scene(film_dir, sid, cfg=None):
     return json.loads(report.read_text(encoding="utf-8"))["problems"]
 
 
-def take_stills(film_dir, sid, cfg=None, seams=False):
+def take_stills(film_dir, sid, cfg=None, seams=False, zoom=()):
     cfg = cfg or envcfg.load()
     film_dir = Path(film_dir).resolve()
     out = film_dir / "work" / sid / "stills"
-    r = _node(cfg, [ROOT / "kit" / "stills.mjs", film_dir / "work" / sid / "project", "--scene", sid, "--out", out, *(["--seams"] if seams else [])])
+    r = _node(cfg, [ROOT / "kit" / "stills.mjs", film_dir / "work" / sid / "project", "--scene", sid, "--out", out, *(["--seams"] if seams else []), *(["--zoom", ",".join(zoom)] if zoom else [])])
     if r.returncode:
         raise RuntimeError(f"stills of {sid} failed: {r.stderr[-800:]}")
     return json.loads((out / "stills.json").read_text(encoding="utf-8"))
 
 
 # ---------------------------------------------------------------- looking
+ZOOM_VIEW = "a 2x view of the lower middle of the same moment: judge the foot of the building in it"
+
+
 def _context(film_dir, data, shots, frames):
     conf = film_conf(film_dir)
     plan = " | ".join(f"shot {s['id']} ({s['kind']}): {s.get('shows') or s.get('setting')}" for s in shots)
     return {"film": conf.get("id"), "scene": data["scene"], "shot": ", ".join(s["id"] for s in shots), "year": data.get("date"), "kind": data["kind"],
             "line_hi": data["line"], "plan": plan,
-            "frames": {f["file"]: {"t": f["t"], "scene": f["scene"], "shot": f["shot"]} for f in frames}}
+            "frames": {f["file"]: {"t": f["t"], "scene": f["scene"], "shot": f["shot"], **({"view": ZOOM_VIEW} if f.get("why") == "zoom" else {})} for f in frames}}
 
 
 def look_scene(film_dir, sid, data, env=None, cfg=None):
     """The vision review of one scene: one call for each kind of shot in it. Returns the fails; keeps the film's FIXES file."""
     cfg = cfg or envcfg.load()
     film_dir = Path(film_dir).resolve()
-    stills = take_stills(film_dir, sid, cfg)
+    stills = take_stills(film_dir, sid, cfg, zoom=building_shots(data["shots"]))
     folder = film_dir / "work" / sid / "stills"
     modes = {b["id"]: b.get("mode") for b in data["battles"]}
     fails, asked = [], {}
@@ -175,7 +204,10 @@ def look_scene(film_dir, sid, data, env=None, cfg=None):
         if not frames:
             continue
         items = list(dict.fromkeys(i for s in shots for i in items_for(s, modes)))
-        rv = vr.review([folder / f["file"] for f in frames], items, _context(film_dir, data, shots, frames), refs_for(data["kind"]),
+        refs, note = references(data["kind"], shots)
+        context = _context(film_dir, data, shots, frames)
+        context["plan"] = f"{context['plan']}. {note}".strip(". ") if note else context["plan"]
+        rv = vr.review([folder / f["file"] for f in frames], items, context, refs,
                        env=env, cfg=cfg, out=film_dir / "work" / sid / f"review-{kind}.json")
         vr.update_fixes(film_dir, film_conf(film_dir).get("id"), rv["results"])
         for i in items:
@@ -421,8 +453,8 @@ def look_film(film_dir, env=None, cfg=None, log=print):
     return fails
 
 
-def whole(film_dir, env=None, cfg=None, render=True, look=True, log=print):
-    """After the scenes: the whole build with the probe, the vision review of the film, the draft render and the self-review."""
+def whole(film_dir, env=None, cfg=None, render=True, look=True, draft=True, log=print):
+    """After the scenes: the whole build with the probe, the vision review of the film, the render (a draft unless draft=False) and the self-review."""
     import make_film
     import self_review
     cfg = cfg or envcfg.load()
@@ -433,7 +465,7 @@ def whole(film_dir, env=None, cfg=None, render=True, look=True, log=print):
     film = None
     if render and not problems:
         silent = any(film_dir.glob("voice/*.draft"))
-        film = make_film.make_film(film_dir, draft=True, skip_sync=silent, cfg=cfg, log=log)
+        film = make_film.make_film(film_dir, draft=draft, skip_sync=silent, cfg=cfg, log=log)
     review = self_review.write(film_dir)
     return {"problems": problems, "fails": fails, "film": film and film.get("film"), "failed_step": film and film.get("failed"), "self_review": review}
 
