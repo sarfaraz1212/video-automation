@@ -6,6 +6,7 @@ and the writer fixes it, up to 3 rounds. Then the whole film is looked at, rende
 <film dir> holds storyboard.json, film.json, narration/. Writes scenes/<id>.mjs, work/<id>/, review/ and scene-report.json.
 --keep: a scene file that is already there is not rewritten, only checked and fixed.
 """
+import hashlib
 import json
 import os
 import re
@@ -67,6 +68,10 @@ def refs_for(kind, n=3):
     found = [p for p in found if p.is_file()]
     if len(found) <= n:
         return [str(p) for p in found]
+    if n < 2:
+        return [str(found[len(found) // 2])]
+    if n <= 1:
+        return [str(found[0])] if n == 1 else []
     return [str(found[round(i * (len(found) - 1) / (n - 1))]) for i in range(n)]
 
 
@@ -190,16 +195,18 @@ def _context(film_dir, data, shots, frames):
             "frames": {f["file"]: {"t": f["t"], "scene": f["scene"], "shot": f["shot"], **({"view": ZOOM_VIEW} if f.get("why") == "zoom" else {})} for f in frames}}
 
 
-def look_scene(film_dir, sid, data, env=None, cfg=None):
-    """The vision review of one scene: one call for each kind of shot in it. Returns the fails; keeps the film's FIXES file."""
+def look_scene(film_dir, sid, data, env=None, cfg=None, only=None):
+    """The vision review of one scene: one call for each kind of shot in it. Returns the fails; keeps the film's FIXES file.
+    With `only` (shot ids) just those shots are looked at: the ones that failed, after a fix."""
     cfg = cfg or envcfg.load()
     film_dir = Path(film_dir).resolve()
     stills = take_stills(film_dir, sid, cfg, zoom=building_shots(data["shots"]))
     folder = film_dir / "work" / sid / "stills"
     modes = {b["id"]: b.get("mode") for b in data["battles"]}
     fails, asked = [], {}
-    for kind in dict.fromkeys(s["kind"] for s in data["shots"]):
-        shots = [s for s in data["shots"] if s["kind"] == kind]
+    looked = [s for s in data["shots"] if not only or s["id"] in only]
+    for kind in dict.fromkeys(s["kind"] for s in looked):
+        shots = [s for s in looked if s["kind"] == kind]
         frames = [f for f in stills if f["shot"] in {s["id"] for s in shots}]
         if not frames:
             continue
@@ -213,7 +220,8 @@ def look_scene(film_dir, sid, data, env=None, cfg=None):
         for i in items:
             asked[i] = asked.get(i, 0) + len(frames)
         fails += [x for x in rv["results"] if x["verdict"] == "fail"]
-    (film_dir / "work" / sid / "asked.json").write_text(json.dumps(asked) + "\n", encoding="utf-8")
+    if not only:                                          # a second look adds nothing to what the scene was asked
+        (film_dir / "work" / sid / "asked.json").write_text(json.dumps(asked) + "\n", encoding="utf-8")
     return fails
 
 
@@ -282,13 +290,21 @@ def _session(prompt, film_dir, sid, env, cfg):
                           env=envcfg.child_env(cfg, base=env), cfg=cfg)
 
 
+def _seen(film_dir, target, data):
+    """A mark of what was judged: the scene file, the film's cast and the shot times. The same mark means nothing changed."""
+    h = hashlib.sha1(json.dumps(data, ensure_ascii=False, sort_keys=True).encode("utf-8"))
+    for f in (target, Path(film_dir) / "cast.mjs"):
+        h.update(f.read_bytes() if f.is_file() else b"-")
+    return h.hexdigest()
+
+
 def one_scene(film_dir, sid, env=None, rounds=3, keep=False, build=None, look=None, cfg=None):
     """Write, build, look, fix. Returns {scene, calls, rounds, problems, fails, cost, seconds}; `problems` is what is left."""
     env = os.environ if env is None else env
     cfg = cfg or envcfg.load()
     film_dir = Path(film_dir).resolve()
     build = build or (lambda f, s, **kw: build_scene(f, s, cfg))
-    look = look or (lambda f, s, d, **kw: look_scene(f, s, d, env=env, cfg=cfg))
+    look = look or (lambda f, s, d, only=None, **kw: look_scene(f, s, d, env=env, cfg=cfg, only=only))
     t0, calls, cost, used = time.time(), 0, 0.0, 0
     data = scene_data(film_dir, sid)
     work = film_dir / "work" / sid
@@ -296,22 +312,31 @@ def one_scene(film_dir, sid, env=None, rounds=3, keep=False, build=None, look=No
     (work / "scene.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     target = film_dir / "scenes" / f"{sid}.mjs"
     target.parent.mkdir(exist_ok=True)
-    problems, fails = [], []
+    last = work / "report.json"
+    if keep and target.is_file() and last.is_file():
+        before = json.loads(last.read_text(encoding="utf-8"))
+        if before.get("problems") == [] and before.get("seen") == _seen(film_dir, target, data):
+            return {**before, "calls": 0, "rounds": 0, "cost": 0.0, "seconds": round(time.time() - t0, 1)}
+    problems, fails, only = [], [], None
     try:
         if not (keep and target.is_file()):
             r = _session(write_prompt(film_dir, sid, data, cfg), film_dir, sid, env, cfg)
             calls, cost = 1, r.get("cost") or 0.0
         while True:
             problems = build(film_dir, sid) if target.is_file() else ["the writer wrote no scene file"]
-            fails = [] if problems else look(film_dir, sid, data)
+            fails = [] if problems else look(film_dir, sid, data, only=only)
             if not (problems or fails) or used >= rounds:
                 break
+            if fails:
+                shots = {f.get("shot") for f in fails}
+                only = None if None in shots else shots
             r = _session(fix_prompt(film_dir, sid, problems, fails, cfg), film_dir, sid, env, cfg)
             used, calls, cost = used + 1, calls + 1, cost + (r.get("cost") or 0.0)
     except RuntimeError as e:
         problems = problems + [f"stopped: {e}"]
     left = list(problems) + [f"vision: {sid} shot {f.get('shot')}: {f['item']}: {f.get('note', '')}" for f in fails]
-    report = {"scene": sid, "calls": calls, "rounds": used, "problems": left, "fails": fails, "cost": round(cost, 3), "seconds": round(time.time() - t0, 1)}
+    report = {"scene": sid, "calls": calls, "rounds": used, "problems": left, "fails": fails, "cost": round(cost, 3), "seconds": round(time.time() - t0, 1),
+              "seen": _seen(film_dir, target, data)}
     (work / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return report
 

@@ -62,6 +62,11 @@ class Parts(Base):
         self.assertEqual(len(refs), 3)
         self.assertTrue(all(Path(r).is_file() for r in refs))
 
+    def test_one_reference_frame_can_be_asked_for(self):
+        refs = sa.refs_for("places", 1)                       # the first real whole-film review stopped here
+        self.assertEqual(len(refs), 1)
+        self.assertTrue(Path(refs[0]).is_file())
+
     def test_the_reviewer_sees_the_approved_drawing_of_each_building_it_judges(self):
         shots = [{"id": "D", "kind": "scene", "blocks": ["sky", "reasi", "man"]}]
         refs, note = sa.references("wazir-unknown-kind", shots)
@@ -161,6 +166,26 @@ class Loop(Base):
         r = sa.one_scene(self.film, "wazir", env=self.env, rounds=3, **hooks)
         self.assertEqual((r["calls"], r["rounds"]), (4, 3))
         self.assertIn("text too low", r["problems"][0])
+
+    def test_after_a_vision_fail_only_the_failed_shots_are_looked_at_again(self):
+        fail = [{"frame": "wazir-D-m.png", "item": "level", "note": "flat", "fix": "", "shot": "D", "t": 20.0}]
+        asked = []
+
+        def look(film, sid, data, only=None, **kw):
+            asked.append(only and sorted(only))
+            return fail if len(asked) == 1 else []
+        r = sa.one_scene(self.film, "wazir", env=self.env, build=lambda film, sid, **kw: [], look=look)
+        self.assertEqual((r["problems"], asked), ([], [None, ["D"]]))
+
+    def test_a_scene_that_passed_is_not_paid_for_again_until_it_changes(self):
+        hooks, calls = self.hooks([[]], [[]])
+        sa.one_scene(self.film, "wazir", env=self.env, **hooks)
+        r = sa.one_scene(self.film, "wazir", env=self.env, keep=True, **hooks)
+        self.assertEqual((r["calls"], r["problems"], calls["look"]), (0, [], 1))
+        with open(self.film / "scenes" / "wazir.mjs", "a", encoding="utf-8") as f:
+            f.write("\n// changed by hand\n")
+        sa.one_scene(self.film, "wazir", env=self.env, keep=True, **hooks)
+        self.assertEqual(calls["look"], 2)
 
     def test_an_existing_scene_is_kept_and_only_fixed(self):
         (self.film / "scenes").mkdir()
