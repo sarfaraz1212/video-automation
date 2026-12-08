@@ -26,6 +26,22 @@ Updated: 06-Dec-2026 (session 2, after phase 7)
 
 **Items with no real bad frame (their miss rate is NOT measured; the manifest holds no planted-mutant frame for them either):** feet-on-ground, walk-natural, riders-seated, wall-breaks-after-cause, respect, flags-in-year, cannon-crew, hit-seen, fight-not-flat, charge-lanes, impact-centered, ages-and-robes, background-depth, board-legend, faces-readable, thumbnail, transition-smooth, and L18 (the tank). Only cannon-crew, charge-lanes, board-legend and face-to-face have been run on good frames (they pass). Phase 9's self-review will be the first real test of the rest; if a mutant of v6 is cheap to build with the kit, add its frames to `calibration.py` (bad side) then.
 
+## Phase 8: started, nothing built yet (notes from reading, 07-Dec; start here)
+**What the ledger expects `scripts\storyboard_check.py` to have:** checks named `outcome` (L06: a burn only if stormed; nobody dead appears), `layers` (L19: ground shots 3+ depth layers plus ambient life), `breaks` (L20: a wall or bridge breaks after its cause, with a sound), `adjacent` (L27), `named entity` (L28), `ending` (L29: Sikh-history film ends on `flagFinale`, no title over the flag), `source` (L32: every number has a source; tradition says "कहते हैं"), `symbols` (L34: no Khanda on 1841 flags). `agents\storyboard.md` needs the anchors `mode` (L01), `flag finale` (L29), `last stand` (L33), `library` (P8: an approved person is drawn from its card). The full list of refusals is in TASK-one-go.md phase 8 step 4. `ledger.py check --strict` lists the planned targets.
+
+**Inputs that exist:**
+- `python -I -X utf8 scripts\fixture_film.py pipeline\tmp\film-z6` then `node kit\build.mjs pipeline\tmp\film-z6` (3 s, ffmpeg on PATH) writes `project\build-data.json`: `scenes[{id, off, dur, shots[{name, sid, t0, t1, kind, layers, depth, moves}], transitions, beats, fights, mapFights, texts[{t, e, text}]}]`, plus `seams`, `kitChecks`, `line`.
+- `kit\blocks\usage-zorawar.json`: the blocks each v6 shot uses.
+- `narration\lines.json` = `{lines: [{id, scene, text}]}`; `words.json` = `{<line id>: {dur, onset, words: [{w, t, e}]}}`.
+- v6 shot boundaries are local variables in `kit\fixtures\zorawar\scenes.mjs` (e.g. `const tB = r2(w('क़रीब') - 0.12)`).
+
+**Traps for the example storyboard:**
+- Some v6 shots overlap (tibet shot B runs 4.66-17.59 s but the map C covers it from 9.22): the storyboard needs each shot's visible span.
+- v6 has map and board shots well over 5 s (L05: a board is as long as its lines need; the longest holds 12.9 s), so a flat "no shot over 5 s" would refuse the approved film.
+- Tibet C is one map shot that carries Gartok (fought on the map) and the board for Taklakot (ground fight in D).
+
+**Proposed design (not decided, change it if the tests say so):** shot kinds `scene | map | board | fight`; battles listed once with `id, year, mode (map | ground | both), outcome, present, symbols` and shots pointing at them; a people table with born and died dates; 1.2-5 s a shot, with boards and maps that carry a battle allowed longer, and any other exception needing a written reason.
+
 ## Phase 2 proof (done 06-Dec)
 - Forced contrast error (`maxSamples` 12 on the staged fixture): `[check] FAILED (185.9 s)`, `STOPPED at check`, rc 1, no render.
 - Full draft of the fixture (`pipeline\tmp\full-draft2.log`): build 3.1 s, **check 721 s** (293 samples, 0 errors, 60 warnings, 2 waived), render 446 s (draft), loudness 7 s (-13.1 LUFS / -1.1 dBTP, gain -1.4 dB, now -14.5 / -2.2), sync 73 s (362/383 words timed, median 0.032 s, p95 0.547 s), sheets 3 s (11), result. **FILM READY.** The first full run (983 s) found two errors that are false positives on the approved v6 (the map ruler label `३६°` mid whip-blur at 3.27 s; the title `मिलिए…` mid light-sweep at 6.73 s): both are now waived in `kit\fixtures\zorawar\film.json` with a reason, like the contrast one.
