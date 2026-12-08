@@ -2,11 +2,11 @@
 
 Resume: `claude --model claude-sonnet-5-5 --effort high "Read TASK-one-go.md and complete it. Read STATE-one-go.md if it exists to resume. Write the report to RESULT-one-go.md and the handoff to STATE-one-go.md"`
 
-Updated: 06-Dec-2026 (session 2, after phase 7)
+Updated: 08-Dec-2026 (phase 8 built; consistency eval rerun in progress)
 
 ## Where I am
-- **Phases 0, 1, 2, 3, 4, 5, 6 and 7: DONE** (phase 2 is proved on the real fixture, see below).
-- **Next: phase 8** (shot plan: `video\storyboard.json`, `agents\storyboard.md`, `scripts\storyboard_check.py`, `scripts\draft_words.py`, hand-made example storyboards, consistency eval), then 9 (scenes), 10 (notes/deliver), 11 (wire n8n/gui; needs Razz's go for the n8n import), 12 (acceptance). At the end of phase 12 re-sync `prompts\process\build-and-render.md` with the real pipeline (it still describes the old manual steps) and write `RESULT-one-go.md`.
+- **Phases 0 to 8: built.** Phase 8's two-run consistency eval: first run FAILED on one battle mode (see its row), the rule was tightened and the eval is being rerun.
+- **Next: 9 (scenes), 10 (notes/deliver), 11 (wire n8n/gui; needs Razz's go for the n8n import), 12 (acceptance). At the end of phase 12 re-sync `prompts\process\build-and-render.md` with the real pipeline (it still describes the old manual steps) and write `RESULT-one-go.md`.
 
 ## Phase log
 | Phase | Result |
@@ -22,25 +22,14 @@ Updated: 06-Dec-2026 (session 2, after phase 7)
 
 | 7 | **The vision model, calibrated.** `scripts\claude_cli.py` is the only code that starts Claude (`run(prompt, role, cwd, tools, add_dirs, model=...)`; `--model`, `--effort`, `--output-format json`, `--allowedTools`, `--add-dir`; env.json keys `claude`, `claude_model`, `vision_model`, `claude_effort`; overrides `VP_CLAUDE_MODEL` (old `CLAUDE_MODEL` too), `VP_VISION_MODEL`, `VP_CLAUDE_EFFORT`; `VP_CLAUDE_CMD` is the test stand-in; usage and `total_cost_usd` per call go to `logs\claude-usage.jsonl`). `n8n\scripts\script_agent.py` and `video_agent.py` call it (their files stay CRLF; git shows them as whole-file changes because the phase-0 commit stored them as LF). `agents\vision-items.json`: 27 items (one per ledger `vision` entry, `level`, `transition-smooth`); an item may carry `model` (only `prop-reads-real` does: Opus 5.5, in its own call). `agents\vision-review.md` is the prompt. `scripts\vision_review.py --frames --items --context --refs [--film-dir --film-id]`: fresh read-only session in a temp folder, frames at 540x960 with the time burned in, a 6-frame strip for a seam item, answers `pass | fail | unsure` per frame and item (a missing or malformed answer is `unsure`, never a pass), items are grouped by model (`_model_groups`: those without a model share one call, each named model gets its own, results merged frames-then-items, `rv['models']` lists the models used). **Per-film fixes file** (asked 06-Dec): `<film dir>\review\FIXES-<film id>.md` and `fixes.json`: a fail adds an open row (or reopens a fixed one), a pass on the same item, scene and shot marks it fixed, unsure changes nothing, one failing frame of a shot keeps its row open; `open_rows(film_dir)` is for the phase 9 loop and the self-review gate. `scripts\calibration.py manifest | frames | run [--only g1,g2]`: 60 frames in 12 groups in `one-go\calibration\` (frames, refs and tmp are not in git: `calibration.py frames` cuts them again from the films). **Real results (see `one-go\calibration\FINAL.md`): run 1 caught 16/16 bad, 0/44 false fails, 2.64 USD, 217 s; run 2 caught 16/16, 1/44 false fails (n5-ex47, a pass in run 1), 2.63 USD, 201 s.** The only item that ever needed Opus was `prop-reads-real` (Sonnet kept passing the flipped planted sword z3-1400; Opus catches it and passes the good frames). Cost per call: about 0.20 USD (Sonnet, 2-16 frames; 0.17 base + 0.005 a frame, 12-25 s), 0.40 USD (Opus). Fixed on 06-Dec while calibrating, all my labels not the model: Khyber canyon frames are well drawn (the real defect is no person: tested as picture-shows-line-nalwa), the level-bad set is 7 flat Khyber frames, Zorawar v3 at 136.0 is a pass and the flipped sword is v3 at 140.0, v6 at 82.4 is the on-the-map frame, Nalwa v5 ex46 is a fort-grounded fail, ledger proofs L15 and L17 corrected, `n5-ex41` moved from its mid-fade middle (4.8 s) to 3.0 s. Tests: `test_claude_cli.py` 18, `test_vision_review.py` 33, `test_calibration.py` 10. |
 
+| 8 | **The shot plan.** `scripts\draft_words.py` (estimated word times before there is a voice; silent clips marked `voice\<line>.draft`), `scripts\storyboard_check.py` (45 tests; `--fit` writes the voice pauses a battle beat needs), `agents\storyboard.md`, examples in `agents\examples\`, `scripts\storyboard.py` (writer session, check, fix rounds, `storyboard-report.json`; `setup` and `apply_plan` write the film dir), `scripts\guard.py` (a writer that touches kit, prompts, agents or scripts is reported), `scripts\storyboard_eval.py` (two runs, `CONSISTENCY.md`). `claude_cli` now passes `--strict-mcp-config` and, unless the tools include `Skill`, `--disable-slash-commands`. **Real eval 1:** both plans passed the check (74 and 64 shots, 1 call each, 2.19 and 2.60 USD, about 11 min each), same shot kinds on 90 % of lines, but Ladakh's battle was `map` in one and `ground` in the other: FAIL. Step 3 of the prompt now says what a battle is and which mode it gets. |
+
 **Vision cost per film (ESTIMATE, to be measured in phase 12):** per scene and per round one Sonnet call for all the scene's stills and items (about 0.22 USD), plus one Opus call when the scene has swords or props (about 0.40 USD, say 6 scenes of 10); one Sonnet call per seam strip (about 0.18 USD, 9 seams); about 3 calls for the whole-film level pass (0.7 USD); about one fix round per scene on average, re-asking only the failed items (half the cost). That is **about 8-10 USD and 40-50 calls (about 15 min) per 2:30-3:00 film**, on top of the scene writer's own Claude calls. A real call batches frames almost for free, so group every frame of a scene into one call.
 
 **Items with no real bad frame (their miss rate is NOT measured; the manifest holds no planted-mutant frame for them either):** feet-on-ground, walk-natural, riders-seated, wall-breaks-after-cause, respect, flags-in-year, cannon-crew, hit-seen, fight-not-flat, charge-lanes, impact-centered, ages-and-robes, background-depth, board-legend, faces-readable, thumbnail, transition-smooth, and L18 (the tank). Only cannon-crew, charge-lanes, board-legend and face-to-face have been run on good frames (they pass). Phase 9's self-review will be the first real test of the rest; if a mutant of v6 is cheap to build with the kit, add its frames to `calibration.py` (bad side) then.
 
-## Phase 8: started, nothing built yet (notes from reading, 07-Dec; start here)
-**What the ledger expects `scripts\storyboard_check.py` to have:** checks named `outcome` (L06: a burn only if stormed; nobody dead appears), `layers` (L19: ground shots 3+ depth layers plus ambient life), `breaks` (L20: a wall or bridge breaks after its cause, with a sound), `adjacent` (L27), `named entity` (L28), `ending` (L29: Sikh-history film ends on `flagFinale`, no title over the flag), `source` (L32: every number has a source; tradition says "कहते हैं"), `symbols` (L34: no Khanda on 1841 flags). `agents\storyboard.md` needs the anchors `mode` (L01), `flag finale` (L29), `last stand` (L33), `library` (P8: an approved person is drawn from its card). The full list of refusals is in TASK-one-go.md phase 8 step 4. `ledger.py check --strict` lists the planned targets.
-
-**Inputs that exist:**
-- `python -I -X utf8 scripts\fixture_film.py pipeline\tmp\film-z6` then `node kit\build.mjs pipeline\tmp\film-z6` (3 s, ffmpeg on PATH) writes `project\build-data.json`: `scenes[{id, off, dur, shots[{name, sid, t0, t1, kind, layers, depth, moves}], transitions, beats, fights, mapFights, texts[{t, e, text}]}]`, plus `seams`, `kitChecks`, `line`.
-- `kit\blocks\usage-zorawar.json`: the blocks each v6 shot uses.
-- `narration\lines.json` = `{lines: [{id, scene, text}]}`; `words.json` = `{<line id>: {dur, onset, words: [{w, t, e}]}}`.
-- v6 shot boundaries are local variables in `kit\fixtures\zorawar\scenes.mjs` (e.g. `const tB = r2(w('क़रीब') - 0.12)`).
-
-**Traps for the example storyboard:**
-- Some v6 shots overlap (tibet shot B runs 4.66-17.59 s but the map C covers it from 9.22): the storyboard needs each shot's visible span.
-- v6 has map and board shots well over 5 s (L05: a board is as long as its lines need; the longest holds 12.9 s), so a flat "no shot over 5 s" would refuse the approved film.
-- Tibet C is one map shot that carries Gartok (fought on the map) and the board for Taklakot (ground fight in D).
-
-**Proposed design (not decided, change it if the tests say so):** shot kinds `scene | map | board | fight`; battles listed once with `id, year, mode (map | ground | both), outcome, present, symbols` and shots pointing at them; a people table with born and died dates; 1.2-5 s a shot, with boards and maps that carry a battle allowed longer, and any other exception needing a written reason.
+## Phase 9 drafts (untested, 08-Dec)
+- `pipeline	mp\p9\`: scene_agent.py, self_review.py, test_scene_agent.py (to `scripts\`), stills.mjs (to `kit\`), shim.mjs (to `kit	ools\`), scene-writer.md, cast-writer.md (to `agents\`). `pipeline	mp\p10\`: where.py, note.py, deliver_film.py, delivery.md and tests. See `one-gouto\HANDOFF.md`.
 
 ## Phase 2 proof (done 06-Dec)
 - Forced contrast error (`maxSamples` 12 on the staged fixture): `[check] FAILED (185.9 s)`, `STOPPED at check`, rc 1, no render.
@@ -51,10 +40,10 @@ Updated: 06-Dec-2026 (session 2, after phase 7)
 | Suite | Files | Tests |
 |---|---|---|
 | n8n\scripts (old) | 11 | 107 |
-| scripts\ (preflight, make_film 34, blocks, ledger 18, ledger_seed 6, build_examples 14, build_topics 13, prompts_check 20, refresh_excerpts 4, claude_cli 18, vision_review 33, calibration 10) | 12 | 197 |
+| scripts\ (preflight, make_film 34, blocks, ledger 18, ledger_seed 6, build_examples 14, build_topics 13, prompts_check 20, refresh_excerpts 4, claude_cli 20, vision_review 33, calibration 10, draft_words 14, storyboard_check 45, storyboard 13) | 15 | 271 |
 | kit\tools (splice, pauses, verify_sync) | 3 | 57 |
 | kit node (golden 7, build-checks 7, build-data 5, usage 5, draw-block 7, ported 6, checks 33, probe 7 (slow, ~50 s)) | 8 | 75 |
-| **Total** | 34 | **436, all green** |
+| **Total** | 37 | **510, all green** |
 
 ## How things work now (read before editing)
 - **Film dir layout** (what `kit\build.mjs` reads): `film.json`, `narration\{words,lines}.json`, `voice\<line id>.mp3`, `scenes.mjs` (one `SCENES(ctx)`) **or** `scenes\<id>.mjs` (default export `fn(ctx)`), optional `cast.mjs`. ctx = `{sfx, scenes, DUR, W, RIVERS, open, film, OFF}`; `open(id)` returns `[Scene, w(word, nth)]`. Output goes to `<film dir>\project\` (or `--out`): `index.html`, `compositions\`, `assets\`, `timing.json`, `build-report.json`, `build-data.json`, `hyperframes.json`, `package.json`, `meta.json`.

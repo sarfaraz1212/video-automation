@@ -1,0 +1,11 @@
+{
+ "id": "example-nalwa",
+ "order": [
+  "baghmar",
+  "fort"
+ ],
+ "line": {
+  "baghmar": "n03_baghmar",
+  "fort": "n07_jamrud_fort"
+ }
+}

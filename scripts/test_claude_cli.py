@@ -58,6 +58,17 @@ class Command(unittest.TestCase):
         self.assertEqual(args[args.index("--allowedTools") + 1], "Read,Write,Edit")
         self.assertEqual(args[args.index("--permission-mode") + 1], "acceptEdits")
 
+    def test_no_session_pays_for_connectors_it_never_uses(self):
+        args, _ = cc.command("write", role="writer", tools=["Read", "Write"], env={}, cfg=CFG, which=lambda n: None, home=Path("Z:/nowhere"))
+        self.assertIn("--strict-mcp-config", args)
+        self.assertNotIn("--mcp-config", args)
+        self.assertIn("--disable-slash-commands", args)
+
+    def test_a_session_that_asks_for_a_skill_keeps_the_skills(self):
+        args, _ = cc.command("write", role="writer", tools=["Read,Skill,Write"], env={}, cfg=CFG, which=lambda n: None, home=Path("Z:/nowhere"))
+        self.assertNotIn("--disable-slash-commands", args)
+        self.assertIn("--strict-mcp-config", args)
+
     def test_the_stand_in_gets_the_prompt_on_stdin_and_no_flags(self):
         args, stdin = cc.command("hello", role="vision", tools=["Read"], env={"VP_CLAUDE_CMD": '"C:/py/python.exe" "E:/fake claude.py"'}, cfg=CFG)
         self.assertEqual(args, ["C:/py/python.exe", "E:/fake claude.py"])

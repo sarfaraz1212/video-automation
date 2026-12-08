@@ -10,6 +10,7 @@ still works), VP_VISION_MODEL and VP_CLAUDE_EFFORT. VP_CLAUDE_CMD is the test st
 """
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -64,7 +65,9 @@ def command(prompt, *, role="writer", tools=("Read",), add_dirs=(), permission_m
     if env.get("VP_CLAUDE_CMD"):
         return [t.strip('"') for t in shlex.split(env["VP_CLAUDE_CMD"], posix=False)], prompt
     args = [_exe(cfg, which, home), "-p", prompt, "--model", model_for(role, env, cfg, model), "--effort", effort_for(env, cfg),
-            "--output-format", "json", "--allowedTools", ",".join(tools)]
+            "--output-format", "json", "--allowedTools", ",".join(tools), "--strict-mcp-config"]   # no connectors: ~29k tokens a request
+    if "Skill" not in re.split(r"[,(]", ",".join(tools)):
+        args.append("--disable-slash-commands")
     if permission_mode:
         args += ["--permission-mode", permission_mode]
     for d in add_dirs:
