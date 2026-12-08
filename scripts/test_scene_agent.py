@@ -1,0 +1,181 @@
+"""Tests for scene_agent.py (write, build, look, fix, then the whole film) and self_review.py.
+Run from E:\\video automation: python -I -X utf8 scripts\\test_scene_agent.py"""
+import copy, json, os, re, shutil, sys, tempfile, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import envcfg
+import ledger
+import scene_agent as sa
+import self_review as sr
+import storyboard as st
+
+ROOT = Path(__file__).resolve().parent.parent
+CFG = envcfg.load()
+FIXTURE = ROOT / "kit" / "fixtures" / "zorawar"
+BOARD = json.loads((ROOT / "agents" / "examples" / "storyboard-zorawar.json").read_text(encoding="utf-8"))
+
+# the writer stand-in: it records the prompt and writes whatever scene the test prepared
+STANDIN = '''import sys, re, os
+from pathlib import Path
+prompt = sys.stdin.buffer.read().decode("utf-8")
+home = Path(os.environ["SA_HOME"])
+n = len(list(home.glob("prompt-*.txt"))) + 1
+(home / f"prompt-{n}.txt").write_text(prompt, encoding="utf-8")
+m = re.search(r"Write `([^`]+\\.mjs)`|fix the scene file `([^`]+)`", prompt)
+out = Path(m.group(1) or m.group(2))
+out.parent.mkdir(parents=True, exist_ok=True)
+src = home / f"scene-{n}.mjs"
+if not src.exists():
+    src = home / "scene-1.mjs"
+out.write_text(src.read_text(encoding="utf-8") if src.exists() else "export default function () {}", encoding="utf-8")
+print("DONE")
+'''
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="sa-", dir=CFG["env"]["TMP"]))
+        self.film = self.tmp / "film"
+        shutil.copytree(FIXTURE / "narration", self.film / "narration")
+        shutil.copy2(FIXTURE / "film.json", self.film / "film.json")
+        (self.film / "storyboard.json").write_text(json.dumps(BOARD, ensure_ascii=False), encoding="utf-8")
+        (self.tmp / "standin.py").write_text(STANDIN, encoding="utf-8")
+        self.env = dict(os.environ, SA_HOME=str(self.tmp), VP_CLAUDE_CMD=f"\"{CFG['python']}\" -I -X utf8 \"{self.tmp / 'standin.py'}\"",
+                        VP_CLAUDE_USAGE_LOG=str(self.tmp / "usage.jsonl"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def prompts(self):
+        return [p.read_text(encoding="utf-8") for p in sorted(self.tmp.glob("prompt-*.txt"), key=lambda p: int(p.stem.split("-")[1]))]
+
+
+class Parts(Base):
+    def test_every_scene_kind_has_a_row_of_files_that_exist(self):
+        for kind in ("hook", "journey", "court", "places", "maps", "battles", "sieges", "animals", "death-and-honour", "legacy-and-endings"):
+            row = sa.row_for(kind)
+            self.assertTrue(row["files"] and row["cards"], kind)
+            self.assertEqual([f for f in row["files"] + row["cards"] if not Path(f).is_file()], [], kind)
+
+    def test_reference_frames_of_a_kind_exist(self):
+        refs = sa.refs_for("battles", 3)
+        self.assertEqual(len(refs), 3)
+        self.assertTrue(all(Path(r).is_file() for r in refs))
+
+    def test_the_scene_data_carries_shot_times_and_words(self):
+        d = sa.scene_data(self.film, "wazir")
+        self.assertEqual(d["scene"], "wazir")
+        self.assertEqual(d["shots"][0]["t0"], 0)
+        self.assertEqual(d["shots"][-1]["t1"], d["dur"])
+        self.assertTrue(all(a["t1"] == b["t0"] for a, b in zip(d["shots"], d["shots"][1:])))
+        self.assertEqual(d["words"][0]["t"] >= 0.3, True)
+        self.assertEqual(d["kind"], next(s for s in BOARD["scenes"] if s["id"] == "wazir")["kind"])
+
+    def test_the_items_of_a_shot_follow_its_kind_and_blocks(self):
+        scene = sa.items_for({"kind": "scene", "blocks": ["sky", "reasi", "man"]})
+        self.assertIn("level", scene)
+        self.assertIn("fort-grounded", scene)
+        self.assertNotIn("period-map", scene)
+        self.assertIn("on-the-map", sa.items_for({"kind": "map", "blocks": [], "battles": ["x"]}, modes={"x": "map"}))
+        self.assertNotIn("on-the-map", sa.items_for({"kind": "map", "blocks": []}))
+        self.assertNotIn("transition-smooth", sa.items_for({"kind": "fight", "blocks": ["groundFight"]}))
+
+
+class Loop(Base):
+    def hooks(self, builds, looks):
+        calls = {"build": 0, "look": 0}
+
+        def build(film, sid, **kw):
+            calls["build"] += 1
+            return builds[min(calls["build"], len(builds)) - 1]
+
+        def look(film, sid, data, **kw):
+            calls["look"] += 1
+            return looks[min(calls["look"], len(looks)) - 1]
+        return dict(build=build, look=look), calls
+
+    def test_a_clean_scene_takes_one_writer_call(self):
+        hooks, calls = self.hooks([[]], [[]])
+        r = sa.one_scene(self.film, "wazir", env=self.env, **hooks)
+        self.assertEqual((r["calls"], r["rounds"], r["problems"]), (1, 0, []))
+        self.assertEqual(calls, {"build": 1, "look": 1})
+        p = self.prompts()[0]
+        self.assertNotIn("{{", p)
+        self.assertIn("scene.json", p)
+        self.assertIn("scenes/wazir.mjs", p)
+
+    def test_build_problems_go_back_before_anyone_looks(self):
+        hooks, calls = self.hooks([["[edges] wazir: flag x is 40 % outside"], []], [[]])
+        r = sa.one_scene(self.film, "wazir", env=self.env, **hooks)
+        self.assertEqual((r["calls"], r["rounds"], r["problems"]), (2, 1, []))
+        self.assertEqual(calls, {"build": 2, "look": 1})
+        self.assertIn("40 % outside", self.prompts()[1])
+        self.assertIn("fix the scene file", self.prompts()[1])
+
+    def test_vision_fails_go_back_with_their_frames(self):
+        fail = [{"frame": "wazir-D-m.png", "item": "fort-grounded", "note": "the fort hangs above the hill", "fix": "set it down", "shot": "D", "t": 20.0}]
+        hooks, _ = self.hooks([[]], [fail, []])
+        r = sa.one_scene(self.film, "wazir", env=self.env, **hooks)
+        self.assertEqual((r["rounds"], r["problems"]), (1, []))
+        self.assertIn("the fort hangs above the hill", self.prompts()[1])
+        self.assertIn("wazir-D-m.png", self.prompts()[1])
+
+    def test_after_three_rounds_what_is_left_is_listed(self):
+        hooks, _ = self.hooks([["[safe-zone] wazir: text too low"]], [[]])
+        r = sa.one_scene(self.film, "wazir", env=self.env, rounds=3, **hooks)
+        self.assertEqual((r["calls"], r["rounds"]), (4, 3))
+        self.assertIn("text too low", r["problems"][0])
+
+    def test_an_existing_scene_is_kept_and_only_fixed(self):
+        (self.film / "scenes").mkdir()
+        (self.film / "scenes" / "wazir.mjs").write_text("// seeded", encoding="utf-8")
+        hooks, _ = self.hooks([["[crossfade-length] wazir shot C fades in over 0.80 s"], []], [[]])
+        r = sa.one_scene(self.film, "wazir", env=self.env, keep=True, **hooks)
+        self.assertEqual((r["calls"], r["rounds"]), (1, 1))
+        self.assertIn("fix the scene file", self.prompts()[0])
+
+
+class Setup(Base):
+    def test_the_shim_and_silent_voice_are_made_and_a_scene_builds_alone(self):
+        scene = '''import { sky, field, man, PAL, P, shot, cam, whip, kw, title, r2 } from '../kit.mjs';
+export default function ({ open, sfx, scenes }) {
+  const [S, w] = open('chorten');
+  const t = r2(S.dur / 2);
+  const A = shot(S, 'A', 0, t, { layers: [[0, sky('chorten-sa', ['#16243e', '#5a7aa4', '#f6dcae'])], [0.6, field(3, 1600, '#d9d4c8')], [1, man('chorten-a', PAL.zorawar, 'hero', 1.4, { X: 540, Y: 1800, arms: P.rest() })]] });
+  const B = shot(S, 'B', t, S.dur, { layers: [[0, sky('chorten-sb', ['#16243e', '#5a7aa4', '#f6dcae'])], [0.6, field(4, 1600, '#d9d4c8')], [1, man('chorten-b', PAL.zorawar, 'hero', 1.4, { X: 540, Y: 1800, arms: P.rest() })]] });
+  cam(A, 0, t, [1.08, 540, 960]); cam(B, t, r2(S.dur - t), [1.08, 540, 960]);
+  whip(S, t, A, B);
+  title(S, 'a', 0.1, 1.4, 'स्मारक'); kw(S, 'b', t, 1.2, 'तिब्बत');
+  for (let k = 0; k < 6; k++) sfx(S, 'thud', r2(0.1 + k * (S.dur - 0.5) / 6), 0.3);
+  scenes.push(S);
+}
+'''
+        sa.setup(self.film)
+        self.assertTrue((self.film / "kit.mjs").is_file())
+        self.assertTrue((self.film / "voice" / "n08_chorten.mp3").is_file())
+        (self.film / "scenes").mkdir(exist_ok=True)
+        (self.film / "scenes" / "chorten.mjs").write_text(scene, encoding="utf-8")
+        problems = sa.build_scene(self.film, "chorten")
+        self.assertFalse([p for p in problems if "missing scene file" in p or "crashed" in p], problems)
+        data = json.loads((self.film / "work" / "chorten" / "project" / "build-data.json").read_text(encoding="utf-8"))
+        self.assertEqual([s["id"] for s in data["scenes"]], ["chorten"])
+        stills = sa.take_stills(self.film, "chorten")
+        self.assertEqual(sorted(x["file"] for x in stills), ["chorten-A-a.png", "chorten-A-m.png", "chorten-B-a.png", "chorten-B-m.png"])
+
+
+class SelfReview(Base):
+    def test_every_ledger_entry_has_a_verdict_and_open_rows_wait_on_razz(self):
+        checks = [{"id": "edges", "problems": ["wazir: flag is outside"]}, {"id": "cues", "problems": []}]
+        fixes = [{"id": "F01", "item": "fort-grounded", "ledger": ["L15"], "scene": "wazir", "shot": "D", "t": 20.0, "what": "the fort floats", "fix": "", "status": "open"}]
+        text = sr.render("zorawar", checks=checks, vision_asked={"fort-grounded": 4, "faces-readable": 6}, fixes=fixes, storyboard_problems=[])
+        for e in ledger.load():
+            self.assertRegex(text, rf"\| {re.escape(e['id'])} \| (pass|fail|not applicable) \|")
+        self.assertRegex(text, r"\| L15 \| fail \|")
+        self.assertRegex(text, r"\| L21 \| fail \|.*flag is outside")
+        self.assertRegex(text, r"\| L11 \| pass \|")
+        self.assertIn("## Waiting on Razz", text)
+        self.assertIn("the fort floats", text.split("## Waiting on Razz")[1])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

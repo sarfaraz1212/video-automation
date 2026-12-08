@@ -22,7 +22,8 @@ export function run({ build, timing }) {
       if (n[k] < need) out.push(`${S.id}: ${n[k]} ${k} in ${S.dur.toFixed(1)} s, needs ${need} (${SCENE[k]} per 10 s)`);
     }
   }
-  for (const k of Object.keys(total)) if (per10(total[k], build.total) < FILM[k]) out.push(`the film has ${per10(total[k], build.total).toFixed(2)} ${k} per 10 s, needs ${FILM[k]}`);
+  // a build of some scenes (--only) cannot speak for the film's own pace
+  for (const k of Object.keys(total)) if (!build.partial && per10(total[k], build.total) < FILM[k]) out.push(`the film has ${per10(total[k], build.total).toFixed(2)} ${k} per 10 s, needs ${FILM[k]}`);
   for (const sh of shots(build)) if (!sh.moves) out.push(`${sh.scene} shot ${sh.name} has no camera move (cam or truck)`);
   return out;
 }

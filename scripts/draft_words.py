@@ -120,6 +120,25 @@ def _silent_clip(path, seconds, cfg):
                     "-c:a", "libmp3lame", "-b:a", "64k", str(path)], check=True)
 
 
+def silence(film_dir, words, cfg=None):
+    """Silent clips the length of `words` for every line that has no real take. Returns the line ids made."""
+    cfg = cfg or envcfg.load()
+    voice = Path(film_dir) / "voice"
+    voice.mkdir(exist_ok=True)
+    made = []
+    for lid, d in words.items():
+        clip, mark = voice / f"{lid}.mp3", voice / f"{lid}.draft"
+        if clip.exists() and not mark.exists():
+            continue                                        # a real take: keep it
+        _silent_clip(clip, d["dur"], cfg)
+        mark.write_text("silent draft clip written by scripts/draft_words.py\n", encoding="utf-8")
+        made.append(lid)
+    return made
+
+
+_silences = silence                                         # write() has an argument named silence
+
+
 def write(film_dir, voice="elevenlabs", silence=False, cfg=None):
     """Writes narration\\words.json (and silent clips). Returns {line id: seconds}. Raises RuntimeError over real timing."""
     film_dir = Path(film_dir)
@@ -141,14 +160,7 @@ def write(film_dir, voice="elevenlabs", silence=False, cfg=None):
     wp.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     fit_total(film_dir, out)
     if silence:
-        cfg = cfg or envcfg.load()
-        (film_dir / "voice").mkdir(exist_ok=True)
-        for lid, d in out.items():
-            clip, mark = film_dir / "voice" / f"{lid}.mp3", film_dir / "voice" / f"{lid}.draft"
-            if clip.exists() and not mark.exists():
-                continue                                    # a real take: keep it
-            _silent_clip(clip, d["dur"], cfg)
-            mark.write_text("silent draft clip written by scripts/draft_words.py\n", encoding="utf-8")
+        _silences(film_dir, out, cfg=cfg)
     return {k: v["dur"] for k, v in out.items()}
 
 

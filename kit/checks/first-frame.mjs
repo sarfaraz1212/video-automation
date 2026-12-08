@@ -8,6 +8,7 @@ export const needs = ['probe'];
 export const MIN_MEAN = 40, MIN_FIG = 250;
 
 export function run({ build, probe }) {
+  if (build.partial && !build.partial.first) return [];      // a build of some scenes without the film's first one
   const first = build.order[0];
   const out = [];
   const b = probe.bright.find((x) => x.scene === first && x.why === 'first');

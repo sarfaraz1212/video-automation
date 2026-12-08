@@ -2,7 +2,9 @@
 // the scenes from <film dir>/scenes.mjs (one SCENES() function) or <film dir>/scenes/<id>.mjs (one default function each).
 // Timing comes from the voice clips themselves (film.mjs); nothing is time-stretched.
 //
-//   node kit/build.mjs <film dir> [--out <project dir>]      (default out: <film dir>/project)
+//   node kit/build.mjs <film dir> [--out <project dir>] [--only id,id] [--probe]      (default out: <film dir>/project)
+//
+// --only builds those scenes alone, on the film's own clock; the checks that need the whole film are left to the whole build.
 //
 // <film dir> holds film.json, narration/{words,lines}.json, voice/<line id>.mp3, and the scenes.
 // The output is a HyperFrames project: index.html, compositions/<scene>.html, assets/, timing.json, build-report.json.
@@ -18,14 +20,18 @@ import { runChecks } from './checks/index.mjs';
 
 const KIT = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
-const FILM_DIR = resolve(args.find((a) => !a.startsWith('--') && args[args.indexOf(a) - 1] !== '--out') || '.');
-const outAt = args.indexOf('--out');
-const OUT = resolve(outAt >= 0 ? args[outAt + 1] : join(FILM_DIR, 'project'));
+const VALUED = ['--out', '--only'];
+const value = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
+const FILM_DIR = resolve(args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1])) || '.');
+const OUT = resolve(value('--out') || join(FILM_DIR, 'project'));
 const RIVERS = join(KIT, 'assets', 'rivers', 'ne_10m_rivers.geojson');   // Natural Earth 10 m rivers (public domain)
 if (!existsSync(RIVERS)) throw new Error('missing river data: ' + RIVERS);
 
 const film = loadFilm(FILM_DIR);
 const { fps: FPS, total: TOTAL, lead: LEAD, order: ORDER, line: LINE } = film;
+const ONLY = value('--only')?.split(',').filter(Boolean) || null;
+for (const id of ONLY || []) if (!ORDER.includes(id)) throw new Error(`--only: the film has no scene ${id} (${ORDER.join(', ')})`);
+const PICK = ONLY ? ORDER.filter((id) => ONLY.includes(id)) : ORDER;      // the scenes this build holds, in film order
 mkdirSync(join(OUT, 'compositions'), { recursive: true });
 
 // ---------------- timing ----------------
@@ -37,7 +43,7 @@ if (sumFrames !== TOTAL * FPS || Math.abs(sumDur - TOTAL) > 0.0005) throw new Er
 // ---------------- voice ----------------
 const NARR = JSON.parse(readFileSync(join(FILM_DIR, 'narration', 'lines.json'), 'utf8'));
 const VOICE_LUFS = film.voiceLufs;
-const VOICE = ORDER.map((scene) => {
+const VOICE = PICK.map((scene) => {
   const id = LINE[scene];
   if (!NARR.lines.some((l) => l.id === id)) throw new Error('lines.json has no ' + id);
   const f = join(FILM_DIR, 'voice', `${id}.mp3`);
@@ -75,7 +81,7 @@ const monolith = join(FILM_DIR, 'scenes.mjs');
 if (existsSync(monolith)) {
   await (await import(pathToFileURL(monolith).href)).SCENES(ctx);
 } else {
-  for (const id of ORDER) {
+  for (const id of PICK) {
     const f = join(FILM_DIR, 'scenes', `${id}.mjs`);
     if (!existsSync(f)) throw new Error(`missing scene file ${f}`);
     const m = await import(pathToFileURL(f).href);
@@ -84,18 +90,24 @@ if (existsSync(monolith)) {
     await fn(ctx);
   }
 }
-if (scenes.map((s) => s.id).join() !== ORDER.join()) throw new Error('scene order differs from ORDER: ' + scenes.map((s) => s.id).join());
-// colour haze at each scene boundary (both sides use the same colour so the change is seamless)
-scenes.forEach((S, i) => {
-  if (i > 0) S.hazeIn = film.haze[`${scenes[i - 1].id}|${S.id}`];
-  if (i < scenes.length - 1) S.hazeOut = film.haze[`${S.id}|${scenes[i + 1].id}`];
+// a film kept in one scenes.mjs makes every scene; with --only the others are dropped here, with their sounds
+if (ONLY) {
+  for (let i = scenes.length - 1; i >= 0; i--) if (!PICK.includes(scenes[i].id)) scenes.splice(i, 1);
+  for (let i = CUES.length - 1; i >= 0; i--) if (!PICK.includes(CUES[i].scene)) CUES.splice(i, 1);
+}
+if (scenes.map((s) => s.id).join() !== PICK.join()) throw new Error('scene order differs from ORDER: ' + scenes.map((s) => s.id).join());
+// colour haze at each scene boundary (both sides use the same colour so the change is seamless); the neighbours are the film's
+scenes.forEach((S) => {
+  const k = ORDER.indexOf(S.id);
+  if (k > 0) S.hazeIn = film.haze[`${ORDER[k - 1]}|${S.id}`];
+  if (k < ORDER.length - 1) S.hazeOut = film.haze[`${S.id}|${ORDER[k + 1]}`];
 });
 
 // ---------------- checks on the scene data ----------------
 const problems = [];
 // a scene must not hang on after its voice. Seconds from the line's last word to the cut (the ending is the film's closing hold
 // and is checked by timing()).
-for (const id of ORDER.slice(0, -1)) {
+for (const id of PICK.filter((s) => s !== ORDER.at(-1))) {
   const lastWord = words[LINE[id]].words.at(-1);
   const tail = r3(DUR[id] - LEAD - lastWord.e);
   const [lo, hi] = film.tailRange[id] || film.tailRange.default;
@@ -155,7 +167,7 @@ for (const f of readdirSync(join(OUT, 'compositions'))) if (f.endsWith('.html'))
 const hosts = [];
 scenes.forEach((S, i) => {
   if (Math.abs(S.dur - DUR[S.id]) > 1e-6) throw new Error(`scene ${S.id} dur ${S.dur} != ${DUR[S.id]}`);
-  const body = build(S, i === scenes.length - 1);
+  const body = build(S, S.id === ORDER.at(-1));
   const ids = [...body.matchAll(/\sid="([^"$]+)"/g)].map((m) => m[1]);
   const dup = [...new Set(ids.filter((x, k) => ids.indexOf(x) !== k))];
   if (dup.length) problems.push(`${S.id}: duplicate ids ${dup.slice(0, 8).join(', ')} (${dup.length})`);
@@ -215,19 +227,20 @@ ${hosts.join('\n')}
 </html>
 `);
 // a timing map for checks: scene offsets, every word and text in film time, every sound
-const WORDS = ORDER.flatMap((s) => words[LINE[s]].words.map((w) => ({ scene: s, w: w.w, t: r3(OFF[s] + LEAD + w.t), e: r3(OFF[s] + LEAD + w.e), rough: !!w.interp })));
+const WORDS = PICK.flatMap((s) => words[LINE[s]].words.map((w) => ({ scene: s, w: w.w, t: r3(OFF[s] + LEAD + w.t), e: r3(OFF[s] + LEAD + w.e), rough: !!w.interp })));
 const TEXTS = scenes.flatMap((S) => S.texts.map((x) => ({ scene: S.id, text: x.text, t: r3(OFF[S.id] + x.t), e: r3(OFF[S.id] + x.e), top: x.top, h: x.h })));
 writeFileSync(join(OUT, 'timing.json'), JSON.stringify({ ORDER, DUR, OFF, frames, TOTAL, VOICE, TEXTS, CUES: CUES.map((c) => ({ ...c, at: r3(OFF[c.scene] + c.t) })), WORDS }, null, 1));
 // what the checks, the probe and make_film.py need: shots, transitions, beats, fights, texts per scene, and every seam in film time
 const seams = [];
 scenes.forEach((S, i) => {
-  if (i > 0) seams.push({ t: OFF[S.id], kind: 'scene', from: scenes[i - 1].id, to: S.id, haze: film.haze[`${scenes[i - 1].id}|${S.id}`] || null });
+  if (i > 0 && ORDER.indexOf(S.id) === ORDER.indexOf(scenes[i - 1].id) + 1) seams.push({ t: OFF[S.id], kind: 'scene', from: scenes[i - 1].id, to: S.id, haze: film.haze[`${scenes[i - 1].id}|${S.id}`] || null });
   const sl = S.shotList.slice().sort((a, b) => a.t0 - b.t0);
   for (let k = 1; k < sl.length; k++) seams.push({ t: r3(OFF[S.id] + sl[k].t0), kind: 'shot', scene: S.id, from: sl[k - 1].name, to: sl[k].name });
 });
 seams.sort((a, b) => a.t - b.t);
 const BUILD_DATA = {
   film: film.id, total: TOTAL, fps: FPS, order: ORDER, seams, kitChecks: film.kitChecks || {}, line: film.line, fatehLines: film.fatehLines || [],
+  ...(ONLY ? { partial: { first: PICK[0] === ORDER[0] } } : {}),
   scenes: scenes.map((S) => ({
     id: S.id, off: OFF[S.id], dur: DUR[S.id],
     shots: S.shotList.map(({ name, sid, t0, t1, kind, layers, depth, fade, moves }) => ({ name, sid, t0, t1, kind, layers, depth, fade, moves })),

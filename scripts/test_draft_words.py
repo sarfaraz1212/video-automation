@@ -107,6 +107,15 @@ class Film(unittest.TestCase):
         dw.write(self.tmp, "scratch", silence=True)
         self.assertEqual(clip.read_bytes(), before)
 
+    def test_silence_for_words_already_written_makes_only_the_missing_clips(self):
+        (self.tmp / "voice").mkdir()
+        (self.tmp / "voice" / "n2.mp3").write_bytes(b"a real take")
+        made = dw.silence(self.tmp, {"n1": {"dur": 1.2}, "n2": {"dur": 4.0}})
+        self.assertEqual(made, ["n1"])
+        self.assertTrue((self.tmp / "voice" / "n1.draft").is_file())
+        self.assertEqual((self.tmp / "voice" / "n2.mp3").read_bytes(), b"a real take")
+        self.assertFalse((self.tmp / "voice" / "n2.draft").exists())
+
 
 class Total(unittest.TestCase):
     def test_a_draft_sets_the_films_total_to_what_its_lines_need(self):

@@ -33,7 +33,7 @@ export function sampleTimes(scene, step = 0.5) {
   return [...out].map(([t, [why, shot]]) => [t, why, shot]).sort((a, b) => a[0] - b[0]);
 }
 
-const standalone = (html) => {
+export const standalone = (html) => {
   const inner = html.replace(/^<template>/, '').replace(/<\/template>\s*$/, '');
   return `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0a1424}</style>`
     + `<script>window.__timelines = {};</script><script src="${pathToFileURL(GSAP).href}"></script></head><body><div style="position:relative;width:1080px;height:1920px;overflow:hidden">${inner}</div></body></html>`;

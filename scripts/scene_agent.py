@@ -1,0 +1,462 @@
+"""Scenes: a fresh Claude session writes each scene from the storyboard, the kit builds and checks it, a vision session looks at it,
+and the writer fixes it, up to 3 rounds. Then the whole film is looked at, rendered as a draft and self-reviewed.
+
+    python -I -X utf8 scripts\\scene_agent.py <film dir> [--only id,id] [--rounds 3] [--jobs 3] [--keep] [--no-render]
+
+<film dir> holds storyboard.json, film.json, narration/. Writes scenes/<id>.mjs, work/<id>/, review/ and scene-report.json.
+--keep: a scene file that is already there is not rewritten, only checked and fixed.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import claude_cli
+import draft_words as dw
+import envcfg
+import guard
+import storyboard_check as sc
+import vision_review as vr
+
+ROOT = Path(__file__).resolve().parent.parent
+PROMPT = ROOT / "agents" / "scene-writer.md"
+INDEX = ROOT / "prompts" / "INDEX.md"
+SHARED = [ROOT / "kit", ROOT / "prompts", ROOT / "agents", ROOT / "scripts"]
+
+ITEMS = {
+    "scene": ["level", "background-depth", "picture-shows-line", "feet-on-ground", "faces-readable", "headwear-on-head", "props-in-hands", "flags-in-year", "respect"],
+    "map": ["period-map", "picture-shows-line", "flags-in-year"],
+    "board": ["board-legend", "picture-shows-line"],
+    "fight": ["level", "fight-not-flat", "feet-on-ground", "picture-shows-line", "flags-in-year", "respect"],
+}
+EXTRA = [
+    (r"fort|reasi|leh$|skardu|jammu|kahlur|taklakot|dzong|dograHill|gate|wall|akalTakht|mosque|temple", ["fort-grounded", "fort-regional-type"]),
+    (r"rider|horse|heroRide|elephant|cavalry|mount", ["riders-seated"]),
+    (r"cannon|gun$|zamzama", ["cannon-crew"]),
+    (r"talwar|sword|tank|blade|khanda", ["prop-reads-real"]),
+    (r"jog|march|column", ["walk-natural"]),
+    (r"wall|bridge|breach", ["wall-breaks-after-cause"]),
+    (r"charge", ["charge-lanes"]),
+    (r"arrow|spear|volley", ["hit-seen"]),
+]
+
+
+# ---------------------------------------------------------------- what a scene needs
+def row_for(kind):
+    """The files of the scene kind's row in prompts\\INDEX.md: {files: [paths], cards: [paths]}."""
+    for line in INDEX.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 5 and cells[0] == kind:
+            paths = lambda cell: [str(ROOT / "prompts" / Path(p.replace("\\", "/"))) for p in re.findall(r"`([^`]+\.md)`", cell)]
+            cards = [str(ROOT / "kit" / "blocks" / f"{g}.md") for g in re.findall(r"`([a-z-]+)`", cells[4])]
+            return {"files": paths(cells[1]) + paths(cells[2]) + paths(cells[3]), "cards": cards}
+    raise ValueError(f"prompts\\INDEX.md has no row for the scene kind {kind!r}")
+
+
+def refs_for(kind, n=3):
+    """Up to n frames of the finished films for this kind of scene, from the worked examples file."""
+    f = ROOT / "prompts" / "scenes" / f"{kind}.md"
+    if not f.is_file():
+        f = ROOT / "prompts" / "scenes" / "hook.md"
+    found = [ROOT / "prompts" / p for p in re.findall(r"!\[frame[^\]]*\]\(\.\./([^)]+)\)", f.read_text(encoding="utf-8"))]
+    found = [p for p in found if p.is_file()]
+    if len(found) <= n:
+        return [str(p) for p in found]
+    return [str(found[round(i * (len(found) - 1) / (n - 1))]) for i in range(n)]
+
+
+def storyboard(film_dir):
+    return json.loads((Path(film_dir) / "storyboard.json").read_text(encoding="utf-8"))
+
+
+def film_conf(film_dir):
+    return json.loads((Path(film_dir) / "film.json").read_text(encoding="utf-8"))
+
+
+def scene_data(film_dir, sid):
+    """The one scene as the writer needs it: shots with their times in scene seconds, the words, the battles."""
+    sb = storyboard(film_dir)
+    film = sc.load_film(film_dir)
+    rows, durs, problems = sc.timeline(sb, film)
+    scene = next(s for s in sb["scenes"] if s["id"] == sid)
+    lead = film["conf"].get("lead", dw.LEAD)
+    words = sc.words_of(sb, film)[scene["line"]]["words"]
+    shots = []
+    for row in (r for r in rows if r["scene"] == sid):
+        if row["start"] is None:
+            raise RuntimeError(f"the storyboard's times are wrong: {'; '.join(p for p in problems if row['name'] in p)}")
+        shots.append({**row["shot"], "t0": round(row["start"], 2), "t1": round(row["end"], 2)})
+    used = {(b if isinstance(b, str) else b["id"]) for s in scene["shots"] for b in s.get("battles", [])}
+    return {"scene": sid, "kind": scene["kind"], "date": scene.get("date"), "dur": durs[sid], "line_id": scene["line"],
+            "line": film["lines"][scene["line"]],
+            "words": [{"w": w["w"], "t": round(lead + w["t"], 2)} for w in words], "shots": shots,
+            "battles": [b for b in sb.get("battles", []) if b["id"] in used],
+            "people": {k: v for k, v in sb.get("people", {}).items() if any(k in s.get("cast", []) for s in scene["shots"])}}
+
+
+def items_for(shot, modes=None):
+    """The vision items of one shot: those of its kind, those its blocks bring, and on-the-map for a battle fought on the map."""
+    out = list(ITEMS[shot["kind"]])
+    for pattern, items in EXTRA:
+        if any(re.search(pattern, b, re.I) for b in list(shot.get("blocks", [])) + [n if isinstance(n, str) else str(n.get("name", n.get("what", ""))) for n in shot.get("new", [])]):
+            out += items
+    ids = [(b if isinstance(b, str) else b["id"]) for b in shot.get("battles", [])]
+    if shot["kind"] == "map" and any((modes or {}).get(i) in ("map", "both") for i in ids):
+        out.append("on-the-map")
+    return list(dict.fromkeys(out))
+
+
+# ---------------------------------------------------------------- the film folder
+def _node(cfg, args, cwd=ROOT):
+    return subprocess.run([cfg["node"], *[str(a) for a in args]], cwd=str(cwd), env=envcfg.child_env(cfg), capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+
+def setup(film_dir, cfg=None):
+    """kit.mjs (the shim) and silent voice clips for draft timings. Real voice clips are never touched."""
+    cfg = cfg or envcfg.load()
+    film_dir = Path(film_dir).resolve()
+    r = _node(cfg, [ROOT / "kit" / "tools" / "shim.mjs", film_dir])
+    if r.returncode:
+        raise RuntimeError(f"the kit shim could not be written: {r.stderr[-400:]}")
+    lines = [l["id"] for l in json.loads((film_dir / "narration" / "lines.json").read_text(encoding="utf-8"))["lines"]]
+    if any(not (film_dir / "voice" / f"{i}.mp3").is_file() for i in lines):
+        words = json.loads((film_dir / "narration" / "words.json").read_text(encoding="utf-8"))
+        dw.silence(film_dir, words, cfg=cfg)
+
+
+def build_scene(film_dir, sid, cfg=None):
+    """Builds one scene alone with every check; returns the problems."""
+    cfg = cfg or envcfg.load()
+    film_dir = Path(film_dir).resolve()
+    out = film_dir / "work" / sid / "project"
+    report = out / "build-report.json"
+    report.unlink(missing_ok=True)
+    r = _node(cfg, [ROOT / "kit" / "build.mjs", film_dir, "--only", sid, "--out", out, "--probe"])
+    if not report.is_file():
+        return [f"the build crashed:\n{(r.stderr or r.stdout)[-2500:]}"]
+    return json.loads(report.read_text(encoding="utf-8"))["problems"]
+
+
+def take_stills(film_dir, sid, cfg=None, seams=False):
+    cfg = cfg or envcfg.load()
+    film_dir = Path(film_dir).resolve()
+    out = film_dir / "work" / sid / "stills"
+    r = _node(cfg, [ROOT / "kit" / "stills.mjs", film_dir / "work" / sid / "project", "--scene", sid, "--out", out, *(["--seams"] if seams else [])])
+    if r.returncode:
+        raise RuntimeError(f"stills of {sid} failed: {r.stderr[-800:]}")
+    return json.loads((out / "stills.json").read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------- looking
+def _context(film_dir, data, shots, frames):
+    conf = film_conf(film_dir)
+    plan = " | ".join(f"shot {s['id']} ({s['kind']}): {s.get('shows') or s.get('setting')}" for s in shots)
+    return {"film": conf.get("id"), "scene": data["scene"], "shot": ", ".join(s["id"] for s in shots), "year": data.get("date"), "kind": data["kind"],
+            "line_hi": data["line"], "plan": plan,
+            "frames": {f["file"]: {"t": f["t"], "scene": f["scene"], "shot": f["shot"]} for f in frames}}
+
+
+def look_scene(film_dir, sid, data, env=None, cfg=None):
+    """The vision review of one scene: one call for each kind of shot in it. Returns the fails; keeps the film's FIXES file."""
+    cfg = cfg or envcfg.load()
+    film_dir = Path(film_dir).resolve()
+    stills = take_stills(film_dir, sid, cfg)
+    folder = film_dir / "work" / sid / "stills"
+    modes = {b["id"]: b.get("mode") for b in data["battles"]}
+    fails, asked = [], {}
+    for kind in dict.fromkeys(s["kind"] for s in data["shots"]):
+        shots = [s for s in data["shots"] if s["kind"] == kind]
+        frames = [f for f in stills if f["shot"] in {s["id"] for s in shots}]
+        if not frames:
+            continue
+        items = list(dict.fromkeys(i for s in shots for i in items_for(s, modes)))
+        rv = vr.review([folder / f["file"] for f in frames], items, _context(film_dir, data, shots, frames), refs_for(data["kind"]),
+                       env=env, cfg=cfg, out=film_dir / "work" / sid / f"review-{kind}.json")
+        vr.update_fixes(film_dir, film_conf(film_dir).get("id"), rv["results"])
+        for i in items:
+            asked[i] = asked.get(i, 0) + len(frames)
+        fails += [x for x in rv["results"] if x["verdict"] == "fail"]
+    (film_dir / "work" / sid / "asked.json").write_text(json.dumps(asked) + "\n", encoding="utf-8")
+    return fails
+
+
+# ---------------------------------------------------------------- writing
+def _library(data):
+    lib = sc.library_entries()
+    ids = {v.get("library") for v in data["people"].values() if v.get("library")}
+    names = " ".join(str(s.get("shows", "")) + " " + str(s.get("setting", "")) for s in data["shots"]) + " " + data["line"]
+    hits = [e for e in lib if e["id"] in ids or any(sc._mentions(names, n) for n in e["names"])]
+    return ", ".join(f"`{(ROOT / 'prompts' / 'library' / e['card']).as_posix()}`" for e in hits) or "none"
+
+
+def commands(film_dir, sid, cfg):
+    """The two commands the writer may run: (prefix, full command) for the build and for the stills."""
+    node = f'"{Path(cfg["node"]).as_posix()}"'
+    film = Path(film_dir).as_posix()
+    build = f'{node} "{(ROOT / "kit" / "build.mjs").as_posix()}"'
+    shoot = f'{node} "{(ROOT / "kit" / "stills.mjs").as_posix()}"'
+    return ((build, f'{build} "{film}" --only {sid} --out "{film}/work/{sid}/project" --probe'),
+            (shoot, f'{shoot} "{film}/work/{sid}/project" --scene {sid} --out "{film}/work/{sid}/stills"'))
+
+
+def write_prompt(film_dir, sid, data, cfg):
+    film_dir = Path(film_dir).resolve()
+    row = row_for(data["kind"])
+    (_, build), (_, shoot) = commands(film_dir, sid, cfg)
+    blocks = {b for s in data["shots"] for b in s.get("blocks", [])}
+    index = json.loads((ROOT / "kit" / "blocks.json").read_text(encoding="utf-8"))
+    cards = list(row["cards"]) + [str(ROOT / index["groups"][index["blocks"][b]["group"]]["card"]) for b in blocks if b in index["blocks"]]
+    show = lambda ps: ", ".join(f"`{Path(p).as_posix()}`" for p in dict.fromkeys(ps))
+    cast = film_dir / "cast.mjs"
+    values = {
+        "scene": sid, "out": (film_dir / "scenes" / f"{sid}.mjs").as_posix(), "film": film_dir.as_posix(), "root": ROOT.as_posix(),
+        "scene_json": (film_dir / "work" / sid / "scene.json").as_posix(), "row": show(row["files"]), "cards": show(cards), "library": _library(data),
+        "new_cast": f"7. `{cast.as_posix()}`: this film's own people and places, already drawn; import them from `../cast.mjs` and use them as they are." if cast.is_file() else "",
+        "build": build, "stills": shoot, "stills_dir": (film_dir / "work" / sid / "stills").as_posix(),
+    }
+    text = PROMPT.read_text(encoding="utf-8")
+    for k, v in values.items():
+        text = text.replace("{{" + k + "}}", str(v))
+    return text
+
+
+def fix_prompt(film_dir, sid, problems, fails, cfg):
+    film_dir = Path(film_dir).resolve()
+    (_, build), (_, shoot) = commands(film_dir, sid, cfg)
+    stills = (film_dir / "work" / sid / "stills").as_posix()
+    found = "".join(f"\n- {p}" for p in problems[:40])
+    seen = "".join(f"\n- `{stills}/{f['frame']}` (shot {f.get('shot')}, {f['item']}): {f.get('note', '')}" + (f" Fix: {f['fix']}" if f.get("fix") else "") for f in fails[:40])
+    return f"""You are fixing one scene of a vertical history film: fix the scene file `{(film_dir / 'scenes' / f'{sid}.mjs').as_posix()}` (edit it in place).
+The contract and the bar are in `{PROMPT.as_posix()}`; the plan is `{(film_dir / 'work' / sid / 'scene.json').as_posix()}`.
+{f'The build and its checks found:{found}' if problems else ''}
+{f'A reviewer looked at the stills and found (read each still named):{seen}' if fails else ''}
+
+Fix the cause of each one without removing a shot, a person, a text or a sound to get green. Then:
+1. build until it prints 0 problems: `{build}`
+2. look: `{shoot}`, and read the stills of the shots you changed.
+Change no file outside `{film_dir.as_posix()}`. Reply DONE and one line."""
+
+
+def _session(prompt, film_dir, sid, env, cfg):
+    (build, _), (shoot, _) = commands(film_dir, sid, cfg)
+    tools = ["Read", "Write", "Edit", "Glob", "Grep", f"Bash({build}:*)", f"Bash({shoot}:*)"]
+    return claude_cli.run(prompt, role="writer", cwd=film_dir, tools=tools, add_dirs=[ROOT / "kit", ROOT / "prompts", ROOT / "agents"],
+                          permission_mode="acceptEdits", timeout=3600, label=f"scene {film_conf(film_dir).get('id', '')} {sid}",
+                          env=envcfg.child_env(cfg, base=env), cfg=cfg)
+
+
+def one_scene(film_dir, sid, env=None, rounds=3, keep=False, build=None, look=None, cfg=None):
+    """Write, build, look, fix. Returns {scene, calls, rounds, problems, fails, cost, seconds}; `problems` is what is left."""
+    env = os.environ if env is None else env
+    cfg = cfg or envcfg.load()
+    film_dir = Path(film_dir).resolve()
+    build = build or (lambda f, s, **kw: build_scene(f, s, cfg))
+    look = look or (lambda f, s, d, **kw: look_scene(f, s, d, env=env, cfg=cfg))
+    t0, calls, cost, used = time.time(), 0, 0.0, 0
+    data = scene_data(film_dir, sid)
+    work = film_dir / "work" / sid
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "scene.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    target = film_dir / "scenes" / f"{sid}.mjs"
+    target.parent.mkdir(exist_ok=True)
+    problems, fails = [], []
+    try:
+        if not (keep and target.is_file()):
+            r = _session(write_prompt(film_dir, sid, data, cfg), film_dir, sid, env, cfg)
+            calls, cost = 1, r.get("cost") or 0.0
+        while True:
+            problems = build(film_dir, sid) if target.is_file() else ["the writer wrote no scene file"]
+            fails = [] if problems else look(film_dir, sid, data)
+            if not (problems or fails) or used >= rounds:
+                break
+            r = _session(fix_prompt(film_dir, sid, problems, fails, cfg), film_dir, sid, env, cfg)
+            used, calls, cost = used + 1, calls + 1, cost + (r.get("cost") or 0.0)
+    except RuntimeError as e:
+        problems = problems + [f"stopped: {e}"]
+    left = list(problems) + [f"vision: {sid} shot {f.get('shot')}: {f['item']}: {f.get('note', '')}" for f in fails]
+    report = {"scene": sid, "calls": calls, "rounds": used, "problems": left, "fails": fails, "cost": round(cost, 3), "seconds": round(time.time() - t0, 1)}
+    (work / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return report
+
+
+# ---------------------------------------------------------------- the film's own cast, drawn once
+def shared_new(sb):
+    """The people and drawings this film needs that the kit and library lack and that two or more scenes show."""
+    scenes_of = {}
+    for scene in sb["scenes"]:
+        for s in scene["shots"]:
+            for p in s.get("cast", []):
+                person = sb.get("people", {}).get(p, {})
+                if not person.get("library"):
+                    scenes_of.setdefault(("person", p, person.get("name", p)), set()).add(scene["id"])
+            for n in s.get("new", []):
+                name = n if isinstance(n, str) else str(n.get("name") or n.get("what") or n)
+                scenes_of.setdefault(("drawing", name, name if isinstance(n, str) else n.get("reason", name)), set()).add(scene["id"])
+    return [{"kind": k, "id": i, "note": note, "scenes": sorted(v)} for (k, i, note), v in sorted(scenes_of.items()) if len(v) > 1]
+
+
+def draw_cast(film_dir, env=None, cfg=None):
+    """One session draws the shared people and places into film/cast.mjs before any scene, so every scene shows the same ones."""
+    cfg = cfg or envcfg.load()
+    film_dir = Path(film_dir).resolve()
+    need = shared_new(storyboard(film_dir))
+    if not need or (film_dir / "cast.mjs").is_file():
+        return {"calls": 0, "cost": 0.0, "need": need, "problems": []}
+    text = (ROOT / "agents" / "cast-writer.md").read_text(encoding="utf-8")
+    values = {"film": film_dir.as_posix(), "root": ROOT.as_posix(), "out": (film_dir / "cast.mjs").as_posix(),
+              "need": "\n".join(f"- {n['kind']} `{n['id']}`: {n['note']} (scenes {', '.join(n['scenes'])})" for n in need)}
+    for k, v in values.items():
+        text = text.replace("{{" + k + "}}", v)
+    node = f'"{Path(cfg["node"]).as_posix()}"'
+    r = claude_cli.run(text, role="writer", cwd=film_dir, tools=["Read", "Write", "Edit", "Glob", "Grep", f"Bash({node} --test:*)"],
+                       add_dirs=[ROOT / "kit", ROOT / "prompts", ROOT / "agents"], permission_mode="acceptEdits", timeout=3600,
+                       label=f"cast {film_conf(film_dir).get('id', '')}", env=envcfg.child_env(cfg, base=env), cfg=cfg)
+    problems = []
+    if not (film_dir / "cast.mjs").is_file():
+        problems.append("cast: the writer wrote no cast.mjs")
+    else:
+        load = _node(cfg, ["-e", f"import({json.dumps((film_dir / 'cast.mjs').as_uri())}).then(()=>0).catch((e)=>{{console.error(e.message);process.exit(1)}})"])
+        if load.returncode:
+            problems.append(f"cast: cast.mjs does not load: {load.stderr[-300:]}")
+    return {"calls": 1, "cost": r.get("cost") or 0.0, "need": need, "problems": problems}
+
+
+def scenes(film_dir, only=None, rounds=3, jobs=3, keep=False, env=None, cfg=None, log=print):
+    cfg = cfg or envcfg.load()
+    film_dir = Path(film_dir).resolve()
+    setup(film_dir, cfg)
+    order = [s["id"] for s in storyboard(film_dir)["scenes"]]
+    todo = [s for s in order if not only or s in only]
+    shared = guard.snapshot(SHARED, skip=[film_dir])
+    cast = draw_cast(film_dir, env=env, cfg=cfg)
+    if cast["calls"]:
+        log(f"cast: {len(cast['need'])} drawn for {film_conf(film_dir).get('id')}, {cast['cost']} USD")
+
+    def go(sid):
+        r = one_scene(film_dir, sid, env=env, rounds=rounds, keep=keep, cfg=cfg)
+        log(f"scene {sid}: {r['calls']} call(s), {r['rounds']} fix round(s), {len(r['problems'])} left, {r['cost']} USD, {r['seconds']:.0f} s")
+        return r
+
+    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        reports = list(pool.map(go, todo))
+    touched = [f"guard: a writer touched a shared file: {c}" for c in guard.changed(shared, skip=[film_dir])]
+    return {"scenes": reports, "cast": cast, "problems": cast["problems"] + touched + [p for r in reports for p in r["problems"]]}
+
+
+# ---------------------------------------------------------------- the whole film
+def build_film(film_dir, cfg=None):
+    cfg = cfg or envcfg.load()
+    film_dir = Path(film_dir).resolve()
+    report = film_dir / "project" / "build-report.json"
+    report.unlink(missing_ok=True)
+    r = _node(cfg, [ROOT / "kit" / "build.mjs", film_dir, "--out", film_dir / "project", "--probe"])
+    if not report.is_file():
+        return [f"the build crashed:\n{(r.stderr or r.stdout)[-2500:]}"]
+    return json.loads(report.read_text(encoding="utf-8"))["problems"]
+
+
+def sheets(stills, folder, out, columns=4, rows=3):
+    """Contact sheets of stills, each labelled with its film time."""
+    from PIL import Image
+    made = []
+    per = columns * rows
+    for i in range(0, len(stills), per):
+        sheet = Image.new("RGB", (270 * columns, 480 * rows), (0, 0, 0))
+        for k, s in enumerate(stills[i:i + per]):
+            tile = vr._burn(Image.open(folder / s["file"]).convert("RGB").resize((270, 480), Image.LANCZOS), f"{int(s['t'] // 60)}:{s['t'] % 60:04.1f}")
+            sheet.paste(tile, ((k % columns) * 270, (k // columns) * 480))
+        path = out / f"look-2s-{i // per + 1:02d}.png"
+        sheet.save(path)
+        made.append(path)
+    return made
+
+
+def look_film(film_dir, env=None, cfg=None, log=print):
+    """The vision review of the whole film: the first frame, the 2 s sheets and a strip across every seam. Returns the fails."""
+    cfg = cfg or envcfg.load()
+    film_dir = Path(film_dir).resolve()
+    conf, sb = film_conf(film_dir), storyboard(film_dir)
+    review = film_dir / "review"
+    review.mkdir(exist_ok=True)
+    fails, asked = [], {}
+
+    def ask(frames, items, ctx, refs=(), **kw):
+        rv = vr.review(frames, items, ctx, refs, env=env, cfg=cfg, **kw)
+        vr.update_fixes(film_dir, conf.get("id"), rv["results"])
+        for i in items:
+            asked[i] = asked.get(i, 0) + len(frames)
+        fails.extend(x for x in rv["results"] if x["verdict"] == "fail")
+
+    every, seams = review / "stills-2s", review / "stills-seams"
+    for folder, args in ((every, ["--every", "2"]), (seams, ["--seams"])):
+        r = _node(cfg, [ROOT / "kit" / "stills.mjs", film_dir / "project", "--out", folder, *args])
+        if r.returncode:
+            raise RuntimeError(f"stills failed: {r.stderr[-800:]}")
+    two = json.loads((every / "stills.json").read_text(encoding="utf-8"))
+    first = two[0]
+    ask([every / first["file"]], ["thumbnail"], {"film": conf.get("id"), "scene": first["scene"], "shot": first["shot"], "plan": "the first frame of the film",
+                                              "frames": {first["file"]: {"t": first["t"], "scene": first["scene"], "shot": first["shot"]}}})
+    for path in sheets(two, every, review):
+        ask([path], ["level"], {"film": conf.get("id"), "scene": "whole film", "shot": path.stem, "plan": "a contact sheet: one frame every 2 seconds, in order; judge whether any tile is flat, empty or unfinished and say which"},
+            refs_for("battles", 2) + refs_for("places", 1))
+    strips = {}
+    for s in json.loads((seams / "stills.json").read_text(encoding="utf-8")):
+        if s["why"] in ("seam", "bound"):
+            strips.setdefault(s["file"].rsplit("-", 1)[0], []).append(s)
+    titles = {s["id"]: s for s in sb["scenes"]}
+    for name, frames in sorted(strips.items()):
+        if len(frames) != 6:
+            continue
+        frames.sort(key=lambda f: f["t"])
+        scene = frames[-1]["scene"]
+        ask([seams / f["file"] for f in frames], ["transition-smooth"], {"film": conf.get("id"), "scene": scene, "shot": frames[-1]["shot"], "t": frames[2]["t"],
+                                                                        "plan": f"a cut in {titles.get(scene, {}).get('id', scene)}"}, strip_labels=[f"{f['t']:.2f} s" for f in frames])
+    (review / "asked-film.json").write_text(json.dumps(asked) + "\n", encoding="utf-8")
+    log(f"whole film: {sum(asked.values())} frame checks, {len(fails)} fail")
+    return fails
+
+
+def whole(film_dir, env=None, cfg=None, render=True, look=True, log=print):
+    """After the scenes: the whole build with the probe, the vision review of the film, the draft render and the self-review."""
+    import make_film
+    import self_review
+    cfg = cfg or envcfg.load()
+    film_dir = Path(film_dir).resolve()
+    problems = build_film(film_dir, cfg)
+    log(f"whole film build: {len(problems)} problems")
+    fails = look_film(film_dir, env=env, cfg=cfg, log=log) if look and not any("crashed" in p for p in problems) else []
+    film = None
+    if render and not problems:
+        silent = any(film_dir.glob("voice/*.draft"))
+        film = make_film.make_film(film_dir, draft=True, skip_sync=silent, cfg=cfg, log=log)
+    review = self_review.write(film_dir)
+    return {"problems": problems, "fails": fails, "film": film and film.get("film"), "failed_step": film and film.get("failed"), "self_review": review}
+
+
+def main(argv):
+    if not argv or argv[0].startswith("-"):
+        print(__doc__)
+        return 2
+    val = lambda n, d: argv[argv.index(n) + 1] if n in argv else d
+    only = val("--only", None)
+    film_dir = Path(argv[0]).resolve()
+    t0 = time.time()
+    report = {"scenes": scenes(film_dir, only=only and only.split(","), rounds=int(val("--rounds", 3)), jobs=int(val("--jobs", 3)), keep="--keep" in argv)}
+    if not only:
+        report["whole"] = whole(film_dir, render="--no-render" not in argv)
+    report["seconds"] = round(time.time() - t0)
+    (film_dir / "scene-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    left = report["scenes"]["problems"] + report.get("whole", {}).get("problems", [])
+    for p in left:
+        print("LEFT", p)
+    print(f"scenes: {len(report['scenes']['scenes'])}, left {len(left)}, {report['seconds']} s")
+    return 1 if left else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
