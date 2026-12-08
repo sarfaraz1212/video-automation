@@ -1,40 +1,36 @@
 # Build, check, render, deliver: the production pipeline and its traps
 
-For every new film. The tools are on Razz's PC; paths below are his.
+For every new film. Everything lives in `E:\video automation`; `env.json` holds the tool paths (node, ffmpeg, python, chrome, hyperframes, rclone).
 
-## 1. Setup on this PC
-| Tool | Where | Use |
+## 1. Where things are
+| Part | Where | Does |
 |---|---|---|
-| HyperFrames | `npx hyperframes@0.9.37 ...` (the version the films use; the `vp-hyperframes` container has 0.10.11) | animation, check, snapshots, render. Zorawar: `node C:/Users/admin/AppData/Local/npm-cache/_npx/73fa6bf2cf9cb1a9/node_modules/hyperframes/dist/cli.js`, run inside the project's `v4/` |
-| ffmpeg / ffprobe | `C:\Users\admin\AppData\Local\hermes\tools\ffmpeg-9.0.1-win32-x64\bin` (add to PATH) | audio and video probing, levelling |
-| Python | `C:\Users\admin\AppData\Local\Programs\Python\Python313\python.exe -I -X utf8` (`py -3.13` is broken) | faster-whisper, edge-tts |
-| Whisper models | `HF_HOME=E:\hf-cache` | transcripts |
-| yt-dlp | `C:\Users\admin\AppData\Local\Programs\Python\Python313\Scripts\yt-dlp.exe` | reference downloads |
-| Generators | `tools\*-generator.mjs`, `zorawar-singh\gen-v3\` | build every scene |
-| Voice | ElevenLabs in Razz's Chrome (`audio\voice.md`) | main narration |
-| R2 upload | `E:\clipper\deliver.py` | after Razz's go only |
+| Kit | `kit\` | `build.mjs` (scenes to a project, with every check), `stills.mjs`, `checks\`, `blocks.json`, `tools\` (word times, फ़तेह splice, pauses, shim) |
+| Plan | `scripts\storyboard.py` | the shot plan from script and research, checked |
+| Scenes | `scripts\scene_agent.py` | one writer per scene: write, build, look, fix (3 rounds), then the whole film |
+| Finish | `scripts\make_film.py`, `scripts\self_review.py` | render, level, sync check, contact sheets, every ledger rule judged |
+| Notes and delivery | `scripts\where.py`, `note.py`, `deliver_film.py` | a time to the shot; a note to a rule and a red test; upload on Razz's go |
+| One command per video | `n8n\scripts\video_agent.py <run id>` | all of the above for a pipeline run; the findings page's **Approve** starts it |
 
-Refresh PATH in PowerShell before tools: `$env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")`.
+Every Claude session is started by `scripts\claude_cli.py` and logged in `logs\claude-usage.jsonl`. Whisper models: `HF_HOME=E:\hf-cache`. Set TMP and TEMP to `E:\video automation\pipeline\tmp`.
 
 ## 2. The steps
-1. **Research and script** (`story\script.md`). Razz approves the text.
-2. **Voice** (`audio\voice.md`): scratch voice for timing or the ElevenLabs take; cut into lines; transcripts checked.
-3. **Build the scenes.** Clone the generator, edit scene blocks. Each scene has a design length and keyword timings; the build stretches each scene to its voice lines, places the voice and remaps sound cues. Build command examples: `node tools/akali-generator.mjs akali-phula-singh`, `node zorawar-singh/gen-v3/build.mjs zorawar-singh`.
-4. **Audit and fix.** Start a new version by auditing the last one: snapshot every scene, check against these files and write each finding into `STATE-<film>.md` with its timestamp, the rule broken and the planned fix. It is done when every scene has a snapshot and every finding has a verdict.
-5. **Check:** `npx hyperframes@0.9.37 check` must report **0 errors**; scan warnings for dead GSAP targets and "title overlap".
-6. **Look:** `npx hyperframes@0.9.37 snapshot --at t1,t2,... --no-end -o <new folder>` and **read the frames**. A passing check does not show how it looks. Look at every new or changed moment, plus frames around the hero beats, at phone scale.
-7. **Render:** `npx hyperframes@0.9.37 render -q delivery -o <path>`. A 3-minute film took 4-5 minutes (Zorawar v3: 4 min 9 s); a 5:05 film about 12 minutes. A render uses about 9 GB of temp space; set TMP/TEMP to E:. Run it in the background and wait for the notification.
-8. **Level the audio** (`audio\sound.md` §4): `-c:v copy`, keep the un-gained render in `work/`.
-9. **Verify:** `ffprobe` both streams (exact length: for Zorawar 178.000 s and 5340 frames), loudness, **frames at every scene change** from the final file (zoom crossfade seams in VLC for blotchy macroblocks), the word-sync check.
-10. **Update `CREDITS.txt` and the report.** Write `RESULT-<film>.md` and `STATE-<film>.md`.
-11. **Hand over locally.** Path, length, what to listen for, credits to paste. **No upload until his go.**
-12. **Final cut:** small trims (like removing 1:25-1:33) can be done straight on the mp4 with ffmpeg. Snap each cut to a **pause in the voice** (`silencedetect` plus Whisper timings) and add a 0.25 s `xfade` + `acrossfade`. Save as `renders/<project>.mp4`; delete the old versions only when Razz says so.
+1. **Research and script.** Razz approves the text on the findings page.
+2. **Voice** (`audio\voice.md`). Scratch voice (edge-tts) for drafts and timing only; the film is named `-scratch.mp4` and is never published. For ElevenLabs the agent writes the one-take text, waits for `voice\take.mp3`, then cuts it into lines (`scripts\cut_take.py`), times the words and splices the फ़तेह take.
+3. **Plan:** `python -I -X utf8 scripts\storyboard.py <film> --research <file>`. A plan that fails its check stops here.
+4. **Scenes:** `python -I -X utf8 scripts\scene_agent.py <film> [--only id] [--keep]`. `--keep` fixes the scene files that exist.
+5. **Build one scene while fixing:** `node kit\build.mjs <film> --only <id> --out <dir> --probe`, then `node kit\stills.mjs <dir> --scene <id> [--zoom D]`. **Read the frames**: a passing check does not show how it looks. Look at buildings' feet zoomed.
+6. **Finish:** `python -I -X utf8 scripts\make_film.py <film> [--draft]` (build, `hyperframes check` with 0 errors, render, level, verify length and sync, sheets). A 3-minute film renders in 4 to 5 minutes and uses about 9 GB of temp space; run it in the background.
+7. **Self-review:** `<film>\review\SELF-REVIEW.md` lists every ledger rule as pass, fail or not applicable. Anything open goes under "Waiting on Razz".
+8. **Hand over locally:** path, length, what to listen for, credits. **No upload until his go.**
+9. **A note from Razz:** `python -I -X utf8 scripts\note.py "<his words>" --at 1:21-1:27 --film <film>`. Fix it in the block, the prompts rule or the storyboard default where possible, so no later film repeats it.
+10. **Final cut:** small trims can be done on the mp4 with ffmpeg. Snap each cut to a **pause in the voice** and add a 0.25 s `xfade` + `acrossfade`.
 
-## 3. Exact length (Zorawar)
-The build sums scene durations; **the last scene absorbs the remainder to make exactly 178.000 s; the build refuses any other total.** Pauses and held shots fill the time; the voice keeps its natural speed. After the render, `ffprobe` both streams and confirm 178.000. Add a pre-render check, not only a post-render one.
+## 3. Exact length
+The build sums scene durations and **the last scene absorbs the remainder**. `draft_words.fit_total` sets `total` in `film.json` from the voice and gives a clip that ends in silence a shorter tail. After the render, `ffprobe` both streams and confirm the length.
 
 ## 4. Upload copy
-x264 **CRF 18, preset slow, tune animation**, SSIM >= 0.99, **under 300 MiB** (wrangler limit). A file of 329 MiB (Akali v7) could not be uploaded.
+`deliver_film.py --go` uploads to `gdrive:YouTube Shorts/` with rclone, refuses a draft or scratch render, and makes a smaller copy of a film over 300 MiB. A YouTube Short is at most 2:59.
 
 ## 5. Code traps (HyperFrames + GSAP)
 - **Never use GSAP `svgOrigin`, or `transformOrigin` + `scale`, on SVG groups** (things drift off-centre). Use attribute transforms (`camTo`/`camC`/`camT` for cameras, `grow()` for scale, `aimTo()` for limb rotation). Scale inside a translate wrapper.
@@ -57,8 +53,8 @@ x264 **CRF 18, preset slow, tune animation**, SSIM >= 0.99, **under 300 MiB** (w
 - Hindi tokenizers need `protobuf>=5.28`; faster-whisper needs `os.add_dll_directory(torch\lib)` on Windows.
 - Docker Desktop, Ollama and n8n may be running from another session; leave them alone.
 
-## 7. Per-film files to keep
-`TASK-<film>.md` (the brief), `RESEARCH.md` (facts), `STATE-<film>.md` (handoff, approvals, checklist results), `RESULT-<film>.md` (report), `CREDITS.txt`, `narration/` (`lines.json`, `words.json`, scripts, takes), `renders/`, `work/<version>/`.
+## 7. The film folder
+`film.json`, `storyboard.json`, `narration\` (`lines.json`, `words.json`), `voice\`, `takes\`, `scenes\`, `cast.mjs`, `work\`, `project\` (built), `renders\`, `review\` (sheets, FIXES, SELF-REVIEW), `NOTES.md`, `DELIVERY.md`.
 
 <!-- ledger:begin (written by scripts/ledger.py sync-prompts; edit prompts/notes-ledger.json, not this block) -->
 
