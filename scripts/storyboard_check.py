@@ -83,6 +83,20 @@ def _mentions(text, name):
     return nfc(name) in nfc(text)
 
 
+# The ten Sikh Gurus, the Sahibzade and the Panj Pyare are never drawn as figures. The first list is matched
+# anywhere in a person's id or names; the second only as a whole name, so that other men of the same name pass.
+SACRED = ("गुरु नानक", "गुरु अंगद", "गुरु अमर", "गुरु राम दास", "गुरु रामदास", "गुरु अर्ज", "गुरु हर", "हरगोबिंद", "हरकृष्ण",
+          "तेग़ बहादुर", "तेग बहादुर", "गुरु गोबिंद", "गुरु गोविंद", "साहिबज़ाद", "साहिबजाद", "पंज प्यार", "पाँच प्यार", "पांच प्यार",
+          "guru gobind", "guru nanak", "guru tegh", "guru arjan", "guru har", "sahibzad", "panj pyar")
+SACRED_WHOLE = {"गोबिंद सिंह", "गोविंद सिंह", "अजीत सिंह", "बाबा अजीत सिंह", "जुझार सिंह", "बाबा जुझार सिंह",
+                "बाबा ज़ोरावर सिंह", "बाबा फ़तेह सिंह", "gobind singh", "ajit singh", "jujhar singh"}
+
+
+def _sacred(pid, person):
+    names = [nfc(str(n)).strip().lower() for n in [pid, person.get("name", "")] + person.get("say", [])]
+    return any(nfc(s) in n for n in names for s in SACRED) or any(n == nfc(w) for n in names for w in SACRED_WHOLE)
+
+
 # ---------------- timing ----------------
 def words_of(sb, film):
     """The film's words with the storyboard's pauses (lines whose take already has them are left as they are)."""
@@ -327,6 +341,9 @@ def _check_names_and_looks(sb, rows, people, library, blocks, sounds):
         for c in sh.get("cast", []):
             if c not in people:
                 out.append(f"cast: {r['name']}: {c} is not in the people table")
+            elif _sacred(c, people[c]):
+                out.append(f"respect: {r['name']}: {c} is a Sikh Guru, a Sahibzada or one of the Panj Pyare, who are never drawn: "
+                           f"take it out of \"cast\" and show what stands for it in \"stands_for\" (the Nishan Sahib, arrows, a kalgi, light on the fort)")
         for n in sh.get("sfx", []):
             if n not in sounds:
                 out.append(f"sfx: {r['name']}: unknown sound {n} (the kit has {', '.join(sorted(sounds))})")

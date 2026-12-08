@@ -58,6 +58,7 @@ export default function ({ open, sfx, scenes, RIVERS }) {
 - Nothing floats: forts and buildings meet their ground at every point of the base.
 - Text stays in the safe zone (y 260 to 1500) and never covers a face.
 - Show what the line says while it says it.
+- The Sikh Gurus, the Sahibzade and the Panj Pyare are never drawn (no figure, face, silhouette or statue), even when the line names them: draw what the plan says stands for them.
 
 # Self-check before replying
 - [ ] The build prints 0 problems.

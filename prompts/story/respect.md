@@ -3,6 +3,7 @@
 For every new film, and especially Sikh history. These are rules, not preferences; a violation is a failed review.
 
 ## 1. Sikh symbols
+- **The ten Sikh Gurus, the Sahibzade and the Panj Pyare are never drawn** as figures, faces, silhouettes or statues. They are named, and shown by what stands for them: the Nishan Sahib, arrows flying from the tower, a kalgi, a light, the fort they held. No actor's voice or invented words for them.
 - **A Nishan Sahib is always upright.** It is never on the ground, trampled, falling, burnt or used as a prop to be knocked over. A fort changes hands by a flag change, not a thrown-down Nishan Sahib.
 - **Look:** a saffron flag with a **dark-blue Khanda** (in Nalwa, Akali and Zorawar v4), on a staff with a khanda top. The Khanda must be drawn correctly: a double-edged sword in the centre, a chakkar around it, two crossed kirpans (Nalwa v7 regenerated a malformed "stub sword in a Φ" finale flag).
 - **The Khanda emblem and any other emblem must exist in the period shown.** Check when the present Khanda emblem came into use before drawing it for 1834-1841 (Zorawar v4 §D).
@@ -30,6 +31,7 @@ For every new film, and especially Sikh history. These are rules, not preference
 
 ## 4. Accuracy
 - **History is fact-checked** (`story\script.md` §4). Tradition is marked "कहते हैं."
+- **A famous number is said with its source,** never as a counted fact: ten lakh at Chamkaur is Guru Gobind Singh Ji's own wording in the Zafarnama.
 - **Period-correct flags, dress and weapons** (`people\soldiers.md` §5).
 - **No Qing flags before 1862/1889; no Tibetan snow-lion flag before the 1910s.** No Qing troops at To-yo (no unit is recorded).
 - **A historical figure's look is an artist's reading** unless there is a portrait. Say so in the research file.

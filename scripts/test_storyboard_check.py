@@ -92,6 +92,28 @@ class Refusals(unittest.TestCase):
         shot(sb, "hook", "A")["cast"].append("nobody")
         self.assert_fails(sb, "cast", "nobody")
 
+    def test_a_guru_a_sahibzada_or_a_pyara_is_never_in_a_shot(self):
+        for pid, name in (("guru", "गुरु गोबिंद सिंह"), ("gobind", "गोबिंद सिंह"), ("tegh", "गुरु तेग़ बहादुर"),
+                          ("ajit", "साहिबज़ादा अजीत सिंह"), ("jujhar", "बाबा जुझार सिंह"), ("p5", "पंज प्यारे")):
+            sb = board()
+            sb["people"][pid] = {"name": name}
+            shot(sb, "hook", "A")["cast"].append(pid)
+            self.assert_fails(sb, "respect", pid, "never drawn")
+
+    def test_naming_them_and_showing_a_symbol_is_fine_and_so_are_other_men(self):
+        sb = board()
+        sb["people"]["guru"] = {"name": "गुरु गोबिंद सिंह"}
+        shot(sb, "hook", "A")["stands_for"] = {"guru": "the Nishan Sahib over the fort"}
+        sb["people"]["sandhanwalia"] = {"name": "अजीत सिंह संधावालिया"}
+        sb["people"]["drona"] = {"name": "गुरु द्रोणाचार्य"}
+        shot(sb, "hook", "A")["cast"] += ["sandhanwalia", "drona"]
+        self.assertEqual([p for p in run(sb) if p.startswith("respect")], [])
+
+    def test_every_writer_is_told_they_are_never_drawn(self):
+        for f in ("prompts/story/respect.md", "agents/storyboard.md", "agents/scene-writer.md"):
+            text = (ROOT / f).read_text(encoding="utf-8")
+            self.assertTrue(any("Sahibzade" in line and "never drawn" in line for line in text.splitlines()), f)
+
     def test_an_unknown_sound(self):
         sb = board()
         shot(sb, "hook", "A")["sfx"].append("airhorn")
