@@ -1,0 +1,14 @@
+{
+  "name": "20261205-201146-hari-singh-nalwa-and-the-khyber-pass",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.9.37 preview",
+    "check": "npx --yes hyperframes@0.9.37 check",
+    "render": "npx --yes hyperframes@0.9.37 render",
+    "publish": "npx --yes hyperframes@0.9.37 publish"
+  },
+  "dependencies": {
+    "hyperframes": "^0.9.37"
+  }
+}

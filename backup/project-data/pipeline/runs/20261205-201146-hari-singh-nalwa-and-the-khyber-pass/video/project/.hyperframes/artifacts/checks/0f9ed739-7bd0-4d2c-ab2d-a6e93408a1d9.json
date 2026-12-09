@@ -1,0 +1,3902 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 3,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 1250 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\project\\compositions\\s01.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 4568 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\project\\compositions\\s02.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 10055 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\project\\compositions\\s03.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      }
+    ],
+    "filesScanned": 4
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 36,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target #s02-cfF .fl not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target .s03-sa not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target #s03-ak-cloak not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target #s03-nE-cloak not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target .s03-gs0 not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target .s03-hs0 not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target .s03-is not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target #s03-I-hz not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target #s03-gl39-0 not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target #s03-gl39-1 not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target #s03-gl39-2 not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 0,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "gsap_tween_tail",
+        "severity": "warning",
+        "message": "In timeline \"main\", a tween on opacity of #s01-g3 ends at 7.990 s, 0.100 s after a later tween on opacity ends at 7.890 s. For that tail the earlier tween takes opacity back and leaves its own end value on screen, so the later tween's end never shows. End the earlier tween by 7.590 s, or add overwrite: \"auto\" to the later tween.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 7.890000000000001
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 17.99,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 18.01,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 22.35,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 22.37,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 27.81,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 27.9,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 32.14,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 32.16,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 34.03,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 34.18,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 35.89,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 35.89,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 35.91,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 35.91,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 37.23,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 37.38,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 38.04,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 38.04,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 38.9,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      },
+      {
+        "code": "console_warning",
+        "severity": "warning",
+        "message": "GSAP target  not found. https://gsap.com",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {
+          "data-composition-id": "main",
+          "data-start": "0",
+          "data-duration": "43",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "time": 38.9,
+        "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+        "line": 9
+      }
+    ]
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 18,
+    "infoCount": 43,
+    "findings": [
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 0.3,
+        "selector": "#s01-gust",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -3235.6,
+          "top": -326.9,
+          "right": -307.1,
+          "bottom": 2215.7,
+          "width": 2928.5,
+          "height": 2542.6
+        },
+        "containerSelector": "#s01-stage",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 3235.6,
+          "top": 326.9,
+          "bottom": 295.7
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": -3235.6,
+          "y": -326.9,
+          "width": 2928.5,
+          "height": 2542.6
+        },
+        "firstSeen": 0.3,
+        "lastSeen": 10.57,
+        "occurrences": 27,
+        "heldMs": 3220,
+        "times": [
+          0.3,
+          0.79,
+          1.5,
+          1.58,
+          1.61,
+          1.63,
+          1.7,
+          1.88,
+          2.4,
+          3.22,
+          3.27,
+          3.42,
+          3.52,
+          4.93,
+          6.56,
+          6.64,
+          6.67,
+          6.69,
+          6.76,
+          6.94,
+          7.44,
+          8.24,
+          8.29,
+          8.44,
+          8.54,
+          9.4,
+          10.57
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 1.61,
+        "selector": "#s01-shake",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -4442.4,
+          "top": -3376.36,
+          "right": 4618.49,
+          "bottom": 5140.8,
+          "width": 9060.89,
+          "height": 8517.16
+        },
+        "containerSelector": "#s01-stage",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 4442.4,
+          "right": 3538.49,
+          "top": 3376.36,
+          "bottom": 3220.8
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": -4442.4,
+          "y": -3376.36,
+          "width": 9060.89,
+          "height": 8517.16
+        },
+        "firstSeen": 0.3,
+        "lastSeen": 10.57,
+        "occurrences": 27,
+        "heldMs": 3220,
+        "times": [
+          0.3,
+          0.79,
+          1.5,
+          1.58,
+          1.61,
+          1.63,
+          1.7,
+          1.88,
+          2.4,
+          3.22,
+          3.27,
+          3.42,
+          3.52,
+          4.93,
+          6.56,
+          6.64,
+          6.67,
+          6.69,
+          6.76,
+          6.94,
+          7.44,
+          8.24,
+          8.29,
+          8.44,
+          8.54,
+          9.4,
+          10.57
+        ]
+      },
+      {
+        "code": "rotation_pivot_drift",
+        "severity": "warning",
+        "time": 2.4,
+        "selector": "#s01-rm0-h-lb",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -98.905,
+          "y": 1144.92,
+          "width": 40.53,
+          "height": 71.68
+        },
+        "rect": {
+          "left": -98.905,
+          "top": 1144.92,
+          "right": -58.375,
+          "bottom": 1216.6,
+          "width": 40.53,
+          "height": 71.68
+        },
+        "message": "Rotating element's bounding-box center drifts 791px across rotation — it is not spinning about its own center (check transformOrigin/svgOrigin).",
+        "fixHint": "The bounding-box center should stay fixed while the element spins; check its transformOrigin/svgOrigin so rotation pivots about the element's own center rather than a point in a coordinate space it was resized out of.",
+        "firstSeen": 2.4,
+        "lastSeen": 2.4,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.4
+        ]
+      },
+      {
+        "code": "rotation_pivot_drift",
+        "severity": "warning",
+        "time": 2.4,
+        "selector": "#s01-rm0-h-lf",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -16.055,
+          "y": 1144.92,
+          "width": 40.53,
+          "height": 71.68
+        },
+        "rect": {
+          "left": -16.055,
+          "top": 1144.92,
+          "right": 24.475,
+          "bottom": 1216.6,
+          "width": 40.53,
+          "height": 71.68
+        },
+        "message": "Rotating element's bounding-box center drifts 838px across rotation — it is not spinning about its own center (check transformOrigin/svgOrigin).",
+        "fixHint": "The bounding-box center should stay fixed while the element spins; check its transformOrigin/svgOrigin so rotation pivots about the element's own center rather than a point in a coordinate space it was resized out of.",
+        "firstSeen": 2.4,
+        "lastSeen": 2.4,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.4
+        ]
+      },
+      {
+        "code": "rotation_pivot_drift",
+        "severity": "warning",
+        "time": 2.4,
+        "selector": "#s01-rm1-h-lb",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 222.085,
+          "y": 1137.6100000000001,
+          "width": 34.13,
+          "height": 72.16
+        },
+        "rect": {
+          "left": 222.085,
+          "top": 1137.6100000000001,
+          "right": 256.21500000000003,
+          "bottom": 1209.77,
+          "width": 34.13,
+          "height": 72.16
+        },
+        "message": "Rotating element's bounding-box center drifts 785px across rotation — it is not spinning about its own center (check transformOrigin/svgOrigin).",
+        "fixHint": "The bounding-box center should stay fixed while the element spins; check its transformOrigin/svgOrigin so rotation pivots about the element's own center rather than a point in a coordinate space it was resized out of.",
+        "firstSeen": 2.4,
+        "lastSeen": 2.4,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.4
+        ]
+      },
+      {
+        "code": "rotation_pivot_drift",
+        "severity": "warning",
+        "time": 2.4,
+        "selector": "#s01-rm1-h-lf",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 311.865,
+          "y": 1137.6100000000001,
+          "width": 34.13,
+          "height": 72.16
+        },
+        "rect": {
+          "left": 311.865,
+          "top": 1137.6100000000001,
+          "right": 345.995,
+          "bottom": 1209.77,
+          "width": 34.13,
+          "height": 72.16
+        },
+        "message": "Rotating element's bounding-box center drifts 827px across rotation — it is not spinning about its own center (check transformOrigin/svgOrigin).",
+        "fixHint": "The bounding-box center should stay fixed while the element spins; check its transformOrigin/svgOrigin so rotation pivots about the element's own center rather than a point in a coordinate space it was resized out of.",
+        "firstSeen": 2.4,
+        "lastSeen": 2.4,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.4
+        ]
+      },
+      {
+        "code": "rotation_pivot_drift",
+        "severity": "warning",
+        "time": 2.4,
+        "selector": "#s01-rn0-h-lb",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -343.595,
+          "y": 1222.585,
+          "width": 31.87,
+          "height": 102.09
+        },
+        "rect": {
+          "left": -343.595,
+          "top": 1222.585,
+          "right": -311.725,
+          "bottom": 1324.6750000000002,
+          "width": 31.87,
+          "height": 102.09
+        },
+        "message": "Rotating element's bounding-box center drifts 834px across rotation — it is not spinning about its own center (check transformOrigin/svgOrigin).",
+        "fixHint": "The bounding-box center should stay fixed while the element spins; check its transformOrigin/svgOrigin so rotation pivots about the element's own center rather than a point in a coordinate space it was resized out of.",
+        "firstSeen": 2.4,
+        "lastSeen": 2.4,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.4
+        ]
+      },
+      {
+        "code": "rotation_pivot_drift",
+        "severity": "warning",
+        "time": 2.4,
+        "selector": "#s01-rn0-h-lf",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": -196.975,
+          "y": 1222.585,
+          "width": 31.87,
+          "height": 102.09
+        },
+        "rect": {
+          "left": -196.975,
+          "top": 1222.585,
+          "right": -165.105,
+          "bottom": 1324.6750000000002,
+          "width": 31.87,
+          "height": 102.09
+        },
+        "message": "Rotating element's bounding-box center drifts 875px across rotation — it is not spinning about its own center (check transformOrigin/svgOrigin).",
+        "fixHint": "The bounding-box center should stay fixed while the element spins; check its transformOrigin/svgOrigin so rotation pivots about the element's own center rather than a point in a coordinate space it was resized out of.",
+        "firstSeen": 2.4,
+        "lastSeen": 2.4,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          2.4
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 8.29,
+        "selector": "#s01-fog6",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -2160,
+          "top": -1700,
+          "right": 3240,
+          "bottom": 3700,
+          "width": 5400,
+          "height": 5400
+        },
+        "containerSelector": "#s01-stage",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 2160,
+          "right": 2160,
+          "top": 1700,
+          "bottom": 1780
+        },
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"fill\",\"localName\":\"fill\",\"namespaceURI\":null,\"before\":\"url(#s01-fog6-g)\",\"after\":\"url(#s01-fog6-g)\"}]"
+        },
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": -2160,
+          "y": -1700,
+          "width": 5400,
+          "height": 5400
+        },
+        "firstSeen": 8.24,
+        "lastSeen": 8.54,
+        "occurrences": 4,
+        "heldMs": 299.9999999999989,
+        "times": [
+          8.24,
+          8.29,
+          8.44,
+          8.54
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 10.62,
+        "selector": "#s02-shake",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -1303.2,
+          "top": -2145,
+          "right": 2613.6,
+          "bottom": 5094.4,
+          "width": 3916.8,
+          "height": 7239.4
+        },
+        "containerSelector": "#s02-stage",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 1303.2,
+          "right": 1533.6,
+          "top": 2145,
+          "bottom": 3174.4
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s02.html",
+        "bbox": {
+          "x": -1303.2,
+          "y": -2145,
+          "width": 3916.8,
+          "height": 7239.4
+        },
+        "firstSeen": 10.62,
+        "lastSeen": 19.57,
+        "occurrences": 35,
+        "heldMs": 8950.000000000002,
+        "times": [
+          10.62,
+          10.87,
+          11.51,
+          12.37,
+          12.45,
+          12.48,
+          12.5,
+          12.57,
+          12.75,
+          13.25,
+          14.06,
+          14.11,
+          14.26,
+          14.36,
+          14.7,
+          15.26,
+          15.34,
+          15.37,
+          15.39,
+          15.46,
+          15.64,
+          15.99,
+          16.65,
+          16.7,
+          16.85,
+          16.95,
+          17.3,
+          17.88,
+          17.96,
+          17.99,
+          18.01,
+          18.08,
+          18.26,
+          18.76,
+          19.57
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 14.11,
+        "selector": "#s02-fog8",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -2160,
+          "top": -1800,
+          "right": 3240,
+          "bottom": 3600,
+          "width": 5400,
+          "height": 5400
+        },
+        "containerSelector": "#s02-stage",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 2160,
+          "right": 2160,
+          "top": 1800,
+          "bottom": 1680
+        },
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"fill\",\"localName\":\"fill\",\"namespaceURI\":null,\"before\":\"url(#s02-fog8-g)\",\"after\":\"url(#s02-fog8-g)\"}]"
+        },
+        "sourceFile": "compositions/s02.html",
+        "bbox": {
+          "x": -2160,
+          "y": -1800,
+          "width": 5400,
+          "height": 5400
+        },
+        "firstSeen": 14.06,
+        "lastSeen": 14.36,
+        "occurrences": 4,
+        "heldMs": 299.9999999999989,
+        "times": [
+          14.06,
+          14.11,
+          14.26,
+          14.36
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 16.7,
+        "selector": "#s02-fog15",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -2160,
+          "top": -1700,
+          "right": 3240,
+          "bottom": 3700,
+          "width": 5400,
+          "height": 5400
+        },
+        "containerSelector": "#s02-stage",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 2160,
+          "right": 2160,
+          "top": 1700,
+          "bottom": 1780
+        },
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"fill\",\"localName\":\"fill\",\"namespaceURI\":null,\"before\":\"url(#s02-fog15-g)\",\"after\":\"url(#s02-fog15-g)\"}]"
+        },
+        "sourceFile": "compositions/s02.html",
+        "bbox": {
+          "x": -2160,
+          "y": -1700,
+          "width": 5400,
+          "height": 5400
+        },
+        "firstSeen": 16.65,
+        "lastSeen": 16.95,
+        "occurrences": 4,
+        "heldMs": 300.0000000000007,
+        "times": [
+          16.65,
+          16.7,
+          16.85,
+          16.95
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 19.62,
+        "selector": "#s03-shake",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -1660,
+          "top": -1400,
+          "right": 2740,
+          "bottom": 5216,
+          "width": 4400,
+          "height": 6616
+        },
+        "containerSelector": "#s03-stage",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 1660,
+          "right": 1660,
+          "top": 1400,
+          "bottom": 3296
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": -1660,
+          "y": -1400,
+          "width": 4400,
+          "height": 6616
+        },
+        "firstSeen": 19.62,
+        "lastSeen": 40.95,
+        "occurrences": 65,
+        "heldMs": 8650.000000000002,
+        "times": [
+          19.62,
+          19.87,
+          20.94,
+          22.24,
+          22.32,
+          22.35,
+          22.37,
+          22.44,
+          22.62,
+          23.22,
+          24.05,
+          24.13,
+          24.16,
+          24.18,
+          24.25,
+          24.43,
+          25.18,
+          26.15,
+          26.23,
+          26.26,
+          26.28,
+          26.35,
+          26.53,
+          27,
+          27.7,
+          27.78,
+          27.81,
+          27.83,
+          27.9,
+          28.08,
+          28.73,
+          29.68,
+          29.73,
+          29.88,
+          29.98,
+          30.89,
+          32.03,
+          32.11,
+          32.14,
+          32.16,
+          32.23,
+          32.41,
+          33.04,
+          33.98,
+          34.03,
+          34.18,
+          34.28,
+          34.92,
+          35.78,
+          35.86,
+          35.89,
+          35.91,
+          35.98,
+          36.16,
+          36.52,
+          37.18,
+          37.23,
+          37.38,
+          37.48,
+          38.04,
+          38.9,
+          38.95,
+          39.1,
+          39.2,
+          40.95
+        ]
+      },
+      {
+        "code": "escaped_container",
+        "severity": "warning",
+        "time": 27.81,
+        "selector": "#s03-tE1 > span:nth-of-type(2)",
+        "message": "Positioned element renders far outside its offset parent — its coordinates were likely computed in a different frame (canvas/viewport pixels).",
+        "rect": {
+          "left": -44.23,
+          "top": 300.83,
+          "right": 25.77,
+          "bottom": 414.64,
+          "width": 70,
+          "height": 113.81
+        },
+        "containerSelector": "#s03-tE1",
+        "text": "",
+        "fixHint": "Compute left/top in the offset parent's frame (subtract its rect), or mark intentional placement with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 20,
+          "top": 290,
+          "right": 1060,
+          "bottom": 425.5,
+          "width": 1040,
+          "height": 135.5
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": -44.23,
+          "y": 300.83,
+          "width": 70,
+          "height": 113.81
+        },
+        "firstSeen": 27.81,
+        "lastSeen": 27.83,
+        "occurrences": 2,
+        "heldMs": 19.999999999999574,
+        "times": [
+          27.81,
+          27.83
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 29.73,
+        "selector": "#s03-fog30",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -2100,
+          "top": -1600,
+          "right": 3300,
+          "bottom": 3800,
+          "width": 5400,
+          "height": 5400
+        },
+        "containerSelector": "#s03-stage",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 2100,
+          "right": 2220,
+          "top": 1600,
+          "bottom": 1880
+        },
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"fill\",\"localName\":\"fill\",\"namespaceURI\":null,\"before\":\"url(#s03-fog30-g)\",\"after\":\"url(#s03-fog30-g)\"}]"
+        },
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": -2100,
+          "y": -1600,
+          "width": 5400,
+          "height": 5400
+        },
+        "firstSeen": 29.68,
+        "lastSeen": 29.98,
+        "occurrences": 4,
+        "heldMs": 300.0000000000007,
+        "times": [
+          29.68,
+          29.73,
+          29.88,
+          29.98
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 34.03,
+        "selector": "#s03-fog35",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -2160,
+          "top": -1500,
+          "right": 3240,
+          "bottom": 3900,
+          "width": 5400,
+          "height": 5400
+        },
+        "containerSelector": "#s03-stage",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 2160,
+          "right": 2160,
+          "top": 1500,
+          "bottom": 1980
+        },
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"fill\",\"localName\":\"fill\",\"namespaceURI\":null,\"before\":\"url(#s03-fog35-g)\",\"after\":\"url(#s03-fog35-g)\"}]"
+        },
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": -2160,
+          "y": -1500,
+          "width": 5400,
+          "height": 5400
+        },
+        "firstSeen": 33.98,
+        "lastSeen": 34.28,
+        "occurrences": 4,
+        "heldMs": 300.00000000000426,
+        "times": [
+          33.98,
+          34.03,
+          34.18,
+          34.28
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 37.23,
+        "selector": "#s03-fog40",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -2160,
+          "top": -1600,
+          "right": 3240,
+          "bottom": 3800,
+          "width": 5400,
+          "height": 5400
+        },
+        "containerSelector": "#s03-stage",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 2160,
+          "right": 2160,
+          "top": 1600,
+          "bottom": 1880
+        },
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"fill\",\"localName\":\"fill\",\"namespaceURI\":null,\"before\":\"url(#s03-fog40-g)\",\"after\":\"url(#s03-fog40-g)\"}]"
+        },
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": -2160,
+          "y": -1600,
+          "width": 5400,
+          "height": 5400
+        },
+        "firstSeen": 37.18,
+        "lastSeen": 37.48,
+        "occurrences": 4,
+        "heldMs": 299.99999999999716,
+        "times": [
+          37.18,
+          37.23,
+          37.38,
+          37.48
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "warning",
+        "time": 38.9,
+        "selector": "#s03-fog42",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -2160,
+          "top": -1700,
+          "right": 3240,
+          "bottom": 3700,
+          "width": 5400,
+          "height": 5400
+        },
+        "containerSelector": "#s03-stage",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 2160,
+          "right": 2160,
+          "top": 1700,
+          "bottom": 1780
+        },
+        "dataAttributes": {
+          "data-hf-svg-reference-aliases": "[{\"name\":\"fill\",\"localName\":\"fill\",\"namespaceURI\":null,\"before\":\"url(#s03-fog42-g)\",\"after\":\"url(#s03-fog42-g)\"}]"
+        },
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": -2160,
+          "y": -1700,
+          "width": 5400,
+          "height": 5400
+        },
+        "firstSeen": 38.9,
+        "lastSeen": 39.2,
+        "occurrences": 4,
+        "heldMs": 300.00000000000426,
+        "times": [
+          38.9,
+          38.95,
+          39.1,
+          39.2
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 3.27,
+        "selector": "#s01-C-L0 > text:nth-of-type(1)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": -98.25,
+          "top": 868.09,
+          "right": 109.27,
+          "bottom": 906.25,
+          "width": 207.52,
+          "height": 38.16
+        },
+        "containerSelector": "#s01-stage",
+        "text": "अफ़ग़ानिस्तान",
+        "fixHint": "Text is 208px x 38px inside 1080px x 1920px and overflows by up to 98px; widen the container to at least ~1178px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 98.25
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": -98.25,
+          "y": 868.09,
+          "width": 207.52,
+          "height": 38.16
+        },
+        "firstSeen": 3.27,
+        "lastSeen": 6.56,
+        "occurrences": 5,
+        "heldMs": 250,
+        "times": [
+          3.27,
+          3.42,
+          3.52,
+          4.93,
+          6.56
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 3.27,
+        "selector": "#s01-C-L0 > text:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": -98.25,
+          "top": 866.97,
+          "right": 109.27,
+          "bottom": 914.1,
+          "width": 207.52,
+          "height": 47.13
+        },
+        "containerSelector": "#root",
+        "text": "अफ़ग़ानिस्तान",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 98.25
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": -98.25,
+          "y": 866.97,
+          "width": 207.52,
+          "height": 47.13
+        },
+        "firstSeen": 3.27,
+        "lastSeen": 6.64,
+        "occurrences": 6,
+        "heldMs": 250,
+        "times": [
+          3.27,
+          3.42,
+          3.52,
+          4.93,
+          6.56,
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 3.27,
+        "selector": "#s01-mp-c-kabul > text:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": -129.96,
+          "top": 559.15,
+          "right": -43.15,
+          "bottom": 600.67,
+          "width": 86.81,
+          "height": 41.52
+        },
+        "containerSelector": "#root",
+        "text": "काबुल",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 129.96
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": -129.96,
+          "y": 559.15,
+          "width": 86.81,
+          "height": 41.52
+        },
+        "firstSeen": 3.27,
+        "lastSeen": 6.64,
+        "occurrences": 6,
+        "heldMs": 250,
+        "times": [
+          3.27,
+          3.42,
+          3.52,
+          4.93,
+          6.56,
+          6.64
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 4.93,
+        "selector": "#s01-C-L1 > text:nth-of-type(4)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 1019.51,
+          "top": 1777.11,
+          "right": 1084.02,
+          "bottom": 1805.88,
+          "width": 64.51,
+          "height": 28.77
+        },
+        "containerSelector": "#s01-stage",
+        "text": "७६°पू",
+        "fixHint": "Text is 65px x 29px inside 1080px x 1920px and overflows by up to 4px; widen the container to at least ~1084px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "right": 4.02
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 1019.51,
+          "y": 1777.11,
+          "width": 64.51,
+          "height": 28.77
+        },
+        "firstSeen": 4.93,
+        "lastSeen": 4.93,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          4.93
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 4.93,
+        "selector": "#s01-C-L1 > text:nth-of-type(4)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 1019.51,
+          "top": 1769.92,
+          "right": 1084.02,
+          "bottom": 1804.68,
+          "width": 64.51,
+          "height": 34.76
+        },
+        "containerSelector": "#root",
+        "text": "७६°पू",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "right": 4.02
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 1019.51,
+          "y": 1769.92,
+          "width": 64.51,
+          "height": 34.76
+        },
+        "firstSeen": 4.93,
+        "lastSeen": 6.64,
+        "occurrences": 3,
+        "heldMs": 80.00000000000007,
+        "times": [
+          4.93,
+          6.56,
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L0 > text:nth-of-type(2)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 539.83,
+          "top": -378.47,
+          "right": 653.99,
+          "bottom": -315.76,
+          "width": 114.16,
+          "height": 62.71
+        },
+        "containerSelector": "#root",
+        "text": "पंजाब",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 378.47
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 539.83,
+          "y": -378.47,
+          "width": 114.16,
+          "height": 62.71
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L0 > text:nth-of-type(3)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 163.6,
+          "top": -988.88,
+          "right": 286.45,
+          "bottom": -946.65,
+          "width": 122.85,
+          "height": 42.23
+        },
+        "containerSelector": "#root",
+        "text": "ख़ैबर दर्रा",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 988.88
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 163.6,
+          "y": -988.88,
+          "width": 122.85,
+          "height": 42.23
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-mp-c-jamrud > text:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 188.15,
+          "top": -937.05,
+          "right": 297.2,
+          "bottom": -889.71,
+          "width": 109.05,
+          "height": 47.34
+        },
+        "containerSelector": "#root",
+        "text": "जमरूद",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 937.05
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 188.15,
+          "y": -937.05,
+          "width": 109.05,
+          "height": 47.34
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-mp-c-peshawar > text:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 348.39,
+          "top": -1031.37,
+          "right": 453.86,
+          "bottom": -984.02,
+          "width": 105.47,
+          "height": 47.35
+        },
+        "containerSelector": "#root",
+        "text": "पेशावर",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 1031.37
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 348.39,
+          "y": -1031.37,
+          "width": 105.47,
+          "height": 47.35
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-mp-c-nowshera > text:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 482.37,
+          "top": -1016.4,
+          "right": 576.31,
+          "bottom": -969.05,
+          "width": 93.94,
+          "height": 47.35
+        },
+        "containerSelector": "#root",
+        "text": "नौशेरा",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 1016.4
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 482.37,
+          "y": -1016.4,
+          "width": 93.94,
+          "height": 47.35
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-mp-c-attock > text:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 552.37,
+          "top": -895.85,
+          "right": 636.39,
+          "bottom": -848.5,
+          "width": 84.02,
+          "height": 47.35
+        },
+        "containerSelector": "#root",
+        "text": "अटक",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 895.85
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 552.37,
+          "y": -895.85,
+          "width": 84.02,
+          "height": 47.35
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-mp-c-kashmir > text:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 958.29,
+          "top": -1029.19,
+          "right": 1064.03,
+          "bottom": -981.84,
+          "width": 105.74,
+          "height": 47.35
+        },
+        "containerSelector": "#root",
+        "text": "कश्मीर",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 1029.19
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 958.29,
+          "y": -1029.19,
+          "width": 105.74,
+          "height": 47.35
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-mp-c-gujranwala > text:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 856.81,
+          "top": -563.38,
+          "right": 1017.98,
+          "bottom": -516.03,
+          "width": 161.17,
+          "height": 47.35
+        },
+        "containerSelector": "#root",
+        "text": "गुजरांवाला",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 563.38
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 856.81,
+          "y": -563.38,
+          "width": 161.17,
+          "height": 47.35
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-mp-c-lahore > text:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 884.33,
+          "top": -426.71,
+          "right": 977.27,
+          "bottom": -379.36,
+          "width": 92.94,
+          "height": 47.35
+        },
+        "containerSelector": "#root",
+        "text": "लाहौर",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 426.71
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 884.33,
+          "y": -426.71,
+          "width": 92.94,
+          "height": 47.35
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-mp-c-kasur > text:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 900.07,
+          "top": -325.36,
+          "right": 982.23,
+          "bottom": -278.01,
+          "width": 82.16,
+          "height": 47.35
+        },
+        "containerSelector": "#root",
+        "text": "क़सूर",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 325.36
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 900.07,
+          "y": -325.36,
+          "width": 82.16,
+          "height": 47.35
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-mp-c-multan > text:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 253.15,
+          "top": -124.44,
+          "right": 358.24,
+          "bottom": -77.1,
+          "width": 105.09,
+          "height": 47.34
+        },
+        "containerSelector": "#root",
+        "text": "मुल्तान",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 124.44
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 253.15,
+          "y": -124.44,
+          "width": 105.09,
+          "height": 47.34
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L1 > text:nth-of-type(5)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 989.73,
+          "top": -39.98,
+          "right": 1054.27,
+          "bottom": -2.87,
+          "width": 64.54,
+          "height": 37.11
+        },
+        "containerSelector": "#root",
+        "text": "३०°उ",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 39.98
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 989.73,
+          "y": -39.98,
+          "width": 64.54,
+          "height": 37.11
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L1 > text:nth-of-type(6)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 991.25,
+          "top": -263.93,
+          "right": 1054.27,
+          "bottom": -226.82,
+          "width": 63.02,
+          "height": 37.11
+        },
+        "containerSelector": "#root",
+        "text": "३१°उ",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 263.93
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 991.25,
+          "y": -263.93,
+          "width": 63.02,
+          "height": 37.11
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L1 > text:nth-of-type(7)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 990.05,
+          "top": -487.88,
+          "right": 1054.27,
+          "bottom": -450.77,
+          "width": 64.22,
+          "height": 37.11
+        },
+        "containerSelector": "#root",
+        "text": "३२°उ",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 487.88
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 990.05,
+          "y": -487.88,
+          "width": 64.22,
+          "height": 37.11
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L1 > text:nth-of-type(8)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 990.65,
+          "top": -711.83,
+          "right": 1054.27,
+          "bottom": -674.72,
+          "width": 63.62,
+          "height": 37.11
+        },
+        "containerSelector": "#root",
+        "text": "३३°उ",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 711.83
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 990.65,
+          "y": -711.83,
+          "width": 63.62,
+          "height": 37.11
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L1 > text:nth-of-type(9)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 987.65,
+          "top": -935.77,
+          "right": 1054.27,
+          "bottom": -898.66,
+          "width": 66.62,
+          "height": 37.11
+        },
+        "containerSelector": "#root",
+        "text": "३४°उ",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 935.77
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 987.65,
+          "y": -935.77,
+          "width": 66.62,
+          "height": 37.11
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L1 > text:nth-of-type(10)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 988.33,
+          "top": -1159.72,
+          "right": 1054.27,
+          "bottom": -1122.61,
+          "width": 65.94,
+          "height": 37.11
+        },
+        "containerSelector": "#root",
+        "text": "३५°उ",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 1159.72
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 988.33,
+          "y": -1159.72,
+          "width": 65.94,
+          "height": 37.11
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L1 > text:nth-of-type(11)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 212.07,
+          "top": -532.03,
+          "right": 332.52,
+          "bottom": -489.8,
+          "width": 120.45,
+          "height": 42.23
+        },
+        "containerSelector": "#root",
+        "text": "सिंधु नदी",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 532.03
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 212.07,
+          "y": -532.03,
+          "width": 120.45,
+          "height": 42.23
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L1 > text:nth-of-type(12)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 782.98,
+          "top": -885.23,
+          "right": 860.92,
+          "bottom": -843,
+          "width": 77.94,
+          "height": 42.23
+        },
+        "containerSelector": "#root",
+        "text": "झेलम",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 885.23
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 782.98,
+          "y": -885.23,
+          "width": 77.94,
+          "height": 42.23
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L1 > text:nth-of-type(13)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 463.45,
+          "top": -265.85,
+          "right": 550.07,
+          "bottom": -223.62,
+          "width": 86.62,
+          "height": 42.23
+        },
+        "containerSelector": "#root",
+        "text": "चिनाब",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 265.85
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 463.45,
+          "y": -265.85,
+          "width": 86.62,
+          "height": 42.23
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L1 > text:nth-of-type(14)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 688.28,
+          "top": -260.73,
+          "right": 744.94,
+          "bottom": -218.5,
+          "width": 56.66,
+          "height": 42.23
+        },
+        "containerSelector": "#root",
+        "text": "रावी",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 260.73
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 688.28,
+          "y": -260.73,
+          "width": 56.66,
+          "height": 42.23
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L1 > text:nth-of-type(15)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 29.44,
+          "top": -1138.61,
+          "right": 167.23,
+          "bottom": -1098.94,
+          "width": 137.79,
+          "height": 39.67
+        },
+        "containerSelector": "#root",
+        "text": "काबुल नदी",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 1138.61
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 29.44,
+          "y": -1138.61,
+          "width": 137.79,
+          "height": 39.67
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L1 > g:nth-of-type(11) > text:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 945.94,
+          "top": -1305.12,
+          "right": 962.97,
+          "bottom": -1267.11,
+          "width": 17.03,
+          "height": 38.01
+        },
+        "containerSelector": "#root",
+        "text": "उ",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 1305.12
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 945.94,
+          "y": -1305.12,
+          "width": 17.03,
+          "height": 38.01
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L1 > g:nth-of-type(12) > text:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 56.81,
+          "top": -7.35,
+          "right": 75.88,
+          "bottom": 32.32,
+          "width": 19.07,
+          "height": 39.67
+        },
+        "containerSelector": "#root",
+        "text": "०",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 7.35
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 56.81,
+          "y": -7.35,
+          "width": 19.07,
+          "height": 39.67
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L1 > g:nth-of-type(12) > text:nth-of-type(2)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 230.52,
+          "top": -7.35,
+          "right": 286.07,
+          "bottom": 32.32,
+          "width": 55.55,
+          "height": 39.67
+        },
+        "containerSelector": "#root",
+        "text": "१००",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 7.35
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 230.52,
+          "y": -7.35,
+          "width": 55.55,
+          "height": 39.67
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L1 > g:nth-of-type(12) > text:nth-of-type(3)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 468.17,
+          "top": -7.35,
+          "right": 617.41,
+          "bottom": 27.2,
+          "width": 149.24,
+          "height": 34.55
+        },
+        "containerSelector": "#s01-stage",
+        "text": "२०० कि.मी.",
+        "fixHint": "Text is 149px x 35px inside 1080px x 1920px and overflows by up to 7px; increase the container height to at least ~1927px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 7.35
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 468.17,
+          "y": -7.35,
+          "width": 149.24,
+          "height": 34.55
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 6.64,
+        "selector": "#s01-C-L1 > g:nth-of-type(12) > text:nth-of-type(3)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 468.17,
+          "top": -7.35,
+          "right": 617.41,
+          "bottom": 32.32,
+          "width": 149.24,
+          "height": 39.67
+        },
+        "containerSelector": "#root",
+        "text": "२०० कि.मी.",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "top": 7.35
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s01.html",
+        "bbox": {
+          "x": 468.17,
+          "y": -7.35,
+          "width": 149.24,
+          "height": 39.67
+        },
+        "firstSeen": 6.64,
+        "lastSeen": 6.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          6.64
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 14.36,
+        "selector": "#s02-t3 > span:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 328.52,
+          "top": 326,
+          "right": 751.48,
+          "bottom": 447,
+          "width": 422.97,
+          "height": 121
+        },
+        "containerSelector": "#s02-t3 > span:nth-of-type(2)",
+        "text": "दो साल बाद",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 0.22,
+        "lifetime": {
+          "start": 14.177,
+          "end": 15.207
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s02.html",
+        "bbox": {
+          "x": 328.52,
+          "y": 326,
+          "width": 422.97,
+          "height": 121
+        },
+        "firstSeen": 14.36,
+        "lastSeen": 14.36,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          14.36
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 15.64,
+        "selector": "#s02-t4 > span:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 293.13,
+          "top": 326,
+          "right": 786.86,
+          "bottom": 437,
+          "width": 493.73,
+          "height": 111
+        },
+        "containerSelector": "#s02-t4 > span:nth-of-type(2)",
+        "text": "ख़ैबर का मुहाना",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 0.22,
+        "lifetime": {
+          "start": 15.457,
+          "end": 16.547
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s02.html",
+        "bbox": {
+          "x": 293.13,
+          "y": 326,
+          "width": 493.73,
+          "height": 111
+        },
+        "firstSeen": 15.64,
+        "lastSeen": 15.64,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          15.64
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 24.16,
+        "selector": "#s03-cdS > text:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 1103.6,
+          "top": 1354.88,
+          "right": 1251.63,
+          "bottom": 1403.89,
+          "width": 148.03,
+          "height": 49.01
+        },
+        "containerSelector": "#root",
+        "text": "सिख फ़ौज",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "right": 171.63
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 1103.6,
+          "y": 1354.88,
+          "width": 148.03,
+          "height": 49.01
+        },
+        "firstSeen": 24.16,
+        "lastSeen": 26.23,
+        "occurrences": 3,
+        "heldMs": 80.00000000000185,
+        "times": [
+          24.16,
+          26.15,
+          26.23
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 24.16,
+        "selector": "#s03-cdA > text:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 1815.9,
+          "top": 652.74,
+          "right": 2009.62,
+          "bottom": 701.75,
+          "width": 193.72,
+          "height": 49.01
+        },
+        "containerSelector": "#root",
+        "text": "अफ़ग़ान फ़ौज",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "right": 929.62
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 1815.9,
+          "y": 652.74,
+          "width": 193.72,
+          "height": 49.01
+        },
+        "firstSeen": 24.16,
+        "lastSeen": 24.25,
+        "occurrences": 3,
+        "heldMs": 89.99999999999986,
+        "times": [
+          24.16,
+          24.18,
+          24.25
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 24.16,
+        "selector": "#s03-C-L0 > g:nth-of-type(48) > text:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": 1985.21,
+          "top": 806.77,
+          "right": 2000.34,
+          "bottom": 842.77,
+          "width": 15.13,
+          "height": 36
+        },
+        "containerSelector": "#root",
+        "text": "उ",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "right": 920.34
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 1985.21,
+          "y": 806.77,
+          "width": 15.13,
+          "height": 36
+        },
+        "firstSeen": 24.16,
+        "lastSeen": 24.25,
+        "occurrences": 3,
+        "heldMs": 89.99999999999986,
+        "times": [
+          24.16,
+          24.18,
+          24.25
+        ]
+      },
+      {
+        "code": "canvas_covered",
+        "severity": "info",
+        "time": 24.16,
+        "selector": "#s03 > div:nth-of-type(1)",
+        "message": "An opaque element covers the canvas above every other visible clip, so the frame shows only it.",
+        "rect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "fixHint": "Move the full-frame element below the content (earlier in the DOM or a lower z-index / track), or mark a deliberate full-frame card with data-layout-allow-occlusion.",
+        "dataAttributes": {
+          "data-hf-inner-root": "true",
+          "data-hf-authored-id": "root",
+          "data-width": "1080",
+          "data-height": "1920"
+        },
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 1920
+        },
+        "firstSeen": 24.16,
+        "lastSeen": 24.16,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          24.16
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 24.25,
+        "selector": "#s03-cdA > text:nth-of-type(1)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 961,
+          "top": 649.05,
+          "right": 1155.48,
+          "bottom": 689.22,
+          "width": 194.48,
+          "height": 40.17
+        },
+        "containerSelector": "#s03-stage",
+        "text": "अफ़ग़ान फ़ौज",
+        "fixHint": "Text is 194px x 40px inside 1080px x 1920px and overflows by up to 75px; widen the container to at least ~1155px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "right": 75.48
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 961,
+          "y": 649.05,
+          "width": 194.48,
+          "height": 40.17
+        },
+        "firstSeen": 24.25,
+        "lastSeen": 24.25,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          24.25
+        ]
+      },
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 26.15,
+        "selector": "#s03-cdS > text:nth-of-type(1)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": -37.52,
+          "top": 1333.56,
+          "right": 121.78,
+          "bottom": 1376.61,
+          "width": 159.3,
+          "height": 43.05
+        },
+        "containerSelector": "#s03-stage",
+        "text": "सिख फ़ौज",
+        "fixHint": "Text is 159px x 43px inside 1080px x 1920px and overflows by up to 38px; widen the container to at least ~1118px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 37.52
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": -37.52,
+          "y": 1333.56,
+          "width": 159.3,
+          "height": 43.05
+        },
+        "firstSeen": 26.15,
+        "lastSeen": 26.15,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          26.15
+        ]
+      },
+      {
+        "code": "canvas_overflow",
+        "severity": "info",
+        "time": 26.23,
+        "selector": "#s03-bjn > text:nth-of-type(1)",
+        "message": "Text extends outside the composition canvas.",
+        "rect": {
+          "left": -201.23,
+          "top": 1336.16,
+          "right": -28.17,
+          "bottom": 1419.25,
+          "width": 173.06,
+          "height": 83.09
+        },
+        "containerSelector": "#root",
+        "text": "जमरूद",
+        "fixHint": "Move the text inward, reduce its size, or mark intentional off-canvas animation with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 201.23
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": -201.23,
+          "y": 1336.16,
+          "width": 173.06,
+          "height": 83.09
+        },
+        "firstSeen": 26.23,
+        "lastSeen": 26.23,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          26.23
+        ]
+      },
+      {
+        "code": "text_occluded",
+        "severity": "info",
+        "time": 27.9,
+        "selector": "#s03-tE1 > span:nth-of-type(1)",
+        "message": "Text is hidden beneath an opaque element.",
+        "rect": {
+          "left": 329.66,
+          "top": 315,
+          "right": 750.33,
+          "bottom": 400,
+          "width": 420.67,
+          "height": 85
+        },
+        "containerSelector": "#s03-tE1 > span:nth-of-type(2)",
+        "text": "30 अप्रैल 1837",
+        "fixHint": "Give the text its own zone, raise its stacking order above the covering element, or mark intentional layering with data-layout-allow-occlusion.",
+        "coveredFraction": 0.22,
+        "lifetime": {
+          "start": 27.797,
+          "end": 28.747
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": 329.66,
+          "y": 315,
+          "width": 420.67,
+          "height": 85
+        },
+        "firstSeen": 27.9,
+        "lastSeen": 27.9,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          27.9
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 27.9,
+        "selector": "#s03-sn28",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": -876.74,
+          "top": -534.68,
+          "right": 1242.56,
+          "bottom": 3155.92,
+          "width": 2119.3,
+          "height": 3690.6
+        },
+        "containerSelector": "#s03-stage",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 0,
+          "top": 0,
+          "right": 1080,
+          "bottom": 1920,
+          "width": 1080,
+          "height": 1920
+        },
+        "overflow": {
+          "left": 876.74,
+          "right": 162.56,
+          "top": 534.68,
+          "bottom": 1235.92
+        },
+        "dataAttributes": {},
+        "sourceFile": "compositions/s03.html",
+        "bbox": {
+          "x": -876.74,
+          "y": -534.68,
+          "width": 2119.3,
+          "height": 3690.6
+        },
+        "firstSeen": 27.9,
+        "lastSeen": 28.73,
+        "occurrences": 3,
+        "heldMs": 830.0000000000018,
+        "times": [
+          27.9,
+          28.08,
+          28.73
+        ]
+      }
+    ],
+    "duration": 43,
+    "samples": [
+      0.3,
+      0.79,
+      1.5,
+      1.58,
+      1.61,
+      1.63,
+      1.7,
+      1.88,
+      2.4,
+      3.22,
+      3.27,
+      3.42,
+      3.52,
+      4.93,
+      6.56,
+      6.64,
+      6.67,
+      6.69,
+      6.76,
+      6.94,
+      7.44,
+      8.24,
+      8.29,
+      8.44,
+      8.54,
+      9.4,
+      10.57,
+      10.62,
+      10.87,
+      11.51,
+      12.37,
+      12.45,
+      12.48,
+      12.5,
+      12.57,
+      12.75,
+      13.25,
+      14.06,
+      14.11,
+      14.26,
+      14.36,
+      14.7,
+      15.26,
+      15.34,
+      15.37,
+      15.39,
+      15.46,
+      15.64,
+      15.99,
+      16.65,
+      16.7,
+      16.85,
+      16.95,
+      17.3,
+      17.88,
+      17.96,
+      17.99,
+      18.01,
+      18.08,
+      18.26,
+      18.76,
+      19.57,
+      19.62,
+      19.87,
+      20.94,
+      22.24,
+      22.32,
+      22.35,
+      22.37,
+      22.44,
+      22.62,
+      23.22,
+      24.05,
+      24.13,
+      24.16,
+      24.18,
+      24.25,
+      24.43,
+      25.18,
+      26.15,
+      26.23,
+      26.26,
+      26.28,
+      26.35,
+      26.53,
+      27,
+      27.7,
+      27.78,
+      27.81,
+      27.83,
+      27.9,
+      28.08,
+      28.73,
+      29.68,
+      29.73,
+      29.88,
+      29.98,
+      30.89,
+      32.03,
+      32.11,
+      32.14,
+      32.16,
+      32.23,
+      32.41,
+      33.04,
+      33.98,
+      34.03,
+      34.18,
+      34.28,
+      34.92,
+      35.78,
+      35.86,
+      35.89,
+      35.91,
+      35.98,
+      36.16,
+      36.52,
+      37.18,
+      37.23,
+      37.38,
+      37.48,
+      38.04,
+      38.9,
+      38.95,
+      39.1,
+      39.2,
+      40.95
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 61,
+    "truncated": false
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      0.3,
+      12.45,
+      19.87,
+      29.73,
+      40.95
+    ],
+    "checked": 0,
+    "passed": 0
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "step": 0,
+    "samples": 0
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

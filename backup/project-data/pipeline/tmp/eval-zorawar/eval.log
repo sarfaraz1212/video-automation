@@ -1,0 +1,15 @@
+{
+ "kinds_share": 0.9,
+ "modes_match": false,
+ "transitions_ok": true,
+ "differences": [
+  "ladakh: kinds ['map', 'scene'] vs ['board', 'fight', 'map', 'scene']",
+  "ladakh: battle modes ['map'] vs ['ground']"
+ ],
+ "shots": [
+  74,
+  64
+ ],
+ "pass": false,
+ "both_pass_check": true
+}

@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "historyId": "e72a5180-995e-4e22-8de3-19ea8813b97b",
+  "currentRevision": "33cbd040-ba4d-47b8-86bc-4af40dc11731",
+  "pendingChanges": false,
+  "files": {
+    "assets/fonts/Cinzel.woff2": {
+      "hash": "09941fb1c169c38fd414536b37690057fc01b3117a5c63dd6571186540c8f370",
+      "content": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\09\\09941fb1c169c38fd414536b37690057fc01b3117a5c63dd6571186540c8f370"
+    },
+    "assets/fonts/Inter-700.woff2": {
+      "hash": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
+      "content": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\6f\\6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491"
+    },
+    "assets/fonts/Mukta-Deva.woff2": {
+      "hash": "872b98024fdb31249450d57cefeb65970602711c329f58afdc57e0a2f73cd320",
+      "content": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\87\\872b98024fdb31249450d57cefeb65970602711c329f58afdc57e0a2f73cd320"
+    },
+    "assets/fonts/TiroDevanagari.woff2": {
+      "hash": "ba48f7ea671ac3a02cdc13a40b4806706986e7ea66e7bf3c8d6204c30ca5caed",
+      "content": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\ba\\ba48f7ea671ac3a02cdc13a40b4806706986e7ea66e7bf3c8d6204c30ca5caed"
+    },
+    "assets/voice/n01.mp3": {
+      "hash": "c68976b8afdfb99d0e0b75427865d6e48829a45e565ba88b6ece11ad96b49711",
+      "content": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\c6\\c68976b8afdfb99d0e0b75427865d6e48829a45e565ba88b6ece11ad96b49711"
+    },
+    "assets/voice/n02.mp3": {
+      "hash": "d8f2025834c2414063a091643cd3f9df2fce38056af9fc0831ec23c825284d49",
+      "content": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\d8\\d8f2025834c2414063a091643cd3f9df2fce38056af9fc0831ec23c825284d49"
+    },
+    "assets/voice/n03.mp3": {
+      "hash": "a86891fac7a96f5a9e3e2eb83a45baefad167ee0f988488b10fab226cac742b4",
+      "content": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\a8\\a86891fac7a96f5a9e3e2eb83a45baefad167ee0f988488b10fab226cac742b4"
+    },
+    "beats.json": {
+      "hash": "731ab256a8b61aa57e351589e4736639f14cb3afa34354faa9b9830cb5380887",
+      "content": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\73\\731ab256a8b61aa57e351589e4736639f14cb3afa34354faa9b9830cb5380887"
+    },
+    "compositions/n01.html": {
+      "hash": "cc03f15c9c4598839bb2387c36035a88f9e4b61a9c8dcd8f802a58cb62d7e406",
+      "content": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\cc\\cc03f15c9c4598839bb2387c36035a88f9e4b61a9c8dcd8f802a58cb62d7e406"
+    },
+    "compositions/n02.html": {
+      "hash": "368a3b0cb895ff969b06e9322ab7fcc10d62524b0cf7e1e0c64ac6a925c3012d",
+      "content": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\36\\368a3b0cb895ff969b06e9322ab7fcc10d62524b0cf7e1e0c64ac6a925c3012d"
+    },
+    "compositions/n03.html": {
+      "hash": "fd19146f825fdc3027db54f3ff2f09de03c9877e3a80ba804ea5c4a6b8135cce",
+      "content": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\fd\\fd19146f825fdc3027db54f3ff2f09de03c9877e3a80ba804ea5c4a6b8135cce"
+    },
+    "hyperframes.json": {
+      "hash": "4774f4b66f8577eadcbacf9b5492d2d59c50e5f8150fbbddec9098bba919ccec",
+      "content": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\47\\4774f4b66f8577eadcbacf9b5492d2d59c50e5f8150fbbddec9098bba919ccec"
+    },
+    "index.html": {
+      "hash": "bdbdb3269c5d3cefdcf19560f45b2e44b32c13e24c37be953b67bf983a3f5a4b",
+      "content": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\bd\\bdbdb3269c5d3cefdcf19560f45b2e44b32c13e24c37be953b67bf983a3f5a4b"
+    },
+    "snapshots/frame-00-at-5.45s.png": {
+      "hash": "9fe2955b087d13285d18b086e2ba03521096880189bb45bbe7ea1c2088ac2182",
+      "content": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\9f\\9fe2955b087d13285d18b086e2ba03521096880189bb45bbe7ea1c2088ac2182"
+    },
+    "snapshots/frame-01-at-15.57s.png": {
+      "hash": "367951523a74c2a08ce039e5583db9e500e4a01ffa0a8de143e22f8943da9ef8",
+      "content": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\36\\367951523a74c2a08ce039e5583db9e500e4a01ffa0a8de143e22f8943da9ef8"
+    },
+    "snapshots/frame-02-at-30.56s.png": {
+      "hash": "d846b69fac6c1d8e33957d569de4e891a5a35a920c3f6927b423bc50708202b5",
+      "content": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\d8\\d846b69fac6c1d8e33957d569de4e891a5a35a920c3f6927b423bc50708202b5"
+    },
+    "snapshots/contact-sheet.jpg": {
+      "hash": "350af5d7d30e9a3e8e04ae47bb989d7bb14e0dd9ebd328b9b43bde70e6a36a00",
+      "content": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\35\\350af5d7d30e9a3e8e04ae47bb989d7bb14e0dd9ebd328b9b43bde70e6a36a00"
+    }
+  },
+  "revisions": {
+    "ab7543d8-e3d2-4a0e-b3a5-b1926e7688f4": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796483320070,
+      "endedAt": 1796483320072,
+      "files": {
+        "compositions/n02.html": {
+          "before": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\b1\\b193a889e620af4d6b0ae40439bd1015e9c31596e33faee8abcdff73ddcd1562",
+          "after": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\36\\368a3b0cb895ff969b06e9322ab7fcc10d62524b0cf7e1e0c64ac6a925c3012d"
+        }
+      }
+    },
+    "33cbd040-ba4d-47b8-86bc-4af40dc11731": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796483339118,
+      "endedAt": 1796483339149,
+      "files": {
+        "snapshots/contact-sheet.jpg": {
+          "before": null,
+          "after": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\35\\350af5d7d30e9a3e8e04ae47bb989d7bb14e0dd9ebd328b9b43bde70e6a36a00"
+        },
+        "snapshots/frame-00-at-5.45s.png": {
+          "before": null,
+          "after": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\9f\\9fe2955b087d13285d18b086e2ba03521096880189bb45bbe7ea1c2088ac2182"
+        },
+        "snapshots/frame-01-at-15.57s.png": {
+          "before": null,
+          "after": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\36\\367951523a74c2a08ce039e5583db9e500e4a01ffa0a8de143e22f8943da9ef8"
+        },
+        "snapshots/frame-02-at-30.56s.png": {
+          "before": null,
+          "after": "C:\\Users\\admin\\.cache\\hyperframes\\history\\e72a5180-995e-4e22-8de3-19ea8813b97b\\blobs\\d8\\d846b69fac6c1d8e33957d569de4e891a5a35a920c3f6927b423bc50708202b5"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "4e838cd8-b5bb-428a-9f13-62d59906f138"
+    },
+    "revisions": {
+      "ab7543d8-e3d2-4a0e-b3a5-b1926e7688f4": [
+        {
+          "id": "1bf0bbae-19bd-4f3e-8ea7-5f78a00b3e14",
+          "scope": "project",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1796483330475,
+          "contentHash": "94f54512835a14f5227a9b19285caf50b25694c7ad0c5738fb3d8b2aa9fe93cf",
+          "revision": "ab7543d8-e3d2-4a0e-b3a5-b1926e7688f4",
+          "inputFingerprint": "dcaac00115531e9d089a2d20dce17e89962b9c5db616d6357d8bb36941f7af76",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "c828692e-015e-4fbf-ba59-179217fd4999"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "4e838cd8-b5bb-428a-9f13-62d59906f138",
+        "scope": "project",
+        "report": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\.hyperframes\\artifacts\\checks\\4e838cd8-b5bb-428a-9f13-62d59906f138.json",
+        "metadata": {
+          "ok": false,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796483269958,
+        "contentHash": "6701317d3660041d2d28abebf43c47da2f48229432e6211f1a4be58842fbc92f",
+        "revision": null,
+        "inputFingerprint": "ad38965fc3fb238ae2410f1c94e89afff0dbf84421d9260fba46390d164b6b15",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": {
+      "revision": null,
+      "id": "9b653fee-d31a-460c-aa85-dd3a62de0197-2"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "scope": "full",
+        "id": "9b653fee-d31a-460c-aa85-dd3a62de0197-0",
+        "image": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\snapshots\\frame-00-at-5.45s.png",
+        "time": 5.45,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796483335668,
+        "contentHash": "9fe2955b087d13285d18b086e2ba03521096880189bb45bbe7ea1c2088ac2182",
+        "revision": null,
+        "inputFingerprint": "dcaac00115531e9d089a2d20dce17e89962b9c5db616d6357d8bb36941f7af76",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9b653fee-d31a-460c-aa85-dd3a62de0197-1",
+        "image": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\snapshots\\frame-01-at-15.57s.png",
+        "time": 15.57,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796483335668,
+        "contentHash": "367951523a74c2a08ce039e5583db9e500e4a01ffa0a8de143e22f8943da9ef8",
+        "revision": null,
+        "inputFingerprint": "dcaac00115531e9d089a2d20dce17e89962b9c5db616d6357d8bb36941f7af76",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      },
+      {
+        "scope": "full",
+        "id": "9b653fee-d31a-460c-aa85-dd3a62de0197-2",
+        "image": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\snapshots\\frame-02-at-30.56s.png",
+        "time": 30.56,
+        "metadata": {
+          "width": 1080,
+          "height": 1920,
+          "zoomScale": 1,
+          "browserGpuMode": "auto",
+          "warnings": [],
+          "partial": false
+        },
+        "createdAt": 1796483335668,
+        "contentHash": "d846b69fac6c1d8e33957d569de4e891a5a35a920c3f6927b423bc50708202b5",
+        "revision": null,
+        "inputFingerprint": "dcaac00115531e9d089a2d20dce17e89962b9c5db616d6357d8bb36941f7af76",
+        "inputScope": "local-project-files",
+        "attribution": "inputs-changed"
+      }
+    ]
+  },
+  "renders": {
+    "latest": {
+      "id": "c828692e-015e-4fbf-ba59-179217fd4999",
+      "completedAt": 1796483382297,
+      "output": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\renders\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass-scratch.mp4",
+      "status": "completed",
+      "revision": "33cbd040-ba4d-47b8-86bc-4af40dc11731"
+    },
+    "retainedRevisions": [
+      "33cbd040-ba4d-47b8-86bc-4af40dc11731"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

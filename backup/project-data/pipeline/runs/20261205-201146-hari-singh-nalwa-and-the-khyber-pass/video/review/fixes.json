@@ -1,0 +1,303 @@
+{
+ "film": "20261205-201146-hari-singh-nalwa-and-the-khyber-pass",
+ "rows": [
+  {
+   "id": "F01",
+   "key": "faces-readable|s01|B",
+   "item": "faces-readable",
+   "ledger": [
+    "L11"
+   ],
+   "scene": "s01",
+   "shot": "B",
+   "t": 1.88,
+   "what": "The right-hand rider's face is hidden behind the black banner.",
+   "region": "465,450,70,80",
+   "fix": "Move the banner pole beside the rider's head, or lower or shift the banner so the face shows.",
+   "status": "fixed",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08",
+   "fixed_on": "2026-12-08"
+  },
+  {
+   "id": "F02",
+   "key": "props-in-hands|s01|B",
+   "item": "props-in-hands",
+   "ledger": [
+    "L12"
+   ],
+   "scene": "s01",
+   "shot": "B",
+   "t": 1.88,
+   "what": "The black banner hangs over the right rider's head and face, and the pole is not clearly in his hand.",
+   "region": "465,450,70,80",
+   "fix": "Have the rider grip the banner pole at hand height with the cloth beside, not over, the head.",
+   "status": "fixed",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08",
+   "fixed_on": "2026-12-08"
+  },
+  {
+   "id": "F03",
+   "key": "period-map|s01|C",
+   "item": "period-map",
+   "ledger": [
+    "L04"
+   ],
+   "scene": "s01",
+   "shot": "C",
+   "t": 4.93,
+   "what": "Parchment, a ruled frame, a territory and rivers are present. There is no degree grid or degree marks, no compass, no km scale and no year ribbon. The rivers carry no names, and the Indus is not labelled. The empty strip below the frame is unused. The Peshawar and Jamrud labels are overlapped by the border line and flag.",
+   "region": "0,130,540,830",
+   "fix": "Add degree ticks and grid lines on the frame, a compass rose, a km scale bar and a year ribbon. Label the Indus, Jhelum and other rivers. Move the Peshawar and Jamrud labels clear of the border line and flag.",
+   "status": "fixed",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08",
+   "fixed_on": "2026-12-08"
+  },
+  {
+   "id": "F04",
+   "key": "level|s02|C",
+   "item": "level",
+   "ledger": [],
+   "scene": "s02",
+   "shot": "C",
+   "t": 14.49,
+   "what": "Bottom third is bare tan sand with a pale trapezoid; one tiny general and no other people or props; sparse beside the references",
+   "region": "0,645,540,315",
+   "fix": "Fill the foreground with sentries, tents, props, ground texture and cast shadows so the lower third carries detail",
+   "status": "fixed",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08",
+   "fixed_on": "2026-12-08"
+  },
+  {
+   "id": "F05",
+   "key": "level|s02|F",
+   "item": "level",
+   "ledger": [],
+   "scene": "s02",
+   "shot": "F",
+   "t": 18.39,
+   "what": "Bottom quarter is bare empty sand and six near-identical sentries stand in a stiff row; sparse beside the references",
+   "region": "0,700,540,260",
+   "fix": "Fill the foreground with props (rocks, tents, a fire, tufts, banners) and vary the sentries' poses and spacing",
+   "status": "fixed",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08",
+   "fixed_on": "2026-12-08"
+  },
+  {
+   "id": "F06",
+   "key": "props-in-hands|s03|F",
+   "item": "props-in-hands",
+   "ledger": [
+    "L12"
+   ],
+   "scene": "s03",
+   "shot": "F",
+   "t": 30.6,
+   "what": "lamp shade and flame overlap the red officer's cheek and beard",
+   "region": "340,530,70,60",
+   "fix": "Move the lamp left or lower so its shade and flame stay clear of the officer's face.",
+   "status": "fixed",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08",
+   "fixed_on": "2026-12-08",
+   "reopened": true
+  },
+  {
+   "id": "F07",
+   "key": "level|s03|J",
+   "item": "level",
+   "ledger": [],
+   "scene": "s03",
+   "shot": "J",
+   "t": 37.64,
+   "what": "stray curved pale horn shape floats over canyon behind the fort; looks like a mis-drawn element",
+   "region": "255,545,40,120",
+   "fix": "Remove the curved horn shape or redraw it as a real feature, e.g. a road or rock, set into the canyon",
+   "status": "fixed",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08",
+   "fixed_on": "2026-12-08"
+  },
+  {
+   "id": "F08",
+   "key": "fort-grounded|s03|E",
+   "item": "fort-grounded",
+   "ledger": [
+    "L15"
+   ],
+   "scene": "s03",
+   "shot": "E",
+   "t": 28.24,
+   "what": "fort base is a ruler-flat line with no footing or shadow, sitting on a band of hill",
+   "region": "35,545,200,160",
+   "fix": "give the fort a stone plinth and a ground shadow and set its base into the terrain",
+   "status": "fixed",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08",
+   "fixed_on": "2026-12-08"
+  },
+  {
+   "id": "F09",
+   "key": "board-legend|s03|C",
+   "item": "board-legend",
+   "ledger": [
+    "L05",
+    "C10"
+   ],
+   "scene": "s03",
+   "shot": "C",
+   "t": 25.34,
+   "what": "The arrow heads are tiny and sit on top of the green blocks at the fort wall. The middle head is hidden under a block and the side heads are cramped, so the arrows do not read as ending in clear heads. The Sikh card also covers the start of the fort label.",
+   "region": "160,490,220,85",
+   "fix": "Make the arrow heads bigger and keep them clear of the blocks, stopping the arrows just short of the walls. Keep the Afghan blocks away from the arrow tips and move the Sikh card off the Jamrud label.",
+   "status": "fixed",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08",
+   "fixed_on": "2026-12-08"
+  },
+  {
+   "id": "F10",
+   "key": "fight-not-flat|s03|D",
+   "item": "fight-not-flat",
+   "ledger": [
+    "C07"
+   ],
+   "scene": "s03",
+   "shot": "D",
+   "t": 26.69,
+   "what": "Two ranks face each other side-on, static line-up; only a faint smoke patch by the general, no recoil or camera emphasis",
+   "region": "260,560,280,280",
+   "fix": "Add a punch-in or tilt and visible musket smoke/recoil as the ranks meet, so the first frame already carries motion",
+   "status": "fixed",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08",
+   "fixed_on": "2026-12-08"
+  },
+  {
+   "id": "F11",
+   "key": "thumbnail|s01|A",
+   "item": "thumbnail",
+   "ledger": [
+    "L26"
+   ],
+   "scene": "s01",
+   "shot": "A",
+   "t": 1,
+   "what": "The hero is a small full-body figure. His face is a dark, low-contrast patch about 80px wide, and his eyes are closed lines under the turban, so no eyes catch attention. The canyon, sky and title text dominate the frame.",
+   "region": "215,320,110,190",
+   "fix": "Move in to a close-up or chest-up shot so the face fills a third of the frame. Open the eyes and make them readable. Light the face against the bright canyon glow, and lift the dark beard and shadow so features show.",
+   "status": "open",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08"
+  },
+  {
+   "id": "F12",
+   "key": "fort-grounded|s03|H",
+   "item": "fort-grounded",
+   "ledger": [
+    "L15"
+   ],
+   "scene": "s03",
+   "shot": "H",
+   "t": 33.98,
+   "what": "wall base ends in a hard flat line over a dark purple void; no ground",
+   "region": "0,840,540,120",
+   "fix": "Draw sand ground and footing under the wall base instead of the dark purple band.",
+   "status": "fixed",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08",
+   "fixed_on": "2026-12-08"
+  },
+  {
+   "id": "F13",
+   "key": "level|whole film|look-2s-02",
+   "item": "level",
+   "ledger": [],
+   "scene": "whole film",
+   "shot": "look-2s-02",
+   "t": null,
+   "what": "Tile 1 (0:25) is a sparse diagram-like map: a few arrows, small fort, large bare parchment area, no drawn people; the other tiles are rich",
+   "region": "0,0,135,320",
+   "fix": "Fill the map tile with terrain depth (hills, rivers, trees, tents), a drawn Khyber pass and fort, and small figures or banners; cover the empty lower parchment with scenery.",
+   "status": "open",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08"
+  },
+  {
+   "id": "F14",
+   "key": "transition-smooth|s01|D>E",
+   "item": "transition-smooth",
+   "ledger": [
+    "T01",
+    "T03"
+   ],
+   "scene": "s01",
+   "shot": "D>E",
+   "t": 8.2,
+   "what": "Dust haze covers the cut, but at 8.20 s it peaks as an almost flat cream frame with only faint ghost outlines. That reads as a bright flash between dark scenes.",
+   "region": "0,0,540,960",
+   "fix": "Cap the haze opacity at the cut so the outgoing and incoming pictures stay visible through it. Add motion such as a sideways gust or whip, and keep the bright part to one or two frames, so it is not a flat colour frame.",
+   "status": "open",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08"
+  },
+  {
+   "id": "F15",
+   "key": "transition-smooth|s02|B>C",
+   "item": "transition-smooth",
+   "ledger": [
+    "T01",
+    "T03"
+   ],
+   "scene": "s02",
+   "shot": "B>C",
+   "t": 14.02,
+   "what": "The haze is deliberate and the picture before and after is clean. But at 14.02 s the frame is flat cream with no picture left, a dip to empty colour in the middle of the cut.",
+   "region": "0,0,540,960",
+   "fix": "Cap the haze at about 70-80% so the two scenes stay faintly visible at the cut frame. Crossfade the pictures under the haze so no frame is flat cream.",
+   "status": "open",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08"
+  },
+  {
+   "id": "F16",
+   "key": "transition-smooth|s03|I>J",
+   "item": "transition-smooth",
+   "ledger": [
+    "T01",
+    "T03"
+   ],
+   "scene": "s03",
+   "shot": "I>J",
+   "t": 37.14,
+   "what": "Haze bloom is deliberate and the fade-in is smooth, but at 37.14 s the frame is entirely flat cream with nothing visible, so it reads as a white-out flash.",
+   "region": "0,0,540,960",
+   "fix": "Cap the haze peak so the old and new pictures stay faintly visible through the wash (about 85% haze at most), or overlap the fade-out and fade-in so no frame is flat colour.",
+   "status": "open",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08"
+  },
+  {
+   "id": "F17",
+   "key": "transition-smooth|s03|J>K",
+   "item": "transition-smooth",
+   "ledger": [
+    "T01",
+    "T03"
+   ],
+   "scene": "s03",
+   "shot": "J>K",
+   "t": 38.86,
+   "what": "The haze is deliberate and ramps smoothly, but the frame at 38.86 s is entirely flat cream with no picture. That reads as a white flash between the two scenes.",
+   "region": "0,0,540,960",
+   "fix": "Cap the haze opacity at its peak, around 85-90%, so a faint trace of the outgoing or incoming scene stays visible. Cross-dissolve the two scenes inside the haze so no frame is empty.",
+   "status": "open",
+   "first_seen": "2026-12-08",
+   "last_seen": "2026-12-08"
+  }
+ ]
+}

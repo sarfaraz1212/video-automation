@@ -1,0 +1,314 @@
+<template>
+  <style>
+    @font-face{font-family:'Mukta';src:url('assets/fonts/Mukta-Deva.woff2') format('woff2');font-weight:600;font-style:normal;}
+    #root{position:absolute;inset:0;overflow:hidden;background:#0e0a24;}
+    #root svg.stage{position:absolute;left:0;top:0;width:1080px;height:1920px;}
+    #root .ol{stroke:#2b1a14;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;}
+    #root .lab{font-family:'Mukta',sans-serif;font-weight:600;fill:#fff;stroke:#2b1a14;stroke-width:10px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;}
+    #root .kw{position:absolute;left:90px;width:900px;top:196px;text-align:center;font-family:'Mukta',sans-serif;font-weight:600;font-size:70px;line-height:1.3;color:#fff8ec;text-shadow:0 2px 3px rgba(0,0,0,.65),0 0 24px rgba(0,0,0,.6);}
+  </style>
+  <div id="root" data-composition-id="n03" data-start="0" data-duration="20.652" data-width="1080" data-height="1920">
+    <svg id="n3-stage" class="stage" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="n3-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0820"/><stop offset="0.4" stop-color="#241548"/><stop offset="0.58" stop-color="#5a2a58"/><stop offset="0.63" stop-color="#b0503f"/><stop offset="1" stop-color="#b0503f"/></linearGradient>
+        <linearGradient id="n3-dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3a86"/><stop offset="0.3" stop-color="#b8607a"/><stop offset="0.52" stop-color="#f08a4a"/><stop offset="0.62" stop-color="#ffd88a"/><stop offset="1" stop-color="#ffd88a"/></linearGradient>
+        <linearGradient id="n3-gN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3040"/><stop offset="1" stop-color="#150e1c"/></linearGradient>
+        <linearGradient id="n3-gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0a468"/><stop offset="1" stop-color="#6a4a3a"/></linearGradient>
+        <radialGradient id="n3-glow"><stop offset="0" stop-color="#fff4cc" stop-opacity="0.95"/><stop offset="0.5" stop-color="#ffc64a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffb030" stop-opacity="0"/></radialGradient>
+        <radialGradient id="n3-fire"><stop offset="0" stop-color="#ffb04a" stop-opacity="0.65"/><stop offset="1" stop-color="#ff7a2a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="n3-sunR"><stop offset="0" stop-color="#fffbe6"/><stop offset="0.45" stop-color="#fff0b0"/><stop offset="0.75" stop-color="#ffd36a" stop-opacity="0.6"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="n3-moonG"><stop offset="0" stop-color="#ffffff" stop-opacity="0.8"/><stop offset="0.4" stop-color="#dfe6ff" stop-opacity="0.3"/><stop offset="1" stop-color="#b8c4ff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="n3-dustG"><stop offset="0" stop-color="#b9a090" stop-opacity="0.7"/><stop offset="1" stop-color="#8a7060" stop-opacity="0"/></radialGradient>
+        <radialGradient id="n3-vig" cx="0.5" cy="0.5" r="0.78"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></radialGradient>
+        <linearGradient id="n3-colG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff0b0" stop-opacity="0.95"/><stop offset="0.6" stop-color="#ffc64a" stop-opacity="0.4"/><stop offset="1" stop-color="#ffc64a" stop-opacity="0"/></linearGradient>
+        <linearGradient id="n3-flameG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff5a1a"/><stop offset="0.6" stop-color="#ff9a2a"/><stop offset="1" stop-color="#ffd36a"/></linearGradient>
+        <linearGradient id="n3-inG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#150d1c"/><stop offset="1" stop-color="#3a1e1a"/></linearGradient>
+        <linearGradient id="n3-winG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f0b30"/><stop offset="0.6" stop-color="#3a2458"/><stop offset="1" stop-color="#9a4a50"/></linearGradient>
+        <filter id="n3-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+
+        <!-- khanda: double-edged blade, chakkar, two crossed kirpans -->
+        <g id="n3-kh">
+          <circle cx="0" cy="-6" r="20" fill="none" stroke="#14285a" stroke-width="5"/>
+          <path d="M8,40 C-26,28 -42,-8 -30,-40" fill="none" stroke="#14285a" stroke-width="6" stroke-linecap="round"/>
+          <path d="M-8,40 C26,28 42,-8 30,-40" fill="none" stroke="#14285a" stroke-width="6" stroke-linecap="round"/>
+          <path d="M0,-48 L8,-34 L8,18 L-8,18 L-8,-34 Z" fill="#14285a"/>
+          <path d="M0,-44 L0,14" stroke="#ffcb70" stroke-width="1.6"/>
+          <rect x="-15" y="18" width="30" height="6" rx="2" fill="#14285a"/>
+          <rect x="-3.5" y="24" width="7" height="14" fill="#14285a"/>
+          <circle cx="0" cy="41" r="5" fill="#14285a"/>
+        </g>
+
+        <!-- one soldier silhouette with spear; a tile of three and a banner-bearer -->
+        <g id="n3-sold" fill="#120c1f">
+          <rect x="16" y="112" width="8" height="28"/><rect x="28" y="112" width="8" height="28"/>
+          <path d="M12,66 L40,66 L44,114 L10,114 Z"/>
+          <circle cx="26" cy="54" r="9"/><ellipse cx="26" cy="47" rx="12" ry="6"/>
+          <rect x="43" y="16" width="3" height="124"/><path d="M44.5,2 L50,18 L39,18 Z"/>
+        </g>
+        <g id="n3-tile">
+          <use href="#n3-sold" x="0" y="0"/><use href="#n3-sold" x="56" y="6"/><use href="#n3-sold" x="110" y="-3"/>
+          <rect x="160" y="0" width="3" height="140" fill="#120c1f"/><path d="M160,6 L128,16 L160,30 Z" fill="#5a1620"/>
+        </g>
+        <pattern id="n3-patF" x="0" y="0" width="168" height="140" patternUnits="userSpaceOnUse" patternTransform="translate(0,1198) scale(0.55)"><use href="#n3-tile"/></pattern>
+        <pattern id="n3-patM" x="0" y="0" width="168" height="140" patternUnits="userSpaceOnUse" patternTransform="translate(0,1273) scale(0.8)"><use href="#n3-tile"/></pattern>
+        <pattern id="n3-patN" x="0" y="0" width="168" height="140" patternUnits="userSpaceOnUse" patternTransform="translate(0,1366) scale(1.1)"><use href="#n3-tile"/></pattern>
+      </defs>
+
+      <!-- ===== SCENE A: Jamrud ===== -->
+      <g id="n3-A">
+        <g id="n3-camA" transform="translate(0,0) scale(1)">
+          <rect x="-300" y="-300" width="1680" height="2400" fill="url(#n3-sky)"/>
+          <rect id="n3-dawnSky" x="-300" y="-300" width="1680" height="2400" fill="url(#n3-dawn)" opacity="0"/>
+          <g id="n3-stars" fill="#fff4dc">
+            <circle id="n3-st0" cx="110" cy="150" r="3"/><circle id="n3-st1" cx="260" cy="420" r="3.5"/><circle id="n3-st2" cx="440" cy="120" r="2.5"/><circle id="n3-st3" cx="620" cy="360" r="3"/>
+            <circle id="n3-st4" cx="880" cy="170" r="3.5"/><circle id="n3-st5" cx="990" cy="440" r="3"/><circle id="n3-st6" cx="60" cy="560" r="2.5"/><circle id="n3-st7" cx="720" cy="110" r="2.5"/>
+            <circle id="n3-st8" cx="380" cy="640" r="2.5"/><circle id="n3-st9" cx="940" cy="640" r="3"/><circle id="n3-st10" cx="540" cy="520" r="2.5"/><circle id="n3-st11" cx="180" cy="300" r="2.5"/>
+          </g>
+          <!-- moon -->
+          <g id="n3-moon"><circle cx="820" cy="560" r="150" fill="url(#n3-moonG)"/><circle cx="820" cy="560" r="62" fill="#f3f0d8" class="ol" style="stroke-width:4"/>
+            <circle cx="800" cy="545" r="14" fill="#d9d4b4"/><circle cx="838" cy="578" r="10" fill="#d9d4b4"/><circle cx="824" cy="530" r="7" fill="#d9d4b4"/></g>
+          <!-- sun rises behind the fort at dawn -->
+          <g transform="translate(540,0)"><g id="n3-sunG" opacity="0">
+            <g id="n3-rays" opacity="0.5" fill="#fff0b0">
+              <path d="M0,0 L-34,-1500 L34,-1500 Z"/><path d="M0,0 L-34,-1500 L34,-1500 Z" transform="rotate(30)"/><path d="M0,0 L-34,-1500 L34,-1500 Z" transform="rotate(60)"/>
+              <path d="M0,0 L-34,-1500 L34,-1500 Z" transform="rotate(90)"/><path d="M0,0 L-34,-1500 L34,-1500 Z" transform="rotate(120)"/><path d="M0,0 L-34,-1500 L34,-1500 Z" transform="rotate(150)"/>
+              <path d="M0,0 L-34,-1500 L34,-1500 Z" transform="rotate(180)"/><path d="M0,0 L-34,-1500 L34,-1500 Z" transform="rotate(210)"/><path d="M0,0 L-34,-1500 L34,-1500 Z" transform="rotate(240)"/>
+              <path d="M0,0 L-34,-1500 L34,-1500 Z" transform="rotate(270)"/><path d="M0,0 L-34,-1500 L34,-1500 Z" transform="rotate(300)"/><path d="M0,0 L-34,-1500 L34,-1500 Z" transform="rotate(330)"/>
+            </g>
+            <circle cx="0" cy="0" r="380" fill="url(#n3-sunR)" opacity="0.8"/><circle cx="0" cy="0" r="96" fill="#fff6d0"/>
+          </g></g>
+          <!-- hills: night and dawn copies -->
+          <path d="M-300,1200 L-300,1080 L-120,1010 L40,1090 L180,1000 L330,1100 L470,1130 L540,1140 L640,1120 L780,1090 L920,1000 L1060,1090 L1200,1020 L1380,1100 L1380,1200 Z" fill="#2a1a44" stroke="#2b1a14" stroke-width="4"/>
+          <path id="n3-hillD" d="M-300,1200 L-300,1080 L-120,1010 L40,1090 L180,1000 L330,1100 L470,1130 L540,1140 L640,1120 L780,1090 L920,1000 L1060,1090 L1200,1020 L1380,1100 L1380,1200 Z" fill="#a8606a" stroke="#2b1a14" stroke-width="4" opacity="0"/>
+          <path d="M-300,1230 L-300,1150 L-160,1110 L0,1170 L140,1130 L300,1190 L440,1170 L640,1175 L800,1190 L960,1120 L1100,1180 L1380,1130 L1380,1230 Z" fill="#1c1236" stroke="#2b1a14" stroke-width="4"/>
+          <path id="n3-hill2D" d="M-300,1230 L-300,1150 L-160,1110 L0,1170 L140,1130 L300,1190 L440,1170 L640,1175 L800,1190 L960,1120 L1100,1180 L1380,1130 L1380,1230 Z" fill="#8a4a52" stroke="#2b1a14" stroke-width="4" opacity="0"/>
+          <!-- ground -->
+          <rect x="-300" y="1180" width="1680" height="800" fill="url(#n3-gN)"/>
+          <rect id="n3-gDawn" x="-300" y="1180" width="1680" height="800" fill="url(#n3-gD)" opacity="0"/>
+          <ellipse id="n3-fireGlow" cx="540" cy="1230" rx="520" ry="150" fill="url(#n3-fire)"/>
+
+          <!-- the fort, intact -->
+          <g transform="translate(540,1196) scale(1.85)">
+            <ellipse cx="0" cy="8" rx="170" ry="16" fill="#0a0612" opacity="0.6"/>
+            <rect x="-112" y="-92" width="224" height="92" fill="#b98a55" class="ol"/>
+            <g stroke="#8c6238" stroke-width="3" opacity="0.7"><path d="M-110,-70 h220 M-110,-48 h220 M-110,-26 h220"/><path d="M-80,-92 v22 M-30,-70 v22 M30,-70 v22 M80,-92 v22 M-60,-48 v22 M60,-48 v22 M-90,-26 v26 M90,-26 v26"/></g>
+            <path d="M-112,-92 h16 v-12 h14 v12 h14 v-12 h14 v12 h14 v-12 h14 v12 h14 v-12 h14 v12 h14 v-12 h14 v12 h14 v-12 h14 v12 h16" fill="#b98a55" class="ol" style="stroke-width:3"/>
+            <rect x="-138" y="-132" width="48" height="132" rx="10" fill="#c79a60" class="ol"/><rect x="90" y="-132" width="48" height="132" rx="10" fill="#c79a60" class="ol"/>
+            <path d="M-138,-132 h12 v-12 h10 v12 h8 v-12 h10 v12 h8 M90,-132 h12 v-12 h10 v12 h8 v-12 h10 v12 h8" fill="none" class="ol" style="stroke-width:4"/>
+            <rect x="-46" y="-160" width="92" height="70" fill="#c79a60" class="ol"/>
+            <path d="M-46,-160 h14 v-12 h12 v12 h12 v-12 h12 v12 h12 v-12 h12 v12 h4" fill="#c79a60" class="ol" style="stroke-width:3"/>
+            <path d="M-26,0 L-26,-44 A26,26 0 0 1 26,-44 L26,0 Z" fill="#3a2418" class="ol"/>
+            <g fill="#e0b35a"><circle cx="-12" cy="-30" r="3"/><circle cx="12" cy="-30" r="3"/><circle cx="-12" cy="-14" r="3"/><circle cx="12" cy="-14" r="3"/></g>
+            <rect x="-6" y="-146" width="12" height="26" rx="6" fill="#3a2418"/>
+            <circle id="n3-gateGlow" cx="0" cy="-20" r="46" fill="url(#n3-fire)"/>
+          </g>
+          <!-- torches on the towers -->
+          <g transform="translate(330,938)"><line x1="0" y1="0" x2="0" y2="14" stroke="#2b1a14" stroke-width="6" stroke-linecap="round"/><g id="n3-fl0"><path d="M0,0 C-16,-8 -14,-30 0,-52 C14,-30 16,-8 0,0 Z" fill="url(#n3-flameG)" stroke="#2b1a14" stroke-width="3"/></g></g>
+          <g transform="translate(750,938)"><line x1="0" y1="0" x2="0" y2="14" stroke="#2b1a14" stroke-width="6" stroke-linecap="round"/><g id="n3-fl1"><path d="M0,0 C-16,-8 -14,-30 0,-52 C14,-30 16,-8 0,0 Z" fill="url(#n3-flameG)" stroke="#2b1a14" stroke-width="3"/></g></g>
+
+          <!-- the Afghan army: three ordered lanes -->
+          <g id="n3-lanes">
+            <g id="n3-laneF"><rect x="-160" y="1198" width="1400" height="77" fill="url(#n3-patF)"/></g>
+            <g id="n3-laneM"><rect x="-160" y="1273" width="1400" height="112" fill="url(#n3-patM)"/></g>
+            <g id="n3-laneN"><rect x="-160" y="1366" width="1400" height="154" fill="url(#n3-patN)"/></g>
+          </g>
+          <ellipse id="n3-du0" cx="300" cy="1400" rx="260" ry="46" fill="url(#n3-dustG)" opacity="0"/>
+          <ellipse id="n3-du1" cx="780" cy="1330" rx="300" ry="42" fill="url(#n3-dustG)" opacity="0"/>
+          <ellipse id="n3-du2" cx="520" cy="1500" rx="360" ry="52" fill="url(#n3-dustG)" opacity="0"/>
+          <rect id="n3-shade" x="-300" y="-300" width="1680" height="2400" fill="#0e0a24" opacity="0.38"/>
+
+          <!-- the Nishan Sahib, always upright, on the keep -->
+          <g transform="translate(540,900)">
+            <line x1="0" y1="0" x2="0" y2="-214" stroke="#2b1a14" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="0" cy="-220" r="9" fill="#ffd36a" stroke="#2b1a14" stroke-width="3"/>
+            <path d="M-4,-214 L-4,-210" stroke="#2b1a14"/>
+            <g id="n3-flag"><path d="M5,-208 L5,-96 L178,-152 Z" fill="#ff9a1a" class="ol"/>
+              <use href="#n3-kh" transform="translate(62,-148) scale(0.62)"/></g>
+          </g>
+          <!-- the frontier drawn at the mouth, at dawn -->
+          <path id="n3-fG" d="M-100,1258 L1180,1258" fill="none" stroke="#ffb030" stroke-width="40" stroke-linecap="round" opacity="0.45" filter="url(#n3-blur)" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+          <path id="n3-fO" d="M-100,1258 L1180,1258" fill="none" stroke="#2b1a14" stroke-width="24" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+          <path id="n3-f" d="M-100,1258 L1180,1258" fill="none" stroke="#ffc64a" stroke-width="12" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+          <text id="n3-labA" class="lab" x="300" y="640" font-size="54" opacity="0">अकबर ख़ान की फ़ौज</text>
+
+          <!-- restrained farewell: light column, flash, embers -->
+          <rect id="n3-col" x="480" y="-300" width="120" height="1240" fill="url(#n3-colG)" opacity="0"/>
+          <circle id="n3-flash" cx="540" cy="930" r="40" fill="url(#n3-glow)" opacity="0"/>
+          <circle id="n3-fring" cx="540" cy="930" r="30" fill="none" stroke="#ffe29a" stroke-width="8" opacity="0"/>
+          <g fill="#ffd36a">
+            <circle id="n3-em0" cx="500" cy="930" r="5" opacity="0"/><circle id="n3-em1" cx="530" cy="940" r="4" opacity="0"/><circle id="n3-em2" cx="560" cy="925" r="6" opacity="0"/><circle id="n3-em3" cx="590" cy="940" r="4" opacity="0"/>
+            <circle id="n3-em4" cx="515" cy="900" r="5" opacity="0"/><circle id="n3-em5" cx="575" cy="905" r="4" opacity="0"/><circle id="n3-em6" cx="480" cy="945" r="3.5" opacity="0"/><circle id="n3-em7" cx="610" cy="930" r="3.5" opacity="0"/>
+            <circle id="n3-em8" cx="545" cy="915" r="5" opacity="0"/><circle id="n3-em9" cx="505" cy="920" r="3" opacity="0"/><circle id="n3-em10" cx="595" cy="915" r="3" opacity="0"/><circle id="n3-em11" cx="560" cy="950" r="4" opacity="0"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- ===== SCENE B: a quiet room, the order ===== -->
+      <g id="n3-B" opacity="0">
+        <g id="n3-camB" transform="translate(0,0) scale(1)">
+          <rect x="-300" y="-300" width="1680" height="2400" fill="url(#n3-inG)"/>
+          <!-- stone wall courses -->
+          <g stroke="#5a3a34" stroke-width="4" opacity="0.55" fill="none">
+            <path d="M-200,300 H1280 M-200,420 H1280 M-200,540 H1280 M-200,1060 H1280 M-200,1180 H1280"/>
+            <path d="M120,300 V420 M400,300 V420 M720,300 V420 M1000,300 V420 M260,420 V540 M560,420 V540 M860,420 V540 M180,1060 V1180 M500,1060 V1180 M820,1060 V1180 M1040,1060 V1180"/>
+          </g>
+          <!-- arched window onto the night plain -->
+          <path d="M290,1040 L290,730 A250,250 0 0 1 790,730 L790,1040 Z" fill="url(#n3-winG)" stroke="#2b1a14" stroke-width="10" stroke-linejoin="round"/>
+          <g fill="#fff4dc"><circle id="n3-ws0" cx="400" cy="620" r="3"/><circle id="n3-ws1" cx="560" cy="540" r="3.5"/><circle id="n3-ws2" cx="680" cy="640" r="3"/><circle id="n3-ws3" cx="480" cy="720" r="2.5"/><circle id="n3-ws4" cx="640" cy="760" r="2.5"/></g>
+          <path d="M290,960 L400,930 L520,950 L640,925 L790,950 L790,1040 L290,1040 Z" fill="#1a1230" stroke="#2b1a14" stroke-width="4"/>
+          <!-- the besiegers' fires -->
+          <g id="n3-fires"><circle id="n3-cf0" cx="350" cy="990" r="22" fill="url(#n3-fire)"/><circle id="n3-cf1" cx="430" cy="1005" r="18" fill="url(#n3-fire)"/><circle id="n3-cf2" cx="720" cy="995" r="20" fill="url(#n3-fire)"/><circle id="n3-cf3" cx="640" cy="1012" r="16" fill="url(#n3-fire)"/>
+            <circle cx="350" cy="990" r="5" fill="#ffd36a"/><circle cx="430" cy="1005" r="4" fill="#ffd36a"/><circle cx="720" cy="995" r="4.5" fill="#ffd36a"/><circle cx="640" cy="1012" r="3.5" fill="#ffd36a"/></g>
+          <!-- help on its way: saffron pennants far on the plain -->
+          <g id="n3-h0"><line x1="0" y1="0" x2="0" y2="-34" stroke="#2b1a14" stroke-width="3"/><path d="M1,-33 L22,-28 L1,-21 Z" fill="#ff9a1a" stroke="#2b1a14" stroke-width="2"/></g>
+          <g id="n3-h1"><line x1="0" y1="0" x2="0" y2="-34" stroke="#2b1a14" stroke-width="3"/><path d="M1,-33 L22,-28 L1,-21 Z" fill="#ff9a1a" stroke="#2b1a14" stroke-width="2"/></g>
+          <g id="n3-h2"><line x1="0" y1="0" x2="0" y2="-34" stroke="#2b1a14" stroke-width="3"/><path d="M1,-33 L22,-28 L1,-21 Z" fill="#ff9a1a" stroke="#2b1a14" stroke-width="2"/></g>
+          <path d="M270,1050 L810,1050 L810,1020 L270,1020 Z" fill="#6a5a50" class="ol"/>
+
+          <!-- table, lamp, scroll -->
+          <rect x="140" y="1262" width="800" height="46" rx="8" fill="#7a5530" class="ol"/>
+          <rect x="190" y="1308" width="34" height="280" fill="#5a3e22" class="ol"/><rect x="856" y="1308" width="34" height="280" fill="#5a3e22" class="ol"/>
+          <ellipse cx="300" cy="1230" rx="140" ry="130" fill="url(#n3-fire)"/>
+          <path d="M262,1262 Q300,1296 338,1262 Q330,1238 300,1236 Q270,1238 262,1262 Z" fill="#a8683a" class="ol" style="stroke-width:4"/>
+          <path d="M336,1252 Q352,1246 350,1258" fill="none" stroke="#2b1a14" stroke-width="4"/>
+          <g transform="translate(300,1238)"><g id="n3-lamp"><path d="M0,0 C-18,-10 -16,-34 0,-62 C16,-34 18,-10 0,0 Z" fill="url(#n3-flameG)" stroke="#2b1a14" stroke-width="3"/><path d="M0,-4 C-7,-10 -6,-22 0,-34 C6,-22 7,-10 0,-4 Z" fill="#fff0b0"/></g></g>
+          <!-- rolled ends and the open sheet -->
+          <g transform="translate(540,1224)"><g id="n3-sheet" opacity="0">
+            <rect x="-170" y="-38" width="340" height="38" fill="#f2e4bf" class="ol"/>
+            <g stroke="#6a4a2a" stroke-width="4" fill="none" stroke-linecap="round">
+              <path id="n3-ink0" d="M-140,-28 L130,-28" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+              <path id="n3-ink1" d="M-140,-14 L90,-14" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+              <path id="n3-ink2" d="M-140,-3 L110,-3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+            </g>
+          </g></g>
+          <rect x="350" y="1190" width="30" height="36" rx="10" fill="#e4d2a4" class="ol"/><rect x="700" y="1190" width="30" height="36" rx="10" fill="#e4d2a4" class="ol"/>
+          <circle id="n3-sealGlow" cx="620" cy="1236" r="20" fill="url(#n3-glow)" opacity="0"/>
+          <g transform="translate(620,1226)"><g id="n3-seal" opacity="0"><circle cx="0" cy="0" r="22" fill="#a8261c" class="ol"/><circle cx="0" cy="0" r="13" fill="none" stroke="#e06a50" stroke-width="3"/></g></g>
+          <!-- a dark cloth is drawn over it -->
+          <g id="n3-veil" opacity="0"><path d="M330,1160 L760,1160 L770,1264 L322,1264 Z" fill="#2a1a2e" class="ol"/><path d="M400,1166 L396,1260 M470,1166 L474,1260 M540,1166 L536,1260 M610,1166 L614,1260 M680,1166 L676,1260" stroke="#4a3050" stroke-width="5" fill="none"/></g>
+        </g>
+      </g>
+
+      <rect id="n3-dim" x="0" y="0" width="1080" height="1920" fill="#0b0816" opacity="0"/>
+      <rect x="0" y="0" width="1080" height="1920" fill="url(#n3-vig)"/>
+      <rect id="n3-bloom" x="0" y="0" width="1080" height="1920" fill="#ffe0a0" opacity="1"/>
+    </svg>
+    <div id="n3-kw" class="kw">अठारह सौ सैंतीस</div>
+  </div>
+  <script>
+    (function () {
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const camT = (k, cx, cy) => 'translate(' + (cx * (1 - k)).toFixed(2) + ',' + (cy * (1 - k)).toFixed(2) + ') scale(' + k + ')';
+      const draw = (ids, t, d, ease) => ids.forEach(function (s) { tl.fromTo(s, { attr: { 'stroke-dashoffset': 1 } }, { attr: { 'stroke-dashoffset': 0 }, duration: d, ease: ease || 'none', immediateRender: true }, t); });
+
+      // ---- opening: bloom clears, scene B starts hidden
+      tl.fromTo('#n3-bloom', { opacity: 1 }, { opacity: 0, duration: 0.8, ease: 'power2.out' }, 0);
+      tl.set('#n3-B', { opacity: 0 }, 0);
+
+      // ---- ambient (A): torches, stars, gate glow, flag
+      ['#n3-fl0', '#n3-fl1'].forEach(function (s, i) {
+        tl.fromTo(s, { scaleY: 0.85, scaleX: 1.0 }, { scaleY: 1.2, scaleX: 0.9, duration: 0.23 + i * 0.04, ease: 'sine.inOut', yoyo: true, repeat: 90 }, i * 0.1);
+      });
+      tl.fromTo('#n3-gateGlow', { opacity: 0.7 }, { opacity: 1, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 40 }, 0);
+      for (let i = 0; i < 12; i++) tl.fromTo('#n3-st' + i, { opacity: 0.3 }, { opacity: 1, duration: 0.7 + (i % 4) * 0.2, ease: 'sine.inOut', yoyo: true, repeat: 30 }, (i % 5) * 0.15);
+      tl.fromTo('#n3-flag', { skewY: -5 }, { skewY: 6, duration: 0.6, ease: 'sine.inOut', yoyo: true, repeat: 36 }, 0);
+
+      // ---- keyword
+      tl.fromTo('#n3-kw', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.5, ease: 'power2.out' }, 0.5);
+      tl.to('#n3-kw', { opacity: 0, duration: 0.35, ease: 'power2.in' }, 7.7);
+
+      // ---- camera on A: slow push, then in toward the keep
+      tl.fromTo('#n3-camA', { attr: { transform: camT(1, 540, 1000) } }, { attr: { transform: camT(1.1, 540, 1000) }, duration: 6.3, ease: 'none' }, 0);
+      tl.fromTo('#n3-camA', { attr: { transform: camT(1.1, 540, 1000) } }, { attr: { transform: camT(1.34, 540, 960) }, duration: 2.2, ease: 'power2.inOut', immediateRender: false }, 6.3);
+
+      // ---- 2.9-6.3: the army marches in, three lanes, from both sides
+      tl.fromTo('#n3-laneF', { x: -1500 }, { x: 0, duration: 3.4, ease: 'power1.out' }, 2.6);
+      tl.fromTo('#n3-laneM', { x: 1500 }, { x: 0, duration: 3.2, ease: 'power1.out' }, 2.8);
+      tl.fromTo('#n3-laneN', { x: -1500 }, { x: 0, duration: 3.0, ease: 'power1.out' }, 3.0);
+      ['#n3-laneF', '#n3-laneM', '#n3-laneN'].forEach(function (s, i) {
+        tl.fromTo(s, { y: 0 }, { y: -5 - i * 2, duration: 0.28 + i * 0.03, ease: 'sine.inOut', yoyo: true, repeat: 70 }, 2.6 + i * 0.1);
+      });
+      [['#n3-du0', 3.0], ['#n3-du1', 3.4], ['#n3-du2', 3.8]].forEach(function (d, i) {
+        tl.fromTo(d[0], { opacity: 0, x: i % 2 ? 120 : -120 }, { opacity: 0.8, x: i % 2 ? -60 : 60, duration: 1.6, ease: 'sine.out' }, d[1]);
+        tl.to(d[0], { opacity: 0, duration: 1.4, ease: 'power1.in' }, d[1] + 2.2);
+      });
+      tl.fromTo('#n3-labA', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 3.7);
+      tl.to('#n3-labA', { opacity: 0, duration: 0.4 }, 6.0);
+
+      // ---- 6.3-8.3: a restrained farewell: golden flash, light column, embers; the flag stays upright
+      tl.fromTo('#n3-flash', { opacity: 0.95, attr: { r: 40 } }, { opacity: 0, attr: { r: 760 }, duration: 1.4, ease: 'power2.out' }, 6.5);
+      tl.fromTo('#n3-fring', { opacity: 0.9, attr: { r: 30 } }, { opacity: 0, attr: { r: 520 }, duration: 1.1, ease: 'power2.out' }, 6.5);
+      tl.fromTo('#n3-col', { opacity: 0 }, { opacity: 0.85, duration: 0.5, ease: 'power2.out' }, 6.6);
+      tl.to('#n3-col', { opacity: 0.25, duration: 1.2, ease: 'sine.inOut' }, 7.1);
+      for (let i = 0; i < 12; i++) {
+        const t0 = 6.7 + (i % 6) * 0.17, dx = (i % 2 ? 1 : -1) * (30 + (i % 5) * 14);
+        tl.fromTo('#n3-em' + i, { y: 0, x: 0, opacity: 0 }, { y: -(330 + (i % 4) * 90), x: dx, opacity: 0.95, duration: 0.5, ease: 'power1.out' }, t0);
+        tl.to('#n3-em' + i, { y: -(560 + (i % 4) * 110), x: -dx * 0.6, opacity: 0, duration: 1.1, ease: 'sine.in' }, t0 + 0.5);
+      }
+      tl.to('#n3-shade', { opacity: 0.6, duration: 0.8, ease: 'sine.inOut' }, 7.0);
+      tl.to('#n3-fireGlow', { opacity: 0.5, duration: 0.8 }, 7.0);
+
+      // ---- bridge A -> B with a warm soft bloom
+      tl.fromTo('#n3-bloom', { opacity: 0 }, { opacity: 0.9, duration: 0.55, ease: 'power2.in', immediateRender: false }, 8.0);
+      tl.set('#n3-A', { opacity: 0 }, 8.6);
+      tl.set('#n3-B', { opacity: 1 }, 8.6);
+      tl.to('#n3-bloom', { opacity: 0, duration: 0.6, ease: 'power2.out' }, 8.6);
+
+      // ---- 8.6-15.2: B, the order that is kept quiet
+      tl.fromTo('#n3-camB', { attr: { transform: camT(1, 540, 1150) } }, { attr: { transform: camT(1.14, 540, 1150) }, duration: 6.6, ease: 'none', immediateRender: false }, 8.6);
+      tl.fromTo('#n3-lamp', { scaleY: 0.85, scaleX: 1.0 }, { scaleY: 1.18, scaleX: 0.9, duration: 0.27, ease: 'sine.inOut', yoyo: true, repeat: 26 }, 8.6);
+      for (let i = 0; i < 5; i++) tl.fromTo('#n3-ws' + i, { opacity: 0.3 }, { opacity: 1, duration: 0.8 + i * 0.15, ease: 'sine.inOut', yoyo: true, repeat: 8 }, 8.6);
+      for (let i = 0; i < 4; i++) tl.fromTo('#n3-cf' + i, { opacity: 0.55 }, { opacity: 1, duration: 0.4 + i * 0.07, ease: 'sine.inOut', yoyo: true, repeat: 16 }, 8.6);
+      // the order: sheet opens, ink lines write
+      tl.fromTo('#n3-sheet', { opacity: 0, scaleX: 0.05 }, { opacity: 1, scaleX: 1, duration: 0.9, ease: 'power2.out', immediateRender: false }, 9.3);
+      draw(['#n3-ink0'], 10.1, 0.7); draw(['#n3-ink1'], 10.6, 0.6); draw(['#n3-ink2'], 11.0, 0.6);
+      // the wax seal, then it glows at "मौत की ख़बर"
+      tl.fromTo('#n3-seal', { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'back.out(1.8)', immediateRender: false }, 11.6);
+      tl.fromTo('#n3-sealGlow', { opacity: 0 }, { opacity: 0.9, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 3, immediateRender: false }, 11.8);
+      // help on its way: pennants creep across the far plain
+      const hp = [['#n3-h0', 720, 930, 520, 1012, 0.5, 1.0], ['#n3-h1', 760, 925, 575, 1000, 0.4, 0.8], ['#n3-h2', 690, 928, 480, 1006, 0.4, 0.72]];
+      hp.forEach(function (h, i) {
+        tl.fromTo(h[0], { x: h[1], y: h[2], scale: h[5], opacity: 0 }, { x: h[3], y: h[4], scale: h[6], opacity: 1, duration: 3.2, ease: 'none', immediateRender: true }, 11.9 + i * 0.25);
+        tl.to(h[0], { opacity: 0, duration: 0.5 }, 14.8);
+      });
+      // "छुपाई जाए": a cloth is drawn over the order
+      tl.fromTo('#n3-veil', { opacity: 0, x: 520 }, { opacity: 1, x: 0, duration: 0.9, ease: 'power2.out', immediateRender: false }, 14.2);
+      tl.to('#n3-lamp', { scaleY: 0.6, duration: 0.6, ease: 'sine.inOut' }, 14.6);
+
+      // ---- bridge B -> A: dawn
+      tl.fromTo('#n3-bloom', { opacity: 0 }, { opacity: 0.95, duration: 0.55, ease: 'power2.in', immediateRender: false }, 14.8);
+      tl.set('#n3-B', { opacity: 0 }, 15.4);
+      tl.set('#n3-A', { opacity: 1 }, 15.4);
+      tl.to('#n3-bloom', { opacity: 0, duration: 0.7, ease: 'power2.out' }, 15.4);
+
+      // ---- 15.4-20.65: A at dawn. the fort holds, the army falls back, the frontier line is drawn
+      tl.set('#n3-col', { opacity: 0 }, 15.4);
+      tl.set('#n3-labA', { opacity: 0 }, 15.4);
+      tl.fromTo('#n3-camA', { attr: { transform: camT(1.0, 540, 1050) } }, { attr: { transform: camT(1.12, 540, 1000) }, duration: 5.3, ease: 'none', immediateRender: false }, 15.4);
+      tl.to('#n3-shade', { opacity: 0, duration: 2.6, ease: 'sine.inOut' }, 15.5);
+      tl.to('#n3-fireGlow', { opacity: 0.15, duration: 2.6 }, 15.5);
+      tl.to('#n3-dawnSky', { opacity: 1, duration: 3.0, ease: 'sine.inOut' }, 15.4);
+      tl.to('#n3-hillD', { opacity: 1, duration: 3.0 }, 15.4);
+      tl.to('#n3-hill2D', { opacity: 1, duration: 3.0 }, 15.4);
+      tl.to('#n3-gDawn', { opacity: 1, duration: 3.0 }, 15.4);
+      tl.to('#n3-stars', { opacity: 0, duration: 1.6 }, 15.5);
+      tl.to('#n3-moon', { opacity: 0, y: 160, duration: 2.4, ease: 'sine.in' }, 15.5);
+      tl.fromTo('#n3-sunG', { opacity: 0, y: 1330 }, { opacity: 1, y: 1090, duration: 4.4, ease: 'sine.out', immediateRender: false }, 15.6);
+      tl.fromTo('#n3-rays', { rotation: 0 }, { rotation: 24, duration: 5.2, ease: 'none', immediateRender: false }, 15.6);
+      tl.fromTo('#n3-fl0', { opacity: 1 }, { opacity: 0.35, duration: 2.5 }, 17.0);
+      tl.fromTo('#n3-fl1', { opacity: 1 }, { opacity: 0.35, duration: 2.5 }, 17.0);
+      // the besiegers pull back out of frame
+      tl.fromTo('#n3-laneF', { x: 0 }, { x: -1500, duration: 3.0, ease: 'power1.in', immediateRender: false }, 16.3);
+      tl.fromTo('#n3-laneM', { x: 0 }, { x: 1500, duration: 3.0, ease: 'power1.in', immediateRender: false }, 16.5);
+      tl.fromTo('#n3-laneN', { x: 0 }, { x: -1500, duration: 3.2, ease: 'power1.in', immediateRender: false }, 16.7);
+      // the frontier is drawn at the mouth
+      draw(['#n3-fG', '#n3-fO', '#n3-f'], 17.5, 2.0, 'power1.inOut');
+
+      // ---- out: a gentle fade to the film's dark
+      tl.fromTo('#n3-dim', { opacity: 0 }, { opacity: 0.75, duration: 0.75, ease: 'power2.in', immediateRender: false }, 19.9);
+
+      window.__timelines['n03'] = tl;
+    })();
+  </script>
+</template>

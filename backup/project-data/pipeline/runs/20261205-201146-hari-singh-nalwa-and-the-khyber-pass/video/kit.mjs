@@ -1,0 +1,12 @@
+// Made by kit/tools/shim.mjs. Do not edit.
+export { FIG, FLAGC, OL, P, PAL, RIDER, RIG, SH, banner, cairn, campfire, chorten, deg, fk, flames, heroRide, horn, horse, ik, jawan, khanda, lamp, man, norm, pennant, prayerFlags, r1, r2, r3, rad, rng, sack, sawar, seedOf, tank, tent, tiranga, toon, yak } from 'file:///E:/video%20automation/kit/rig.mjs';
+export { FONTS, PRELUDE, Scene, breath, build, burst, cam, camC, counter, drift, flagWipe, flashRect, fog, frost, frostOff, glints, glow, goldIn, gust, hit, kw, pop, puff, punch, rays, ring, shake, shot, snow, sparks, title, truck, truckSet, weather, whip } from 'file:///E:/video%20automation/kit/engine.mjs';
+export { LEGEND, PLACES, arrow, campaignMap, card, clash, dayWheel, drawArrow, formation, ground, label, labelIn, loss, mapFrame, northArrow, place, place_, pushBack, recoil, ridge, squeeze, stamp, stampIn, swarm, unit, water } from 'file:///E:/video%20automation/kit/war.mjs';
+export { OUTFITS, denseRanks, gapCheck, headCount, nishanSahib } from 'file:///E:/video%20automation/kit/lib/armies.mjs';
+export { afghanBanner, fortJamrud, hariSinghiRupee, nalwaCannon, nalwaDarbarBg, nalwaJungleBg, nalwaKhyberBg, nalwaMap, nalwaNishan, nalwaSwordsMark, nalwaThrone, nalwaTiger } from 'file:///E:/video%20automation/kit/nalwa/props.mjs';
+export { afghanMother, akbarKhan, azimKhan, ghazi, hariSinghNalwa, mahanSingh, ranjitSingh, youngNalwa } from 'file:///E:/video%20automation/kit/cast.mjs';
+export { AKALI_FIG, akalTakht, akaliArmy, akaliBoat, akaliBungas, akaliCannon, akaliDumala, akaliElephant, akaliFort, akaliHillFort, akaliPhulaSingh, akaliRider, akaliRiderRj, akaliScope, akaliSeed, akaliTalwar, akaliThrong, akaliWater, harmandirSahib, nainaSingh, naluaInAkali, nihangSikh, sherSingh, youngPhula } from 'file:///E:/video%20automation/kit/akali/index.mjs';
+export { DOGRA_PROFILE, REASI, SKARDU_SPUR, birch, brokenBridge, cloudBank, crevasses, deodar, dograHill, field, hall, jammu, kahlur, kailash, lake, leh, logBeam, moon, peaks, plantedTalwar, poplar, reasi, rocks, russia, skardu, sky, stars, sun } from 'file:///E:/video%20automation/kit/settings.mjs';
+export { burning, groundFight } from 'file:///E:/video%20automation/kit/fight.mjs';
+export { DOGRA, DZONG_PROFILE, HILL_PROFILE, TAKLA_PROFILE, contactShadow, dograFort, dzong, footing, groundAt, hillFort, lowestGround, spurFort, taklakot, toLocal, toWorld } from 'file:///E:/video%20automation/kit/lib/forts.mjs';
+export { mapFight } from 'file:///E:/video%20automation/kit/mapfight.mjs';

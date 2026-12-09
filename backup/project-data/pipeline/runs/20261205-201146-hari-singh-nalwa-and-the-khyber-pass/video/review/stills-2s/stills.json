@@ -1,0 +1,170 @@
+[
+ {
+  "file": "t00010.png",
+  "scene": "s01",
+  "shot": "A",
+  "why": "every",
+  "t": 1,
+  "ts": 1
+ },
+ {
+  "file": "t00030.png",
+  "scene": "s01",
+  "shot": "B",
+  "why": "every",
+  "t": 3,
+  "ts": 3
+ },
+ {
+  "file": "t00050.png",
+  "scene": "s01",
+  "shot": "C",
+  "why": "every",
+  "t": 5,
+  "ts": 5
+ },
+ {
+  "file": "t00070.png",
+  "scene": "s01",
+  "shot": "D",
+  "why": "every",
+  "t": 7,
+  "ts": 7
+ },
+ {
+  "file": "t00090.png",
+  "scene": "s01",
+  "shot": "E",
+  "why": "every",
+  "t": 9,
+  "ts": 9
+ },
+ {
+  "file": "t00110.png",
+  "scene": "s02",
+  "shot": "A",
+  "why": "every",
+  "t": 11,
+  "ts": 0.43
+ },
+ {
+  "file": "t00130.png",
+  "scene": "s02",
+  "shot": "B",
+  "why": "every",
+  "t": 13,
+  "ts": 2.43
+ },
+ {
+  "file": "t00150.png",
+  "scene": "s02",
+  "shot": "C",
+  "why": "every",
+  "t": 15,
+  "ts": 4.43
+ },
+ {
+  "file": "t00170.png",
+  "scene": "s02",
+  "shot": "E",
+  "why": "every",
+  "t": 17,
+  "ts": 6.43
+ },
+ {
+  "file": "t00190.png",
+  "scene": "s02",
+  "shot": "F",
+  "why": "every",
+  "t": 19,
+  "ts": 8.43
+ },
+ {
+  "file": "t00210.png",
+  "scene": "s03",
+  "shot": "A",
+  "why": "every",
+  "t": 21,
+  "ts": 1.43
+ },
+ {
+  "file": "t00230.png",
+  "scene": "s03",
+  "shot": "B",
+  "why": "every",
+  "t": 23,
+  "ts": 3.43
+ },
+ {
+  "file": "t00250.png",
+  "scene": "s03",
+  "shot": "C",
+  "why": "every",
+  "t": 25,
+  "ts": 5.43
+ },
+ {
+  "file": "t00270.png",
+  "scene": "s03",
+  "shot": "D",
+  "why": "every",
+  "t": 27,
+  "ts": 7.43
+ },
+ {
+  "file": "t00290.png",
+  "scene": "s03",
+  "shot": "E",
+  "why": "every",
+  "t": 29,
+  "ts": 9.43
+ },
+ {
+  "file": "t00310.png",
+  "scene": "s03",
+  "shot": "F",
+  "why": "every",
+  "t": 31,
+  "ts": 11.43
+ },
+ {
+  "file": "t00330.png",
+  "scene": "s03",
+  "shot": "G",
+  "why": "every",
+  "t": 33,
+  "ts": 13.43
+ },
+ {
+  "file": "t00350.png",
+  "scene": "s03",
+  "shot": "H",
+  "why": "every",
+  "t": 35,
+  "ts": 15.43
+ },
+ {
+  "file": "t00370.png",
+  "scene": "s03",
+  "shot": "I",
+  "why": "every",
+  "t": 37,
+  "ts": 17.43
+ },
+ {
+  "file": "t00390.png",
+  "scene": "s03",
+  "shot": "K",
+  "why": "every",
+  "t": 39,
+  "ts": 19.43
+ },
+ {
+  "file": "t00410.png",
+  "scene": "s03",
+  "shot": "K",
+  "why": "every",
+  "t": 41,
+  "ts": 21.43
+ }
+]

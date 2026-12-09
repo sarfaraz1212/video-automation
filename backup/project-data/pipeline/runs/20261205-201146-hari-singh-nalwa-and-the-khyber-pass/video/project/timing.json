@@ -1,0 +1,1729 @@
+{
+ "ORDER": [
+  "s01",
+  "s02",
+  "s03"
+ ],
+ "DUR": {
+  "s01": 10.567,
+  "s02": 9,
+  "s03": 23.433
+ },
+ "OFF": {
+  "s01": 0,
+  "s02": 10.567,
+  "s03": 19.567
+ },
+ "frames": {
+  "s01": 317,
+  "s02": 270,
+  "s03": 703
+ },
+ "TOTAL": 43,
+ "VOICE": [
+  {
+   "id": "n01",
+   "scene": "s01",
+   "gain": 1.46,
+   "file": "n01.mp3",
+   "start": 0.3,
+   "len": 10.008
+  },
+  {
+   "id": "n02",
+   "scene": "s02",
+   "gain": 1.57,
+   "file": "n02.mp3",
+   "start": 10.867,
+   "len": 8.424
+  },
+  {
+   "id": "n03",
+   "scene": "s03",
+   "gain": 1.36,
+   "file": "n03.mp3",
+   "start": 19.867,
+   "len": 20.802
+  }
+ ],
+ "TEXTS": [
+  {
+   "scene": "s01",
+   "text": "ख़ैबर दर्रा",
+   "t": 0.38,
+   "e": 1.48,
+   "top": 300,
+   "h": 173
+  },
+  {
+   "scene": "s01",
+   "text": "हमलावर आते रहे",
+   "t": 1.68,
+   "e": 3.08,
+   "top": 300,
+   "h": 104
+  },
+  {
+   "scene": "s01",
+   "text": "सरहद किसने पहुँचाई?",
+   "t": 4.15,
+   "e": 6.09,
+   "top": 300,
+   "h": 101
+  },
+  {
+   "scene": "s01",
+   "text": "ये थे…",
+   "t": 6.74,
+   "e": 8.09,
+   "top": 760,
+   "h": 163
+  },
+  {
+   "scene": "s01",
+   "text": "सरदार हरि सिंह नलवा",
+   "t": 8.34,
+   "e": 10.51,
+   "top": 290,
+   "h": 161
+  },
+  {
+   "scene": "s02",
+   "text": "1834",
+   "t": 10.867,
+   "e": 12.367,
+   "top": 300,
+   "h": 236
+  },
+  {
+   "scene": "s02",
+   "text": "पेशावर पर क़ब्ज़ा",
+   "t": 12.597,
+   "e": 13.907,
+   "top": 300,
+   "h": 158
+  },
+  {
+   "scene": "s02",
+   "text": "दो साल बाद",
+   "t": 14.177,
+   "e": 15.207,
+   "top": 300,
+   "h": 173
+  },
+  {
+   "scene": "s02",
+   "text": "ख़ैबर का मुहाना",
+   "t": 15.457,
+   "e": 16.547,
+   "top": 300,
+   "h": 163
+  },
+  {
+   "scene": "s02",
+   "text": "1836",
+   "t": 17.047,
+   "e": 17.907,
+   "top": 300,
+   "h": 236
+  },
+  {
+   "scene": "s02",
+   "text": "जमरूद की क़िलाबंदी",
+   "t": 18.077,
+   "e": 19.337,
+   "top": 300,
+   "h": 158
+  },
+  {
+   "scene": "s03",
+   "text": "1837",
+   "t": 20.067,
+   "e": 22.167,
+   "top": 300,
+   "h": 211
+  },
+  {
+   "scene": "s03",
+   "text": "अकबर ख़ान · अफ़ग़ान फ़ौज",
+   "t": 22.367,
+   "e": 24.077,
+   "top": 300,
+   "h": 83
+  },
+  {
+   "scene": "s03",
+   "text": "अफ़ग़ान फ़ौज चढ़ आई",
+   "t": 24.177,
+   "e": 26.127,
+   "top": 300,
+   "h": 83
+  },
+  {
+   "scene": "s03",
+   "text": "जमरूद की जंग",
+   "t": 26.277,
+   "e": 27.727,
+   "top": 300,
+   "h": 83
+  },
+  {
+   "scene": "s03",
+   "text": "30 अप्रैल 1837",
+   "t": 27.797,
+   "e": 28.747,
+   "top": 290,
+   "h": 136
+  },
+  {
+   "scene": "s03",
+   "text": "हरि सिंह शहीद",
+   "t": 28.757,
+   "e": 29.717,
+   "top": 420,
+   "h": 112
+  },
+  {
+   "scene": "s03",
+   "text": "कहते हैं…",
+   "t": 29.777,
+   "e": 32.007,
+   "top": 300,
+   "h": 83
+  },
+  {
+   "scene": "s03",
+   "text": "मदद पहुँचने तक",
+   "t": 32.917,
+   "e": 33.927,
+   "top": 300,
+   "h": 83
+  },
+  {
+   "scene": "s03",
+   "text": "ख़बर छुपी रही",
+   "t": 34.027,
+   "e": 35.807,
+   "top": 300,
+   "h": 83
+  },
+  {
+   "scene": "s03",
+   "text": "क़िला नहीं गिरा",
+   "t": 35.907,
+   "e": 37.127,
+   "top": 300,
+   "h": 83
+  },
+  {
+   "scene": "s03",
+   "text": "सरहद: ख़ैबर का मुहाना",
+   "t": 37.227,
+   "e": 38.847,
+   "top": 300,
+   "h": 83
+  },
+  {
+   "scene": "s03",
+   "text": "वाहेगुरु जी का ख़ालसा",
+   "t": 39.047,
+   "e": 40.947,
+   "top": 300,
+   "h": 153
+  },
+  {
+   "scene": "s03",
+   "text": "वाहेगुरु जी की फ़तेह",
+   "t": 41.047,
+   "e": 42.947,
+   "top": 300,
+   "h": 153
+  }
+ ],
+ "CUES": [
+  {
+   "file": "sfx_011",
+   "name": "deep",
+   "start": 0,
+   "mediaStart": 0.566,
+   "len": 2.59,
+   "vol": 0.4,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s01",
+   "t": 0.05,
+   "at": 0.05
+  },
+  {
+   "file": "sfx_001",
+   "name": "whoosh",
+   "start": 0,
+   "mediaStart": 0.109,
+   "len": 0.466,
+   "vol": 0.28,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s01",
+   "t": 0.02,
+   "at": 0.02
+  },
+  {
+   "file": "sfx_017",
+   "name": "swell",
+   "start": 0,
+   "mediaStart": 0.423,
+   "len": 2.169,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s01",
+   "t": 1.53,
+   "at": 1.53
+  },
+  {
+   "file": "sfx_001",
+   "name": "whoosh",
+   "start": 1.351,
+   "mediaStart": 0,
+   "len": 0.575,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s01",
+   "t": 1.48,
+   "at": 1.48
+  },
+  {
+   "file": "nw_gallop",
+   "name": "gallopBed",
+   "start": 1.613,
+   "mediaStart": 0,
+   "len": 1.94,
+   "vol": 0.5,
+   "fin": 0,
+   "fout": 0.4,
+   "scene": "s01",
+   "t": 1.58,
+   "at": 1.58
+  },
+  {
+   "file": "nw_drums",
+   "name": "drumBed",
+   "start": 1.613,
+   "mediaStart": 0,
+   "len": 1.84,
+   "vol": 0.35,
+   "fin": 0,
+   "fout": 0.3,
+   "scene": "s01",
+   "t": 1.58,
+   "at": 1.58
+  },
+  {
+   "file": "sfx_001",
+   "name": "whoosh",
+   "start": 2.741,
+   "mediaStart": 0,
+   "len": 0.575,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s01",
+   "t": 2.87,
+   "at": 2.87
+  },
+  {
+   "file": "nw_drums",
+   "name": "drum",
+   "start": 3.056,
+   "mediaStart": 7,
+   "len": 1,
+   "vol": 0.45,
+   "fin": 0.08,
+   "fout": 0,
+   "scene": "s01",
+   "t": 3.22,
+   "at": 3.22
+  },
+  {
+   "file": "sfx_001",
+   "name": "whoosh",
+   "start": 3.291,
+   "mediaStart": 0,
+   "len": 0.575,
+   "vol": 0.22,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s01",
+   "t": 3.42,
+   "at": 3.42
+  },
+  {
+   "file": "sfx_014",
+   "name": "thud",
+   "start": 4.181,
+   "mediaStart": 0,
+   "len": 0.554,
+   "vol": 0.35,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s01",
+   "t": 4.2,
+   "at": 4.2
+  },
+  {
+   "file": "sfx_008",
+   "name": "riser",
+   "start": 4.801,
+   "mediaStart": 1.6,
+   "len": 1.9,
+   "vol": 0.2,
+   "fin": 0.3,
+   "fout": 0,
+   "scene": "s01",
+   "t": 6.64,
+   "at": 6.64
+  },
+  {
+   "file": "sfx_014",
+   "name": "thud",
+   "start": 4.881,
+   "mediaStart": 0,
+   "len": 0.554,
+   "vol": 0.5,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s01",
+   "t": 4.9,
+   "at": 4.9
+  },
+  {
+   "file": "sfx_017",
+   "name": "swell",
+   "start": 5.037,
+   "mediaStart": 0,
+   "len": 2.592,
+   "vol": 0.25,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s01",
+   "t": 6.99,
+   "at": 6.99
+  },
+  {
+   "file": "sfx_001",
+   "name": "whoosh",
+   "start": 6.411,
+   "mediaStart": 0,
+   "len": 0.575,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s01",
+   "t": 6.54,
+   "at": 6.54
+  },
+  {
+   "file": "sfx_034",
+   "name": "unsheath",
+   "start": 8.137,
+   "mediaStart": 0,
+   "len": 1.013,
+   "vol": 0.5,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s01",
+   "t": 8.29,
+   "at": 8.29
+  },
+  {
+   "file": "sfx_035",
+   "name": "impact",
+   "start": 8.314,
+   "mediaStart": 0,
+   "len": 2.116,
+   "vol": 0.5,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s01",
+   "t": 8.34,
+   "at": 8.34
+  },
+  {
+   "file": "nw_drums",
+   "name": "drum",
+   "start": 8.616,
+   "mediaStart": 7,
+   "len": 1.2,
+   "vol": 0.45,
+   "fin": 0.08,
+   "fout": 0,
+   "scene": "s01",
+   "t": 8.78,
+   "at": 8.78
+  },
+  {
+   "file": "nw_drums",
+   "name": "drumBed",
+   "start": 10.6,
+   "mediaStart": 0,
+   "len": 2.08,
+   "vol": 0.35,
+   "fin": 0,
+   "fout": 0.3,
+   "scene": "s02",
+   "t": 0,
+   "at": 10.567
+  },
+  {
+   "file": "nw_gallop",
+   "name": "gallopBed",
+   "start": 10.6,
+   "mediaStart": 0,
+   "len": 1.98,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0.25,
+   "scene": "s02",
+   "t": 0,
+   "at": 10.567
+  },
+  {
+   "file": "zs_horn",
+   "name": "horn",
+   "start": 11.284,
+   "mediaStart": 0,
+   "len": 1.2,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0.4,
+   "scene": "s02",
+   "t": 1.98,
+   "at": 12.547
+  },
+  {
+   "file": "sfx_001",
+   "name": "whoosh",
+   "start": 12.198,
+   "mediaStart": 0,
+   "len": 0.575,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s02",
+   "t": 1.76,
+   "at": 12.327
+  },
+  {
+   "file": "nw_drums",
+   "name": "drum",
+   "start": 12.483,
+   "mediaStart": 7,
+   "len": 0.9,
+   "vol": 0.35,
+   "fin": 0.08,
+   "fout": 0.3,
+   "scene": "s02",
+   "t": 2.08,
+   "at": 12.647
+  },
+  {
+   "file": "sfx_017",
+   "name": "swell",
+   "start": 12.554,
+   "mediaStart": 0,
+   "len": 1.3,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0.4,
+   "scene": "s02",
+   "t": 3.94,
+   "at": 14.507
+  },
+  {
+   "file": "zs_bell",
+   "name": "bell",
+   "start": 14.178,
+   "mediaStart": 0,
+   "len": 5.929,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s02",
+   "t": 3.59,
+   "at": 14.157
+  },
+  {
+   "file": "sfx_001",
+   "name": "whoosh",
+   "start": 15.088,
+   "mediaStart": 0,
+   "len": 0.575,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s02",
+   "t": 4.65,
+   "at": 15.217
+  },
+  {
+   "file": "nw_drums",
+   "name": "drumBed",
+   "start": 15.37,
+   "mediaStart": 0,
+   "len": 1.31,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0.25,
+   "scene": "s02",
+   "t": 4.77,
+   "at": 15.337
+  },
+  {
+   "file": "sfx_014",
+   "name": "thud",
+   "start": 15.818,
+   "mediaStart": 0,
+   "len": 0.554,
+   "vol": 0.45,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s02",
+   "t": 5.27,
+   "at": 15.837
+  },
+  {
+   "file": "sfx_017",
+   "name": "swell",
+   "start": 16.604,
+   "mediaStart": 0,
+   "len": 1.4,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0.5,
+   "scene": "s02",
+   "t": 7.99,
+   "at": 18.557
+  },
+  {
+   "file": "zs_horn",
+   "name": "horn",
+   "start": 16.894,
+   "mediaStart": 0,
+   "len": 1.3,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0.4,
+   "scene": "s02",
+   "t": 7.59,
+   "at": 18.157
+  },
+  {
+   "file": "sfx_014",
+   "name": "thud",
+   "start": 16.928,
+   "mediaStart": 0,
+   "len": 0.554,
+   "vol": 0.45,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s02",
+   "t": 6.38,
+   "at": 16.947
+  },
+  {
+   "file": "sfx_014",
+   "name": "thud",
+   "start": 17.428,
+   "mediaStart": 0,
+   "len": 0.554,
+   "vol": 0.45,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s02",
+   "t": 6.88,
+   "at": 17.447
+  },
+  {
+   "file": "sfx_001",
+   "name": "whoosh",
+   "start": 17.708,
+   "mediaStart": 0,
+   "len": 0.575,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s02",
+   "t": 7.27,
+   "at": 17.837
+  },
+  {
+   "file": "zs_horn",
+   "name": "horn",
+   "start": 18.804,
+   "mediaStart": 0,
+   "len": 2.4,
+   "vol": 0.2,
+   "fin": 0,
+   "fout": 0.8,
+   "scene": "s03",
+   "t": 0.5,
+   "at": 20.067
+  },
+  {
+   "file": "nw_drums",
+   "name": "drumBed",
+   "start": 19.8,
+   "mediaStart": 0,
+   "len": 4.2,
+   "vol": 0.14,
+   "fin": 0,
+   "fout": 0.8,
+   "scene": "s03",
+   "t": 0.2,
+   "at": 19.767
+  },
+  {
+   "file": "zs_horn",
+   "name": "horn",
+   "start": 21.104,
+   "mediaStart": 0,
+   "len": 1.8,
+   "vol": 0.2,
+   "fin": 0,
+   "fout": 0.6,
+   "scene": "s03",
+   "t": 2.8,
+   "at": 22.367
+  },
+  {
+   "file": "sfx_001",
+   "name": "whoosh",
+   "start": 22.068,
+   "mediaStart": 0,
+   "len": 0.575,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 2.63,
+   "at": 22.197
+  },
+  {
+   "file": "nw_drums",
+   "name": "drumBed",
+   "start": 22.35,
+   "mediaStart": 0,
+   "len": 1.91,
+   "vol": 0.16,
+   "fin": 0,
+   "fout": 0.4,
+   "scene": "s03",
+   "t": 2.75,
+   "at": 22.317
+  },
+  {
+   "file": "sfx_001",
+   "name": "whoosh",
+   "start": 23.878,
+   "mediaStart": 0,
+   "len": 0.575,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 4.44,
+   "at": 24.007
+  },
+  {
+   "file": "nw_drums",
+   "name": "drum",
+   "start": 24.113,
+   "mediaStart": 7,
+   "len": 1.2,
+   "vol": 0.3,
+   "fin": 0.08,
+   "fout": 0.4,
+   "scene": "s03",
+   "t": 4.71,
+   "at": 24.277
+  },
+  {
+   "file": "sfx_001",
+   "name": "whoosh",
+   "start": 24.118,
+   "mediaStart": 0,
+   "len": 0.575,
+   "vol": 0.28,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 4.68,
+   "at": 24.247
+  },
+  {
+   "file": "nw_volley",
+   "name": "volley",
+   "start": 24.99,
+   "mediaStart": 0,
+   "len": 1.3,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0.4,
+   "scene": "s03",
+   "t": 6.71,
+   "at": 26.277
+  },
+  {
+   "file": "nw_yell",
+   "name": "yell",
+   "start": 25.094,
+   "mediaStart": 2.6,
+   "len": 1.45,
+   "vol": 0.24,
+   "fin": 0,
+   "fout": 0.5,
+   "scene": "s03",
+   "t": 6.71,
+   "at": 26.277
+  },
+  {
+   "file": "sfx_014",
+   "name": "thud",
+   "start": 25.188,
+   "mediaStart": 0,
+   "len": 0.554,
+   "vol": 0.4,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 5.64,
+   "at": 25.207
+  },
+  {
+   "file": "nw_musket",
+   "name": "musket",
+   "start": 25.659,
+   "mediaStart": 0,
+   "len": 2.4,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 6.78,
+   "at": 26.347
+  },
+  {
+   "file": "sfx_017",
+   "name": "swell",
+   "start": 25.724,
+   "mediaStart": 0,
+   "len": 2,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0.7,
+   "scene": "s03",
+   "t": 8.11,
+   "at": 27.677
+  },
+  {
+   "file": "nw_musket",
+   "name": "musket",
+   "start": 25.879,
+   "mediaStart": 0,
+   "len": 2.4,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 7,
+   "at": 26.567
+  },
+  {
+   "file": "nw_musket",
+   "name": "musket",
+   "start": 26.159,
+   "mediaStart": 0,
+   "len": 2.4,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 7.28,
+   "at": 26.847
+  },
+  {
+   "file": "nw_musket",
+   "name": "musket",
+   "start": 26.439,
+   "mediaStart": 0,
+   "len": 2.4,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 7.56,
+   "at": 27.127
+  },
+  {
+   "file": "sfx_012",
+   "name": "clash",
+   "start": 26.648,
+   "mediaStart": 0,
+   "len": 0.729,
+   "vol": 0.6,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 7.06,
+   "at": 26.627
+  },
+  {
+   "file": "nw_slash",
+   "name": "slash",
+   "start": 26.733,
+   "mediaStart": 0,
+   "len": 0.325,
+   "vol": 0.4,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 7.21,
+   "at": 26.777
+  },
+  {
+   "file": "sfx_015",
+   "name": "clang",
+   "start": 27.001,
+   "mediaStart": 0,
+   "len": 1.387,
+   "vol": 0.4,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 7.44,
+   "at": 27.007
+  },
+  {
+   "file": "sfx_014",
+   "name": "thud",
+   "start": 27.168,
+   "mediaStart": 0,
+   "len": 0.554,
+   "vol": 0.34,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 7.62,
+   "at": 27.187
+  },
+  {
+   "file": "nw_slash",
+   "name": "slash",
+   "start": 27.233,
+   "mediaStart": 0,
+   "len": 0.325,
+   "vol": 0.34,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 7.71,
+   "at": 27.277
+  },
+  {
+   "file": "sfx_014",
+   "name": "thud",
+   "start": 27.428,
+   "mediaStart": 0,
+   "len": 0.554,
+   "vol": 0.34,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 7.88,
+   "at": 27.447
+  },
+  {
+   "file": "sfx_014",
+   "name": "thud",
+   "start": 27.648,
+   "mediaStart": 0,
+   "len": 0.554,
+   "vol": 0.34,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 8.1,
+   "at": 27.667
+  },
+  {
+   "file": "sfx_014",
+   "name": "thud",
+   "start": 27.808,
+   "mediaStart": 0,
+   "len": 0.554,
+   "vol": 0.4,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 8.26,
+   "at": 27.827
+  },
+  {
+   "file": "zs_bell",
+   "name": "bell",
+   "start": 28.698,
+   "mediaStart": 0,
+   "len": 1.4,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0.8,
+   "scene": "s03",
+   "t": 9.11,
+   "at": 28.677
+  },
+  {
+   "file": "sfx_011",
+   "name": "deep",
+   "start": 28.961,
+   "mediaStart": 0,
+   "len": 2.4,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0.8,
+   "scene": "s03",
+   "t": 10.01,
+   "at": 29.577
+  },
+  {
+   "file": "zs_bell",
+   "name": "bell",
+   "start": 30.498,
+   "mediaStart": 0,
+   "len": 1.4,
+   "vol": 0.22,
+   "fin": 0,
+   "fout": 0.8,
+   "scene": "s03",
+   "t": 10.91,
+   "at": 30.477
+  },
+  {
+   "file": "nw_gallop",
+   "name": "gallop",
+   "start": 30.913,
+   "mediaStart": 0,
+   "len": 1.5,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0.5,
+   "scene": "s03",
+   "t": 12.94,
+   "at": 32.507
+  },
+  {
+   "file": "sfx_001",
+   "name": "whoosh",
+   "start": 31.858,
+   "mediaStart": 0,
+   "len": 0.575,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 12.42,
+   "at": 31.987
+  },
+  {
+   "file": "sfx_011",
+   "name": "deep",
+   "start": 33.311,
+   "mediaStart": 0,
+   "len": 1.8,
+   "vol": 0.25,
+   "fin": 0,
+   "fout": 0.6,
+   "scene": "s03",
+   "t": 14.36,
+   "at": 33.927
+  },
+  {
+   "file": "sfx_017",
+   "name": "swell",
+   "start": 33.904,
+   "mediaStart": 0,
+   "len": 1.8,
+   "vol": 0.28,
+   "fin": 0,
+   "fout": 0.6,
+   "scene": "s03",
+   "t": 16.29,
+   "at": 35.857
+  },
+  {
+   "file": "nw_drums",
+   "name": "drumBed",
+   "start": 34.01,
+   "mediaStart": 0,
+   "len": 1.98,
+   "vol": 0.14,
+   "fin": 0,
+   "fout": 0.4,
+   "scene": "s03",
+   "t": 14.41,
+   "at": 33.977
+  },
+  {
+   "file": "sfx_017",
+   "name": "swell",
+   "start": 35.124,
+   "mediaStart": 0,
+   "len": 1.8,
+   "vol": 0.28,
+   "fin": 0,
+   "fout": 0.6,
+   "scene": "s03",
+   "t": 17.51,
+   "at": 37.077
+  },
+  {
+   "file": "sfx_035",
+   "name": "impact",
+   "start": 35.811,
+   "mediaStart": 0,
+   "len": 2.116,
+   "vol": 0.35,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 16.27,
+   "at": 35.837
+  },
+  {
+   "file": "sfx_017",
+   "name": "swell",
+   "start": 36.844,
+   "mediaStart": 0,
+   "len": 2.4,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0.8,
+   "scene": "s03",
+   "t": 19.23,
+   "at": 38.797
+  },
+  {
+   "file": "zs_bell",
+   "name": "bell",
+   "start": 37.698,
+   "mediaStart": 0,
+   "len": 1.4,
+   "vol": 0.28,
+   "fin": 0,
+   "fout": 0.8,
+   "scene": "s03",
+   "t": 18.11,
+   "at": 37.677
+  },
+  {
+   "file": "nw_yell",
+   "name": "yell",
+   "start": 38.014,
+   "mediaStart": 2.6,
+   "len": 1.4,
+   "vol": 0.2,
+   "fin": 0,
+   "fout": 0.5,
+   "scene": "s03",
+   "t": 19.63,
+   "at": 39.197
+  },
+  {
+   "file": "nw_drums",
+   "name": "drum",
+   "start": 38.933,
+   "mediaStart": 7,
+   "len": 1.2,
+   "vol": 0.3,
+   "fin": 0.08,
+   "fout": 0.4,
+   "scene": "s03",
+   "t": 19.53,
+   "at": 39.097
+  },
+  {
+   "file": "nw_yell",
+   "name": "yell",
+   "start": 39.914,
+   "mediaStart": 2.6,
+   "len": 1.8,
+   "vol": 0.28,
+   "fin": 0,
+   "fout": 0.7,
+   "scene": "s03",
+   "t": 21.53,
+   "at": 41.097
+  },
+  {
+   "file": "sfx_035",
+   "name": "impact",
+   "start": 41.071,
+   "mediaStart": 0,
+   "len": 1.929,
+   "vol": 0.3,
+   "fin": 0,
+   "fout": 0,
+   "scene": "s03",
+   "t": 21.53,
+   "at": 41.097
+  }
+ ],
+ "WORDS": [
+  {
+   "scene": "s01",
+   "w": "जिस",
+   "t": 0.5,
+   "e": 0.68,
+   "rough": false
+  },
+  {
+   "scene": "s01",
+   "w": "ख़ैबर",
+   "t": 0.68,
+   "e": 1.14,
+   "rough": false
+  },
+  {
+   "scene": "s01",
+   "w": "दर्रे",
+   "t": 1.14,
+   "e": 1.46,
+   "rough": false
+  },
+  {
+   "scene": "s01",
+   "w": "से",
+   "t": 1.46,
+   "e": 1.68,
+   "rough": false
+  },
+  {
+   "scene": "s01",
+   "w": "हमलावर",
+   "t": 1.68,
+   "e": 2.26,
+   "rough": false
+  },
+  {
+   "scene": "s01",
+   "w": "आते",
+   "t": 2.26,
+   "e": 2.58,
+   "rough": false
+  },
+  {
+   "scene": "s01",
+   "w": "रहे,",
+   "t": 2.58,
+   "e": 3.03,
+   "rough": false
+  },
+  {
+   "scene": "s01",
+   "w": "उसके",
+   "t": 3.32,
+   "e": 3.54,
+   "rough": false
+  },
+  {
+   "scene": "s01",
+   "w": "मुहाने",
+   "t": 3.54,
+   "e": 3.98,
+   "rough": false
+  },
+  {
+   "scene": "s01",
+   "w": "तक",
+   "t": 3.98,
+   "e": 4.3,
+   "rough": false
+  },
+  {
+   "scene": "s01",
+   "w": "सरहद",
+   "t": 4.3,
+   "e": 4.64,
+   "rough": false
+  },
+  {
+   "scene": "s01",
+   "w": "किसने",
+   "t": 4.64,
+   "e": 5,
+   "rough": false
+  },
+  {
+   "scene": "s01",
+   "w": "पहुँचाई?",
+   "t": 5,
+   "e": 5.67,
+   "rough": false
+  },
+  {
+   "scene": "s01",
+   "w": "ये",
+   "t": 6.74,
+   "e": 6.86,
+   "rough": false
+  },
+  {
+   "scene": "s01",
+   "w": "थे…",
+   "t": 6.86,
+   "e": 7.25,
+   "rough": false
+  },
+  {
+   "scene": "s01",
+   "w": "हरि",
+   "t": 8.34,
+   "e": 8.5,
+   "rough": false
+  },
+  {
+   "scene": "s01",
+   "w": "सिंह",
+   "t": 8.5,
+   "e": 8.78,
+   "rough": false
+  },
+  {
+   "scene": "s01",
+   "w": "नलवा।",
+   "t": 8.78,
+   "e": 9.35,
+   "rough": false
+  },
+  {
+   "scene": "s02",
+   "w": "अठारह",
+   "t": 11.067,
+   "e": 11.359,
+   "rough": false
+  },
+  {
+   "scene": "s02",
+   "w": "सौ",
+   "t": 11.359,
+   "e": 11.476,
+   "rough": false
+  },
+  {
+   "scene": "s02",
+   "w": "चौंतीस",
+   "t": 11.476,
+   "e": 11.827,
+   "rough": false
+  },
+  {
+   "scene": "s02",
+   "w": "में",
+   "t": 11.827,
+   "e": 12.547,
+   "rough": false
+  },
+  {
+   "scene": "s02",
+   "w": "पेशावर",
+   "t": 12.547,
+   "e": 13.012,
+   "rough": false
+  },
+  {
+   "scene": "s02",
+   "w": "पर",
+   "t": 13.012,
+   "e": 13.167,
+   "rough": true
+  },
+  {
+   "scene": "s02",
+   "w": "क़ब्ज़ा,",
+   "t": 13.167,
+   "e": 13.847,
+   "rough": false
+  },
+  {
+   "scene": "s02",
+   "w": "और",
+   "t": 14.157,
+   "e": 14.347,
+   "rough": false
+  },
+  {
+   "scene": "s02",
+   "w": "दो",
+   "t": 14.347,
+   "e": 14.527,
+   "rough": false
+  },
+  {
+   "scene": "s02",
+   "w": "साल",
+   "t": 14.527,
+   "e": 14.907,
+   "rough": false
+  },
+  {
+   "scene": "s02",
+   "w": "बाद,",
+   "t": 14.907,
+   "e": 15.307,
+   "rough": false
+  },
+  {
+   "scene": "s02",
+   "w": "ख़ैबर",
+   "t": 15.537,
+   "e": 15.747,
+   "rough": false
+  },
+  {
+   "scene": "s02",
+   "w": "के",
+   "t": 15.747,
+   "e": 16.027,
+   "rough": false
+  },
+  {
+   "scene": "s02",
+   "w": "मुहाने",
+   "t": 16.027,
+   "e": 16.407,
+   "rough": false
+  },
+  {
+   "scene": "s02",
+   "w": "पर,",
+   "t": 16.407,
+   "e": 16.747,
+   "rough": false
+  },
+  {
+   "scene": "s02",
+   "w": "जमरूद",
+   "t": 16.747,
+   "e": 17.367,
+   "rough": false
+  },
+  {
+   "scene": "s02",
+   "w": "की",
+   "t": 17.367,
+   "e": 17.807,
+   "rough": false
+  },
+  {
+   "scene": "s02",
+   "w": "क़िलाबंदी।",
+   "t": 17.807,
+   "e": 18.297,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "अठारह",
+   "t": 20.087,
+   "e": 20.633,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "सौ",
+   "t": 20.633,
+   "e": 20.852,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "सैंतीस।",
+   "t": 20.852,
+   "e": 21.507,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "अकबर",
+   "t": 22.517,
+   "e": 22.827,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "ख़ान",
+   "t": 22.827,
+   "e": 23.127,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "की",
+   "t": 23.127,
+   "e": 23.347,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "अफ़ग़ान",
+   "t": 23.347,
+   "e": 23.847,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "फ़ौज,",
+   "t": 23.847,
+   "e": 24.327,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "जमरूद",
+   "t": 24.327,
+   "e": 24.967,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "पर",
+   "t": 24.967,
+   "e": 25.207,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "चढ़",
+   "t": 25.207,
+   "e": 25.522,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "आई,",
+   "t": 25.522,
+   "e": 25.837,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "और",
+   "t": 26.177,
+   "e": 26.327,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "हरि",
+   "t": 26.327,
+   "e": 26.567,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "सिंह",
+   "t": 26.567,
+   "e": 26.847,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "शहीद",
+   "t": 27.897,
+   "e": 28.377,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "हुए।",
+   "t": 28.377,
+   "e": 28.717,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "कहते",
+   "t": 29.777,
+   "e": 30.017,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "हैं,",
+   "t": 30.017,
+   "e": 30.367,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "उनकी",
+   "t": 30.577,
+   "e": 30.817,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "हिदायत",
+   "t": 30.817,
+   "e": 31.377,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "थी,",
+   "t": 31.377,
+   "e": 31.747,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "कि",
+   "t": 32.067,
+   "e": 32.207,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "मौत",
+   "t": 32.207,
+   "e": 32.417,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "की",
+   "t": 32.417,
+   "e": 32.657,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "ख़बर",
+   "t": 32.657,
+   "e": 33.017,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "मदद",
+   "t": 33.017,
+   "e": 33.297,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "पहुँचने",
+   "t": 33.297,
+   "e": 33.837,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "तक",
+   "t": 33.837,
+   "e": 34.077,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "छुपाई",
+   "t": 34.077,
+   "e": 34.457,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "जाए।",
+   "t": 34.457,
+   "e": 34.867,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "क़िला",
+   "t": 35.957,
+   "e": 36.112,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "नहीं",
+   "t": 36.112,
+   "e": 36.452,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "गिरा,",
+   "t": 36.452,
+   "e": 36.827,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "और",
+   "t": 37.157,
+   "e": 37.272,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "सरहद",
+   "t": 37.272,
+   "e": 37.692,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "ख़ैबर",
+   "t": 37.692,
+   "e": 38.032,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "के",
+   "t": 38.032,
+   "e": 38.312,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "मुहाने",
+   "t": 38.312,
+   "e": 38.692,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "पर",
+   "t": 38.692,
+   "e": 38.992,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "टिकी",
+   "t": 38.992,
+   "e": 39.312,
+   "rough": false
+  },
+  {
+   "scene": "s03",
+   "w": "रही।",
+   "t": 39.312,
+   "e": 39.657,
+   "rough": false
+  }
+ ]
+}

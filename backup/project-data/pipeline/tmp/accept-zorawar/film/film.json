@@ -1,0 +1,53 @@
+{
+  "id": "zorawar-accept",
+  "createdAt": "2026-12-08T00:00:00.000Z",
+  "fps": 30,
+  "order": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy",
+    "ending"
+  ],
+  "line": {
+    "hook": "n01_hook",
+    "wazir": "n02_wazir",
+    "ladakh": "n03_ladakh",
+    "baltistan": "n04_baltistan",
+    "tibet": "n05_tibet",
+    "winter": "n06_winter",
+    "toyo": "n07_toyo",
+    "chorten": "n08_chorten",
+    "legacy": "n09_legacy",
+    "ending": "n10_ending"
+  },
+  "lead": 0.3,
+  "endingHold": 1.5,
+  "tail": {
+    "hook": 0.6,
+    "wazir": 0.85,
+    "ladakh": 0.9,
+    "baltistan": 0.9,
+    "tibet": 0.9,
+    "winter": 0.9,
+    "toyo": 0.9,
+    "chorten": 0.9,
+    "legacy": 0.9
+  },
+  "voice": "elevenlabs",
+  "fatehLines": [
+    "n04_baltistan",
+    "n05_tibet",
+    "n10_ending"
+  ],
+  "voiceLufs": -15.5,
+  "tailFit": [
+    "wazir"
+  ],
+  "total": 177
+}

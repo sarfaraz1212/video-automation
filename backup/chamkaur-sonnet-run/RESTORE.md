@@ -4,6 +4,15 @@ What this is: the paused Sonnet run of the Chamkaur reel (run id `20261208-23432
 It holds the findings database and the run folder (brief, research, approved script, storyboard, cast). It does not hold n8n's own
 database (that has the editor login and keys: log in again on the other PC) or anything that is made again (voice clips, renders, scene work).
 
+## Everything else the project needs (`backup\project-data\`, 84 MB, no renders)
+Same paths as in the project: copy the folder's contents over the project folder.
+- `pipeline\runs\*`: all three runs (Zorawar, Khyber, Chamkaur) without renders, videos or work folders
+- `pipeline\tmp\accept-zorawar` (Razz's real Zorawar voice clips and word times) and `eval-zorawar`
+- `kit\assets\sfx\*` (sound effects; credits in `CREDITS.txt`; this replaces `fetch_sfx.py`)
+- `logs\claude-usage.jsonl` (the proof rows of every Claude call)
+Not in the backup, on purpose: renders and all video, `kit\node_modules` (`npm install` in `kit\`), the rest of `pipeline\tmp`,
+`n8n\searxng\settings.yml` (holds a secret key: the install script makes a new one), `.env*`, n8n's own database.
+
 ## Put it back
 1. `git clone` the repo to `E:\video automation` (or any path) and `git fetch origin backup/chamkaur-sonnet-run`.
 2. `git checkout origin/backup/chamkaur-sonnet-run -- backup/chamkaur-sonnet-run` then copy:

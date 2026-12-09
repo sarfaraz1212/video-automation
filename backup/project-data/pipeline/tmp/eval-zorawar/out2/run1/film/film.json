@@ -1,0 +1,77 @@
+{
+  "id": "run1",
+  "createdAt": "2026-12-08T00:00:00.000Z",
+  "fps": 30,
+  "order": [
+    "hook",
+    "wazir",
+    "ladakh",
+    "baltistan",
+    "tibet",
+    "winter",
+    "toyo",
+    "chorten",
+    "legacy",
+    "ending"
+  ],
+  "line": {
+    "hook": "n01_hook",
+    "wazir": "n02_wazir",
+    "ladakh": "n03_ladakh",
+    "baltistan": "n04_baltistan",
+    "tibet": "n05_tibet",
+    "winter": "n06_winter",
+    "toyo": "n07_toyo",
+    "chorten": "n08_chorten",
+    "legacy": "n09_legacy",
+    "ending": "n10_ending"
+  },
+  "lead": 0.3,
+  "endingHold": 1.5,
+  "tail": {
+    "hook": 0.6,
+    "wazir": 0.9,
+    "ladakh": 0.9,
+    "baltistan": 0.9,
+    "tibet": 0.9,
+    "winter": 0.9,
+    "toyo": 0.9,
+    "chorten": 0.9,
+    "legacy": 0.9
+  },
+  "total": 169,
+  "haze": {
+    "hook|wazir": "#eef4fb",
+    "wazir|ladakh": "#eef4fb",
+    "ladakh|baltistan": "#eef4fb",
+    "baltistan|tibet": "#eef4fb",
+    "tibet|winter": "#eef4fb",
+    "winter|toyo": "#eef4fb",
+    "toyo|chorten": "#f6dcae",
+    "chorten|legacy": "#f4e4c8",
+    "legacy|ending": "#f6dcae"
+  },
+  "kitChecks": {
+    "hardCuts": [],
+    "waive": [],
+    "march": []
+  },
+  "expectShots": {
+    "hook": "A B C D E",
+    "wazir": "A B C D E F G H",
+    "ladakh": "A B C E F G H I J K",
+    "baltistan": "A B C D E F G H",
+    "tibet": "A B C D E F G",
+    "winter": "A B C D1 D2 E F G H",
+    "toyo": "A B C D E F G H I J",
+    "chorten": "A B C D E1 E2",
+    "legacy": "A B C D E1 E2 F G H I J",
+    "ending": "A B"
+  },
+  "pauses": {},
+  "fatehLines": [
+    "n04_baltistan",
+    "n05_tibet",
+    "n10_ending"
+  ]
+}

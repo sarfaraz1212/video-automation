@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "E:\video automation\pipeline\tmp\eval-tree\scripts\storyboard_eval.py", line 94, in <module>
+    sys.exit(main(sys.argv[1:]))
+             ~~~~^^^^^^^^^^^^^^
+  File "E:\video automation\pipeline\tmp\eval-tree\scripts\storyboard_eval.py", line 87, in main
+    r = run(argv[0], st.options(argv, "--out")[0], research=st.options(argv, "--research"),
+            brief=(st.options(argv, "--brief") or [None])[0], script=(st.options(argv, "--script") or [None])[0])
+  File "E:\video automation\pipeline\tmp\eval-tree\scripts\storyboard_eval.py", line 64, in run
+    r = st.make(d, brief=brief, script=script, research=research, env=env, rounds=rounds)
+  File "E:\video automation\pipeline\tmp\eval-tree\scripts\storyboard.py", line 168, in make
+    r = claude_cli.run(prompt, role="writer", cwd=film_dir, tools=tools, add_dirs=dirs, permission_mode="acceptEdits",
+                       timeout=3600, label=f"storyboard {conf.get('id', '')}", env=env, cfg=cfg)
+  File "E:\video automation\pipeline\tmp\eval-tree\scripts\claude_cli.py", line 127, in run
+    raise RuntimeError(f"claude exited {r.returncode}: {(r.stderr or r.stdout)[-400:]}")
+RuntimeError: claude exited 1: m_turns":39,"subtype":"success","api_error_status":429,"api_error_type":"rate_limit_error","api_error_origin":"first_party","api_error":"usage_limit_reached","result":"You've hit your 5-hour limit · resets 3pm (Asia/Kolkata)","type":"result","duration_ms":441500,"uuid":"34d43b4f-39eb-4243-b5d7-835e9210d174","queued_turn_count":0,"result_index":0,"credential_expires_at":"2027-01-01T18:30:34.680Z"}
+

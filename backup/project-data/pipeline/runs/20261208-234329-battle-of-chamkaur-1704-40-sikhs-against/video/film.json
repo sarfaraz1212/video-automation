@@ -1,0 +1,64 @@
+{
+  "id": "20261208-234329-battle-of-chamkaur-1704-40-sikhs-against",
+  "createdAt": "2026-12-09T00:00:00.000Z",
+  "fps": 30,
+  "order": [
+    "hook",
+    "sarsa",
+    "garhi",
+    "morning",
+    "fateh"
+  ],
+  "line": {
+    "hook": "n01_hook",
+    "sarsa": "n02_sarsa",
+    "garhi": "n03_garhi",
+    "morning": "n04_morning",
+    "fateh": "n05_fateh"
+  },
+  "lead": 0.3,
+  "endingHold": 1.5,
+  "tail": {
+    "hook": 0.0,
+    "sarsa": 0.396,
+    "garhi": 0.294,
+    "morning": 0.206
+  },
+  "voice": "scratch",
+  "total": 72,
+  "haze": {
+    "hook|sarsa": "#1c2a44",
+    "sarsa|garhi": "#24304a",
+    "garhi|morning": "#10162a",
+    "morning|fateh": "#f3d9a4"
+  },
+  "kitChecks": {
+    "hardCuts": [
+      {
+        "scene": "fateh",
+        "from": "A",
+        "to": "B",
+        "reason": "the second half of the greeting lands on a new beat"
+      }
+    ],
+    "waive": [],
+    "march": []
+  },
+  "expectShots": {
+    "hook": "A B C D E",
+    "sarsa": "A B C D E F G",
+    "garhi": "A B C D E F G H I",
+    "morning": "A B C D E F G H",
+    "fateh": "A B"
+  },
+  "pauses": {},
+  "fatehLines": [
+    "n05_fateh"
+  ],
+  "tailFit": [
+    "garhi",
+    "hook",
+    "morning",
+    "sarsa"
+  ]
+}

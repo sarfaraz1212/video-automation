@@ -1,0 +1,141 @@
+{
+ "film": "20261205-201146-hari-singh-nalwa-and-the-khyber-pass",
+ "total": 43,
+ "frames": 1290,
+ "fps": 30,
+ "problems": [],
+ "checks": [
+  {
+   "id": "crossfade-length",
+   "ledger": [
+    "T03"
+   ],
+   "problems": 0,
+   "waived": 0
+  },
+  {
+   "id": "cues",
+   "ledger": [
+    "L36",
+    "C04"
+   ],
+   "problems": 0,
+   "waived": 0
+  },
+  {
+   "id": "depth-bar",
+   "ledger": [
+    "L38"
+   ],
+   "problems": 0,
+   "waived": 0
+  },
+  {
+   "id": "edges",
+   "ledger": [
+    "L21",
+    "C11"
+   ],
+   "problems": 0,
+   "waived": 0
+  },
+  {
+   "id": "fateh",
+   "ledger": [
+    "L31"
+   ],
+   "problems": 0,
+   "waived": 0
+  },
+  {
+   "id": "first-frame",
+   "ledger": [
+    "L26"
+   ],
+   "problems": 0,
+   "waived": 0
+  },
+  {
+   "id": "mapfight",
+   "ledger": [
+    "L01"
+   ],
+   "problems": 0,
+   "waived": 0
+  },
+  {
+   "id": "pushback",
+   "ledger": [
+    "L03"
+   ],
+   "problems": 0,
+   "waived": 0
+  },
+  {
+   "id": "ranks",
+   "ledger": [
+    "L08"
+   ],
+   "problems": 0,
+   "waived": 0
+  },
+  {
+   "id": "rest-tilt",
+   "ledger": [
+    "L07"
+   ],
+   "problems": 0,
+   "waived": 0
+  },
+  {
+   "id": "safe-zone",
+   "ledger": [
+    "L24"
+   ],
+   "problems": 0,
+   "waived": 0
+  },
+  {
+   "id": "seam-black",
+   "ledger": [
+    "T02"
+   ],
+   "problems": 0,
+   "waived": 0
+  },
+  {
+   "id": "seam-transition",
+   "ledger": [
+    "T01"
+   ],
+   "problems": 0,
+   "waived": 0
+  },
+  {
+   "id": "sound-list",
+   "ledger": [
+    "L14",
+    "C12",
+    "C13"
+   ],
+   "problems": 0,
+   "waived": 0
+  },
+  {
+   "id": "text-hold",
+   "ledger": [
+    "L25"
+   ],
+   "problems": 0,
+   "waived": 0
+  },
+  {
+   "id": "text-render",
+   "ledger": [
+    "C05"
+   ],
+   "problems": 0,
+   "waived": 0
+  }
+ ]
+}

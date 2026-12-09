@@ -1,0 +1,1093 @@
+{
+  "run_id": "20261205-165532-zorawar-singh-tibet",
+  "topic": "zorawar singh tibet",
+  "length_s": 258,
+  "platform": "Instagram Reel",
+  "queries": [
+    "Zorawar Singh Tibet invasion history academic sources",
+    "जोरवार सिंह तिब्बत अभियान ऐतिहासिक दस्तावेज़",
+    "Indian Army Museum Zorawar Singh Tibet campaign archives",
+    "Zorawar Singh Ladakh Tibet documentary reliable sources",
+    "zorawar singh tibet book history author",
+    "zorawar singh tibet journal article research",
+    "How does the provided source text relate to the history of Zorawar Singh and Tibet?",
+    "What is the actual source material intended for the video, given the text appears to be a browser error message?",
+    "Why was the client challenge A mentioned in the error message relevant to the video's production or content?"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "kind": "youtube",
+      "url": "https://youtu.be/2UghrccId20?si=vV4Q_Hrt_uBFDWGd",
+      "title": "The Napoleon Of India General Zorawar Singh, Who Hoisted The Flag Of Sikh Empire from ladakh t tibet",
+      "found_by": "form",
+      "user_reference": true,
+      "credibility": "medium",
+      "reason": "The source is a YouTube documentary that provides a narrative overview of Zorawar Singh's campaign, offering decent historical context but lacking the rigorous verification of academic or museum sources.",
+      "file": "transcripts/01-2ughrccid20.md",
+      "chars": 5495,
+      "method": "Whisper large-v3 on CPU (pa)"
+    },
+    {
+      "n": 2,
+      "kind": "page",
+      "url": "https://www.jstor.org/stable/26634903",
+      "title": "Client Challenge",
+      "found_by": "Zorawar Singh Tibet invasion history academic sources",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "The source is an academic article published by JSTOR, which is a reputable repository for scholarly research.",
+      "file": "raw/02-client-challenge.md",
+      "chars": 226,
+      "digest": {
+        "facts": [],
+        "open_questions": [
+          "How does the provided source text relate to the history of Zorawar Singh and Tibet?",
+          "What is the actual source material intended for the video, given the text appears to be a browser error message?",
+          "Why was the client challenge A mentioned in the error message relevant to the video's production or content?"
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "kind": "page",
+      "url": "https://en.wikipedia.org/wiki/Zorawar_Singh_(Dogra_general)",
+      "title": "Zorawar Singh (Dogra general) - Wikipedia",
+      "found_by": "Zorawar Singh Tibet invasion history academic sources",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "Wikipedia is a reliable starting point for historical figures, though it should be cross-referenced with primary sources for detailed facts.",
+      "file": "raw/03-zorawar-singh-dogra-general-wi.md",
+      "chars": 21351,
+      "digest": {
+        "facts": [
+          {
+            "claim": "Zorawar Singh was a Dogra general born in 1784 in the Chandel Rajput family of Kahlur (present-day Himachal Pradesh).",
+            "date": "1784",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Kahlur, Himachal Pradesh"
+          },
+          {
+            "claim": "He served under Raja Gulab Singh of Jammu and held the rank of Wazir (minister).",
+            "date": "1830s-1840s",
+            "people": [
+              "Zorawar Singh",
+              "Gulab Singh"
+            ],
+            "place": "Jammu"
+          },
+          {
+            "claim": "Zorawar Singh conquered Ladakh in 1834-1835, defeating local armies and forcing the Gyalpo to pay war indemnity and tribute.",
+            "date": "1834-1835",
+            "people": [
+              "Zorawar Singh",
+              "Tsepal Namgyal"
+            ],
+            "place": "Ladakh, Leh"
+          },
+          {
+            "claim": "He invaded Baltistan in the winter of 1839/40, capturing the fort of Skardu and placing Muhammad Shah on the throne.",
+            "date": "1839-1840",
+            "people": [
+              "Zorawar Singh",
+              "Muhammad Shah"
+            ],
+            "place": "Baltistan, Skardu"
+          },
+          {
+            "claim": "Zorawar Singh led an expedition into Western Tibet (Ngari Khorsum) in 1841, conquering Taklakot.",
+            "date": "1841",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Tibet, Taklakot, Pangong Lake"
+          },
+          {
+            "claim": "He was killed in battle at To-yo during the Dogra-Tibetan war on December 12, 1842.",
+            "date": "1842-12-12",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "To-yo, Tibet"
+          },
+          {
+            "claim": "Zorawar Singh is referred to as the 'Conqueror of Ladakh' due to his role in the Himalayan conquests.",
+            "date": "",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Ladakh"
+          },
+          {
+            "claim": "He commanded a personal battalion of 875 men with a salary of Rs. 7,604 per month.",
+            "date": "",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Zorawar Singh obtained permission from Maharaja Sher Singh in 1841 to expand the Sikh Empire northwards into Tibet.",
+            "date": "1841",
+            "people": [
+              "Zorawar Singh",
+              "Maharaja Sher Singh"
+            ],
+            "place": "Sikh Empire"
+          },
+          {
+            "claim": "During the Tibet expedition, Zorawar extended his supply line over 450 miles by building forts and pickets.",
+            "date": "1841",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Tibet"
+          },
+          {
+            "claim": "A Dogra contingent under Wazir Lakhpat advanced westwards after Baltistan, conquering the fort of Astor.",
+            "date": "1839-1840",
+            "people": [
+              "Wazir Lakhpat"
+            ],
+            "place": "Astor"
+          }
+        ],
+        "open_questions": [
+          "What were the specific strategic reasons why Maharaja Ranjit Singh initially declined Zorawar Singh's request to campaign in Tibet in 1836?",
+          "How did the local Tibetan forces and the Qing Dynasty respond militarily and diplomatically to the Dogra advance beyond Taklakot?",
+          "What were the long-term geopolitical consequences of the Dogra conquests in Ladakh, Baltistan, and Tibet for the region?"
+        ]
+      }
+    },
+    {
+      "n": 4,
+      "kind": "page",
+      "url": "https://the-epoch-institute.org/encyclopedia/zorawar-singh",
+      "title": "Zorawar Singh (1786–1841): Dogra general — The Epoch Institute",
+      "found_by": "Zorawar Singh Tibet invasion history academic sources",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "The source is an encyclopedia entry from The Epoch Institute that provides specific historical details about Zorawar Singh's campaigns in Tibet.",
+      "file": "raw/04-zorawar-singh-1786-1841-dogra.md",
+      "chars": 1823,
+      "digest": {
+        "facts": [
+          {
+            "claim": "Zorawar Singh was a Dogra general serving Gulab Singh of Jammu.",
+            "date": "1786–1841",
+            "people": [
+              "Zorawar Singh",
+              "Gulab Singh"
+            ],
+            "place": "Jammu"
+          },
+          {
+            "claim": "Zorawar Singh conquered Ladakh between 1834 and 1840.",
+            "date": "1834–1840",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Ladakh"
+          },
+          {
+            "claim": "Zorawar Singh conquered Baltistan in 1840 and deposed the last Maqpon raja, Ahmad Shah.",
+            "date": "1840",
+            "people": [
+              "Zorawar Singh",
+              "Ahmad Shah"
+            ],
+            "place": "Baltistan"
+          },
+          {
+            "claim": "The conquered territories became part of the princely state of Jammu and Kashmir.",
+            "date": "Post-1840",
+            "people": [],
+            "place": "Jammu and Kashmir"
+          },
+          {
+            "claim": "Zorawar Singh invaded western Tibet.",
+            "date": "Post-1840",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Western Tibet"
+          },
+          {
+            "claim": "Zorawar Singh was killed in battle against Tibetan and Qing forces in 1841.",
+            "date": "1841",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Western Tibet"
+          },
+          {
+            "claim": "Zorawar Singh was also known as Zorawar Singh Kahluria.",
+            "date": "",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": ""
+          }
+        ],
+        "open_questions": [
+          "What specific battles did Zorawar Singh fight during his invasion of western Tibet?",
+          "What were the immediate political consequences of Zorawar Singh's death for the Dogra expansion into Tibet?",
+          "How did the local populations of Ladakh, Baltistan, and Tibet react to the Dogra conquests?"
+        ]
+      }
+    },
+    {
+      "n": 5,
+      "kind": "page",
+      "url": "https://statetimes.in/general-zorawar-singh-kahluria-bode-1784-a-sikh-general-with-an-indian-military-origin/",
+      "title": "General Zorawar Singh Kahluria (Bode, 1784): A Sikh General with an Indian Military Origin – Statetimes",
+      "found_by": "Zorawar Singh Tibet invasion history academic sources",
+      "user_reference": false,
+      "credibility": "medium",
+      "reason": "The source is an editorial article from a regional news outlet that provides historical details but lacks the rigorous verification of academic or museum sources.",
+      "file": "raw/05-general-zorawar-singh-kahluria.md",
+      "chars": 14179,
+      "digest": {
+        "facts": [
+          {
+            "claim": "General Zorawar Singh Kahluria was born in September 1784 in the village of Kahlur, Himachal Pradesh.",
+            "date": "September 1784",
+            "people": [
+              "Zorawar Singh Kahluria"
+            ],
+            "place": "Kahlur, Himachal Pradesh"
+          },
+          {
+            "claim": "Zorawar Singh was born into a Dogra Rajput family.",
+            "date": "",
+            "people": [
+              "Zorawar Singh Kahluria"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "He joined the service of Maharaja Ranjit Singh in Lahore after leaving Guler.",
+            "date": "",
+            "people": [
+              "Zorawar Singh Kahluria",
+              "Maharaja Ranjit Singh"
+            ],
+            "place": "Lahore, Guler"
+          },
+          {
+            "claim": "Zorawar Singh was appointed governor of Kishtwar in 1820.",
+            "date": "1820",
+            "people": [
+              "Zorawar Singh Kahluria"
+            ],
+            "place": "Kishtwar"
+          },
+          {
+            "claim": "In 1834, Zorawar Singh led an army of 5,000 soldiers across the Zoji La pass to conquer Ladakh.",
+            "date": "1834",
+            "people": [
+              "Zorawar Singh Kahluria"
+            ],
+            "place": "Zoji La, Ladakh"
+          },
+          {
+            "claim": "Zorawar Singh captured the capital city of Leh during the conquest of Ladakh.",
+            "date": "1834-1840",
+            "people": [
+              "Zorawar Singh Kahluria"
+            ],
+            "place": "Leh"
+          },
+          {
+            "claim": "In 1840, Zorawar Singh led an army into Baltistan and captured Skardu.",
+            "date": "1840",
+            "people": [
+              "Zorawar Singh Kahluria"
+            ],
+            "place": "Baltistan, Skardu"
+          },
+          {
+            "claim": "In 1841, Zorawar Singh launched an invasion of Tibet with an army of 6,000 soldiers.",
+            "date": "1841",
+            "people": [
+              "Zorawar Singh Kahluria"
+            ],
+            "place": "Tibet"
+          },
+          {
+            "claim": "Zorawar Singh was killed in December 1841 in a battle near Lake Mansarovar.",
+            "date": "December 1841",
+            "people": [
+              "Zorawar Singh Kahluria"
+            ],
+            "place": "Lake Mansarovar"
+          },
+          {
+            "claim": "The conquest of Ladakh and Baltistan gave the Sikh Empire control over trade routes between India and Central Asia.",
+            "date": "1834-1841",
+            "people": [],
+            "place": "India, Central Asia"
+          },
+          {
+            "claim": "Zorawar Singh's troops were primarily composed of Dogra Rajputs.",
+            "date": "",
+            "people": [
+              "Dogra Rajputs"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Zorawar Singh is remembered for his brutality and disregard for local cultures and religions.",
+            "date": "",
+            "people": [
+              "Zorawar Singh Kahluria"
+            ],
+            "place": ""
+          }
+        ],
+        "open_questions": [
+          "What specific administrative reforms did Zorawar Singh implement in Ladakh and Baltistan?",
+          "Who were the key commanders or allies that supported Zorawar Singh during the invasion of Tibet?",
+          "How did the local populations of Ladakh and Baltistan react to the imposition of Sikh rule and taxation?"
+        ]
+      }
+    },
+    {
+      "n": 6,
+      "kind": "page",
+      "url": "https://www.cambridge.org/core/books/frontier-complex/territory-before-borderlines/AB4FD5540A15148EB6F3BB21174C8370",
+      "title": "Territory before Borderlines (Chapter 1) - The Frontier Complex",
+      "found_by": "Zorawar Singh Tibet invasion history academic sources",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "This source is a peer-reviewed academic chapter from a reputable university press that provides historical context on the region relevant to Zorawar Singh's campaigns.",
+      "file": "raw/06-territory-before-borderlines-c.md",
+      "chars": 7329,
+      "digest": {
+        "facts": [
+          {
+            "claim": "Zorawar Singh is identified as a key historical figure associated with the region in the context of the book's keywords.",
+            "date": "",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The book 'The Frontier Complex' examines the geopolitics and making of the India-China border from 1846 to 1962.",
+            "date": "1846–1962",
+            "people": [],
+            "place": "India-China Border"
+          },
+          {
+            "claim": "Chapter 1, 'Territory before Borderlines', focuses on precolonial Ladakh and the northwestern Himalayan region.",
+            "date": "Pre-1846",
+            "people": [],
+            "place": "Ladakh, northwestern Himalayan region"
+          },
+          {
+            "claim": "The chapter analyzes indigenous understandings of space and boundaries ranging from the 10th/11th centuries to 1846.",
+            "date": "10th/11th centuries – 1846",
+            "people": [],
+            "place": "Ladakh"
+          },
+          {
+            "claim": "The author argues that the single, bounded entity of Ladakh was primarily a product of imperial possession in the 19th century.",
+            "date": "19th century",
+            "people": [],
+            "place": "Ladakh"
+          },
+          {
+            "claim": "Precolonial Ladakhi conceptions of space were pluralistic, involving cosmology, politics, language, and matter.",
+            "date": "Precolonial period",
+            "people": [],
+            "place": "Ladakh"
+          },
+          {
+            "claim": "The book utilizes Ladakhi and trans-Himalayan sources for its historical analysis.",
+            "date": "",
+            "people": [],
+            "place": "Ladakh, trans-Himalayan region"
+          },
+          {
+            "claim": "William Moorcroft and Ranjit Singh are listed as keywords alongside Zorawar Singh, indicating their relevance to the region's history.",
+            "date": "",
+            "people": [
+              "William Moorcroft",
+              "Ranjit Singh",
+              "Zorawar Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The book was published by Cambridge University Press in 2021.",
+            "date": "2021",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The author of the chapter is Kyle J. Gardner from George Washington University.",
+            "date": "",
+            "people": [
+              "Kyle J. Gardner"
+            ],
+            "place": "Washington DC"
+          },
+          {
+            "claim": "The text mentions Dogras in the keywords, linking them to the historical context of the region.",
+            "date": "",
+            "people": [
+              "Dogras"
+            ],
+            "place": ""
+          }
+        ],
+        "open_questions": [
+          "What specific role did Zorawar Singh play in the geopolitical formation of the India-China border discussed in the book?",
+          "How did the precolonial pluralistic identities in Ladakh specifically fail to map neatly according to the author's argument?",
+          "What specific actions or campaigns by Zorawar Singh are detailed in the broader book that are not covered in this specific chapter summary?"
+        ]
+      }
+    },
+    {
+      "n": 7,
+      "kind": "page",
+      "url": "https://ambitiousbaba.com/wp-content/uploads/2024/09/IBPS-RRB-PO-Mains-GK-Capsule-2024-Ambitous_Baba.pdf",
+      "title": "JAIIB | CAIIB | RRB NTPC - Ambitious Baba",
+      "found_by": "जोरवार सिंह तिब्बत अभियान ऐतिहासिक दस्तावेज़",
+      "user_reference": false,
+      "credibility": "medium",
+      "reason": "The source is a current affairs study guide that includes historical military topics like Zorawar Singh's Tibet campaign, but it is not a dedicated history resource.",
+      "file": "raw/07-jaiib-caiib-rrb-ntpc-ambitious.md",
+      "chars": 552966,
+      "digest": {
+        "facts": [],
+        "open_questions": [
+          "Where is the specific information regarding Zorawar Singh's expedition to Tibet located within this document?",
+          "Why does the provided text, which covers Current Affairs from April to August 2024, contain no mention of Zorawar Singh or the 1841-42 expedition?",
+          "Is the source text incomplete or does it simply not cover historical topics relevant to the video topic?"
+        ]
+      }
+    },
+    {
+      "n": 8,
+      "kind": "page",
+      "url": "https://ambitiousbaba.com/wp-content/uploads/2024/10/IBPS-Clerk-Mains-GK-Capsule-2024-Ambitious_Baba.pdf",
+      "title": "JAIIB | CAIIB | RRB NTPC | SSC and State Govern - Ambitious Baba",
+      "found_by": "जोरवार सिंह तिब्बत अभियान ऐतिहासिक दस्तावेज़",
+      "user_reference": false,
+      "credibility": "medium",
+      "reason": "The source is a current affairs study guide that includes historical military expeditions like Zorawar Singh's campaign as a static fact for competitive exams.",
+      "file": "raw/08-jaiib-caiib-rrb-ntpc-ssc-and-s.md",
+      "chars": 591407,
+      "digest": {
+        "facts": [],
+        "open_questions": [
+          "The provided text contains no information regarding Zorawar Singh or his expedition to Tibet; it is exclusively a current affairs document covering appointments, schemes, and static GK from April to June 2024.",
+          "The source text appears to be a study guide for competitive exams (Bank, SSC, etc.) rather than a historical narrative, making it unsuitable for extracting facts about a specific historical military campaign.",
+          "There is no mention of the Zorawar Singh Expedition, the Tibet region, or the relevant dates (1830s-1840s) in the provided content."
+        ]
+      }
+    },
+    {
+      "n": 9,
+      "kind": "page",
+      "url": "https://archive.org/download/generalzorawarsi00char/generalzorawarsi00char.pdf",
+      "title": "General Zorawar Singh - Internet Archive",
+      "found_by": "Indian Army Museum Zorawar Singh Tibet campaign archives",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "This is an official publication by the Government of India's Ministry of Information and Broadcasting, written by a professor, making it a highly credible academic source.",
+      "file": "raw/09-general-zorawar-singh-internet.md",
+      "chars": 250870,
+      "digest": {
+        "facts": [
+          {
+            "claim": "General Zorawar Singh was a military commander belonging to both the Sikh kingdom of Lahore and the Dogra Raj of Jammu.",
+            "date": "19th Century",
+            "people": [
+              "Zorawar Singh",
+              "Raja Gulab Singh Dogra"
+            ],
+            "place": "Lahore, Jammu"
+          },
+          {
+            "claim": "The Jammu kingdom disintegrated after the death of Maharaja Ranjit Dev in 1782.",
+            "date": "1782",
+            "people": [
+              "Maharaja Ranjit Dev"
+            ],
+            "place": "Jammu"
+          },
+          {
+            "claim": "Mahan Singh of the Sukarchakia Misl looted Jammu in 1783, carrying away property worth a crore of rupees.",
+            "date": "1783",
+            "people": [
+              "Mahan Singh",
+              "Charat Singh"
+            ],
+            "place": "Jammu, Batala"
+          },
+          {
+            "claim": "Mahan Singh died in 1792, leaving his 12-year-old son Ranjit Singh to succeed his possessions.",
+            "date": "1792",
+            "people": [
+              "Mahan Singh",
+              "Ranjit Singh"
+            ],
+            "place": "Jammu"
+          },
+          {
+            "claim": "The boy King Sarnpuran of Jammu died in 1797 at the age of ten.",
+            "date": "1797",
+            "people": [
+              "Sarnpuran",
+              "Mian Mota"
+            ],
+            "place": "Jammu"
+          },
+          {
+            "claim": "Jit Singh was raised to the gaddi of Jammu after Sarnpuran's death, but he was a weak ruler leading to factional struggles.",
+            "date": "1797",
+            "people": [
+              "Jit Singh",
+              "Mian Mota",
+              "Bandrahli Rani"
+            ],
+            "place": "Jammu"
+          },
+          {
+            "claim": "The Jammu court divided into two factions, leading to the treacherous murder of rival chiefs.",
+            "date": "Late 18th Century",
+            "people": [
+              "Mian Mota",
+              "Bandrahli Rani"
+            ],
+            "place": "Jammu"
+          },
+          {
+            "claim": "Zorawar Singh's campaigns were narrated in ballads in the Jammu region and inspired the Dogra Regiments.",
+            "date": "19th Century",
+            "people": [
+              "Zorawar Singh",
+              "Colonel Basti Ram"
+            ],
+            "place": "Jammu"
+          },
+          {
+            "claim": "Scholars and statesmen became interested in Zorawar Singh's career due to the aggravation of Indo-China relations over the Ladakhi-Tibetan borders.",
+            "date": "20th Century",
+            "people": [
+              "Sukhdev Singh Charak",
+              "Alexander Cunningham",
+              "A. H. Francke"
+            ],
+            "place": "India, China, Ladakh, Tibet"
+          },
+          {
+            "claim": "The book 'General Zorawar Singh' was published by the Publications Division, Ministry of Information and Broadcasting, Government of India in June 1983.",
+            "date": "June 1983",
+            "people": [
+              "Sukhdev Singh Charak"
+            ],
+            "place": "New Delhi, India"
+          },
+          {
+            "claim": "The book is dedicated to the brave and intrepid soldiers and generals of future India.",
+            "date": "June 1983",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "India"
+          }
+        ],
+        "open_questions": [
+          "What were the specific details of Zorawar Singh's conquest of Tibetan regions and the military strategies he employed?",
+          "How did the internal political chaos in Jammu directly influence Zorawar Singh's rise to prominence as a general?",
+          "What was the long-term impact of Zorawar Singh's campaigns on the geopolitical landscape of Central Asia?"
+        ]
+      }
+    },
+    {
+      "n": 10,
+      "kind": "page",
+      "url": "https://rideandfire.in/blog/zorawar-fort-leh-military-history-guide",
+      "title": "General Zorawar Fort Leh Guide [2026]",
+      "found_by": "Indian Army Museum Zorawar Singh Tibet campaign archives",
+      "user_reference": false,
+      "credibility": "medium",
+      "reason": "The source provides detailed historical context but is a modern travel blog rather than an academic or archival publication.",
+      "file": "raw/10-general-zorawar-fort-leh-guide.md",
+      "chars": 23874,
+      "digest": {
+        "facts": [
+          {
+            "claim": "General Zorawar Fort was constructed in 1836 CE by Wazir Zorawar Singh Kahluria.",
+            "date": "1836 CE",
+            "people": [
+              "Wazir Zorawar Singh Kahluria"
+            ],
+            "place": "Leh"
+          },
+          {
+            "claim": "The fort served as the fortified military headquarters for the Dogra conquest of Ladakh and Baltistan.",
+            "date": "1834-1836 CE",
+            "people": [
+              "Wazir Zorawar Singh Kahluria",
+              "Maharaja Gulab Singh"
+            ],
+            "place": "Ladakh, Baltistan"
+          },
+          {
+            "claim": "The fort was built using rammed earth, sun-dried mud bricks, and local granite.",
+            "date": "1836 CE",
+            "people": [],
+            "place": "Leh"
+          },
+          {
+            "claim": "The fort housed the royal currency coin mint, which was re-established to strike 'Jaishree' rupees.",
+            "date": "Post-1834 CE",
+            "people": [
+              "Wazir Zorawar Singh Kahluria"
+            ],
+            "place": "Zorawar Fort"
+          },
+          {
+            "claim": "The fort currently operates as an Indian Army museum displaying 19th-century matchlock firearms, battle armor, and artifacts.",
+            "date": "Present Day",
+            "people": [
+              "Indian Army"
+            ],
+            "place": "Zorawar Fort"
+          },
+          {
+            "claim": "Zorawar Singh's army consisted of 5,000 battle-hardened Dogra and Sikh infantry.",
+            "date": "Spring 1834 CE",
+            "people": [
+              "Wazir Zorawar Singh Kahluria"
+            ],
+            "place": "Kishtwar, Suru Valley, Ladakh"
+          },
+          {
+            "claim": "Zorawar Singh died in a blizzard-swept battle at 15,000 feet in December 1841 during an expedition into Western Tibet.",
+            "date": "December 1841",
+            "people": [
+              "Wazir Zorawar Singh Kahluria"
+            ],
+            "place": "Western Tibet, Mount Kailash, Lake Manasarovar"
+          },
+          {
+            "claim": "The fort is located at an elevation of 11,500 feet on a low alluvial ridge south of Leh's Main Bazaar.",
+            "date": "",
+            "people": [],
+            "place": "Leh, South of Main Bazaar"
+          },
+          {
+            "claim": "The fort features defensive bastions, a deep dry ditch (moat), and subterranean grain granaries.",
+            "date": "1836 CE",
+            "people": [],
+            "place": "Zorawar Fort"
+          },
+          {
+            "claim": "The fort includes active shrines dedicated to Goddess Kali and Lord Shiva maintained by Indian Army personnel.",
+            "date": "Present Day",
+            "people": [
+              "Indian Army"
+            ],
+            "place": "Zorawar Fort Courtyard"
+          },
+          {
+            "claim": "The fort is accessible via a 2 km paved route from Leh City Center (Changspa/Main Bazaar) taking under 10 minutes.",
+            "date": "",
+            "people": [],
+            "place": "Leh City Center, Zorawar Fort"
+          },
+          {
+            "claim": "The fort was engineered to withstand sub-zero winters below -25°C using thick mud walls for thermal insulation.",
+            "date": "1836 CE",
+            "people": [],
+            "place": "Ladakh"
+          }
+        ],
+        "open_questions": [
+          "What specific tactical reasons led Zorawar Singh to choose a low alluvial ridge south of the Main Bazaar instead of the higher ground where the Namgyal dynasty built their palaces?",
+          "How exactly did the integration of Ladakhi and Balti warriors into the Dogra auxiliary forces impact the cultural dynamics of the region during the 19th century?",
+          "What specific measures were taken to protect the underground powder magazine from moisture and stray sparks given the high-altitude climate?"
+        ]
+      }
+    },
+    {
+      "n": 11,
+      "kind": "page",
+      "url": "https://lostheritage.info/general-zorawar-singh/",
+      "title": "Thirty years in search of General Zorawar Singh - Lost Heritage",
+      "found_by": "Indian Army Museum Zorawar Singh Tibet campaign archives",
+      "user_reference": false,
+      "credibility": "medium",
+      "reason": "The source is a documentary-style article that provides historical context but lacks the rigorous citation and academic rigor of high-credibility sources.",
+      "file": "raw/11-thirty-years-in-search-of-gene.md",
+      "chars": 28270,
+      "digest": {
+        "facts": [
+          {
+            "claim": "General Zorawar Singh led Sikh expeditions to Ladakh (1834), Baltistan (1840), and Tibet (1841) under Maharajah Ranjit Singh.",
+            "date": "1834-1841",
+            "people": [
+              "General Zorawar Singh",
+              "Maharajah Ranjit Singh"
+            ],
+            "place": "Ladakh, Baltistan, Tibet"
+          },
+          {
+            "claim": "Zorawar Singh's 1834 expedition to Ladakh involved crossing the Lanvila pass at 14,500 feet.",
+            "date": "1834",
+            "people": [
+              "General Zorawar Singh"
+            ],
+            "place": "Ladakh, Lanvila pass"
+          },
+          {
+            "claim": "In 1835, Zorawar Singh crossed the Umasila pass at 17,300 feet into Zanskar and Leh in ten days.",
+            "date": "October 1835",
+            "people": [
+              "General Zorawar Singh"
+            ],
+            "place": "Zanskar, Leh, Umasila pass"
+          },
+          {
+            "claim": "In 1840, Zorawar Singh conquered Baltistan, a region previously ruled by Ahmed Shah Durrani of Afghanistan.",
+            "date": "1840",
+            "people": [
+              "General Zorawar Singh",
+              "Ahmed Shah Durrani"
+            ],
+            "place": "Baltistan"
+          },
+          {
+            "claim": "In 1841, Zorawar Singh's forces captured 550 miles of Tibetan territory, including the Guge kingdom and Mount Kailash.",
+            "date": "1841",
+            "people": [
+              "General Zorawar Singh"
+            ],
+            "place": "Western Tibet, Guge kingdom, Mount Kailash"
+          },
+          {
+            "claim": "Zorawar Singh's forces captured the Tibetan army's 'Colors' flag at Dogpacha.",
+            "date": "1841",
+            "people": [
+              "General Zorawar Singh"
+            ],
+            "place": "Dogpacha, Purang Valley"
+          },
+          {
+            "claim": "General Zorawar Singh was killed by a bullet on December 12, 1841, at Taklakot.",
+            "date": "December 12, 1841",
+            "people": [
+              "General Zorawar Singh"
+            ],
+            "place": "Taklakot"
+          },
+          {
+            "claim": "Only 242 soldiers from Zorawar Singh's army reached Askot in British India territory.",
+            "date": "January 1842",
+            "people": [
+              "Basti Ram",
+              "General Zorawar Singh"
+            ],
+            "place": "Askot, Kumaon"
+          },
+          {
+            "claim": "The Tibetans built a cenotaph called 'Singh-ba-Chorten' at Taklakot in memory of Zorawar Singh.",
+            "date": "Post-1841",
+            "people": [
+              "General Zorawar Singh"
+            ],
+            "place": "Taklakot"
+          },
+          {
+            "claim": "Approximately 700 Sikhs were taken prisoner and some were resettled in Southern Tibet, introducing fruit cultivation.",
+            "date": "Post-1841",
+            "people": [
+              "Tsepon W. D. Shakabpa"
+            ],
+            "place": "Southern Tibet"
+          },
+          {
+            "claim": "Carbon dating of skeletons at Roopkund lake places their death in the 9th century AD, negating a link to Zorawar Singh's 1841 expedition.",
+            "date": "9th Century AD",
+            "people": [
+              "H K Madhwal",
+              "Amardeep Singh"
+            ],
+            "place": "Roopkund lake"
+          },
+          {
+            "claim": "General Zorawar Singh's severed head was carried to Lhasa and displayed publicly.",
+            "date": "Post-December 1841",
+            "people": [
+              "General Zorawar Singh"
+            ],
+            "place": "Lhasa, Potala Palace"
+          }
+        ],
+        "open_questions": [
+          "Why did General Zorawar Singh make the strategic mistake of not securing the Matsang pass against winter attacks from Lhasa?",
+          "What happened to the Sikhs who were resettled in Southern Tibet after the Chinese occupation in 1950?",
+          "Is there any historical evidence or location confirming the existence of the 'Singh-ba-Chorten' cenotaph in Tibet today?"
+        ]
+      }
+    },
+    {
+      "n": 12,
+      "kind": "page",
+      "url": "https://sikhnet.com/news/revisiting-zorawar-singh-campaign-tibet-1841",
+      "title": "Revisiting Zorawar Singh Campaign in Tibet - 1841 | SikhNet",
+      "found_by": "How does the provided source text relate to the history of Zorawar Singh and Tibet?",
+      "user_reference": false,
+      "credibility": "medium",
+      "reason": "The source is a historical analysis article from a dedicated Sikh heritage website that uses primary sources to discuss the campaign, offering more depth than a general blog but lacking the formal peer review of an academic journal.",
+      "file": "raw/12-revisiting-zorawar-singh-campa.md",
+      "chars": 26844,
+      "digest": {
+        "facts": [
+          {
+            "claim": "Zorawar Singh led a campaign to Tibet in 1841.",
+            "date": "1841",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Tibet, Ladakh"
+          },
+          {
+            "claim": "Tibetan sources indicate Zorawar Singh's army was predominantly Sikh, contrary to the common view of it being only Dogra and Ladakhi.",
+            "date": "1841",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Tibet"
+          },
+          {
+            "claim": "The Sikh forces defeated the Tibetans at Ngari Korsum and advanced to Taklakhar.",
+            "date": "1841",
+            "people": [
+              "Zorawar Singh",
+              "Dapon Shatra",
+              "Dapon Surkhang"
+            ],
+            "place": "Ngari Korsum, Taklakhar"
+          },
+          {
+            "claim": "Heavy snowfall caused the defeat of the Sikh forces, leading to hand-to-hand combat.",
+            "date": "1841",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Taklakhar"
+          },
+          {
+            "claim": "Zorawar Singh was killed by a Tibetan platoon commander named Migmar.",
+            "date": "1841",
+            "people": [
+              "Zorawar Singh",
+              "Migmar"
+            ],
+            "place": "Taklakhar"
+          },
+          {
+            "claim": "Approximately 3,000 Sikhs were killed and 700 Sikhs were taken prisoner.",
+            "date": "1841",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Taklakhar"
+          },
+          {
+            "claim": "One-third of the Sikh and Ladakhi prisoners elected to remain in Tibet, where they were resettled and introduced fruit cultivation.",
+            "date": "1841",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Southern Tibet"
+          },
+          {
+            "claim": "A temporary treaty was signed at Leh between Dewan Hari Chand and Kalon Pallhun's representative.",
+            "date": "1841",
+            "people": [
+              "Dewan Hari Chand",
+              "Kalon Pallhun"
+            ],
+            "place": "Leh"
+          },
+          {
+            "claim": "The Sikh army was well-equipped with firearms and cannons, while Tibetans used swords, spears, and bows.",
+            "date": "1841",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Tibet"
+          },
+          {
+            "claim": "British minutes from 1841 confirm Zorawar Singh had about 700-800 Sikhs and 1,000 Ladakhis.",
+            "date": "September 28, 1841",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Tuklakote"
+          },
+          {
+            "claim": "Tibetans were aware of the difference between Hindu and Sikh religions.",
+            "date": "1841",
+            "people": [
+              "Tibetan authorities"
+            ],
+            "place": "Tibet"
+          },
+          {
+            "claim": "Zorawar Singh had previously conquered Ladakh in 1834 and Gilgit-Baltistan in 1839/40.",
+            "date": "1834, 1839/40",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Ladakh, Gilgit-Baltistan"
+          }
+        ],
+        "open_questions": [
+          "Was it a usual practice for the Lahore Army to be led by a commander from a different religion?",
+          "Did the Tibetans confuse Dogras with Sikhs during the campaign?",
+          "What would have been the outcome of the battle if the heavy snowfall had not occurred?"
+        ]
+      }
+    },
+    {
+      "n": 13,
+      "kind": "page",
+      "url": "https://sikhnet.com/news/brave-general-zorawar-singhs-conquest-ladakh-and-tibet",
+      "title": "The Brave General Zorawar Singh’s Conquest of Ladakh and Tibet | SikhNet",
+      "found_by": "How does the provided source text relate to the history of Zorawar Singh and Tibet?",
+      "user_reference": false,
+      "credibility": "medium",
+      "reason": "The source is a reputable Sikh history website that provides specific historical details, though it is not an academic or archival publication.",
+      "file": "raw/13-the-brave-general-zorawar-sing.md",
+      "chars": 24397,
+      "digest": {
+        "facts": [
+          {
+            "claim": "Zorawar Singh was a military general who conquered Ladakh, Baltistan, and parts of Tibet during the Sikh era.",
+            "date": "1834-1841",
+            "people": [
+              "Zorawar Singh",
+              "Maharaja Ranjit Singh",
+              "Maharaja Sher Singh",
+              "Gulab Singh"
+            ],
+            "place": "Ladakh, Baltistan, Tibet, Jammu"
+          },
+          {
+            "claim": "Zorawar Singh was born in 1786, though his exact birthplace is disputed between Kussal (Jammu and Kashmir) and Kahlur/Hamirpur (Himachal Pradesh).",
+            "date": "1786",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Kussal, Kahlur, Hamirpur"
+          },
+          {
+            "claim": "At age 16, Zorawar Singh killed his cousin in a property dispute and fled to Haridwar before joining Rana Jasvant Singh.",
+            "date": "approx. 1802",
+            "people": [
+              "Zorawar Singh",
+              "Rana Jasvant Singh"
+            ],
+            "place": "Haridwar, Galian/Doda"
+          },
+          {
+            "claim": "Zorawar Singh served under Gulab Singh Dogra, earning the title 'Wazir' for fiscal and judicial reforms in Kishtwar.",
+            "date": "1823",
+            "people": [
+              "Zorawar Singh",
+              "Gulab Singh"
+            ],
+            "place": "Kishtwar"
+          },
+          {
+            "claim": "The first expedition into Ladakh began in July 1834, leading to the annexation of Ladakh in 1840.",
+            "date": "July 1834",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Ladakh, Leh, Sum valley"
+          },
+          {
+            "claim": "The Ladakhi king Tsepal Namgyal was forced to pay war indemnity and an annual tribute of Rs 20,000.",
+            "date": "1834-1835",
+            "people": [
+              "Tsepal Namgyal",
+              "Zorawar Singh"
+            ],
+            "place": "Ladakh"
+          },
+          {
+            "claim": "Baltistan was conquered in 1840, with Ahmad Shah deposed and his son Muhammad Shah installed as the new king.",
+            "date": "1840",
+            "people": [
+              "Zorawar Singh",
+              "Ahmad Shah",
+              "Muhammad Shah"
+            ],
+            "place": "Baltistan, Skardu"
+          },
+          {
+            "claim": "Zorawar Singh marched into Tibet in April 1841 and conquered territory northwest of the Mayyum Pass within six months.",
+            "date": "April 1841",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Tibet, Mayyum Pass, Taklakot"
+          },
+          {
+            "claim": "Zorawar Singh was killed on December 12, 1841, during a battle near Lake Manasarovar after being cut off by heavy snows.",
+            "date": "December 12, 1841",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Lake Manasarovar, Tirthapuri"
+          },
+          {
+            "claim": "A treaty signed in September 1842 extended Sikh/Indian frontiers to their present international boundary, incorporating Ladakh.",
+            "date": "September 1842",
+            "people": [
+              "King Sher Singh",
+              "Raja Gulab Singh",
+              "Chinese Government",
+              "Lhasa Government"
+            ],
+            "place": "Ladakh, India, China"
+          },
+          {
+            "claim": "Zorawar Singh's army faced extreme conditions including high mountains, frozen rivers, cold, and starvation during the invasion of Baltistan.",
+            "date": "1839-1840",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Baltistan"
+          },
+          {
+            "claim": "Zorawar Singh's conquest of western Tibet included the holy sites Mount Kailash and Lake Mansarovar.",
+            "date": "1841",
+            "people": [
+              "Zorawar Singh"
+            ],
+            "place": "Mount Kailash, Lake Mansarovar, Western Tibet"
+          }
+        ],
+        "open_questions": [
+          "What specific strategic reasons did Maharaja Ranjit Singh initially give for refusing Zorawar Singh's proposal to conquer Tibet in 1836?",
+          "How did the local populations of Ladakh and Baltistan react immediately after the initial conquests before the revolts occurred?",
+          "What were the long-term administrative consequences for the Dogra rule in Ladakh and Baltistan following Zorawar Singh's death?"
+        ]
+      }
+    }
+  ],
+  "created": "2026-12-05T19:49:49"
+}

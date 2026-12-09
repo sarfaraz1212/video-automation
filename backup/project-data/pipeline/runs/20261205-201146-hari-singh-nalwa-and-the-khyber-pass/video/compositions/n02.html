@@ -1,0 +1,218 @@
+<template>
+  <style>
+    @font-face{font-family:'Mukta';src:url('assets/fonts/Mukta-Deva.woff2') format('woff2');font-weight:600;font-style:normal;}
+    #root{position:absolute;inset:0;overflow:hidden;background:#d2bb8e;}
+    #root svg.stage{position:absolute;left:0;top:0;width:1080px;height:1920px;}
+    #root .ol{stroke:#2b1a14;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;}
+    #root .lab{font-family:'Mukta',sans-serif;font-weight:600;fill:#fff;stroke:#2b1a14;stroke-width:10px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle;}
+    #root .kw{position:absolute;left:110px;width:860px;top:196px;text-align:center;font-family:'Mukta',sans-serif;font-weight:600;font-size:80px;line-height:1.3;color:#3a1406;text-shadow:0 0 18px rgba(255,244,214,.98),0 0 6px rgba(255,244,214,.95);}
+  </style>
+  <div id="root" data-composition-id="n02" data-start="0" data-duration="9.324" data-width="1080" data-height="1920">
+    <svg id="n2-stage" class="stage" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="n2-glow"><stop offset="0" stop-color="#fff4cc" stop-opacity="0.95"/><stop offset="0.5" stop-color="#ffc64a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffb030" stop-opacity="0"/></radialGradient>
+        <radialGradient id="n2-dustG"><stop offset="0" stop-color="#e6cfa0" stop-opacity="0.9"/><stop offset="1" stop-color="#c9a870" stop-opacity="0"/></radialGradient>
+        <radialGradient id="n2-vig" cx="0.5" cy="0.5" r="0.78"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#3a2410" stop-opacity="0.45"/></radialGradient>
+        <linearGradient id="n2-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2cf9f"/><stop offset="1" stop-color="#c9b48a"/></linearGradient>
+        <clipPath id="n2-fortClip"><rect id="n2-fortR" x="-200" y="0" width="400" height="0"/></clipPath>
+        <clipPath id="n2-dome"><path d="M296,1262 A64,64 0 0 1 424,1262 Z"/></clipPath>
+        <filter id="n2-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+      </defs>
+
+      <g id="n2-cam" transform="translate(0,0) scale(1)">
+        <!-- land -->
+        <rect x="-300" y="-300" width="1680" height="2520" fill="url(#n2-land)"/>
+        <g opacity="0.5" stroke="#a88f62" stroke-width="3" fill="none" stroke-linecap="round">
+          <path d="M-100,1000 C100,980 200,1020 400,1000"/><path d="M300,1200 C500,1180 600,1220 800,1190"/><path d="M-50,1300 C150,1280 250,1320 450,1300"/><path d="M500,420 C640,400 740,440 860,420"/>
+        </g>
+        <ellipse cx="420" cy="1040" rx="260" ry="90" fill="#aab07a" opacity="0.6"/>
+        <ellipse cx="640" cy="1180" rx="240" ry="80" fill="#9fa771" opacity="0.55"/>
+        <ellipse cx="180" cy="1210" rx="200" ry="70" fill="#a9ad79" opacity="0.55"/>
+        <!-- Indus -->
+        <path d="M930,250 C860,500 960,700 830,860 C730,990 810,1110 700,1420" fill="none" stroke="#2b1a14" stroke-width="50" stroke-linecap="round"/>
+        <path d="M930,250 C860,500 960,700 830,860 C730,990 810,1110 700,1420" fill="none" stroke="#3d7ca0" stroke-width="38" stroke-linecap="round"/>
+        <path d="M930,250 C860,500 960,700 830,860 C730,990 810,1110 700,1420" fill="none" stroke="#8cc4e0" stroke-width="8" stroke-dasharray="30 40" stroke-linecap="round" opacity="0.8"/>
+        <!-- the pass floor between the hills -->
+        <path d="M250,760 C230,640 300,560 270,440 C260,360 290,300 270,200 L340,200 C360,300 340,360 350,440 C370,560 300,640 340,760 Z" fill="#a69868" class="ol" style="stroke-width:4"/>
+        <!-- hills: west -->
+        <path d="M-200,760 L-200,560 L-100,470 L-20,420 L60,540 L110,480 L190,590 L238,660 L240,760 Z" fill="#a98558" class="ol"/>
+        <path d="M-20,420 L60,540 L10,540 Z M110,480 L190,590 L140,580 Z" fill="#7d5c3a" opacity="0.7"/>
+        <path d="M-200,760 L-200,620 L-110,560 L-40,640 L40,610 L120,690 L240,700 L240,760 Z" fill="#8f6c46" class="ol"/>
+        <!-- hills: east of the pass -->
+        <path d="M332,760 L335,650 L380,560 L440,500 L520,570 L600,470 L700,560 L780,480 L880,570 L980,490 L1280,610 L1280,760 Z" fill="#a98558" class="ol"/>
+        <path d="M440,500 L520,570 L470,560 Z M600,470 L700,560 L650,555 Z M780,480 L880,570 L830,565 Z M980,490 L1060,540 L1010,540 Z" fill="#7d5c3a" opacity="0.7"/>
+        <path d="M332,760 L335,690 L420,640 L520,700 L640,640 L760,710 L900,650 L1040,720 L1280,680 L1280,760 Z" fill="#8f6c46" class="ol"/>
+        <!-- trees -->
+        <g fill="#5c7a44" stroke="#2b1a14" stroke-width="3">
+          <circle cx="590" cy="960" r="16"/><circle cx="620" cy="975" r="13"/><circle cx="410" cy="960" r="14"/><circle cx="380" cy="975" r="12"/><circle cx="300" cy="1020" r="15"/><circle cx="650" cy="1070" r="14"/>
+        </g>
+
+        <!-- routes -->
+        <path id="n2-r1G" d="M820,858 C720,820 610,880 560,905" fill="none" stroke="#ffb030" stroke-width="30" stroke-linecap="round" opacity="0.4" filter="url(#n2-blur)" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <path id="n2-r1" d="M820,858 C720,820 610,880 560,905" fill="none" stroke="#6b2e14" stroke-width="12" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <circle id="n2-attock" cx="820" cy="858" r="13" fill="#fff4dc" class="ol" style="stroke-width:4"/>
+        <path id="n2-r2G" d="M490,885 C430,850 350,810 295,775" fill="none" stroke="#ffb030" stroke-width="30" stroke-linecap="round" opacity="0.4" filter="url(#n2-blur)" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <path id="n2-r2" d="M490,885 C430,850 350,810 295,775" fill="none" stroke="#6b2e14" stroke-width="12" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+
+        <!-- Peshawar -->
+        <g transform="translate(520,910)">
+          <ellipse cx="0" cy="8" rx="82" ry="14" fill="#6a4a2a" opacity="0.45"/>
+          <rect x="-62" y="-42" width="124" height="50" fill="#d8b684" class="ol"/>
+          <rect x="-74" y="-62" width="28" height="70" fill="#c9a070" class="ol"/><rect x="46" y="-62" width="28" height="70" fill="#c9a070" class="ol"/>
+          <path d="M-74,-62 L-74,-72 L-66,-72 L-66,-66 L-58,-66 L-58,-72 L-46,-72 L-46,-62 Z M46,-62 L46,-72 L54,-72 L54,-66 L62,-66 L62,-72 L74,-72 L74,-62 Z" fill="#c9a070" class="ol" style="stroke-width:3"/>
+          <path d="M-16,8 L-16,-14 A16,16 0 0 1 16,-14 L16,8 Z" fill="#3a2418" class="ol" style="stroke-width:3"/>
+          <path d="M-30,-42 Q0,-82 30,-42 Z" fill="#e8d7b0" class="ol" style="stroke-width:3"/>
+          <line x1="0" y1="-62" x2="0" y2="-124" stroke="#2b1a14" stroke-width="6" stroke-linecap="round"/>
+          <circle id="n2-pBloom" cx="0" cy="-90" r="30" fill="url(#n2-glow)" opacity="0"/>
+          <g id="n2-flagOld" opacity="1"><path d="M2,-120 L56,-112 L40,-100 L56,-88 L2,-82 Z" fill="#5f7a58" class="ol" style="stroke-width:3"/></g>
+          <g id="n2-flagNew" opacity="0"><g id="n2-flagNewW"><path d="M2,-120 L62,-112 L44,-100 L62,-88 L2,-82 Z" fill="#ff9a1a" class="ol" style="stroke-width:3"/></g></g>
+        </g>
+        <text id="n2-labP" class="lab" x="520" y="1018" font-size="64" opacity="0">पेशावर</text>
+
+        <!-- Khyber label and glow in the pass -->
+        <ellipse id="n2-passGlow" cx="285" cy="560" rx="80" ry="230" fill="url(#n2-glow)" opacity="0"/>
+        <text id="n2-labK" class="lab" x="290" y="410" font-size="58" opacity="0">ख़ैबर दर्रा</text>
+        <text id="n2-labI" class="lab" x="890" y="640" font-size="52" opacity="0">सिंधु</text>
+
+        <!-- Jamrud: a ring, then the fort rises -->
+        <circle id="n2-jRing" cx="295" cy="772" r="10" fill="none" stroke="#ffd36a" stroke-width="8" opacity="0"/>
+        <g transform="translate(285,770)">
+          <ellipse cx="0" cy="8" rx="150" ry="18" fill="#4a3320" opacity="0.5"/>
+          <g clip-path="url(#n2-fortClip)">
+            <rect x="-112" y="-92" width="224" height="92" fill="#b98a55" class="ol"/>
+            <path d="M-112,-92 h224" stroke="#7d5632" stroke-width="3"/>
+            <g stroke="#8c6238" stroke-width="3" opacity="0.7"><path d="M-110,-70 h220 M-110,-48 h220 M-110,-26 h220"/><path d="M-80,-92 v22 M-30,-70 v22 M30,-70 v22 M80,-92 v22 M-60,-48 v22 M60,-48 v22 M-90,-26 v26 M90,-26 v26"/></g>
+            <path d="M-112,-92 h16 v-12 h14 v12 h14 v-12 h14 v12 h14 v-12 h14 v12 h14 v-12 h14 v12 h14 v-12 h14 v12 h14 v-12 h14 v12 h16" fill="#b98a55" class="ol" style="stroke-width:3"/>
+            <rect x="-138" y="-132" width="48" height="132" rx="10" fill="#c79a60" class="ol"/><rect x="90" y="-132" width="48" height="132" rx="10" fill="#c79a60" class="ol"/>
+            <path d="M-138,-132 h12 v-12 h10 v12 h8 v-12 h10 v12 h8 M90,-132 h12 v-12 h10 v12 h8 v-12 h10 v12 h8" fill="none" class="ol" style="stroke-width:4"/>
+            <rect x="-46" y="-160" width="92" height="70" fill="#c79a60" class="ol"/>
+            <path d="M-46,-160 h14 v-12 h12 v12 h12 v-12 h12 v12 h12 v-12 h12 v12 h4" fill="#c79a60" class="ol" style="stroke-width:3"/>
+            <path d="M-26,0 L-26,-44 A26,26 0 0 1 26,-44 L26,0 Z" fill="#3a2418" class="ol"/>
+            <g fill="#e0b35a"><circle cx="-12" cy="-30" r="3"/><circle cx="12" cy="-30" r="3"/><circle cx="-12" cy="-14" r="3"/><circle cx="12" cy="-14" r="3"/></g>
+            <rect x="-6" y="-146" width="12" height="26" rx="6" fill="#3a2418"/>
+          </g>
+          <g transform="translate(0,-160)"><g id="n2-jFlag" opacity="0">
+            <line x1="0" y1="0" x2="0" y2="-90" stroke="#2b1a14" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="0" cy="-94" r="6" fill="#ffd36a" stroke="#2b1a14" stroke-width="3"/>
+            <g id="n2-jPen"><path d="M3,-86 L76,-80 L56,-62 L76,-44 L3,-38 Z" fill="#ff9a1a" class="ol" style="stroke-width:4"/></g>
+          </g></g>
+          <ellipse id="n2-dust0" cx="-100" cy="-4" rx="50" ry="26" fill="url(#n2-dustG)" opacity="0"/>
+          <ellipse id="n2-dust1" cx="90" cy="-4" rx="56" ry="28" fill="url(#n2-dustG)" opacity="0"/>
+          <ellipse id="n2-dust2" cx="0" cy="-4" rx="60" ry="26" fill="url(#n2-dustG)" opacity="0"/>
+        </g>
+        <!-- the frontier drawn across the mouth -->
+        <path id="n2-fG" d="M40,806 L560,806" fill="none" stroke="#ffb030" stroke-width="34" stroke-linecap="round" opacity="0.4" filter="url(#n2-blur)" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <path id="n2-fO" d="M40,806 L560,806" fill="none" stroke="#2b1a14" stroke-width="22" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <path id="n2-f" d="M40,806 L560,806" fill="none" stroke="#ffc64a" stroke-width="12" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+        <!-- marching saffron head on the routes -->
+        <g id="n2-head" opacity="0"><circle id="n2-headG" cx="820" cy="858" r="36" fill="url(#n2-glow)"/><circle id="n2-headD" cx="820" cy="858" r="11" fill="#ff9a1a" stroke="#2b1a14" stroke-width="3"/></g>
+      </g>
+
+      <!-- day and night tint while two years pass -->
+      <rect id="n2-tint" x="0" y="0" width="1080" height="1920" fill="#14204a" opacity="0"/>
+      <rect x="0" y="0" width="1080" height="1920" fill="url(#n2-vig)"/>
+
+      <!-- year card: counter and sun-moon wheel -->
+      <g id="n2-card" opacity="0">
+        <rect x="190" y="1120" width="700" height="200" rx="36" fill="#1c2540" opacity="0.94" class="ol"/>
+        <g clip-path="url(#n2-dome)">
+          <rect x="280" y="1190" width="150" height="80" fill="#5b8fc7"/>
+          <rect id="n2-night" x="280" y="1190" width="150" height="80" fill="#171d4a" opacity="0"/>
+          <g id="n2-wheel" transform="rotate(0 360 1262)">
+            <circle cx="360" cy="1212" r="19" fill="#ffd36a" stroke="#2b1a14" stroke-width="3"/>
+            <circle cx="360" cy="1312" r="17" fill="#e8ecff" stroke="#2b1a14" stroke-width="3"/>
+            <circle cx="354" cy="1308" r="4" fill="#b9c0e0"/><circle cx="366" cy="1317" r="3" fill="#b9c0e0"/>
+          </g>
+        </g>
+        <path d="M296,1262 A64,64 0 0 1 424,1262" fill="none" stroke="#2b1a14" stroke-width="5"/>
+        <rect x="290" y="1262" width="140" height="12" rx="4" fill="#3a2418" stroke="#2b1a14" stroke-width="3"/>
+        <text id="n2-y34" x="650" y="1272" text-anchor="middle" font-family="Mukta,sans-serif" font-weight="600" font-size="116" fill="#fff4dc">१८३४</text>
+        <text id="n2-y35" x="650" y="1272" text-anchor="middle" font-family="Mukta,sans-serif" font-weight="600" font-size="116" fill="#fff4dc" opacity="0">१८३५</text>
+        <text id="n2-y36" x="650" y="1272" text-anchor="middle" font-family="Mukta,sans-serif" font-weight="600" font-size="116" fill="#ffd36a" opacity="0">१८३६</text>
+      </g>
+      <rect id="n2-bloom" x="0" y="0" width="1080" height="1920" fill="#ffe9b0" opacity="1"/>
+    </svg>
+    <div id="n2-kw" class="kw">जमरूद</div>
+  </div>
+  <script>
+    (function () {
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const camT = (k, cx, cy) => 'translate(' + (cx * (1 - k)).toFixed(2) + ',' + (cy * (1 - k)).toFixed(2) + ') scale(' + k + ')';
+      const camC = (k, cx, cy) => 'translate(' + (540 - k * cx).toFixed(2) + ',' + (820 - k * cy).toFixed(2) + ') scale(' + k + ')';
+      const draw = (ids, t, d, ease) => ids.forEach(function (s) { tl.fromTo(s, { attr: { 'stroke-dashoffset': 1 } }, { attr: { 'stroke-dashoffset': 0 }, duration: d, ease: ease || 'none', immediateRender: true }, t); });
+      const popIn = (s, t, d) => tl.fromTo(s, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: d || 0.4, ease: 'back.out(1.7)' }, t);
+
+      // bloom from the first scene clears
+      tl.fromTo('#n2-bloom', { opacity: 1 }, { opacity: 0, duration: 0.8, ease: 'power2.out' }, 0);
+
+      // camera: slow drift over the map, then a push to Jamrud at the mouth of the pass
+      tl.fromTo('#n2-cam', { attr: { transform: camT(1, 540, 820) } }, { attr: { transform: camT(1.08, 540, 820) }, duration: 6.8, ease: 'none' }, 0);
+      tl.fromTo('#n2-cam', { attr: { transform: camT(1.08, 540, 820) } }, { attr: { transform: camC(1.7, 285, 735) }, duration: 2.5, ease: 'power2.inOut', immediateRender: false }, 6.8);
+
+      // year card slides in
+      tl.fromTo('#n2-card', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 0.5);
+      // river and Peshawar labels
+      tl.fromTo('#n2-labI', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 1.0);
+      popIn('#n2-attock', 0.9, 0.3);
+
+      // 1834: the army's route reaches Peshawar from the Indus side
+      draw(['#n2-r1G', '#n2-r1'], 1.2, 1.8);
+      tl.set('#n2-head', { opacity: 1 }, 1.2);
+      const bez1 = (t) => { const p0 = [820, 858], p1 = [720, 820], p2 = [610, 880], p3 = [560, 905], u = 1 - t;
+        return [u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0], u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]]; };
+      const bez2 = (t) => { const p0 = [490, 885], p1 = [430, 850], p2 = [350, 810], p3 = [295, 775], u = 1 - t;
+        return [u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0], u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]]; };
+      const trail = (f, t0, d) => { const N = 10; for (let k = 0; k < N; k++) { const a = f(k / N), b = f((k + 1) / N);
+        ['#n2-headG', '#n2-headD'].forEach(function (s) { tl.fromTo(s, { attr: { cx: a[0], cy: a[1] } }, { attr: { cx: b[0], cy: b[1] }, duration: d / N, ease: 'none', immediateRender: false }, t0 + k * d / N); }); } };
+      trail(bez1, 1.2, 1.8);
+      tl.fromTo('#n2-labP', { opacity: 0 }, { opacity: 1, duration: 0.35 }, 2.7);
+
+      // "क़ब्ज़ा": the flag over Peshawar changes, no fighting shown
+      tl.to('#n2-flagOld', { y: 36, opacity: 0, duration: 0.6, ease: 'power2.in' }, 3.0);
+      tl.fromTo('#n2-flagNew', { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' }, 3.5);
+      tl.fromTo('#n2-pBloom', { opacity: 0.9, attr: { r: 20 } }, { opacity: 0, attr: { r: 150 }, duration: 1.0, ease: 'power2.out' }, 3.6);
+      tl.fromTo('#n2-flagNewW', { rotation: -3 }, { rotation: 4, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 5 }, 4.2);
+      tl.to('#n2-head', { opacity: 0, duration: 0.3 }, 3.0);
+
+      // two years pass: sun and moon wheel, tint, counter
+      tl.fromTo('#n2-wheel', { attr: { transform: 'rotate(0 360 1262)' } }, { attr: { transform: 'rotate(720 360 1262)' }, duration: 2.4, ease: 'none', immediateRender: false }, 4.0);
+      tl.fromTo('#n2-night', { opacity: 0 }, { opacity: 1, duration: 0.6, ease: 'sine.inOut', yoyo: true, repeat: 3, immediateRender: false }, 4.0);
+      tl.fromTo('#n2-tint', { opacity: 0 }, { opacity: 0.32, duration: 0.6, ease: 'sine.inOut', yoyo: true, repeat: 3, immediateRender: false }, 4.0);
+      tl.to('#n2-y34', { opacity: 0, y: -24, duration: 0.25, ease: 'power2.in' }, 5.0);
+      tl.fromTo('#n2-y35', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out', immediateRender: false }, 5.3);
+      tl.to('#n2-y35', { opacity: 0, y: -24, duration: 0.25, ease: 'power2.in' }, 5.9);
+      tl.fromTo('#n2-y36', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out', immediateRender: false }, 6.2);
+
+      // the route climbs to the mouth of the Khyber
+      tl.set('#n2-head', { opacity: 1 }, 5.8);
+      draw(['#n2-r2G', '#n2-r2'], 5.8, 1.0);
+      trail(bez2, 5.8, 1.0);
+      tl.fromTo('#n2-passGlow', { opacity: 0 }, { opacity: 0.85, duration: 0.7, ease: 'power2.out' }, 6.0);
+      tl.fromTo('#n2-labK', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 5.9);
+      tl.to('#n2-labK', { opacity: 0, duration: 0.25, ease: 'power1.in' }, 6.45);
+      tl.fromTo('#n2-jRing', { opacity: 0.9, attr: { r: 10 } }, { opacity: 0, attr: { r: 90 }, duration: 0.9, ease: 'power2.out' }, 6.7);
+      tl.to('#n2-head', { opacity: 0, duration: 0.3 }, 6.9);
+      tl.to('#n2-card', { opacity: 0, y: 30, duration: 0.45, ease: 'power2.in' }, 6.6);
+      tl.to('#n2-tint', { opacity: 0, duration: 0.3 }, 6.4);
+
+      // keyword
+      tl.fromTo('#n2-kw', { opacity: 0, filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.5, ease: 'power2.out' }, 6.8);
+
+      // "जमरूद की क़िलाबंदी": walls rise, dust at the base, flag on the keep
+      tl.fromTo('#n2-fortR', { attr: { y: 0, height: 0 } }, { attr: { y: -260, height: 260 }, duration: 1.5, ease: 'power1.inOut', immediateRender: true }, 7.2);
+      [['#n2-dust0', 7.3], ['#n2-dust1', 7.7], ['#n2-dust2', 8.1]].forEach(function (d) {
+        tl.fromTo(d[0], { opacity: 0.9, scale: 0.6 }, { opacity: 0, scale: 1.7, duration: 0.9, ease: 'power1.out' }, d[1]);
+      });
+      tl.fromTo('#n2-jFlag', { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.7)' }, 8.7);
+      tl.fromTo('#n2-jPen', { rotation: -3 }, { rotation: 4, duration: 0.45, ease: 'sine.inOut', yoyo: true, repeat: 2 }, 9.0);
+      draw(['#n2-fG', '#n2-fO', '#n2-f'], 8.35, 0.8, 'power1.out');
+
+      // out: bloom into the night
+      tl.to('#n2-kw', { opacity: 0, duration: 0.35, ease: 'power2.in' }, 8.8);
+      tl.fromTo('#n2-bloom', { opacity: 0 }, { opacity: 1, duration: 0.55, ease: 'power2.in', immediateRender: false }, 8.77);
+
+      window.__timelines['n02'] = tl;
+    })();
+  </script>
+</template>

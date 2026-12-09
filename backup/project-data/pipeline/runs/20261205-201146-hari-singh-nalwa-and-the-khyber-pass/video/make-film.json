@@ -1,0 +1,109 @@
+{
+ "film": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\renders\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass-draft-scratch.mp4",
+ "raw": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\work\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass-draft-scratch-raw.mp4",
+ "project": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\project",
+ "failed": null,
+ "steps": [
+  {
+   "name": "build",
+   "ok": true,
+   "seconds": 21.2,
+   "detail": {
+    "problems": [],
+    "output": "probe s01: 58 times, 54 tagged elements\nprobe s02: 63 times, 251 tagged elements\nprobe s03: 130 times, 563 tagged elements\ns01(10.567s 317f) s02(9s 270f) s03(23.433s 703f)\ntotal 43.000 s, 1290 frames at 30 fps\n3 voice clips (gains 1.46 1.57 1.36), 72 sound effects on 9 lanes\n0 problems\n"
+   }
+  },
+  {
+   "name": "check",
+   "ok": true,
+   "seconds": 167.3,
+   "detail": {
+    "samples": 127,
+    "errors": [],
+    "warnings": 57,
+    "waived": [],
+    "seconds": 167.3
+   }
+  },
+  {
+   "name": "render",
+   "ok": true,
+   "seconds": 98.9,
+   "detail": {
+    "output": ""
+   }
+  },
+  {
+   "name": "loudness",
+   "ok": true,
+   "seconds": 1.5,
+   "detail": {
+    "before": [
+     -13.0,
+     -1.0
+    ],
+    "gain_db": -1.5,
+    "limiter": false,
+    "after": [
+     -14.5,
+     -2.3
+    ],
+    "length": 43.0,
+    "want": "-14.5 +/-0.5 LUFS, true peak <= -1.0, length 43 s"
+   }
+  },
+  {
+   "name": "sync",
+   "ok": true,
+   "seconds": 37.0,
+   "detail": {
+    "timed_words": 70,
+    "script_words": 78,
+    "median_abs_delta": 0.026,
+    "p95_abs_delta": 0.557,
+    "misses": 8,
+    "reasons": []
+   }
+  },
+  {
+   "name": "sheets",
+   "ok": true,
+   "seconds": 0.9,
+   "detail": {
+    "files": 3
+   }
+  },
+  {
+   "name": "result",
+   "ok": true,
+   "seconds": 0.0,
+   "detail": {
+    "file": "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\RESULT-draft.md"
+   }
+  }
+ ],
+ "waived": [],
+ "loudness": {
+  "before": [
+   -13.0,
+   -1.0
+  ],
+  "gain_db": -1.5,
+  "after": [
+   -14.5,
+   -2.3
+  ]
+ },
+ "length": 43.0,
+ "sync": {
+  "timed_words": 70,
+  "script_words": 78,
+  "median_abs_delta": 0.026,
+  "p95_abs_delta": 0.557
+ },
+ "sheets": [
+  "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\review\\sheet-1s-01.jpg",
+  "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\review\\sheet-1s-02.jpg",
+  "E:\\video automation\\pipeline\\runs\\20261205-201146-hari-singh-nalwa-and-the-khyber-pass\\video\\review\\sheet-2s-01.jpg"
+ ]
+}

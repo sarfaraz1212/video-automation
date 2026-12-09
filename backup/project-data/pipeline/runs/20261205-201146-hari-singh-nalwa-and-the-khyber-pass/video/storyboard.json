@@ -1,0 +1,1185 @@
+{
+ "version": 1,
+ "film": "20261205-201146-hari-singh-nalwa-and-the-khyber-pass",
+ "title": "हरि सिंह नलवा और ख़ैबर दर्रा",
+ "theme": "sikh-history",
+ "people": {
+  "nalwa": {
+   "name": "सरदार हरि सिंह नलवा",
+   "say": [
+    "हरि सिंह"
+   ],
+   "library": "nalwa",
+   "born": "1791",
+   "died": "1837-04-30"
+  },
+  "akbar": {
+   "name": "अकबर ख़ान",
+   "say": [
+    "अकबर ख़ान"
+   ],
+   "library": "akbar"
+  }
+ },
+ "things": {
+  "khyber": {
+   "say": [
+    "ख़ैबर"
+   ]
+  },
+  "peshawar": {
+   "say": [
+    "पेशावर"
+   ]
+  },
+  "jamrud": {
+   "say": [
+    "जमरूद"
+   ]
+  }
+ },
+ "battles": [
+  {
+   "id": "jamrud",
+   "name": "Jamrud",
+   "date": "1837-04-30",
+   "mode": "ground",
+   "outcome": "routed",
+   "present": [
+    "nalwa",
+    "akbar"
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01",
+   "line": "n01",
+   "kind": "hook",
+   "shots": [
+    {
+     "id": "A",
+     "kind": "scene",
+     "setting": "the Khyber at dusk, a dark figure at its mouth",
+     "shows": "the narrow gate of the Khyber at dusk with a lone armoured figure as a dark silhouette in front of it; the first frame is already the picture",
+     "cast": [
+      "nalwa"
+     ],
+     "things": [
+      "khyber"
+     ],
+     "blocks": [
+      "nalwaKhyberBg",
+      "hariSinghNalwa",
+      "sky",
+      "rays",
+      "peaks",
+      "rocks",
+      "puff"
+     ],
+     "layers": [
+      "violet-orange dusk sky and rays",
+      "steep ochre cliffs of the pass",
+      "the road winding into the gap",
+      "the silhouette on the rocks in front"
+     ],
+     "life": [
+      "dust drifts along the road",
+      "kites circle the cliffs",
+      "his plumes and shawl stir"
+     ],
+     "figures": {
+      "count": 1,
+      "doing": "stands facing the pass, plumes stirring"
+     },
+     "camera": "slow push in",
+     "texts": [
+      "ख़ैबर दर्रा"
+     ],
+     "sfx": [
+      "deep",
+      "whoosh",
+      "swell"
+     ]
+    },
+    {
+     "id": "B",
+     "at": {
+      "w": "हमलावर",
+      "d": -0.1
+     },
+     "kind": "scene",
+     "setting": "riders pour out of the pass in a cloud of dust",
+     "shows": "wave after wave of riders under plain banners pour out of the pass toward us",
+     "cast": [],
+     "blocks": [
+      "nalwaKhyberBg",
+      "sawar",
+      "banner",
+      "puff",
+      "shake"
+     ],
+     "layers": [
+      "dusk sky",
+      "cliffs of the pass",
+      "the dust cloud",
+      "the leading riders"
+     ],
+     "life": [
+      "dust rolls",
+      "banners wave",
+      "horses toss their heads"
+     ],
+     "figures": {
+      "count": 14,
+      "doing": "ride out of the pass in waves"
+     },
+     "camera": "truck with the riders",
+     "transition": {
+      "kind": "whip"
+     },
+     "texts": [
+      "हमलावर आते रहे"
+     ],
+     "sfx": [
+      "gallop",
+      "drumBed",
+      "whoosh"
+     ]
+    },
+    {
+     "id": "C",
+     "at": {
+      "w": "उसके",
+      "d": -0.1
+     },
+     "kind": "map",
+     "setting": "map: the frontier from Lahore to the mouth of the Khyber",
+     "shows": "the Khalsa colour creeps west from Lahore across the Indus to the mouth of the Khyber, where a line is drawn and a Nishan Sahib goes up",
+     "cast": [],
+     "things": [
+      "khyber"
+     ],
+     "blocks": [
+      "nalwaMap",
+      "arrow",
+      "label",
+      "place_",
+      "unit",
+      "nishanSahib"
+     ],
+     "symbols": [
+      "nishan-sahib"
+     ],
+     "figures": {
+      "count": 8,
+      "doing": "map units march west along the arrow"
+     },
+     "camera": "slow drift over the map",
+     "transition": {
+      "kind": "gust"
+     },
+     "texts": [
+      "सरहद किसने पहुँचाई?"
+     ],
+     "sfx": [
+      "drum",
+      "whoosh",
+      "thud"
+     ]
+    },
+    {
+     "id": "D",
+     "at": {
+      "w": "ये",
+      "d": -0.1
+     },
+     "kind": "scene",
+     "setting": "his face close, lit by the last gold light",
+     "shows": "the general's face fills the frame as the voice says 'ये थे…': mail coif, dark plumes, a scowl",
+     "cast": [
+      "nalwa"
+     ],
+     "blocks": [
+      "hariSinghNalwa",
+      "sky",
+      "glow",
+      "rays",
+      "peaks"
+     ],
+     "layers": [
+      "gold sunset sky and rays",
+      "far cliffs of the pass",
+      "the face close"
+     ],
+     "life": [
+      "gold glow pulses",
+      "plumes stir",
+      "kites cross the sky"
+     ],
+     "figures": {
+      "count": 1,
+      "doing": "stares ahead"
+     },
+     "camera": "push in on the face",
+     "transition": {
+      "kind": "whip"
+     },
+     "texts": [
+      "ये थे…"
+     ],
+     "sfx": [
+      "riser",
+      "swell"
+     ]
+    },
+    {
+     "id": "E",
+     "at": {
+      "w": "हरि",
+      "d": -0.1
+     },
+     "kind": "scene",
+     "setting": "the name under the Nishan Sahib",
+     "shows": "he stands full height, sword raised, the Nishan Sahib behind him, as his name is said",
+     "cast": [
+      "nalwa"
+     ],
+     "blocks": [
+      "hariSinghNalwa",
+      "nishanSahib",
+      "pennant",
+      "sky",
+      "glow",
+      "rays",
+      "title"
+     ],
+     "symbols": [
+      "nishan-sahib"
+     ],
+     "layers": [
+      "sunset sky and rays",
+      "far cliffs of the pass",
+      "the flags",
+      "the hero, full figure"
+     ],
+     "life": [
+      "flags wave",
+      "rays turn",
+      "gold dust"
+     ],
+     "figures": {
+      "count": 1,
+      "doing": "raises his sword on his name"
+     },
+     "camera": "crane up",
+     "transition": {
+      "kind": "fog"
+     },
+     "texts": [
+      "सरदार हरि सिंह नलवा"
+     ],
+     "sfx": [
+      "impact",
+      "unsheath",
+      "drum"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "line": "n02",
+   "kind": "places",
+   "date": "1834",
+   "shots": [
+    {
+     "id": "A",
+     "kind": "scene",
+     "setting": "the Khalsa column on the Peshawar plain at dawn",
+     "shows": "the general rides at the head of a Khalsa column across the plain toward Peshawar; the year is written over the dawn",
+     "cast": [
+      "nalwa"
+     ],
+     "blocks": [
+      "sky",
+      "sun",
+      "peaks",
+      "field",
+      "heroRide",
+      "denseRanks",
+      "jawan",
+      "nishanSahib",
+      "rocks"
+     ],
+     "symbols": [
+      "nishan-sahib"
+     ],
+     "layers": [
+      "dawn sky and sun",
+      "far blue mountains",
+      "the plain",
+      "the marching column",
+      "front rocks"
+     ],
+     "life": [
+      "pennants wave",
+      "dust under the hooves",
+      "birds cross"
+     ],
+     "figures": {
+      "count": 40,
+      "doing": "march behind the riding general"
+     },
+     "camera": "truck with the column",
+     "transition": {
+      "kind": "haze",
+      "color": "#f2d9b0"
+     },
+     "texts": [
+      "1834"
+     ],
+     "sfx": [
+      "drumBed",
+      "gallop"
+     ],
+     "sources": [
+      {
+       "claim": "Peshawar was taken in 1834",
+       "quote": "In 1834, Hari Singh finally took Peshawar and annexed it to the Sikh dominions"
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "at": {
+      "w": "पेशावर",
+      "d": -0.1
+     },
+     "kind": "scene",
+     "setting": "the gate of Peshawar, the flag changes",
+     "shows": "the column files in through the open gate without a fight; the old green banner is lowered gently and the Nishan Sahib rises",
+     "cast": [],
+     "things": [
+      "peshawar"
+     ],
+     "blocks": [
+      "akaliFort",
+      "afghanBanner",
+      "nishanSahib",
+      "pennant",
+      "jawan",
+      "sky",
+      "field"
+     ],
+     "symbols": [
+      "nishan-sahib"
+     ],
+     "layers": [
+      "morning sky",
+      "the city wall and bastions",
+      "the gate and the flags",
+      "the column at the gate"
+     ],
+     "life": [
+      "flags wave",
+      "birds lift off the wall",
+      "dust at the gate"
+     ],
+     "figures": {
+      "count": 14,
+      "doing": "file in through the gate"
+     },
+     "camera": "push in to the gate",
+     "transition": {
+      "kind": "whip"
+     },
+     "texts": [
+      "पेशावर पर क़ब्ज़ा"
+     ],
+     "sfx": [
+      "horn",
+      "drum"
+     ]
+    },
+    {
+     "id": "C",
+     "at": {
+      "w": "और",
+      "d": -0.1
+     },
+     "kind": "scene",
+     "setting": "the Peshawar wall while two years pass",
+     "shows": "the sun and the moon cross the sky over the wall twice while a sentry paces and the governor watches the west",
+     "cast": [
+      "nalwa"
+     ],
+     "blocks": [
+      "akaliFort",
+      "sky",
+      "sun",
+      "moon",
+      "stars",
+      "jawan",
+      "glow"
+     ],
+     "layers": [
+      "a sky wheeling from day to night",
+      "far hills",
+      "the fort wall",
+      "the sentry and the governor"
+     ],
+     "life": [
+      "the sun and moon cross",
+      "stars blink",
+      "the sentry paces",
+      "a flag waves"
+     ],
+     "figures": {
+      "count": 3,
+      "doing": "the governor stands, the sentry paces"
+     },
+     "camera": "time-lapse pull back",
+     "transition": {
+      "kind": "fog"
+     },
+     "texts": [
+      "दो साल बाद"
+     ],
+     "sfx": [
+      "bell",
+      "swell"
+     ]
+    },
+    {
+     "id": "D",
+     "at": {
+      "w": "ख़ैबर",
+      "d": -0.2
+     },
+     "kind": "scene",
+     "date": "1836",
+     "setting": "the mouth of the Khyber, the ground marked",
+     "shows": "at the mouth of the pass the general points and the masons lay the first stones",
+     "cast": [
+      "nalwa"
+     ],
+     "things": [
+      "khyber"
+     ],
+     "blocks": [
+      "nalwaKhyberBg",
+      "hariSinghNalwa",
+      "jawan",
+      "cairn",
+      "puff"
+     ],
+     "layers": [
+      "dusk sky",
+      "pass walls",
+      "the building ground",
+      "the general and the masons"
+     ],
+     "life": [
+      "dust",
+      "kites circle",
+      "men haul stone"
+     ],
+     "figures": {
+      "count": 10,
+      "doing": "lay stones as he points"
+     },
+     "camera": "truck into the pass",
+     "transition": {
+      "kind": "whip"
+     },
+     "texts": [
+      "ख़ैबर का मुहाना"
+     ],
+     "sfx": [
+      "drumBed",
+      "thud"
+     ]
+    },
+    {
+     "id": "E",
+     "at": {
+      "w": "जमरूद",
+      "d": -0.1
+     },
+     "kind": "scene",
+     "date": "1836",
+     "setting": "the walls of Jamrud rise",
+     "shows": "the walls and towers rise course by course while men haul stone",
+     "cast": [],
+     "things": [
+      "jamrud"
+     ],
+     "blocks": [
+      "nalwaKhyberBg",
+      "fortJamrud",
+      "jawan",
+      "puff",
+      "contactShadow"
+     ],
+     "layers": [
+      "sky",
+      "pass walls",
+      "the rising fort",
+      "the workers"
+     ],
+     "life": [
+      "dust",
+      "men hauling",
+      "kites"
+     ],
+     "figures": {
+      "count": 12,
+      "doing": "haul stone"
+     },
+     "camera": "crane up with the walls",
+     "transition": {
+      "kind": "fog"
+     },
+     "texts": [
+      "1836"
+     ],
+     "sfx": [
+      "thud",
+      "thud"
+     ],
+     "sources": [
+      {
+       "claim": "Jamrud was raised in 1836",
+       "quote": "the fortress of Jamrud, raised in 1836 at the eastern mouth of the Khyber Pass itself"
+      }
+     ]
+    },
+    {
+     "id": "F",
+     "at": {
+      "w": "क़िलाबंदी",
+      "d": 0.15
+     },
+     "kind": "scene",
+     "date": "1836",
+     "setting": "the finished fort and its flag at sunset",
+     "shows": "the finished fort fills the mouth of the pass; the Nishan Sahib goes up on the burj and the sentries salute",
+     "cast": [],
+     "things": [
+      "jamrud"
+     ],
+     "blocks": [
+      "nalwaKhyberBg",
+      "fortJamrud",
+      "nishanSahib",
+      "glow",
+      "sun"
+     ],
+     "symbols": [
+      "nishan-sahib"
+     ],
+     "layers": [
+      "sunset sky",
+      "pass walls",
+      "the whole fort",
+      "sentries below for scale"
+     ],
+     "life": [
+      "the flag waves",
+      "haze",
+      "birds"
+     ],
+     "figures": {
+      "count": 6,
+      "doing": "salute the flag"
+     },
+     "camera": "pull back and crane up",
+     "transition": {
+      "kind": "whip"
+     },
+     "texts": [
+      "जमरूद की क़िलाबंदी"
+     ],
+     "sfx": [
+      "horn",
+      "swell"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "line": "n03",
+   "kind": "battles",
+   "date": "1837",
+   "shots": [
+    {
+     "id": "A",
+     "kind": "scene",
+     "setting": "Jamrud at dawn",
+     "shows": "dawn over Jamrud at the mouth of the Khyber: sentries on the wall, the Nishan Sahib, far dust on the road",
+     "cast": [],
+     "things": [
+      "jamrud",
+      "khyber"
+     ],
+     "blocks": [
+      "nalwaKhyberBg",
+      "fortJamrud",
+      "nishanSahib",
+      "jawan",
+      "sky",
+      "sun",
+      "puff"
+     ],
+     "symbols": [
+      "nishan-sahib"
+     ],
+     "layers": [
+      "dawn sky",
+      "pass cliffs",
+      "the fort and flag",
+      "sentries on the wall"
+     ],
+     "life": [
+      "the flag waves",
+      "dust far off",
+      "kites"
+     ],
+     "figures": {
+      "count": 6,
+      "doing": "stand watch on the wall"
+     },
+     "camera": "slow push in",
+     "transition": {
+      "kind": "haze",
+      "color": "#e8d4b8"
+     },
+     "texts": [
+      "1837"
+     ],
+     "sfx": [
+      "drumBed",
+      "horn"
+     ],
+     "sources": [
+      {
+       "claim": "the battle at Jamrud was in 1837",
+       "quote": "On 30 April 1837, as he was locked in a grave battle against the Afghans under Akbar Khan"
+      }
+     ]
+    },
+    {
+     "id": "B",
+     "at": {
+      "w": "अकबर",
+      "d": -0.2
+     },
+     "kind": "scene",
+     "setting": "Akbar Khan before the Afghan army",
+     "shows": "Akbar Khan stands before his ranks on a rock and points at the fort; green standards fill the pass behind him",
+     "cast": [
+      "akbar"
+     ],
+     "blocks": [
+      "nalwaKhyberBg",
+      "akbarKhan",
+      "afghanBanner",
+      "denseRanks",
+      "ghazi",
+      "jawan",
+      "puff"
+     ],
+     "layers": [
+      "dusky pass cliffs",
+      "far marching ranks",
+      "green standards",
+      "Akbar Khan in front"
+     ],
+     "life": [
+      "dust rises",
+      "standards wave",
+      "ranks march"
+     ],
+     "figures": {
+      "count": 30,
+      "doing": "march down the pass behind him"
+     },
+     "camera": "truck with the march",
+     "transition": {
+      "kind": "whip"
+     },
+     "texts": [
+      "अकबर ख़ान · अफ़ग़ान फ़ौज"
+     ],
+     "sfx": [
+      "drumBed",
+      "horn",
+      "whoosh"
+     ]
+    },
+    {
+     "id": "C",
+     "at": {
+      "w": "जमरूद",
+      "d": -0.2
+     },
+     "kind": "board",
+     "setting": "board: Jamrud and the Afghan army",
+     "shows": "the board: Jamrud at the mouth of the Khyber; the Afghan blocks come up the pass and close on the fort and meet the walls",
+     "cast": [],
+     "things": [
+      "jamrud"
+     ],
+     "blocks": [
+      "ground",
+      "ridge",
+      "formation",
+      "unit",
+      "arrow",
+      "clash",
+      "card",
+      "label",
+      "northArrow"
+     ],
+     "battles": [
+      {
+       "id": "jamrud",
+       "contact": {
+        "w": "चढ़",
+        "d": 0.0
+       }
+      }
+     ],
+     "figures": {
+      "count": 14,
+      "doing": "the Afghan blocks close on the fort"
+     },
+     "camera": "slow push in",
+     "transition": {
+      "kind": "whip"
+     },
+     "texts": [
+      "अफ़ग़ान फ़ौज चढ़ आई"
+     ],
+     "sfx": [
+      "drum",
+      "whoosh",
+      "thud"
+     ]
+    },
+    {
+     "id": "D",
+     "at": {
+      "w": "हरि",
+      "d": -0.1
+     },
+     "kind": "fight",
+     "setting": "the wall of Jamrud under attack",
+     "shows": "the Afghan ranks run at the wall; the Sikh line holds under the Nishan Sahib with the general among them, sword up; musket smoke rolls",
+     "cast": [
+      "nalwa"
+     ],
+     "battles": [
+      "jamrud"
+     ],
+     "blocks": [
+      "groundFight",
+      "jawan",
+      "fortJamrud",
+      "hariSinghNalwa",
+      "afghanBanner",
+      "nishanSahib",
+      "sky",
+      "puff"
+     ],
+     "symbols": [
+      "nishan-sahib"
+     ],
+     "layers": [
+      "dusty sky",
+      "pass cliffs",
+      "the fort wall and flag",
+      "the fighting ranks and the general",
+      "smoke in front"
+     ],
+     "life": [
+      "musket smoke",
+      "dust",
+      "banners"
+     ],
+     "figures": {
+      "count": 30,
+      "doing": "the Afghans storm up; the Sikh line holds"
+     },
+     "camera": "punch in with blur",
+     "transition": {
+      "kind": "whip"
+     },
+     "texts": [
+      "जमरूद की जंग"
+     ],
+     "sfx": [
+      "volley",
+      "musket",
+      "clash"
+     ]
+    },
+    {
+     "id": "E",
+     "at": {
+      "w": "शहीद",
+      "d": -0.12
+     },
+     "kind": "scene",
+     "setting": "a gold flash, one knee, eyes closing",
+     "shows": "a gold flash fills the frame; in its light he sinks to one knee, a hand on his hilt, and his eyes close; nothing graphic",
+     "cast": [
+      "nalwa"
+     ],
+     "blocks": [
+      "hariSinghNalwa",
+      "goldIn",
+      "glow",
+      "rays",
+      "sky",
+      "peaks",
+      "shake"
+     ],
+     "layers": [
+      "gold sky and rays",
+      "the dim fort and pass behind",
+      "the kneeling general"
+     ],
+     "life": [
+      "slow glow",
+      "drifting dust"
+     ],
+     "figures": {
+      "count": 1,
+      "doing": "kneels and closes his eyes"
+     },
+     "camera": "slow push in",
+     "transition": {
+      "kind": "whip"
+     },
+     "texts": [
+      "30 अप्रैल 1837",
+      "हरि सिंह शहीद"
+     ],
+     "sfx": [
+      "thud",
+      "swell",
+      "bell"
+     ],
+     "sources": [
+      {
+       "claim": "he died on 30 April 1837",
+       "quote": "On 30 April 1837, as he was locked in a grave battle against the Afghans under Akbar Khan"
+      }
+     ]
+    },
+    {
+     "id": "F",
+     "at": {
+      "w": "कहते",
+      "d": -0.1
+     },
+     "kind": "scene",
+     "setting": "a lamp-lit tent, an order whispered",
+     "shows": "two officers lean close by a lamp; one lays a finger to his lips; the general's shield and talwar rest on their stand behind them",
+     "cast": [],
+     "tradition": true,
+     "blocks": [
+      "tent",
+      "lamp",
+      "jawan",
+      "sky"
+     ],
+     "layers": [
+      "tent wall in dusk light",
+      "the stand with his shield and talwar",
+      "the two officers and the lamp"
+     ],
+     "life": [
+      "the lamp flame flickers",
+      "the tent cloth stirs"
+     ],
+     "figures": {
+      "count": 2,
+      "doing": "lean close; one lays a finger to his lips"
+     },
+     "camera": "slow push in",
+     "transition": {
+      "kind": "fog"
+     },
+     "texts": [
+      "कहते हैं…"
+     ],
+     "sfx": [
+      "deep",
+      "bell"
+     ]
+    },
+    {
+     "id": "G",
+     "at": {
+      "w": "मौत",
+      "d": -0.1
+     },
+     "kind": "scene",
+     "setting": "a rider slips out of the gate while sentries hold the wall",
+     "shows": "at the gate a rider slips out into the dusk toward the plains for help while the sentries stand firm on the wall",
+     "cast": [],
+     "blocks": [
+      "fortJamrud",
+      "nalwaKhyberBg",
+      "sawar",
+      "jawan",
+      "puff",
+      "nishanSahib"
+     ],
+     "symbols": [
+      "nishan-sahib"
+     ],
+     "layers": [
+      "dusk sky",
+      "pass cliffs",
+      "the fort wall and gate",
+      "the rider and the sentries"
+     ],
+     "life": [
+      "dust at the gate",
+      "the flag waves",
+      "torches flicker"
+     ],
+     "figures": {
+      "count": 8,
+      "doing": "the rider gallops out; the sentries stand firm"
+     },
+     "camera": "truck with the rider",
+     "transition": {
+      "kind": "whip"
+     },
+     "texts": [
+      "मदद पहुँचने तक"
+     ],
+     "sfx": [
+      "gallop",
+      "whoosh"
+     ]
+    },
+    {
+     "id": "H",
+     "at": {
+      "w": "छुपाई",
+      "d": -0.1
+     },
+     "kind": "scene",
+     "setting": "sentries at their posts, the secret kept",
+     "shows": "close on the rampart: sentries stand tall at their posts under the flag, eyes ahead, as if nothing had changed",
+     "cast": [],
+     "blocks": [
+      "fortJamrud",
+      "jawan",
+      "nishanSahib",
+      "pennant",
+      "sky",
+      "glow"
+     ],
+     "symbols": [
+      "nishan-sahib"
+     ],
+     "layers": [
+      "dusk sky",
+      "the fort wall and flag",
+      "a row of sentries"
+     ],
+     "life": [
+      "the flag waves",
+      "torch flames",
+      "their breath"
+     ],
+     "figures": {
+      "count": 8,
+      "doing": "stand at their posts, eyes ahead"
+     },
+     "camera": "push in along the wall",
+     "transition": {
+      "kind": "fog"
+     },
+     "texts": [
+      "ख़बर छुपी रही"
+     ],
+     "sfx": [
+      "drumBed",
+      "deep"
+     ]
+    },
+    {
+     "id": "I",
+     "at": {
+      "w": "क़िला",
+      "d": -0.1
+     },
+     "kind": "scene",
+     "setting": "Jamrud whole at dawn",
+     "shows": "the fort stands whole in the first light, the gate shut and the flag flying; the Afghan columns stay far on the plain",
+     "cast": [],
+     "things": [
+      "jamrud"
+     ],
+     "blocks": [
+      "fortJamrud",
+      "nalwaKhyberBg",
+      "nishanSahib",
+      "sky",
+      "sun",
+      "glow",
+      "jawan"
+     ],
+     "symbols": [
+      "nishan-sahib"
+     ],
+     "layers": [
+      "dawn sky and sun",
+      "pass cliffs",
+      "the whole fort",
+      "the garrison on the wall"
+     ],
+     "life": [
+      "the flag waves",
+      "haze lifts",
+      "birds"
+     ],
+     "figures": {
+      "count": 6,
+      "doing": "stand on the wall"
+     },
+     "camera": "slow pull back",
+     "transition": {
+      "kind": "whip"
+     },
+     "texts": [
+      "क़िला नहीं गिरा"
+     ],
+     "sfx": [
+      "impact",
+      "swell"
+     ]
+    },
+    {
+     "id": "J",
+     "at": {
+      "w": "सरहद",
+      "d": -0.1
+     },
+     "kind": "scene",
+     "setting": "the border stone at the mouth of the Khyber",
+     "shows": "a border cairn stands at the mouth of the pass with the fort behind it; a line of the garrison stands guard",
+     "cast": [],
+     "things": [
+      "khyber"
+     ],
+     "blocks": [
+      "nalwaKhyberBg",
+      "cairn",
+      "fortJamrud",
+      "jawan",
+      "sky",
+      "rays"
+     ],
+     "layers": [
+      "bright sky and rays",
+      "cliffs of the pass",
+      "the fort behind",
+      "the cairn and the guards in front"
+     ],
+     "life": [
+      "rays turn",
+      "dust motes",
+      "guards shift their stance"
+     ],
+     "figures": {
+      "count": 5,
+      "doing": "stand guard by the cairn"
+     },
+     "camera": "truck along the pass mouth",
+     "transition": {
+      "kind": "fog"
+     },
+     "texts": [
+      "सरहद: ख़ैबर का मुहाना"
+     ],
+     "sfx": [
+      "swell",
+      "bell"
+     ]
+    },
+    {
+     "id": "K",
+     "at": {
+      "w": "टिकी",
+      "d": -0.1
+     },
+     "kind": "scene",
+     "setting": "the Nishan Sahib above Jamrud",
+     "shows": "the saffron Nishan Sahib stands upright on the fort wall at sunrise; the soldiers raise their hands on the greeting",
+     "cast": [],
+     "blocks": [
+      "nishanSahib",
+      "pennant",
+      "fortJamrud",
+      "jawan",
+      "sky",
+      "rays",
+      "glow"
+     ],
+     "symbols": [
+      "nishan-sahib"
+     ],
+     "layers": [
+      "sunrise sky and rays",
+      "the fort wall",
+      "the flag",
+      "cheering soldiers"
+     ],
+     "life": [
+      "the flag waves",
+      "rays turn",
+      "cheering arms"
+     ],
+     "figures": {
+      "count": 12,
+      "doing": "cheer on the greeting"
+     },
+     "camera": "slow crane up the flag",
+     "transition": {
+      "kind": "fog"
+     },
+     "texts": [
+      "वाहेगुरु जी का ख़ालसा",
+      "वाहेगुरु जी की फ़तेह"
+     ],
+     "sfx": [
+      "swell",
+      "drum",
+      "impact",
+      "yell"
+     ],
+     "length_reason": "the greeting holds to the end of the film"
+    }
+   ]
+  }
+ ],
+ "pauses": {
+  "n03": [
+   [
+    "सिंह",
+    1,
+    1.05
+   ]
+  ]
+ }
+}

@@ -1,0 +1,1362 @@
+[
+ {
+  "file": "s01-A-a.png",
+  "scene": "s01",
+  "shot": "A",
+  "why": "start",
+  "t": 0.3,
+  "ts": 0.3
+ },
+ {
+  "file": "s01-A-m.png",
+  "scene": "s01",
+  "shot": "A",
+  "why": "middle",
+  "t": 0.79,
+  "ts": 0.79
+ },
+ {
+  "file": "s01-B-a.png",
+  "scene": "s01",
+  "shot": "B",
+  "why": "start",
+  "t": 1.88,
+  "ts": 1.88
+ },
+ {
+  "file": "s01-B-m.png",
+  "scene": "s01",
+  "shot": "B",
+  "why": "middle",
+  "t": 2.4,
+  "ts": 2.4
+ },
+ {
+  "file": "s01-C-a.png",
+  "scene": "s01",
+  "shot": "C",
+  "why": "start",
+  "t": 3.52,
+  "ts": 3.52
+ },
+ {
+  "file": "s01-C-m.png",
+  "scene": "s01",
+  "shot": "C",
+  "why": "middle",
+  "t": 4.93,
+  "ts": 4.93
+ },
+ {
+  "file": "s01-D-a.png",
+  "scene": "s01",
+  "shot": "D",
+  "why": "start",
+  "t": 6.94,
+  "ts": 6.94
+ },
+ {
+  "file": "s01-D-m.png",
+  "scene": "s01",
+  "shot": "D",
+  "why": "middle",
+  "t": 7.44,
+  "ts": 7.44
+ },
+ {
+  "file": "s01-E-a.png",
+  "scene": "s01",
+  "shot": "E",
+  "why": "start",
+  "t": 8.54,
+  "ts": 8.54
+ },
+ {
+  "file": "s01-E-m.png",
+  "scene": "s01",
+  "shot": "E",
+  "why": "middle",
+  "t": 9.4,
+  "ts": 9.4
+ },
+ {
+  "file": "s01-seam-AB-1.png",
+  "scene": "s01",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 1.33,
+  "ts": 1.33
+ },
+ {
+  "file": "s01-seam-AB-2.png",
+  "scene": "s01",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 1.46,
+  "ts": 1.46
+ },
+ {
+  "file": "s01-seam-AB-3.png",
+  "scene": "s01",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 1.54,
+  "ts": 1.54
+ },
+ {
+  "file": "s01-seam-AB-4.png",
+  "scene": "s01",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 1.62,
+  "ts": 1.62
+ },
+ {
+  "file": "s01-seam-AB-5.png",
+  "scene": "s01",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 1.7,
+  "ts": 1.7
+ },
+ {
+  "file": "s01-seam-AB-6.png",
+  "scene": "s01",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 1.83,
+  "ts": 1.83
+ },
+ {
+  "file": "s01-seam-BC-1.png",
+  "scene": "s01",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 2.97,
+  "ts": 2.97
+ },
+ {
+  "file": "s01-seam-BC-2.png",
+  "scene": "s01",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 3.1,
+  "ts": 3.1
+ },
+ {
+  "file": "s01-seam-BC-3.png",
+  "scene": "s01",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 3.18,
+  "ts": 3.18
+ },
+ {
+  "file": "s01-seam-BC-4.png",
+  "scene": "s01",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 3.26,
+  "ts": 3.26
+ },
+ {
+  "file": "s01-seam-BC-5.png",
+  "scene": "s01",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 3.34,
+  "ts": 3.34
+ },
+ {
+  "file": "s01-seam-BC-6.png",
+  "scene": "s01",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 3.47,
+  "ts": 3.47
+ },
+ {
+  "file": "s01-seam-CD-1.png",
+  "scene": "s01",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 6.39,
+  "ts": 6.39
+ },
+ {
+  "file": "s01-seam-CD-2.png",
+  "scene": "s01",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 6.52,
+  "ts": 6.52
+ },
+ {
+  "file": "s01-seam-CD-3.png",
+  "scene": "s01",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 6.6,
+  "ts": 6.6
+ },
+ {
+  "file": "s01-seam-CD-4.png",
+  "scene": "s01",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 6.68,
+  "ts": 6.68
+ },
+ {
+  "file": "s01-seam-CD-5.png",
+  "scene": "s01",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 6.76,
+  "ts": 6.76
+ },
+ {
+  "file": "s01-seam-CD-6.png",
+  "scene": "s01",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 6.89,
+  "ts": 6.89
+ },
+ {
+  "file": "s01-seam-DE-1.png",
+  "scene": "s01",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 7.99,
+  "ts": 7.99
+ },
+ {
+  "file": "s01-seam-DE-2.png",
+  "scene": "s01",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 8.12,
+  "ts": 8.12
+ },
+ {
+  "file": "s01-seam-DE-3.png",
+  "scene": "s01",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 8.2,
+  "ts": 8.2
+ },
+ {
+  "file": "s01-seam-DE-4.png",
+  "scene": "s01",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 8.28,
+  "ts": 8.28
+ },
+ {
+  "file": "s01-seam-DE-5.png",
+  "scene": "s01",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 8.36,
+  "ts": 8.36
+ },
+ {
+  "file": "s01-seam-DE-6.png",
+  "scene": "s01",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 8.49,
+  "ts": 8.49
+ },
+ {
+  "file": "bound-s01-s02-1.png",
+  "scene": "s01",
+  "shot": "E",
+  "why": "bound",
+  "t": 10.32,
+  "ts": 10.32
+ },
+ {
+  "file": "bound-s01-s02-2.png",
+  "scene": "s01",
+  "shot": "E",
+  "why": "bound",
+  "t": 10.45,
+  "ts": 10.45
+ },
+ {
+  "file": "bound-s01-s02-3.png",
+  "scene": "s01",
+  "shot": "E",
+  "why": "bound",
+  "t": 10.53,
+  "ts": 10.53
+ },
+ {
+  "file": "s02-A-a.png",
+  "scene": "s02",
+  "shot": "A",
+  "why": "start",
+  "t": 10.87,
+  "ts": 0.3
+ },
+ {
+  "file": "s02-A-m.png",
+  "scene": "s02",
+  "shot": "A",
+  "why": "middle",
+  "t": 11.51,
+  "ts": 0.94
+ },
+ {
+  "file": "s02-B-a.png",
+  "scene": "s02",
+  "shot": "B",
+  "why": "start",
+  "t": 12.75,
+  "ts": 2.18
+ },
+ {
+  "file": "s02-B-m.png",
+  "scene": "s02",
+  "shot": "B",
+  "why": "middle",
+  "t": 13.26,
+  "ts": 2.69
+ },
+ {
+  "file": "s02-C-a.png",
+  "scene": "s02",
+  "shot": "C",
+  "why": "start",
+  "t": 14.36,
+  "ts": 3.79
+ },
+ {
+  "file": "s02-C-m.png",
+  "scene": "s02",
+  "shot": "C",
+  "why": "middle",
+  "t": 14.7,
+  "ts": 4.13
+ },
+ {
+  "file": "s02-D-a.png",
+  "scene": "s02",
+  "shot": "D",
+  "why": "start",
+  "t": 15.64,
+  "ts": 5.07
+ },
+ {
+  "file": "s02-D-m.png",
+  "scene": "s02",
+  "shot": "D",
+  "why": "middle",
+  "t": 16,
+  "ts": 5.43
+ },
+ {
+  "file": "s02-E-a.png",
+  "scene": "s02",
+  "shot": "E",
+  "why": "start",
+  "t": 16.95,
+  "ts": 6.38
+ },
+ {
+  "file": "s02-E-m.png",
+  "scene": "s02",
+  "shot": "E",
+  "why": "middle",
+  "t": 17.31,
+  "ts": 6.74
+ },
+ {
+  "file": "s02-F-a.png",
+  "scene": "s02",
+  "shot": "F",
+  "why": "start",
+  "t": 18.26,
+  "ts": 7.69
+ },
+ {
+  "file": "s02-F-m.png",
+  "scene": "s02",
+  "shot": "F",
+  "why": "middle",
+  "t": 18.77,
+  "ts": 8.2
+ },
+ {
+  "file": "s02-seam-AB-1.png",
+  "scene": "s02",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 12.2,
+  "ts": 1.63
+ },
+ {
+  "file": "s02-seam-AB-2.png",
+  "scene": "s02",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 12.33,
+  "ts": 1.76
+ },
+ {
+  "file": "s02-seam-AB-3.png",
+  "scene": "s02",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 12.41,
+  "ts": 1.84
+ },
+ {
+  "file": "s02-seam-AB-4.png",
+  "scene": "s02",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 12.49,
+  "ts": 1.92
+ },
+ {
+  "file": "s02-seam-AB-5.png",
+  "scene": "s02",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 12.57,
+  "ts": 2
+ },
+ {
+  "file": "s02-seam-AB-6.png",
+  "scene": "s02",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 12.7,
+  "ts": 2.13
+ },
+ {
+  "file": "s02-seam-BC-1.png",
+  "scene": "s02",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 13.81,
+  "ts": 3.24
+ },
+ {
+  "file": "s02-seam-BC-2.png",
+  "scene": "s02",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 13.94,
+  "ts": 3.37
+ },
+ {
+  "file": "s02-seam-BC-3.png",
+  "scene": "s02",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 14.02,
+  "ts": 3.45
+ },
+ {
+  "file": "s02-seam-BC-4.png",
+  "scene": "s02",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 14.1,
+  "ts": 3.53
+ },
+ {
+  "file": "s02-seam-BC-5.png",
+  "scene": "s02",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 14.18,
+  "ts": 3.61
+ },
+ {
+  "file": "s02-seam-BC-6.png",
+  "scene": "s02",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 14.31,
+  "ts": 3.74
+ },
+ {
+  "file": "s02-seam-CD-1.png",
+  "scene": "s02",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 15.09,
+  "ts": 4.52
+ },
+ {
+  "file": "s02-seam-CD-2.png",
+  "scene": "s02",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 15.22,
+  "ts": 4.65
+ },
+ {
+  "file": "s02-seam-CD-3.png",
+  "scene": "s02",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 15.3,
+  "ts": 4.73
+ },
+ {
+  "file": "s02-seam-CD-4.png",
+  "scene": "s02",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 15.38,
+  "ts": 4.81
+ },
+ {
+  "file": "s02-seam-CD-5.png",
+  "scene": "s02",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 15.46,
+  "ts": 4.89
+ },
+ {
+  "file": "s02-seam-CD-6.png",
+  "scene": "s02",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 15.59,
+  "ts": 5.02
+ },
+ {
+  "file": "s02-seam-DE-1.png",
+  "scene": "s02",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 16.4,
+  "ts": 5.83
+ },
+ {
+  "file": "s02-seam-DE-2.png",
+  "scene": "s02",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 16.53,
+  "ts": 5.96
+ },
+ {
+  "file": "s02-seam-DE-3.png",
+  "scene": "s02",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 16.61,
+  "ts": 6.04
+ },
+ {
+  "file": "s02-seam-DE-4.png",
+  "scene": "s02",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 16.69,
+  "ts": 6.12
+ },
+ {
+  "file": "s02-seam-DE-5.png",
+  "scene": "s02",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 16.77,
+  "ts": 6.2
+ },
+ {
+  "file": "s02-seam-DE-6.png",
+  "scene": "s02",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 16.9,
+  "ts": 6.33
+ },
+ {
+  "file": "s02-seam-EF-1.png",
+  "scene": "s02",
+  "shot": "E>F",
+  "why": "seam",
+  "t": 17.71,
+  "ts": 7.14
+ },
+ {
+  "file": "s02-seam-EF-2.png",
+  "scene": "s02",
+  "shot": "E>F",
+  "why": "seam",
+  "t": 17.84,
+  "ts": 7.27
+ },
+ {
+  "file": "s02-seam-EF-3.png",
+  "scene": "s02",
+  "shot": "E>F",
+  "why": "seam",
+  "t": 17.92,
+  "ts": 7.35
+ },
+ {
+  "file": "s02-seam-EF-4.png",
+  "scene": "s02",
+  "shot": "E>F",
+  "why": "seam",
+  "t": 18,
+  "ts": 7.43
+ },
+ {
+  "file": "s02-seam-EF-5.png",
+  "scene": "s02",
+  "shot": "E>F",
+  "why": "seam",
+  "t": 18.08,
+  "ts": 7.51
+ },
+ {
+  "file": "s02-seam-EF-6.png",
+  "scene": "s02",
+  "shot": "E>F",
+  "why": "seam",
+  "t": 18.21,
+  "ts": 7.64
+ },
+ {
+  "file": "bound-s01-s02-4.png",
+  "scene": "s02",
+  "shot": "A",
+  "why": "bound",
+  "t": 10.61,
+  "ts": 0.04
+ },
+ {
+  "file": "bound-s01-s02-5.png",
+  "scene": "s02",
+  "shot": "A",
+  "why": "bound",
+  "t": 10.69,
+  "ts": 0.12
+ },
+ {
+  "file": "bound-s01-s02-6.png",
+  "scene": "s02",
+  "shot": "A",
+  "why": "bound",
+  "t": 10.82,
+  "ts": 0.25
+ },
+ {
+  "file": "bound-s02-s03-1.png",
+  "scene": "s02",
+  "shot": "F",
+  "why": "bound",
+  "t": 19.32,
+  "ts": 8.75
+ },
+ {
+  "file": "bound-s02-s03-2.png",
+  "scene": "s02",
+  "shot": "F",
+  "why": "bound",
+  "t": 19.45,
+  "ts": 8.88
+ },
+ {
+  "file": "bound-s02-s03-3.png",
+  "scene": "s02",
+  "shot": "F",
+  "why": "bound",
+  "t": 19.53,
+  "ts": 8.96
+ },
+ {
+  "file": "s03-A-a.png",
+  "scene": "s03",
+  "shot": "A",
+  "why": "start",
+  "t": 19.87,
+  "ts": 0.3
+ },
+ {
+  "file": "s03-A-m.png",
+  "scene": "s03",
+  "shot": "A",
+  "why": "middle",
+  "t": 20.95,
+  "ts": 1.38
+ },
+ {
+  "file": "s03-B-a.png",
+  "scene": "s03",
+  "shot": "B",
+  "why": "start",
+  "t": 22.62,
+  "ts": 3.05
+ },
+ {
+  "file": "s03-B-m.png",
+  "scene": "s03",
+  "shot": "B",
+  "why": "middle",
+  "t": 23.23,
+  "ts": 3.66
+ },
+ {
+  "file": "s03-C-a.png",
+  "scene": "s03",
+  "shot": "C",
+  "why": "start",
+  "t": 24.43,
+  "ts": 4.86
+ },
+ {
+  "file": "s03-C-m.png",
+  "scene": "s03",
+  "shot": "C",
+  "why": "middle",
+  "t": 25.18,
+  "ts": 5.61
+ },
+ {
+  "file": "s03-D-a.png",
+  "scene": "s03",
+  "shot": "D",
+  "why": "start",
+  "t": 26.53,
+  "ts": 6.96
+ },
+ {
+  "file": "s03-D-m.png",
+  "scene": "s03",
+  "shot": "D",
+  "why": "middle",
+  "t": 27.01,
+  "ts": 7.44
+ },
+ {
+  "file": "s03-E-a.png",
+  "scene": "s03",
+  "shot": "E",
+  "why": "start",
+  "t": 28.08,
+  "ts": 8.51
+ },
+ {
+  "file": "s03-E-m.png",
+  "scene": "s03",
+  "shot": "E",
+  "why": "middle",
+  "t": 28.73,
+  "ts": 9.16
+ },
+ {
+  "file": "s03-F-a.png",
+  "scene": "s03",
+  "shot": "F",
+  "why": "start",
+  "t": 29.98,
+  "ts": 10.41
+ },
+ {
+  "file": "s03-F-m.png",
+  "scene": "s03",
+  "shot": "F",
+  "why": "middle",
+  "t": 30.9,
+  "ts": 11.33
+ },
+ {
+  "file": "s03-G-a.png",
+  "scene": "s03",
+  "shot": "G",
+  "why": "start",
+  "t": 32.41,
+  "ts": 12.84
+ },
+ {
+  "file": "s03-G-m.png",
+  "scene": "s03",
+  "shot": "G",
+  "why": "middle",
+  "t": 33.05,
+  "ts": 13.48
+ },
+ {
+  "file": "s03-H-a.png",
+  "scene": "s03",
+  "shot": "H",
+  "why": "start",
+  "t": 34.28,
+  "ts": 14.71
+ },
+ {
+  "file": "s03-H-m.png",
+  "scene": "s03",
+  "shot": "H",
+  "why": "middle",
+  "t": 34.92,
+  "ts": 15.35
+ },
+ {
+  "file": "s03-I-a.png",
+  "scene": "s03",
+  "shot": "I",
+  "why": "start",
+  "t": 36.16,
+  "ts": 16.59
+ },
+ {
+  "file": "s03-I-m.png",
+  "scene": "s03",
+  "shot": "I",
+  "why": "middle",
+  "t": 36.52,
+  "ts": 16.95
+ },
+ {
+  "file": "s03-J-a.png",
+  "scene": "s03",
+  "shot": "J",
+  "why": "start",
+  "t": 37.48,
+  "ts": 17.91
+ },
+ {
+  "file": "s03-J-m.png",
+  "scene": "s03",
+  "shot": "J",
+  "why": "middle",
+  "t": 38.04,
+  "ts": 18.47
+ },
+ {
+  "file": "s03-K-a.png",
+  "scene": "s03",
+  "shot": "K",
+  "why": "start",
+  "t": 39.2,
+  "ts": 19.63
+ },
+ {
+  "file": "s03-K-m.png",
+  "scene": "s03",
+  "shot": "K",
+  "why": "middle",
+  "t": 40.95,
+  "ts": 21.38
+ },
+ {
+  "file": "s03-seam-AB-1.png",
+  "scene": "s03",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 22.07,
+  "ts": 2.5
+ },
+ {
+  "file": "s03-seam-AB-2.png",
+  "scene": "s03",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 22.2,
+  "ts": 2.63
+ },
+ {
+  "file": "s03-seam-AB-3.png",
+  "scene": "s03",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 22.28,
+  "ts": 2.71
+ },
+ {
+  "file": "s03-seam-AB-4.png",
+  "scene": "s03",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 22.36,
+  "ts": 2.79
+ },
+ {
+  "file": "s03-seam-AB-5.png",
+  "scene": "s03",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 22.44,
+  "ts": 2.87
+ },
+ {
+  "file": "s03-seam-AB-6.png",
+  "scene": "s03",
+  "shot": "A>B",
+  "why": "seam",
+  "t": 22.57,
+  "ts": 3
+ },
+ {
+  "file": "s03-seam-BC-1.png",
+  "scene": "s03",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 23.88,
+  "ts": 4.31
+ },
+ {
+  "file": "s03-seam-BC-2.png",
+  "scene": "s03",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 24.01,
+  "ts": 4.44
+ },
+ {
+  "file": "s03-seam-BC-3.png",
+  "scene": "s03",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 24.09,
+  "ts": 4.52
+ },
+ {
+  "file": "s03-seam-BC-4.png",
+  "scene": "s03",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 24.17,
+  "ts": 4.6
+ },
+ {
+  "file": "s03-seam-BC-5.png",
+  "scene": "s03",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 24.25,
+  "ts": 4.68
+ },
+ {
+  "file": "s03-seam-BC-6.png",
+  "scene": "s03",
+  "shot": "B>C",
+  "why": "seam",
+  "t": 24.38,
+  "ts": 4.81
+ },
+ {
+  "file": "s03-seam-CD-1.png",
+  "scene": "s03",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 25.98,
+  "ts": 6.41
+ },
+ {
+  "file": "s03-seam-CD-2.png",
+  "scene": "s03",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 26.11,
+  "ts": 6.54
+ },
+ {
+  "file": "s03-seam-CD-3.png",
+  "scene": "s03",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 26.19,
+  "ts": 6.62
+ },
+ {
+  "file": "s03-seam-CD-4.png",
+  "scene": "s03",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 26.27,
+  "ts": 6.7
+ },
+ {
+  "file": "s03-seam-CD-5.png",
+  "scene": "s03",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 26.35,
+  "ts": 6.78
+ },
+ {
+  "file": "s03-seam-CD-6.png",
+  "scene": "s03",
+  "shot": "C>D",
+  "why": "seam",
+  "t": 26.48,
+  "ts": 6.91
+ },
+ {
+  "file": "s03-seam-DE-1.png",
+  "scene": "s03",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 27.53,
+  "ts": 7.96
+ },
+ {
+  "file": "s03-seam-DE-2.png",
+  "scene": "s03",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 27.66,
+  "ts": 8.09
+ },
+ {
+  "file": "s03-seam-DE-3.png",
+  "scene": "s03",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 27.74,
+  "ts": 8.17
+ },
+ {
+  "file": "s03-seam-DE-4.png",
+  "scene": "s03",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 27.82,
+  "ts": 8.25
+ },
+ {
+  "file": "s03-seam-DE-5.png",
+  "scene": "s03",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 27.9,
+  "ts": 8.33
+ },
+ {
+  "file": "s03-seam-DE-6.png",
+  "scene": "s03",
+  "shot": "D>E",
+  "why": "seam",
+  "t": 28.03,
+  "ts": 8.46
+ },
+ {
+  "file": "s03-seam-EF-1.png",
+  "scene": "s03",
+  "shot": "E>F",
+  "why": "seam",
+  "t": 29.43,
+  "ts": 9.86
+ },
+ {
+  "file": "s03-seam-EF-2.png",
+  "scene": "s03",
+  "shot": "E>F",
+  "why": "seam",
+  "t": 29.56,
+  "ts": 9.99
+ },
+ {
+  "file": "s03-seam-EF-3.png",
+  "scene": "s03",
+  "shot": "E>F",
+  "why": "seam",
+  "t": 29.64,
+  "ts": 10.07
+ },
+ {
+  "file": "s03-seam-EF-4.png",
+  "scene": "s03",
+  "shot": "E>F",
+  "why": "seam",
+  "t": 29.72,
+  "ts": 10.15
+ },
+ {
+  "file": "s03-seam-EF-5.png",
+  "scene": "s03",
+  "shot": "E>F",
+  "why": "seam",
+  "t": 29.8,
+  "ts": 10.23
+ },
+ {
+  "file": "s03-seam-EF-6.png",
+  "scene": "s03",
+  "shot": "E>F",
+  "why": "seam",
+  "t": 29.93,
+  "ts": 10.36
+ },
+ {
+  "file": "s03-seam-FG-1.png",
+  "scene": "s03",
+  "shot": "F>G",
+  "why": "seam",
+  "t": 31.86,
+  "ts": 12.29
+ },
+ {
+  "file": "s03-seam-FG-2.png",
+  "scene": "s03",
+  "shot": "F>G",
+  "why": "seam",
+  "t": 31.99,
+  "ts": 12.42
+ },
+ {
+  "file": "s03-seam-FG-3.png",
+  "scene": "s03",
+  "shot": "F>G",
+  "why": "seam",
+  "t": 32.07,
+  "ts": 12.5
+ },
+ {
+  "file": "s03-seam-FG-4.png",
+  "scene": "s03",
+  "shot": "F>G",
+  "why": "seam",
+  "t": 32.15,
+  "ts": 12.58
+ },
+ {
+  "file": "s03-seam-FG-5.png",
+  "scene": "s03",
+  "shot": "F>G",
+  "why": "seam",
+  "t": 32.23,
+  "ts": 12.66
+ },
+ {
+  "file": "s03-seam-FG-6.png",
+  "scene": "s03",
+  "shot": "F>G",
+  "why": "seam",
+  "t": 32.36,
+  "ts": 12.79
+ },
+ {
+  "file": "s03-seam-GH-1.png",
+  "scene": "s03",
+  "shot": "G>H",
+  "why": "seam",
+  "t": 33.73,
+  "ts": 14.16
+ },
+ {
+  "file": "s03-seam-GH-2.png",
+  "scene": "s03",
+  "shot": "G>H",
+  "why": "seam",
+  "t": 33.86,
+  "ts": 14.29
+ },
+ {
+  "file": "s03-seam-GH-3.png",
+  "scene": "s03",
+  "shot": "G>H",
+  "why": "seam",
+  "t": 33.94,
+  "ts": 14.37
+ },
+ {
+  "file": "s03-seam-GH-4.png",
+  "scene": "s03",
+  "shot": "G>H",
+  "why": "seam",
+  "t": 34.02,
+  "ts": 14.45
+ },
+ {
+  "file": "s03-seam-GH-5.png",
+  "scene": "s03",
+  "shot": "G>H",
+  "why": "seam",
+  "t": 34.1,
+  "ts": 14.53
+ },
+ {
+  "file": "s03-seam-GH-6.png",
+  "scene": "s03",
+  "shot": "G>H",
+  "why": "seam",
+  "t": 34.23,
+  "ts": 14.66
+ },
+ {
+  "file": "s03-seam-HI-1.png",
+  "scene": "s03",
+  "shot": "H>I",
+  "why": "seam",
+  "t": 35.61,
+  "ts": 16.04
+ },
+ {
+  "file": "s03-seam-HI-2.png",
+  "scene": "s03",
+  "shot": "H>I",
+  "why": "seam",
+  "t": 35.74,
+  "ts": 16.17
+ },
+ {
+  "file": "s03-seam-HI-3.png",
+  "scene": "s03",
+  "shot": "H>I",
+  "why": "seam",
+  "t": 35.82,
+  "ts": 16.25
+ },
+ {
+  "file": "s03-seam-HI-4.png",
+  "scene": "s03",
+  "shot": "H>I",
+  "why": "seam",
+  "t": 35.9,
+  "ts": 16.33
+ },
+ {
+  "file": "s03-seam-HI-5.png",
+  "scene": "s03",
+  "shot": "H>I",
+  "why": "seam",
+  "t": 35.98,
+  "ts": 16.41
+ },
+ {
+  "file": "s03-seam-HI-6.png",
+  "scene": "s03",
+  "shot": "H>I",
+  "why": "seam",
+  "t": 36.11,
+  "ts": 16.54
+ },
+ {
+  "file": "s03-seam-IJ-1.png",
+  "scene": "s03",
+  "shot": "I>J",
+  "why": "seam",
+  "t": 36.93,
+  "ts": 17.36
+ },
+ {
+  "file": "s03-seam-IJ-2.png",
+  "scene": "s03",
+  "shot": "I>J",
+  "why": "seam",
+  "t": 37.06,
+  "ts": 17.49
+ },
+ {
+  "file": "s03-seam-IJ-3.png",
+  "scene": "s03",
+  "shot": "I>J",
+  "why": "seam",
+  "t": 37.14,
+  "ts": 17.57
+ },
+ {
+  "file": "s03-seam-IJ-4.png",
+  "scene": "s03",
+  "shot": "I>J",
+  "why": "seam",
+  "t": 37.22,
+  "ts": 17.65
+ },
+ {
+  "file": "s03-seam-IJ-5.png",
+  "scene": "s03",
+  "shot": "I>J",
+  "why": "seam",
+  "t": 37.3,
+  "ts": 17.73
+ },
+ {
+  "file": "s03-seam-IJ-6.png",
+  "scene": "s03",
+  "shot": "I>J",
+  "why": "seam",
+  "t": 37.43,
+  "ts": 17.86
+ },
+ {
+  "file": "s03-seam-JK-1.png",
+  "scene": "s03",
+  "shot": "J>K",
+  "why": "seam",
+  "t": 38.65,
+  "ts": 19.08
+ },
+ {
+  "file": "s03-seam-JK-2.png",
+  "scene": "s03",
+  "shot": "J>K",
+  "why": "seam",
+  "t": 38.78,
+  "ts": 19.21
+ },
+ {
+  "file": "s03-seam-JK-3.png",
+  "scene": "s03",
+  "shot": "J>K",
+  "why": "seam",
+  "t": 38.86,
+  "ts": 19.29
+ },
+ {
+  "file": "s03-seam-JK-4.png",
+  "scene": "s03",
+  "shot": "J>K",
+  "why": "seam",
+  "t": 38.94,
+  "ts": 19.37
+ },
+ {
+  "file": "s03-seam-JK-5.png",
+  "scene": "s03",
+  "shot": "J>K",
+  "why": "seam",
+  "t": 39.02,
+  "ts": 19.45
+ },
+ {
+  "file": "s03-seam-JK-6.png",
+  "scene": "s03",
+  "shot": "J>K",
+  "why": "seam",
+  "t": 39.15,
+  "ts": 19.58
+ },
+ {
+  "file": "bound-s02-s03-4.png",
+  "scene": "s03",
+  "shot": "A",
+  "why": "bound",
+  "t": 19.61,
+  "ts": 0.04
+ },
+ {
+  "file": "bound-s02-s03-5.png",
+  "scene": "s03",
+  "shot": "A",
+  "why": "bound",
+  "t": 19.69,
+  "ts": 0.12
+ },
+ {
+  "file": "bound-s02-s03-6.png",
+  "scene": "s03",
+  "shot": "A",
+  "why": "bound",
+  "t": 19.82,
+  "ts": 0.25
+ }
+]
