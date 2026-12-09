@@ -192,6 +192,24 @@ export type AccountStatus = {
 export type Connections = { youtube: AccountStatus; instagram: AccountStatus };
 export const getConnections = () => api<Connections>("/connections/status");
 export const getN8nStatus = () => api<N8nStatus>("/n8n/status");
+export type LocalModel = {
+  id: string;
+  name: string;
+  used_for: string;
+  source: "ollama" | "huggingface";
+  model: string;
+  status: "available" | "missing" | "unknown";
+  detail: string;
+  get: string;
+  sees_images?: boolean;
+};
+export type ModelsStatus = {
+  ollama: { url: string; connected: boolean; detail: string };
+  vision: { local: boolean; model: string | null };
+  models: LocalModel[];
+  checked_at: string;
+};
+export const getModelsStatus = () => api<ModelsStatus>("/models/status");
 export const getStats = () => api<Stats>("/stats");
 export const getVideos = () => api<VideoRun[]>("/videos");
 export const getVideo = (id: string) => api<VideoRun>(`/videos/${encodeURIComponent(id)}`);

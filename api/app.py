@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 
 import accounts
 import auth
+import models
 import n8n
 import pipeline
 import posts
@@ -131,6 +132,11 @@ def get_posts(
 @protected.get("/n8n/status")
 def n8n_status() -> dict[str, Any]:
     return n8n.check()
+
+
+@protected.get("/models/status")
+def models_status() -> dict[str, Any]:
+    return models.check()
 
 
 @protected.get("/stats")

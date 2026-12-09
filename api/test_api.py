@@ -222,6 +222,50 @@ class HttpTests(unittest.TestCase):
         ).json()
         self.assertTrue(any("must be 179" in w for w in long_short["warnings"]))
 
+    def test_models_status_lists_what_is_on_the_machine_and_what_to_download(self):
+        import json as _json
+        import tempfile
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+
+        import models
+
+        class Ollama(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(_json.dumps({"models": [{"name": "qwen3.5-9b:q4_k_m"}]}).encode())
+
+            def do_POST(self):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(_json.dumps({"capabilities": ["completion", "vision"]}).encode())
+
+            def log_message(self, *a):
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), Ollama)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        hf = Path(tempfile.mkdtemp())
+        (hf / "hub" / "models--Systran--faster-whisper-large-v3" / "snapshots" / "abc").mkdir(parents=True)
+        (hf / "hub" / "models--Systran--faster-whisper-large-v3" / "snapshots" / "abc" / "model.bin").write_bytes(b"x")
+        try:
+            env = {"OLLAMA_URL": f"http://127.0.0.1:{server.server_port}", "HF_HOME": str(hf), "VP_VISION_OLLAMA": "qwen3-vl:8b"}
+            r = models.check(env=env, conf={})
+            got = {m["id"]: (m["status"], m.get("sees_images")) for m in r["models"]}
+            self.assertEqual(got, {"research": ("available", True), "vision": ("missing", None), "whisper": ("available", None), "omnivoice": ("missing", None)})
+            self.assertEqual(next(m["get"] for m in r["models"] if m["id"] == "vision"), "ollama pull qwen3-vl:8b")
+            self.assertEqual(next(m["get"] for m in r["models"] if m["id"] == "omnivoice"), f'hf download k2-fsa/OmniVoice --cache-dir "{(hf / "hub").as_posix()}"')   # into the cache the pipeline reads
+            # VP_VISION_OLLAMA=1 is the research model: no second row
+            self.assertNotIn("vision", [m["id"] for m in models.check(env={**env, "VP_VISION_OLLAMA": "1"}, conf={})["models"]])
+        finally:
+            server.shutdown()
+            server.server_close()
+        down = models.check(env={"OLLAMA_URL": "http://127.0.0.1:9", "HF_HOME": str(hf)}, conf={})
+        self.assertFalse(down["ollama"]["connected"])
+        self.assertEqual(down["models"][0]["status"], "unknown")
+        self.assertEqual(TestClient(api.app).get("/models/status").status_code, 401)
+
     def test_n8n_status(self):
         import os
         import threading

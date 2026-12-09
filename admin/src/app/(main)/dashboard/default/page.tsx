@@ -11,18 +11,21 @@ import {
   type AccountStatus,
   type Connections,
   getConnections,
+  getModelsStatus,
   getN8nStatus,
   getStats,
+  type ModelsStatus,
   type N8nStatus,
   type Stats,
 } from "@/lib/api";
 
 import { ConnectionInfo } from "./_components/connection-info";
+import { ModelsChecklist } from "./_components/models-checklist";
 import { N8nErrorInfo } from "./_components/n8n-error-info";
 
 export const metadata: Metadata = {
   title: "Overview",
-  description: "Video counts, n8n status, and recent D1 events.",
+  description: "Video counts, n8n status, local models, and recent D1 events.",
   alternates: { canonical: "/dashboard/default" },
 };
 
@@ -30,11 +33,13 @@ export default async function Page() {
   let stats: Stats;
   let n8n: N8nStatus | null = null;
   let accounts: Connections | null = null;
+  let localModels: ModelsStatus | null = null;
   try {
-    [stats, n8n, accounts] = await Promise.all([
+    [stats, n8n, accounts, localModels] = await Promise.all([
       getStats(),
       getN8nStatus().catch(() => null),
       getConnections().catch(() => null),
+      getModelsStatus().catch(() => null),
     ]);
   } catch {
     return (
@@ -142,6 +147,7 @@ export default async function Page() {
           </Card>
         ))}
       </div>
+      <ModelsChecklist status={localModels} />
       <Card>
         <CardHeader>
           <CardTitle>Recent events</CardTitle>
