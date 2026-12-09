@@ -1,0 +1,237 @@
+import { cookies } from "next/headers";
+
+import { SESSION_COOKIE } from "@/lib/session";
+
+const API_URL = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
+
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export type AuthUser = { id: number; email: string; name: string; role: string };
+
+/** Server-side only. Sends the signed-in user's token; pass `null` for calls made before login. */
+export async function api<T>(path: string, init?: RequestInit, token?: string | null): Promise<T> {
+  const bearer = token === undefined ? (await cookies()).get(SESSION_COOKIE)?.value : token;
+  const res = await fetch(`${API_URL}${path}`, {
+    cache: "no-store",
+    ...init,
+    headers: {
+      "content-type": "application/json",
+      ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
+      ...(init?.headers ?? {}),
+    },
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new ApiError(res.status, text || res.statusText);
+  }
+  return res.json() as Promise<T>;
+}
+
+export type VideoRun = {
+  id: string;
+  created: string;
+  topic: string | null;
+  references: string[];
+  length_s: number | null;
+  platform: string | null;
+  platforms: string[];
+  platform_lengths: Record<string, number | null>;
+  ratio: string | null;
+  width: number | null;
+  height: number | null;
+  voice: string | null;
+  stage: string;
+  status: string;
+  folder: string | null;
+  warnings: string[];
+  /** "This makes 2 videos: 30:00 (YouTube landscape) and 2:00 (Instagram Reel)" */
+  summary: string;
+  sources?: SourceRow[];
+  facts?: FactRow[];
+  events?: EventRow[];
+};
+
+export type SourceRow = {
+  run_id: string;
+  n: number;
+  kind: string | null;
+  url: string | null;
+  title: string | null;
+  credibility: string | null;
+  reason: string | null;
+  user_reference: boolean;
+  open_questions: string[];
+};
+
+export type FactRow = {
+  run_id: string;
+  source_n: number | null;
+  claim: string | null;
+  date: string | null;
+  people: string | null;
+  place: string | null;
+};
+
+export type EventRow = {
+  id: number;
+  run_id: string;
+  ts: string;
+  stage: string | null;
+  message: string | null;
+};
+
+export type Stats = {
+  runs: number;
+  by_stage: Record<string, number>;
+  recent: { run_id: string; ts: string; stage: string | null; message: string | null; topic: string | null }[];
+};
+
+export const getMe = () => api<AuthUser>("/auth/me");
+export const getPlatforms = () => api<Record<string, [string, number, number, number]>>("/platforms");
+export type PipelineItem = { label: string; status: string; note: string };
+export type PipelineStep = {
+  n: number;
+  key: string;
+  label: string;
+  blurb: string;
+  status: "pending" | "running" | "waiting" | "paused" | "done" | "failed" | "killed" | "interrupted";
+  note: string;
+  seconds: number | null;
+  /** seconds left of a usage-limit pause */
+  wait_s: number;
+  items: PipelineItem[];
+};
+export type Pipeline = {
+  run_id: string;
+  topic: string | null;
+  status: "ok" | "running" | "done" | "failed" | "killed" | "interrupted";
+  /** a stopped run with finished steps can carry on from `resume_from` */
+  can_continue: boolean;
+  resume_from: string | null;
+  stage: string;
+  /** false until the real pipeline is connected: nothing can be started, and the page shows only what D1 holds */
+  connected: boolean;
+  /** one video per distinct length; the first is the master (researched and written first) */
+  videos: {
+    key: string;
+    length_s: number;
+    platforms: string[];
+    role: "master" | "cut";
+    status: string;
+    renders: { ratio: string; width: number; height: number; platforms: string[] }[];
+  }[];
+  /** "This makes 2 videos: 30:00 (YouTube landscape) and 2:00 (Instagram Reel)" */
+  summary: string;
+  model: "sonnet" | "opus";
+  model_name: string;
+  elapsed_s: number;
+  steps: PipelineStep[];
+};
+export type ScriptHook = { kind: string; text: string };
+export type Script = {
+  hooks: ScriptHook[];
+  pick: number;
+  paragraphs: string[];
+  beats: { id: string; shows: string; seconds: number }[];
+  doubts: string[];
+};
+export type ScriptState = {
+  script: Script;
+  approved: boolean;
+  editable: boolean;
+  video: string;
+  platforms: string[];
+  length_s: number | null;
+  target_words: number | null;
+  words: number;
+};
+/** `video` is the key of a shorter version; leave it out for the main script. */
+export const getScript = (id: string, video?: string | null) =>
+  api<ScriptState>(`/videos/${encodeURIComponent(id)}/script${video ? `?video=${encodeURIComponent(video)}` : ""}`);
+
+export type ResearchSource = {
+  n: number;
+  kind: string | null;
+  url: string | null;
+  title: string | null;
+  credibility: string | null;
+  user_reference: number | boolean | null;
+};
+export type ResearchFact = {
+  source_n: number | null;
+  claim: string | null;
+  date: string | null;
+  people: string | null;
+  place: string | null;
+};
+export type Research = {
+  dossier: string;
+  length_s: number | null;
+  open_questions: string[];
+  sources: ResearchSource[];
+  facts: ResearchFact[];
+};
+export const getResearch = (id: string) => api<Research>(`/videos/${encodeURIComponent(id)}/research`);
+
+export const getPipeline = (id: string) => api<Pipeline>(`/videos/${encodeURIComponent(id)}/pipeline`);
+
+export type N8nStatus = { url: string; connected: boolean; detail: string; checked_at: string };
+export type AccountStatus = {
+  connected: boolean;
+  account: string;
+  detail: string;
+  hint: string;
+  checked_at: string;
+};
+export type Connections = { youtube: AccountStatus; instagram: AccountStatus };
+export const getConnections = () => api<Connections>("/connections/status");
+export const getN8nStatus = () => api<N8nStatus>("/n8n/status");
+export const getStats = () => api<Stats>("/stats");
+export const getVideos = () => api<VideoRun[]>("/videos");
+export const getVideo = (id: string) => api<VideoRun>(`/videos/${encodeURIComponent(id)}`);
+
+export type PostPlatform = "youtube" | "instagram";
+export type PostType = "video" | "short" | "reel" | "photo" | "carousel";
+export type PostSort = "newest" | "oldest" | "most_views" | "most_likes" | "most_comments";
+export type Post = {
+  platform: PostPlatform;
+  id: string;
+  type: PostType;
+  title: string;
+  thumbnail: string;
+  url: string;
+  /** ISO 8601, UTC */
+  posted_at: string;
+  /** Instagram does not give views */
+  views?: number;
+  likes?: number;
+  comments?: number;
+};
+export type PostsPage = {
+  items: Post[];
+  next_cursor: string | null;
+  /** a platform that is not set up, has an expired login or does not answer; the other one still shows */
+  errors: Partial<Record<PostPlatform, string>>;
+};
+export type PostsQuery = {
+  platform?: "all" | PostPlatform;
+  /** comma separated */
+  type?: string;
+  q?: string;
+  /** YYYY-MM-DD */
+  from?: string;
+  to?: string;
+  sort?: PostSort;
+  cursor?: string;
+};
+export const getPosts = (query: PostsQuery) => {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) if (value) params.set(key, value);
+  return api<PostsPage>(`/posts?${params}`);
+};

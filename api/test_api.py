@@ -1,0 +1,652 @@
+"""Tests for the FastAPI admin backend. Run: python -I -X utf8 api/test_api.py"""
+from __future__ import annotations
+
+import os
+import sys
+import unittest
+import urllib.parse
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from fastapi.testclient import TestClient
+
+import app as api
+import auth
+import n8n
+import pipeline
+import posts
+from brief import build_brief, videos_for
+from sqlite_db import SqliteDB
+from store import get_run, list_library, stats, upsert_library, upsert_run
+
+
+class StoreTests(unittest.TestCase):
+    def setUp(self):
+        self.db = SqliteDB()
+
+    def test_upsert_and_list_run(self):
+        brief = build_brief(
+            topic="Zorawar Singh",
+            references="https://a.example\nhttps://b.example",
+            platform="YouTube Shorts",
+            voice="scratch",
+            length_s=120,
+            run_id="r1",
+        )
+        upsert_run(self.db, brief)
+        from store import list_runs
+
+        got = list_runs(self.db)
+        self.assertEqual(len(got), 1)
+        self.assertEqual(got[0]["id"], "r1")
+        self.assertEqual(got[0]["topic"], "Zorawar Singh")
+        self.assertEqual(got[0]["references"], ["https://a.example", "https://b.example"])
+        self.assertEqual(got[0]["ratio"], "9:16")
+        self.assertEqual(got[0]["voice"], "scratch")
+        self.assertTrue(any("scratch" in w for w in got[0]["warnings"]))
+
+    def test_shorts_over_limit_warns(self):
+        brief = build_brief(topic="x", references=[], platform="YouTube Shorts", voice="elevenlabs", length_s=200)
+        self.assertTrue(any("179" in w for w in brief["warnings"]))
+
+    def test_library_and_stats(self):
+        upsert_library(
+            self.db,
+            {
+                "id": "nalwa",
+                "kind": "cast",
+                "title": "Hari Singh Nalwa",
+                "names": ["Nalwa", "नलवा"],
+                "card": "cast/hari-singh-nalwa.md",
+                "approved_in": "Nalwa v5",
+                "refs": ["refs/a.jpg"],
+                "kit": "port needed",
+                "updated": "2026-12-05",
+            },
+        )
+        brief = build_brief(topic="Nalwa", references=[], platform="TikTok", voice="elevenlabs", length_s=40, run_id="r2")
+        upsert_run(self.db, brief)
+        lib = list_library(self.db, "cast")
+        self.assertEqual(lib[0]["names"], ["Nalwa", "नलवा"])
+        s = stats(self.db)
+        self.assertEqual(s["runs"], 1)
+        self.assertEqual(s["library"], 1)
+        self.assertEqual(s["by_stage"]["brief saved"], 1)
+
+    def test_missing_run(self):
+        self.assertIsNone(get_run(self.db, "nope"))
+
+
+class MigrationTests(unittest.TestCase):
+    def test_existing_database_is_upgraded_in_place(self):
+        import json
+        from store import ensure_schema
+        db = SqliteDB()
+        brief = build_brief(topic="old", references=[], platforms=["YouTube landscape", "Instagram Reel"], voice="scratch", run_id="old-1",
+                            platform_lengths={"YouTube landscape": 1800, "Instagram Reel": 120})
+        upsert_run(db, brief)
+        # a database made before run_videos existed: scripts in run_scripts and run_cuts, research without open questions
+        db.query("DROP TABLE run_videos")
+        db.query("DROP TABLE run_research")
+        db.query("CREATE TABLE run_research (run_id TEXT PRIMARY KEY, dossier TEXT NOT NULL, length_s INTEGER, created TEXT NOT NULL)")
+        db.query("INSERT INTO run_research VALUES ('old-1', 'saved dossier', 1800, '2026-01-01T00:00:00')")
+        script = {"hooks": [{"kind": "question", "text": "Who?"}], "pick": 0, "paragraphs": ["One.", "Two."]}
+        db.query("INSERT INTO run_scripts VALUES ('old-1', ?, 1, '2026-01-01T00:00:00')", [json.dumps(script)])
+        db.query("INSERT INTO run_cuts VALUES ('old-1', '120', 120, '[\"Instagram Reel\"]', ?, 0, '2026-01-01T00:00:00')",
+                 [json.dumps({**script, "paragraphs": ["One."]})])
+        for _ in range(2):  # twice: it must be safe to repeat
+            ensure_schema(db)
+            rows = db.query("SELECT key, role, approved, status FROM run_videos WHERE run_id = 'old-1' ORDER BY length_s DESC")
+            self.assertEqual([(r["key"], r["role"], r["approved"], r["status"]) for r in rows],
+                             [("1800", "master", 1, "approved"), ("120", "cut", 0, "drafted")])
+        self.assertIn("open_questions_json", {r["name"] for r in db.query("PRAGMA table_info(run_research)")})
+        self.assertEqual(pipeline.get_research(db, "old-1")["open_questions"], [])
+        self.assertEqual(pipeline.get_research(db, "old-1")["dossier"], "saved dossier")
+        self.assertTrue(pipeline.get_script(db, "old-1")["approved"])
+        self.assertFalse(pipeline.get_script(db, "old-1", "120")["approved"])
+        self.assertEqual(len(db.query("SELECT * FROM run_scripts")), 1)  # the old tables are left as they were
+
+
+
+class HttpTests(unittest.TestCase):
+    def setUp(self):
+        api.set_db(SqliteDB())
+        auth.ensure_default_admin(api.get_db())
+        self.client = TestClient(api.app)
+        token = self.client.post("/auth/login", json={"email": auth.DEFAULT_EMAIL, "password": auth.DEFAULT_PASSWORD}).json()["token"]
+        self.client.headers["Authorization"] = f"Bearer {token}"
+
+    def tearDown(self):
+        api.set_db(None)
+
+    def test_health(self):
+        r = self.client.get("/health")
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.json()["ok"])
+
+    def test_create_and_fetch_video(self):
+        r = self.client.post(
+            "/videos",
+            json={
+                "topic": "अकाली फूला सिंह",
+                "references": "https://a.example",
+                "minutes": 2,
+                "seconds": 30,
+                "platform": "YouTube Shorts",
+                "voice": "ElevenLabs Maahir",
+            },
+        )
+        self.assertEqual(r.status_code, 201, r.text)
+        body = r.json()
+        self.assertEqual(body["topic"], "अकाली फूला सिंह")
+        self.assertEqual(body["length_s"], 150)
+        self.assertEqual(body["platform"], "YouTube Shorts")
+        self.assertEqual(body["voice"], "elevenlabs")
+        rid = body["id"]
+        listed = self.client.get("/videos").json()
+        self.assertEqual(listed[0]["id"], rid)
+        detail = self.client.get(f"/videos/{rid}").json()
+        self.assertEqual(detail["sources"], [])
+        self.assertEqual(detail["events"][0]["stage"], "brief saved")
+
+    def test_requires_login(self):
+        anon = TestClient(api.app)
+        self.assertEqual(anon.get("/videos").status_code, 401)
+        self.assertEqual(anon.get("/videos", headers={"Authorization": "Bearer junk"}).status_code, 401)
+        self.assertEqual(anon.get("/health").status_code, 200)
+
+    def test_login(self):
+        anon = TestClient(api.app)
+        bad = anon.post("/auth/login", json={"email": auth.DEFAULT_EMAIL, "password": "nope"})
+        self.assertEqual(bad.status_code, 401)
+        me = self.client.get("/auth/me").json()
+        self.assertEqual(me["email"], auth.DEFAULT_EMAIL)
+        self.assertNotIn("password_hash", me)
+
+    def test_seed_admin_is_idempotent(self):
+        self.assertFalse(auth.ensure_default_admin(api.get_db()))
+        self.assertEqual(len(api.get_db().query("SELECT id FROM users")), 1)
+
+    def test_upsert_user_reset(self):
+        db = api.get_db()
+        self.assertEqual(auth.upsert_user(db, "new@x.com", "pw-one"), "created")
+        self.assertEqual(auth.upsert_user(db, "new@x.com", "pw-two"), "exists")
+        row = auth.find_user_by_email(db, "new@x.com")
+        self.assertTrue(auth.verify_password("pw-one", row["password_hash"]))
+        self.assertEqual(auth.upsert_user(db, "NEW@x.com", "pw-two", reset=True), "reset")
+        row = auth.find_user_by_email(db, "new@x.com")
+        self.assertTrue(auth.verify_password("pw-two", row["password_hash"]))
+
+    def test_expired_token_rejected(self):
+        self.assertIsNone(auth.read_token(auth.make_token(1, ttl_s=-5)))
+
+    def test_multiple_platforms(self):
+        r = self.client.post(
+            "/videos",
+            json={"topic": "Nalwa", "minutes": 2, "platforms": ["YouTube Shorts", "Instagram Reel", "LinkedIn", "Nope"], "voice": "elevenlabs"},
+        )
+        self.assertEqual(r.status_code, 201, r.text)
+        body = r.json()
+        self.assertEqual(body["platforms"], ["YouTube Shorts", "Instagram Reel", "LinkedIn"])
+        self.assertEqual(body["platform"], "YouTube Shorts")
+        self.assertFalse(any("different shapes" in w for w in body["warnings"]))  # each shape is rendered on its own now
+        self.assertEqual(body["summary"], "This makes 1 video: 2:00 (YouTube Shorts, Instagram Reel, LinkedIn)")
+        self.assertEqual([(r["ratio"], r["platforms"]) for r in body["videos"][0]["renders"]],
+                         [("9:16", ["YouTube Shorts", "Instagram Reel"]), ("16:9", ["LinkedIn"])])
+        self.assertTrue(any("not recognised" in w for w in body["warnings"]))
+        self.assertEqual(self.client.get(f"/videos/{body['id']}").json()["platforms"], body["platforms"])
+
+    def test_length_per_platform(self):
+        r = self.client.post(
+            "/videos",
+            json={
+                "topic": "Nalwa",
+                "platforms": ["YouTube Shorts", "YouTube landscape"],
+                "platform_lengths": {"YouTube Shorts": 58, "YouTube landscape": 600},
+                "voice": "elevenlabs",
+            },
+        )
+        body = r.json()
+        self.assertEqual(body["platform_lengths"], {"YouTube Shorts": 58, "YouTube landscape": 600})
+        self.assertEqual(body["length_s"], 58)
+        self.assertEqual(body["summary"], "This makes 2 videos: 10:00 (YouTube landscape) and 0:58 (YouTube Shorts)")
+        self.assertFalse(any("makes 2 videos" in w for w in body["warnings"]))
+        self.assertFalse(any("must be" in w for w in body["warnings"]))
+        again = self.client.get(f"/videos/{body['id']}").json()
+        self.assertEqual(again["platform_lengths"]["YouTube landscape"], 600)
+        long_short = self.client.post(
+            "/videos", json={"topic": "x", "platforms": ["YouTube Shorts"], "platform_lengths": {"YouTube Shorts": 300}, "voice": "scratch"}
+        ).json()
+        self.assertTrue(any("must be 179" in w for w in long_short["warnings"]))
+
+    def test_n8n_status(self):
+        import os
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+
+        class Ok(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'{"status":"ok"}')
+
+            def log_message(self, *a):
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), Ok)
+        threading.Thread(target=server.handle_request, daemon=True).start()
+        old = os.environ.get("N8N_URL")
+        try:
+            os.environ["N8N_URL"] = f"http://127.0.0.1:{server.server_port}"
+            up = self.client.get("/n8n/status").json()
+            self.assertTrue(up["connected"])
+            server.server_close()
+            os.environ["N8N_URL"] = "http://127.0.0.1:9"
+            down = self.client.get("/n8n/status").json()
+            self.assertFalse(down["connected"])
+            self.assertIn("no answer", down["detail"])
+            self.assertEqual(TestClient(api.app).get("/n8n/status").status_code, 401)
+        finally:
+            if old is None:
+                os.environ.pop("N8N_URL", None)
+            else:
+                os.environ["N8N_URL"] = old
+
+    def _seed_run(self):
+        """A run with what the real pipeline would have saved in D1: steps, a master script, a cut and the research."""
+        body = {"topic": "Nalwa", "platforms": ["YouTube landscape", "Instagram Reel"], "voice": "scratch",
+                "platform_lengths": {"YouTube landscape": 1800, "Instagram Reel": 120}}
+        rid = self.client.post("/videos", json=body).json()["id"]
+        db = api.get_db()
+        db.query("INSERT INTO run_steps (run_id, n, key, label, blurb, status, note, items_json, started, finished) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                 [rid, 1, "research", "Research", "", "done", "", '[{"label": "Read 6 sources"}]', "2026-12-09T10:00:00", "2026-12-09T10:02:00"])
+        db.query("INSERT INTO run_steps (run_id, n, key, label, blurb, status, note, items_json, started, finished) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                 [rid, 2, "script", "Script", "", "waiting", "", "[]", "2026-12-09T10:02:00", None])
+        script = {"hooks": [{"kind": "question", "text": "Who was he?"}], "pick": 0, "paragraphs": ["One two three.", "Four five."]}
+        for key, length, role in (("1800", 1800, "master"), ("120", 120, "cut")):
+            db.query("INSERT INTO run_videos (run_id, key, length_s, role, platforms_json, script_json, approved, status, updated) VALUES (?,?,?,?,?,?,?,?,?)",
+                     [rid, key, length, role, "[]", __import__("json").dumps(script), 0, "drafted", "2026-12-09T10:03:00"])
+        db.query("INSERT INTO run_research (run_id, dossier, length_s, open_questions_json, created) VALUES (?,?,?,?,?)", [rid, "The dossier.", 1800, '["Which year?"]', "2026-12-09T10:01:00"])
+        return rid
+
+    def test_the_page_shows_what_is_saved_in_d1_and_nothing_made_up(self):
+        rid = self._seed_run()
+        snap = self.client.get(f"/videos/{rid}/pipeline").json()
+        self.assertFalse(snap["connected"])
+        self.assertNotIn("simulated", snap)
+        self.assertEqual([(s["key"], s["status"]) for s in snap["steps"]], [("research", "done"), ("script", "waiting")])
+        self.assertEqual(snap["steps"][0]["seconds"], 120)
+        self.assertEqual(snap["steps"][0]["items"], [{"label": "Read 6 sources"}])
+        self.assertEqual(snap["summary"], "This makes 2 videos: 30:00 (YouTube landscape) and 2:00 (Instagram Reel)")
+        self.assertEqual([(v["key"], v["status"]) for v in snap["videos"]], [("1800", "drafted"), ("120", "drafted")])
+        self.assertFalse(snap["can_continue"])
+
+    def test_a_run_nothing_has_touched_has_no_steps(self):
+        rid = self.client.post("/videos", json={"topic": "x", "platform": "YouTube Shorts", "voice": "scratch"}).json()["id"]
+        snap = self.client.get(f"/videos/{rid}/pipeline").json()
+        self.assertEqual(snap["steps"], [])
+        self.assertEqual(snap["status"], "ok")
+
+    def test_scripts_and_research_are_read_from_d1(self):
+        rid = self._seed_run()
+        master = self.client.get(f"/videos/{rid}/script").json()
+        self.assertEqual((master["video"], master["role"], master["editable"], master["approved"]), ("1800", "master", False, False))
+        self.assertEqual(master["words"], 8)
+        self.assertEqual(self.client.get(f"/videos/{rid}/script", params={"video": "120"}).json()["role"], "cut")
+        self.assertEqual(self.client.get(f"/videos/{rid}/script", params={"video": "999"}).status_code, 404)
+        research = self.client.get(f"/videos/{rid}/research").json()
+        self.assertEqual((research["dossier"], research["open_questions"]), ("The dossier.", ["Which year?"]))
+        empty = self.client.post("/videos", json={"topic": "y", "platform": "YouTube Shorts", "voice": "scratch"}).json()["id"]
+        self.assertEqual(self.client.get(f"/videos/{empty}/script").status_code, 404)
+        self.assertEqual(self.client.get(f"/videos/{empty}/research").status_code, 404)
+
+    def test_starting_stopping_and_approving_say_the_pipeline_is_not_connected(self):
+        rid = self._seed_run()
+        for call in (self.client.post(f"/videos/{rid}/start"), self.client.post(f"/videos/{rid}/continue"), self.client.post(f"/videos/{rid}/kill"),
+                     self.client.post(f"/videos/{rid}/approve", json={})):
+            self.assertEqual(call.status_code, 503, call.text)
+            self.assertEqual(call.json()["detail"], "the pipeline is not connected yet")
+        self.assertEqual(self.client.get(f"/videos/{rid}").json()["status"], "ok")   # and nothing was changed
+
+    def test_videos_are_grouped_by_length(self):
+        run = {"platforms": ["YouTube landscape", "Instagram Reel", "YouTube Shorts"],
+               "platform_lengths": {"YouTube landscape": 1800, "Instagram Reel": 120, "YouTube Shorts": 120}}
+        vids = videos_for(run)
+        self.assertEqual([(v["length_s"], v["role"]) for v in vids], [(1800, "master"), (120, "cut")])
+        self.assertEqual(vids[1]["platforms"], ["Instagram Reel", "YouTube Shorts"])  # same length: one video
+        same = videos_for({"platforms": ["YouTube Shorts", "Instagram Reel"], "platform_lengths": {"YouTube Shorts": 58, "Instagram Reel": 58}})
+        self.assertEqual(len(same), 1)
+        self.assertEqual([(r["ratio"], r["platforms"]) for r in same[0]["renders"]], [("9:16", ["YouTube Shorts", "Instagram Reel"])])
+
+    def test_pipeline_404_and_auth(self):
+        self.assertEqual(self.client.get("/videos/nope/pipeline").status_code, 404)
+        self.assertEqual(self.client.post("/videos/nope/start").status_code, 404)
+        self.assertEqual(self.client.post("/videos/nope/continue").status_code, 404)
+        self.assertEqual(self.client.post("/videos/nope/kill").status_code, 404)
+        self.assertEqual(TestClient(api.app).post("/videos/x/kill").status_code, 401)
+
+    def test_missing_video_404(self):
+        r = self.client.get("/videos/nope")
+        self.assertEqual(r.status_code, 404)
+
+    def test_library_404(self):
+        r = self.client.get("/library/nope")
+        self.assertEqual(r.status_code, 404)
+
+class FakePlatforms:
+    """Stands in for posts._request: 30 YouTube videos and 20 Instagram posts, served a few at a time like the real thing."""
+    YT_PAGE, IG_PAGE = 7, 5
+
+    def __init__(self):
+        self.calls: list[str] = []
+        self.youtube_login_fails = False
+        self.instagram_fails = False
+        self.youtube_fails_from_page = None  # playlist page number (1 = first) where YouTube starts failing
+        self.garbage = False
+        base = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        self.yt = []
+        for i in range(30):
+            when = base - timedelta(days=2 * i)
+            self.yt.append({
+                "id": f"y{i:02d}",
+                "snippet": {"title": f"Zorawar Singh part {i}" if i % 5 == 0 else f"Video {i}",
+                            "publishedAt": when.isoformat().replace("+00:00", "Z"),
+                            "thumbnails": {"high": {"url": f"https://img.example/y{i}.jpg"}}},
+                "statistics": {"viewCount": str((i * 37) % 101 * 10 + 1), "likeCount": str((i * 11) % 53), "commentCount": str((i * 7) % 29)},
+                "contentDetails": {"duration": "PT45S" if i % 2 == 0 else "PT10M5S"},
+            })
+        self.yt[3]["statistics"].pop("likeCount")  # a channel can hide likes
+        self.yt[4]["contentDetails"]["duration"] = "PT1M"  # exactly 60 s is still a short
+        self.yt[6]["contentDetails"]["duration"] = "PT1M1S"
+        self.ig = []
+        kinds = [("VIDEO", "REELS"), ("IMAGE", "FEED"), ("CAROUSEL_ALBUM", "FEED")]
+        for i in range(20):
+            when = base + timedelta(hours=12) - timedelta(days=2 * i)
+            media_type, product = kinds[i % 3]
+            m = {
+                "id": f"m{i:02d}", "media_type": media_type, "media_product_type": product,
+                "permalink": f"https://www.instagram.com/p/m{i:02d}/", "timestamp": when.strftime("%Y-%m-%dT%H:%M:%S+0000"),
+                "caption": f"Post {i}\nHari Singh Nalwa in the second line" if i % 4 == 0 else f"Post {i}",
+                "like_count": (i * 13) % 47, "comments_count": (i * 5) % 17,
+            }
+            m["thumbnail_url" if media_type == "VIDEO" else "media_url"] = f"https://img.example/m{i}.jpg"
+            self.ig.append(m)
+
+    def __call__(self, url, data=None, headers=None, timeout=5.0):
+        self.calls.append(url)
+        parsed = urllib.parse.urlparse(url)
+        query = {k: v[0] for k, v in urllib.parse.parse_qs(parsed.query).items()}
+        if self.garbage:
+            return {"access_token": "t", "data": [{"oops": 1}]}
+        if url.startswith(posts.TOKEN_URL):
+            if self.youtube_login_fails:
+                raise RuntimeError("Token has been expired or revoked.")
+            return {"access_token": "tok", "expires_in": 3600}
+        if parsed.path.endswith("/channels"):
+            return {"items": [{"contentDetails": {"relatedPlaylists": {"uploads": "UU1"}}}]}
+        if parsed.path.endswith("/playlistItems"):
+            start = int(query.get("pageToken", 0))
+            if self.youtube_fails_from_page and start // self.YT_PAGE + 1 >= self.youtube_fails_from_page:
+                raise RuntimeError("Backend error")
+            chunk = self.yt[start:start + self.YT_PAGE]
+            out = {"items": [{"contentDetails": {"videoId": v["id"]}} for v in chunk]}
+            if start + self.YT_PAGE < len(self.yt):
+                out["nextPageToken"] = str(start + self.YT_PAGE)
+            return out
+        if parsed.path.endswith("/videos"):
+            wanted = query["id"].split(",")
+            return {"items": [v for v in self.yt if v["id"] in wanted]}
+        if parsed.path.endswith("/media"):
+            if self.instagram_fails:
+                raise RuntimeError("Error validating access token: Session has expired")
+            start = int(query.get("after", 0))
+            out = {"data": self.ig[start:start + self.IG_PAGE]}
+            if start + self.IG_PAGE < len(self.ig):
+                out["paging"] = {"cursors": {"after": str(start + self.IG_PAGE)}, "next": "https://graph.example/next"}
+            return out
+        raise AssertionError(f"unexpected call {url}")
+
+
+class PostsTests(unittest.TestCase):
+    def setUp(self):
+        api.set_db(SqliteDB())
+        auth.ensure_default_admin(api.get_db())
+        self.client = TestClient(api.app)
+        token = self.client.post("/auth/login", json={"email": auth.DEFAULT_EMAIL, "password": auth.DEFAULT_PASSWORD}).json()["token"]
+        self.client.headers["Authorization"] = f"Bearer {token}"
+        self.fake = FakePlatforms()
+        patches = [
+            mock.patch.object(posts, "_request", self.fake),
+            mock.patch.dict(os.environ, {"YT_CLIENT_ID": "a", "YT_CLIENT_SECRET": "b", "YT_REFRESH_TOKEN": "c", "IG_ACCESS_TOKEN": "d", "IG_USER_ID": "9"}),
+        ]
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        posts.reset_cache()
+        self.addCleanup(posts.reset_cache)
+        self.addCleanup(api.set_db, None)
+
+    def get(self, **params):
+        r = self.client.get("/posts", params=params)
+        self.assertEqual(r.status_code, 200, r.text)
+        return r.json()
+
+    def everything(self, **params):
+        """Follow the cursor to the end."""
+        items, cursor = [], None
+        for _ in range(40):
+            got = self.get(**params, **({"cursor": cursor} if cursor else {}))
+            items += got["items"]
+            cursor = got["next_cursor"]
+            if not cursor:
+                return items
+        self.fail("the cursor never ran out")
+
+    def test_youtube_alone(self):
+        got = self.get(platform="youtube")
+        self.assertEqual(got["errors"], {})
+        self.assertEqual(len(got["items"]), 12)
+        self.assertTrue(got["next_cursor"])
+        first, third = got["items"][0], got["items"][3]
+        self.assertEqual(first, {
+            "platform": "youtube", "id": "y00", "type": "short", "title": "Zorawar Singh part 0",
+            "thumbnail": "https://img.example/y0.jpg", "url": "https://www.youtube.com/shorts/y00",
+            "posted_at": "2026-12-01T00:00:00+00:00", "views": 1, "likes": 0, "comments": 0,
+        })
+        self.assertEqual(got["items"][1]["type"], "video")
+        self.assertEqual(got["items"][1]["url"], "https://www.youtube.com/watch?v=y01")
+        self.assertNotIn("likes", third)  # hidden by the channel, so left out
+        self.assertEqual(got["items"][4]["type"], "short")  # 60 s
+        self.assertEqual(got["items"][6]["type"], "video")  # 61 s
+        self.assertFalse(any("/search" in c for c in self.fake.calls))
+        self.assertFalse(any(c.startswith(posts.GRAPH) for c in self.fake.calls))
+
+    def test_instagram_alone(self):
+        got = self.get(platform="instagram")
+        self.assertEqual(got["errors"], {})
+        self.assertEqual([i["type"] for i in got["items"][:3]], ["reel", "photo", "carousel"])
+        first = got["items"][0]
+        self.assertEqual(first["title"], "Post 0")  # first line of the caption
+        self.assertEqual((first["likes"], first["comments"]), (0, 0))
+        self.assertEqual(first["thumbnail"], "https://img.example/m0.jpg")
+        self.assertEqual(first["url"], "https://www.instagram.com/p/m00/")
+        self.assertEqual(first["posted_at"], "2026-12-01T12:00:00+00:00")
+        self.assertTrue(all("views" not in i for i in got["items"]))
+        self.assertIn("fields=", self.fake.calls[0])
+        self.assertNotIn("views", self.fake.calls[0].split("fields=")[1].split("&")[0])
+
+    def test_not_set_up(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            got = self.get()
+        self.assertEqual(got["items"], [])
+        self.assertIn("YT_CLIENT_ID", got["errors"]["youtube"])
+        self.assertIn("IG_ACCESS_TOKEN", got["errors"]["instagram"])
+        self.assertIsNone(got["next_cursor"])
+        self.assertEqual(self.fake.calls, [])
+        with mock.patch.dict(os.environ, {k: "x" for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")}, clear=True):
+            got = self.get(platform="all")
+        self.assertEqual(list(got["errors"]), ["instagram"])  # only the one that is missing
+        self.assertTrue(got["items"])
+
+    def test_expired_tokens(self):
+        self.fake.youtube_login_fails = True
+        got = self.get(platform="youtube")
+        self.assertEqual(got["items"], [])
+        self.assertIn("expired or revoked", got["errors"]["youtube"])
+        self.fake.instagram_fails = True
+        got = self.get(platform="instagram")
+        self.assertEqual(got["items"], [])
+        self.assertIn("expired", got["errors"]["instagram"])
+
+    def test_one_platform_fails_other_still_shows(self):
+        self.fake.instagram_fails = True
+        got = self.get()
+        self.assertEqual(len(got["items"]), 12)
+        self.assertTrue(all(i["platform"] == "youtube" for i in got["items"]))
+        self.assertEqual(list(got["errors"]), ["instagram"])
+        posts.reset_cache()
+        self.fake.instagram_fails, self.fake.youtube_login_fails = False, True
+        got = self.get(sort="most_likes")
+        self.assertTrue(all(i["platform"] == "instagram" for i in got["items"]))
+        self.assertEqual(list(got["errors"]), ["youtube"])
+
+    def test_platform_stops_answering_part_way(self):
+        self.fake.youtube_fails_from_page = 2
+        got = self.get(platform="youtube")
+        self.assertEqual(len(got["items"]), 7)  # the first page was fine
+        self.assertIn("Backend error", got["errors"]["youtube"])
+        self.assertIsNone(got["next_cursor"])
+
+    def test_nothing_is_a_500(self):
+        self.fake.garbage = True
+        r = self.client.get("/posts")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["items"], [])
+        self.assertEqual(sorted(r.json()["errors"]), ["instagram", "youtube"])
+        self.assertIn("unexpected", r.json()["errors"]["instagram"])
+        self.fake.garbage = False
+        with mock.patch.object(posts, "_request", side_effect=RuntimeError("no answer (timed out)")):
+            posts.reset_cache()
+            got = self.get()
+        self.assertEqual(got["errors"]["youtube"], "YouTube login failed: no answer (timed out). Make a new refresh token.")
+        self.assertEqual(got["errors"]["instagram"], "Instagram did not answer.")
+
+    def test_all_merges_newest_first(self):
+        got = self.get()
+        dates = [i["posted_at"] for i in got["items"]]
+        self.assertEqual(dates, sorted(dates, reverse=True))
+        self.assertEqual({i["platform"] for i in got["items"]}, {"youtube", "instagram"})
+        self.assertEqual([i["id"] for i in got["items"][:4]], ["m00", "y00", "m01", "y01"])
+        self.assertEqual(len(self.everything()), 50)
+
+    def test_type_filter(self):
+        self.assertEqual({i["type"] for i in self.everything(type="short")}, {"short"})
+        self.assertEqual(len(self.everything(type="short")), 14)  # 15 even videos, less y06 which runs 61 s
+        self.assertEqual({i["type"] for i in self.everything(type="short,reel")}, {"short", "reel"})
+        self.assertEqual(len(self.everything(type="reel")), 7)
+        self.assertEqual({i["type"] for i in self.everything(type="photo,carousel")}, {"photo", "carousel"})
+        self.assertEqual({i["platform"] for i in self.everything(type="video")}, {"youtube"})
+
+    def test_type_of_one_platform_does_not_ask_the_other(self):
+        self.get(type="carousel")
+        self.assertTrue(self.fake.calls)
+        self.assertTrue(all(c.startswith(posts.GRAPH) for c in self.fake.calls))
+
+    def test_date_range(self):
+        got = self.everything(**{"from": "2026-11-20", "to": "2026-11-25"})
+        self.assertTrue(got)
+        for i in got:
+            self.assertTrue("2026-11-20" <= i["posted_at"][:10] <= "2026-11-25", i["posted_at"])
+        self.assertEqual(len(got), 6)  # 3 YouTube (11-21, 23, 25) and 3 Instagram, the same days
+        only_to = self.everything(to="2026-11-24")
+        self.assertTrue(all(i["posted_at"] <= "2026-11-24T23:59:59+00:00" for i in only_to))
+        only_from = self.everything(**{"from": "2026-12-01"})
+        self.assertEqual([i["id"] for i in only_from], ["m00", "y00"])
+        self.assertEqual(self.everything(sort="oldest", **{"from": "2026-12-01"})[0]["id"], "y00")
+
+    def test_date_filter_stops_reading_old_pages(self):
+        self.get(platform="youtube", **{"from": "2026-11-25"})
+        self.assertEqual(len([c for c in self.fake.calls if "/playlistItems" in c]), 1)
+
+    def test_text_search(self):
+        got = self.everything(q="zorawar")
+        self.assertEqual(sorted(i["id"] for i in got), ["y00", "y05", "y10", "y15", "y20", "y25"])
+        got = self.everything(q="NALWA")  # an Instagram caption, found beyond its first line
+        self.assertEqual({i["platform"] for i in got}, {"instagram"})
+        self.assertEqual(len(got), 5)
+        self.assertEqual(self.everything(q="  post 7 "), self.everything(q="post 7"))  # spaces around the words do not matter
+
+    def test_sorts(self):
+        self.assertEqual(self.get(sort="newest")["items"][0]["id"], "m00")
+        oldest = self.get(sort="oldest")["items"]
+        self.assertEqual([i["id"] for i in oldest[:2]], ["y29", "y28"])
+        dates = [i["posted_at"] for i in oldest]
+        self.assertEqual(dates, sorted(dates))
+        views = self.everything(sort="most_views", platform="youtube")
+        counts = [i["views"] for i in views]
+        self.assertEqual(counts, sorted(counts, reverse=True))
+        self.assertEqual(len(views), 30)
+        likes = self.get(sort="most_likes")["items"]
+        self.assertEqual([i.get("likes", -1) for i in likes], sorted((i.get("likes", -1) for i in likes), reverse=True))
+        comments = self.everything(sort="most_comments")
+        self.assertEqual(len(comments), 50)
+        c = [i.get("comments", -1) for i in comments]
+        self.assertEqual(c, sorted(c, reverse=True))
+        hidden = self.everything(sort="most_likes", platform="youtube")
+        self.assertEqual(hidden[-1]["id"], "y03")  # no like count, so last
+
+    def test_paging_with_the_cursor(self):
+        first = self.get()
+        self.assertEqual(len(first["items"]), 12)
+        second = self.get(cursor=first["next_cursor"])
+        self.assertEqual(len(second["items"]), 12)
+        ids = [i["id"] for i in first["items"] + second["items"]]
+        self.assertEqual(len(set(ids)), 24)
+        self.assertLess(second["items"][0]["posted_at"], first["items"][-1]["posted_at"])
+        whole = self.everything()
+        self.assertEqual([i["id"] for i in whole][:24], ids)
+        self.assertEqual(len({i["id"] for i in whole}), 50)
+        self.assertEqual([i["posted_at"] for i in whole], sorted((i["posted_at"] for i in whole), reverse=True))
+        last = self.get(cursor=self.get(cursor=self.get(cursor=self.get(cursor=first["next_cursor"])["next_cursor"])["next_cursor"])["next_cursor"])
+        self.assertEqual(len(last["items"]), 2)
+        self.assertIsNone(last["next_cursor"])
+
+    def test_paging_one_platform_and_filters_together(self):
+        whole = self.everything(platform="youtube", type="video", q="video")
+        self.assertEqual(len(whole), 13)  # 12 odd ones titled "Video n", plus y06 at 61 s
+        expected = [v["id"] for v in self.fake.yt if v["contentDetails"]["duration"] not in ("PT45S", "PT1M") and "video" in v["snippet"]["title"].lower()]
+        self.assertEqual([i["id"] for i in whole], expected)
+
+    def test_paging_for_other_sorts(self):
+        first = self.get(sort="most_views")
+        again = self.get(sort="most_views", cursor=first["next_cursor"])
+        self.assertEqual(len(again["items"]), 12)
+        before = len(self.fake.calls)
+        self.get(sort="most_views", cursor=first["next_cursor"])
+        self.assertEqual(len(self.fake.calls), before)  # the list is kept, so Load more costs no platform calls
+        whole = self.everything(sort="most_views")
+        self.assertEqual(len({i["id"] for i in whole}), 50)
+
+    def test_no_match_is_empty_not_an_error(self):
+        got = self.get(q="nothing like this anywhere")
+        self.assertEqual(got, {"items": [], "next_cursor": None, "errors": {}})
+        got = self.get(sort="most_views", q="nothing like this anywhere")
+        self.assertEqual(got, {"items": [], "next_cursor": None, "errors": {}})
+        got = self.get(**{"from": "2030-01-01"})
+        self.assertEqual(got, {"items": [], "next_cursor": None, "errors": {}})
+
+    def test_bad_requests(self):
+        for params in ({"from": "yesterday"}, {"to": "31/12/2026"}, {"sort": "random"}, {"platform": "tiktok"}, {"type": "story"}, {"cursor": "junk"}):
+            self.assertEqual(self.client.get("/posts", params=params).status_code, 422, params)
+        cursor = self.get()["next_cursor"]
+        self.assertEqual(self.client.get("/posts", params={"cursor": cursor, "sort": "oldest"}).status_code, 422)
+
+    def test_requires_login(self):
+        self.assertEqual(TestClient(api.app).get("/posts").status_code, 401)
+
+
+if __name__ == "__main__":
+    unittest.main()

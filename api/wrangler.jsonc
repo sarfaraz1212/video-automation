@@ -1,0 +1,12 @@
+{
+  "name": "video-automation-admin-api",
+  "account_id": "3c8c827c34f515167e89d06d26c67468",
+  "compatibility_date": "2026-12-09",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "video-automation",
+      "database_id": "6d2a745b-66e0-4d32-a473-3798e1e443e5"
+    }
+  ]
+}

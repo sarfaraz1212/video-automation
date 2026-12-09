@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""FastAPI backend for the admin panel. Reads and writes Cloudflare D1. The pipeline is not connected: starting it answers 503."""
+from __future__ import annotations
+
+import os
+from typing import Any
+
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+import accounts
+import auth
+import n8n
+import pipeline
+import posts
+from brief import DEFAULT_LENGTH_S, FALLBACK_LENGTH_S, PLATFORMS, build_brief
+from store import ensure_schema, get_events, get_facts, get_library, get_run, get_sources, list_library, list_runs, stats, upsert_run
+
+app = FastAPI(title="video-automation admin", version="0.1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:3000",
+        "http://localhost:3000",
+        "http://127.0.0.1:3001",
+        "http://localhost:3001",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+_db = None
+
+
+def get_db():
+    global _db
+    if _db is None:
+        if os.environ.get("VP_ADMIN_SQLITE"):
+            from sqlite_db import SqliteDB
+
+            _db = SqliteDB(os.environ["VP_ADMIN_SQLITE"])
+        else:
+            from d1 import D1
+
+            _db = D1()
+            ensure_schema(_db)  # tables added after the first seed (run_steps) appear on their own
+    return _db
+
+
+def set_db(db) -> None:
+    global _db
+    _db = db
+
+
+class LoginIn(BaseModel):
+    email: str
+    password: str
+
+
+def require_user(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    token = authorization[7:] if authorization and authorization.lower().startswith("bearer ") else ""
+    uid = auth.read_token(token) if token else None
+    user = auth.find_user(get_db(), uid) if uid is not None else None
+    if not user:
+        raise HTTPException(status_code=401, detail="not signed in")
+    return auth.public_user(user)
+
+
+protected = APIRouter(dependencies=[Depends(require_user)])
+
+
+class BriefIn(BaseModel):
+    topic: str = Field(min_length=1)
+    references: str | list[str] = ""
+    hours: int = 0
+    minutes: int = 0
+    seconds: int = 0
+    length_s: int | None = None
+    platform: str | None = None
+    platforms: list[str] = Field(default_factory=list)
+    platform_lengths: dict[str, int] = Field(default_factory=dict)
+    model: Literal["sonnet", "opus"] = "sonnet"
+    voice: str
+
+
+@app.get("/health")
+def health() -> dict[str, Any]:
+    return {"ok": True}
+
+
+@app.post("/auth/login")
+def login(body: LoginIn) -> dict[str, Any]:
+    user = auth.find_user_by_email(get_db(), body.email)
+    if not user or not auth.verify_password(body.password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Wrong email or password.")
+    return {"token": auth.make_token(user["id"]), "user": auth.public_user(user)}
+
+
+@protected.get("/auth/me")
+def me(user: dict[str, Any] = Depends(require_user)) -> dict[str, Any]:
+    return user
+
+
+@protected.get("/connections/status")
+def connections_status() -> dict[str, Any]:
+    return accounts.check_all()
+
+
+@protected.get("/posts")
+def get_posts(
+    platform: str = "all",
+    type: str = "",
+    q: str = "",
+    from_: str | None = Query(default=None, alias="from"),
+    to: str | None = None,
+    sort: str = "newest",
+    cursor: str | None = None,
+) -> dict[str, Any]:
+    """Posts on YouTube and Instagram. `type` takes several values separated by commas. A platform that says no is
+    reported in `errors`; the other one still shows."""
+    try:
+        return posts.list_posts(platform, [t.strip() for t in type.split(",")], q, from_, to, sort, cursor)
+    except posts.BadRequest as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@protected.get("/n8n/status")
+def n8n_status() -> dict[str, Any]:
+    return n8n.check()
+
+
+@protected.get("/stats")
+def get_stats() -> dict[str, Any]:
+    return stats(get_db())
+
+
+@protected.get("/videos")
+def videos() -> list[dict[str, Any]]:
+    return list_runs(get_db())
+
+
+@protected.get("/videos/{run_id}")
+def video(run_id: str) -> dict[str, Any]:
+    db = get_db()
+    run = get_run(db, run_id)
+    if not run:
+        raise HTTPException(status_code=404, detail=f"no video {run_id}")
+    run["sources"] = get_sources(db, run_id)
+    run["facts"] = get_facts(db, run_id)
+    run["events"] = get_events(db, run_id)
+    return run
+
+
+@protected.post("/videos", status_code=201)
+def create_video(body: BriefIn) -> dict[str, Any]:
+    brief = build_brief(
+        topic=body.topic,
+        references=body.references,
+        platform=body.platform,
+        platforms=body.platforms,
+        platform_lengths=body.platform_lengths,
+        model=body.model,
+        voice=body.voice,
+        hours=body.hours,
+        minutes=body.minutes,
+        seconds=body.seconds,
+        length_s=body.length_s,
+    )
+    return upsert_run(get_db(), brief)
+
+
+@protected.post("/videos/{run_id}/start", status_code=202)
+def start_pipeline(run_id: str) -> dict[str, Any]:
+    if get_run(get_db(), run_id) is None:
+        raise HTTPException(status_code=404, detail=f"no video {run_id}")
+    try:
+        pipeline.start(get_db(), run_id)
+    except pipeline.NotConnected as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    return {"ok": True}
+
+
+@protected.post("/videos/{run_id}/continue", status_code=202)
+def continue_pipeline(run_id: str) -> dict[str, Any]:
+    if get_run(get_db(), run_id) is None:
+        raise HTTPException(status_code=404, detail=f"no video {run_id}")
+    try:
+        pipeline.continue_run(get_db(), run_id)
+    except pipeline.NotConnected as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    return {"ok": True}
+
+
+@protected.post("/videos/{run_id}/kill")
+def kill_pipeline(run_id: str) -> dict[str, Any]:
+    if get_run(get_db(), run_id) is None:
+        raise HTTPException(status_code=404, detail=f"no video {run_id}")
+    try:
+        return {"ok": True, "killed": pipeline.kill(get_db(), run_id)}
+    except pipeline.NotConnected as e:
+        raise HTTPException(status_code=503, detail=str(e))
+
+
+class HookIn(BaseModel):
+    kind: str = ""
+    text: str = Field(max_length=2000)
+
+
+class ScriptIn(BaseModel):
+    hooks: list[HookIn]
+    pick: int
+    paragraphs: list[str]
+
+
+class ApproveIn(BaseModel):
+    script: ScriptIn | None = None
+    video: str | None = None  # key of a shorter version; leave out for the main script
+
+
+@protected.get("/videos/{run_id}/script")
+def video_script(run_id: str, video: str | None = None) -> dict[str, Any]:
+    got = pipeline.get_script(get_db(), run_id, video)
+    if got is None:
+        raise HTTPException(status_code=404, detail="no script yet")
+    return got
+
+
+@protected.post("/videos/{run_id}/approve")
+def approve_script(run_id: str, body: ApproveIn) -> dict[str, Any]:
+    script = None
+    if body.script is not None:  # pydantic 2 has model_dump, pydantic 1 has dict
+        script = body.script.model_dump() if hasattr(body.script, "model_dump") else body.script.dict()
+    try:
+        pipeline.approve(get_db(), run_id, script, body.video)
+    except pipeline.NotConnected as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    return {"ok": True}
+
+
+@protected.get("/videos/{run_id}/research")
+def video_research(run_id: str) -> dict[str, Any]:
+    got = pipeline.get_research(get_db(), run_id)
+    if got is None:
+        raise HTTPException(status_code=404, detail="no research yet")
+    return got
+
+
+@protected.get("/videos/{run_id}/pipeline")
+def video_pipeline(run_id: str) -> dict[str, Any]:
+    snap = pipeline.snapshot(get_db(), run_id)
+    if snap is None:
+        raise HTTPException(status_code=404, detail=f"no video {run_id}")
+    return snap
+
+
+@protected.get("/platforms")
+def platforms() -> dict[str, tuple[str, int, int, int]]:
+    """name -> (ratio, width, height, default length in seconds)"""
+    return {k: (*v, DEFAULT_LENGTH_S.get(k, FALLBACK_LENGTH_S)) for k, v in PLATFORMS.items()}
+
+
+@protected.get("/library")
+def library(kind: str | None = None) -> list[dict[str, Any]]:
+    return list_library(get_db(), kind)
+
+
+@protected.get("/library/{entry_id}")
+def library_entry(entry_id: str) -> dict[str, Any]:
+    row = get_library(get_db(), entry_id)
+    if not row:
+        raise HTTPException(status_code=404, detail=f"no library entry {entry_id}")
+    return row
+
+
+app.include_router(protected)

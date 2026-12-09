@@ -1,0 +1,67 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+
+import { type AuthUser, api, type VideoRun } from "@/lib/api";
+import { LOGIN_PATH, SESSION_COOKIE } from "@/lib/session";
+
+const MONTH_S = 60 * 60 * 24 * 30;
+
+export async function loginAction(
+  email: string,
+  password: string,
+  remember: boolean,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  let result: { token: string; user: AuthUser };
+  try {
+    result = await api("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }, null);
+  } catch (err) {
+    const status = (err as { status?: number }).status;
+    return { ok: false, error: status === 401 ? "Wrong email or password." : "Could not reach the API." };
+  }
+  const store = await cookies();
+  store.set(SESSION_COOKIE, result.token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    ...(remember ? { maxAge: MONTH_S } : {}),
+  });
+  return { ok: true };
+}
+
+export async function logoutAction(): Promise<void> {
+  (await cookies()).delete(SESSION_COOKIE);
+  redirect(LOGIN_PATH);
+}
+
+/** Save the brief and start the pipeline in one go. */
+export async function makeVideoAction(body: Record<string, unknown>): Promise<{ id: string }> {
+  const run = await api<VideoRun>("/videos", { method: "POST", body: JSON.stringify(body) });
+  await api(`/videos/${encodeURIComponent(run.id)}/start`, { method: "POST" });
+  return { id: run.id };
+}
+
+export async function startPipelineAction(id: string): Promise<void> {
+  await api(`/videos/${encodeURIComponent(id)}/start`, { method: "POST" });
+}
+
+/** Carry on a stopped run from the first step that is not done. */
+export async function continuePipelineAction(id: string): Promise<void> {
+  await api(`/videos/${encodeURIComponent(id)}/continue`, { method: "POST" });
+}
+
+/** The kill switch: stops the running pipeline now. */
+export async function killPipelineAction(id: string): Promise<{ killed: boolean }> {
+  return api(`/videos/${encodeURIComponent(id)}/kill`, { method: "POST" });
+}
+
+/** Approve the script, with whatever the person changed, so the pipeline carries on. */
+export async function approveScriptAction(
+  id: string,
+  script: { hooks: { kind: string; text: string }[]; pick: number; paragraphs: string[] },
+  video?: string,
+): Promise<void> {
+  await api(`/videos/${encodeURIComponent(id)}/approve`, { method: "POST", body: JSON.stringify({ script, video }) });
+}
