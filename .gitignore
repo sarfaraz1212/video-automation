@@ -1,4 +1,7 @@
 node_modules/
+admin/.next/
+admin/.env.local
+api/.venv/
 pipeline/tmp/
 pipeline/runs/
 pipeline/runs.db
@@ -25,3 +28,5 @@ logs/
 one-go/calibration/frames/
 one-go/calibration/refs/
 one-go/calibration/tmp/
+api/.admin_secret
+__pycache__/
