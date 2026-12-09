@@ -28,6 +28,7 @@ src = home / f"scene-{n}.mjs"
 if not src.exists():
     src = home / "scene-1.mjs"
 out.write_text(src.read_text(encoding="utf-8") if src.exists() else "export default function () {}", encoding="utf-8")
+out.write_text(out.read_text(encoding="utf-8") + f"\\n// call {n}\\n", encoding="utf-8")   # a real writer changes the file; one that does not is stopped
 print("DONE")
 '''
 
@@ -169,6 +170,17 @@ class Loop(Base):
         hooks, _ = self.hooks([["[safe-zone] wazir: text too low"]], [[]])
         r = sa.one_scene(self.film, "wazir", env=self.env, rounds=3, **hooks)
         self.assertEqual((r["calls"], r["rounds"]), (4, 3))
+        self.assertIn("text too low", r["problems"][0])
+
+    def test_a_fix_that_changes_nothing_stops_the_rounds(self):
+        hooks, _ = self.hooks([["[safe-zone] wazir: text too low"]], [[]])
+        old = sa._session
+        sa._session = lambda *a, **k: (old(*a, **k), (self.film / "scenes" / "wazir.mjs").write_text("same", encoding="utf-8"))[0]   # always the same file
+        try:
+            r = sa.one_scene(self.film, "wazir", env=self.env, rounds=3, **hooks)
+        finally:
+            sa._session = old
+        self.assertEqual((r["calls"], r["rounds"]), (2, 1))     # the write made "same", the first fix left it so: stop, not 3 rounds
         self.assertIn("text too low", r["problems"][0])
 
     def test_after_a_vision_fail_only_the_failed_shots_are_looked_at_again(self):

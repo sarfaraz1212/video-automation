@@ -348,8 +348,11 @@ def one_scene(film_dir, sid, env=None, rounds=3, keep=False, build=None, look=No
             if fails:
                 shots = {f.get("shot") for f in fails}
                 only = None if None in shots else shots
+            mark = _seen(film_dir, target, data)
             r = _session(fix_prompt(film_dir, sid, problems, fails, cfg), film_dir, sid, env, cfg)
             used, calls, cost = used + 1, calls + 1, cost + (r.get("cost") or 0.0)
+            if _seen(film_dir, target, data) == mark:      # the writer changed nothing: the same prompt would get the same answer, so stop paying
+                break
     except RuntimeError as e:
         problems = problems + [f"stopped: {e}"]
     left = list(problems) + [f"vision: {sid} shot {f.get('shot')}: {f['item']}: {f.get('note', '')}" for f in fails]
