@@ -65,8 +65,13 @@ def command(prompt, *, role="writer", tools=("Read",), add_dirs=(), permission_m
     if env.get("VP_CLAUDE_CMD"):
         return [t.strip('"') for t in shlex.split(env["VP_CLAUDE_CMD"], posix=False)], prompt
     args = [_exe(cfg, which, home), "-p", prompt, "--model", model_for(role, env, cfg, model), "--effort", effort_for(env, cfg),
-            "--output-format", "json", "--allowedTools", ",".join(tools), "--strict-mcp-config"]   # no connectors: ~29k tokens a request
-    if "Skill" not in re.split(r"[,(]", ",".join(tools)):
+            "--output-format", "json", "--allowedTools", ",".join(tools), "--strict-mcp-config",   # no connectors: ~29k tokens a request
+            "--setting-sources", "project"]          # not the operator's own settings: their plugins and hooks (a style skill, say) would ride along in every session
+    names = list(dict.fromkeys(re.match(r"\s*(\w+)", x).group(1) for x in re.split(r",(?![^(]*\))", ",".join(tools)) if x.strip()))
+    if permission_mode == "acceptEdits":                      # that mode lets the session edit files whether or not the list names it
+        names += [n for n in ("Write", "Edit") if n not in names]
+    args += ["--tools", ",".join(names)]                      # only these tools are described to the model: the full set is ~21k tokens a request
+    if "Skill" not in names:
         args.append("--disable-slash-commands")
     if permission_mode:
         args += ["--permission-mode", permission_mode]

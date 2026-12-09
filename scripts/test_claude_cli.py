@@ -64,6 +64,15 @@ class Command(unittest.TestCase):
         self.assertNotIn("--mcp-config", args)
         self.assertIn("--disable-slash-commands", args)
 
+    def test_only_the_tools_a_session_may_use_are_described_to_it(self):
+        args, _ = cc.command("x", role="vision", tools=["Read"], env={}, cfg=CFG, which=lambda n: None, home=Path("Z:/nowhere"))
+        self.assertEqual(args[args.index("--tools") + 1], "Read")
+        self.assertEqual(args[args.index("--setting-sources") + 1], "project")     # the operator's plugins and hooks stay out
+        args, _ = cc.command("x", role="writer", tools=["Read", "Grep", 'Bash("C:/n.exe" "E:/a,b/build.mjs":*)', "Bash(node --test:*)"], env={}, cfg=CFG, which=lambda n: None, home=Path("Z:/nowhere"))
+        self.assertEqual(args[args.index("--tools") + 1], "Read,Grep,Bash")
+        args, _ = cc.command("x", role="writer", tools=["Read,Write,Glob,Bash(py db.py:*)"], permission_mode="acceptEdits", env={}, cfg=CFG, which=lambda n: None, home=Path("Z:/nowhere"))
+        self.assertEqual(args[args.index("--tools") + 1], "Read,Write,Glob,Bash,Edit")
+
     def test_a_session_that_asks_for_a_skill_keeps_the_skills(self):
         args, _ = cc.command("write", role="writer", tools=["Read,Skill,Write"], env={}, cfg=CFG, which=lambda n: None, home=Path("Z:/nowhere"))
         self.assertNotIn("--disable-slash-commands", args)
