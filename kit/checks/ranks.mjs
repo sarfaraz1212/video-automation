@@ -12,6 +12,9 @@ export const MIN_GROUP = 12, MIN_RANKS = 3, MARCH_FIGS = 40, ROW = 25;
 
 export function run({ probe, film }) {
   const marches = ((film && film.kitChecks && film.kitChecks.march) || []).map((m) => `${m.scene}|${m.shot}`);
+  // A landscape film shows the crowd the portrait film already drew (and checked, make_film builds that first) through a window: the portrait army
+  // is 1080 wide, so it need not reach the edges of a 1920 frame, and a shot that crops it shows fewer soldiers. Nothing here is true of it.
+  if (probe.frame && probe.frame.name !== 'portrait') return [];
   const out = [];
   for (const s of probe.samples) {
     if (s.why !== 'shot') continue;

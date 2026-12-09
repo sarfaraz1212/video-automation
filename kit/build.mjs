@@ -2,7 +2,11 @@
 // the scenes from <film dir>/scenes.mjs (one SCENES() function) or <film dir>/scenes/<id>.mjs (one default function each).
 // Timing comes from the voice clips themselves (film.mjs); nothing is time-stretched.
 //
-//   node kit/build.mjs <film dir> [--out <project dir>] [--only id,id] [--probe]      (default out: <film dir>/project)
+//   node kit/build.mjs <film dir> [--out <project dir>] [--only id,id] [--probe] [--frame landscape [--framing <framing.json>]]
+//                                                                                         (default out: <film dir>/project)
+//
+// --frame landscape builds the same film for 1920x1080: the scenes are authored once for the portrait picture and each shot looks at it through a window
+// (kit/frame.mjs). --framing is the per-shot windows from `node kit/framing.mjs <portrait project>`; without it every shot uses the default window.
 //
 // --only builds those scenes alone, on the film's own clock; the checks that need the whole film are left to the whole build.
 //
@@ -13,17 +17,21 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { r2, r3 } from './rig.mjs';
-import { build, Scene } from './engine.mjs';
+import { build, Scene, configure } from './engine.mjs';
+import { frameOf } from './frame.mjs';
 import { loadFilm, timing } from './film.mjs';
 import { SFX, SFX_DUCK, BURST } from './sfx-table.mjs';
 import { runChecks } from './checks/index.mjs';
 
 const KIT = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
-const VALUED = ['--out', '--only'];
+const VALUED = ['--out', '--only', '--frame', '--framing'];
 const value = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
 const FILM_DIR = resolve(args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1])) || '.');
 const OUT = resolve(value('--out') || join(FILM_DIR, 'project'));
+const FRAME = frameOf(value('--frame') || 'portrait');
+const FRAMING = value('--framing') ? JSON.parse(readFileSync(resolve(value('--framing')), 'utf8')) : null;
+configure({ frame: FRAME.name, framing: FRAMING });
 const RIVERS = join(KIT, 'assets', 'rivers', 'ne_10m_rivers.geojson');   // Natural Earth 10 m rivers (public domain)
 if (!existsSync(RIVERS)) throw new Error('missing river data: ' + RIVERS);
 
@@ -176,7 +184,7 @@ scenes.forEach((S, i) => {
   const neg = body.match(/duration: -[\d.]+|repeat: -[2-9]\d*|\}, -\d+\.?\d*\);|(?:show|hide)\('[^']+', -[\d.]+\)/g);
   if (neg) problems.push(`${S.id}: negative timing: ${neg.slice(0, 5).join(' | ')}`);
   writeFileSync(join(OUT, 'compositions', `${S.id}.html`), body);
-  hosts.push(`      <div id="${S.id}" data-composition-id="${S.id}" data-composition-src="compositions/${S.id}.html" data-start="${OFF[S.id]}" data-duration="${DUR[S.id]}" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920"></div>`);
+  hosts.push(`      <div id="${S.id}" data-composition-id="${S.id}" data-composition-src="compositions/${S.id}.html" data-start="${OFF[S.id]}" data-duration="${DUR[S.id]}" data-track-index="1" data-track-kind="graphics" data-width="${FRAME.w}" data-height="${FRAME.h}"></div>`);
 });
 
 // ---------------- assets ----------------
@@ -204,19 +212,19 @@ hosts.push(...CUES.map((c, i) => {
   return `      <audio id="sfx${i}" class="clip" src="assets/sfx/${c.file}.mp3" data-start="${c.start}" data-duration="${c.len}" data-media-start="${c.mediaStart}" data-volume="${vol}"${c.fin ? ` data-fade-in="${c.fin}"` : ''}${c.fout ? ` data-fade-out="${c.fout}"` : ''} data-track-index="${3 + lane}"></audio>`;
 }));
 writeFileSync(join(OUT, 'index.html'), `<!doctype html>
-<html lang="hi" data-resolution="portrait">
+<html lang="hi" data-resolution="${FRAME.name}">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=1080, height=1920" />
+    <meta name="viewport" content="width=${FRAME.w}, height=${FRAME.h}" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
       * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0a1424; }
+      html, body { margin: 0; width: ${FRAME.w}px; height: ${FRAME.h}px; overflow: hidden; background: #0a1424; }
       #root { width: 100%; height: 100%; position: relative; }
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="${TOTAL}" data-width="1080" data-height="1920">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="${TOTAL}" data-width="${FRAME.w}" data-height="${FRAME.h}">
 ${hosts.join('\n')}
     </div>
     <script>
@@ -239,12 +247,13 @@ scenes.forEach((S, i) => {
 });
 seams.sort((a, b) => a.t - b.t);
 const BUILD_DATA = {
-  film: film.id, total: TOTAL, fps: FPS, order: ORDER, seams, kitChecks: film.kitChecks || {}, line: film.line, fatehLines: film.fatehLines || [],
+  film: film.id, ...(FRAME.name === 'portrait' ? {} : { frame: { name: FRAME.name, w: FRAME.w, h: FRAME.h } }), total: TOTAL, fps: FPS, order: ORDER, seams, kitChecks: film.kitChecks || {}, line: film.line, fatehLines: film.fatehLines || [],
   ...(ONLY ? { partial: { first: PICK[0] === ORDER[0] } } : {}),
   scenes: scenes.map((S) => ({
     id: S.id, off: OFF[S.id], dur: DUR[S.id],
     shots: S.shotList.map(({ name, sid, t0, t1, kind, layers, depth, fade, moves }) => ({ name, sid, t0, t1, kind, layers, depth, fade, moves })),
     transitions: S.transitions, beats: S.beats, fights: S.fights, mapFights: S.mapFights, texts: S.texts,
+    ...(FRAME.name === 'portrait' ? {} : { views: S.views }),
   })),
 };
 writeFileSync(join(OUT, 'build-data.json'), JSON.stringify(BUILD_DATA, null, 1));

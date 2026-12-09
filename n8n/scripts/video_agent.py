@@ -259,6 +259,16 @@ def prepare(run_dir, run_id, narration):
     return film
 
 
+RATIOS = ("9:16", "16:9")      # what the film kit draws; make_film.py reads the ratio from film.json
+
+
+def _set_ratio(film, ratio):
+    conf = _json(film / "film.json", {})
+    if conf.get("ratio") != ratio:
+        conf["ratio"] = ratio
+        _write(film / "film.json", conf)
+
+
 def _set_voice(film, voice):
     conf = _json(film / "film.json", {})
     conf["voice"] = voice
@@ -366,6 +376,7 @@ def _final(film, lines, take, steps, stage):
 def _make(run_id, run_dir, brief, narration, steps):
     stage = Log(run_id, getattr(steps, "sync", None))
     film = prepare(run_dir, run_id, narration)
+    _set_ratio(film, brief.get("ratio") or "9:16")
     lines = _json(film / "narration" / "lines.json")["lines"]
     eleven = brief.get("voice") == "elevenlabs"
     done = _json(film / "draft-done.json")
@@ -420,8 +431,8 @@ def run(run_id, approve=False, steps=None):
     text = narration.read_text(encoding="utf-8")
     if not split_beats(text):
         raise ValueError("script/narration.txt has no text")
-    if (brief.get("ratio") or "9:16") != "9:16":
-        raise ValueError(f"the film kit draws 9:16 only; this brief asks for {brief.get('ratio')}")
+    if (brief.get("ratio") or "9:16") not in RATIOS:
+        raise ValueError(f"the film kit draws {' and '.join(RATIOS)}; this brief asks for {brief.get('ratio')}")
     held = lock(run_dir)
     if not held:
         raise RuntimeError("a video agent is already working on this video")

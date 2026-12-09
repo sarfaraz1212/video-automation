@@ -3,7 +3,7 @@
 // frames across every cut inside the scene; with --every n (and no --scene) one frame every n seconds of the whole film.
 // --zoom: for these shots also a 2x view of the lower middle of the middle frame (<name>-zoom.png), where buildings meet the ground.
 // Writes <out>/stills.json: [{ file, scene, shot, why, t (film seconds), ts (scene seconds) }].
-import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import puppeteer from 'puppeteer-core';
@@ -39,12 +39,13 @@ export async function stills(project, { scene = null, out, seams = false, every 
   mkdirSync(out, { recursive: true });
   for (const f of readdirSync(out)) if (f.endsWith('.png')) rmSync(join(out, f));
   const build = JSON.parse(readFileSync(join(project, 'build-data.json'), 'utf8'));
-  const cfg = JSON.parse(readFileSync(join(ROOT, 'env.json'), 'utf8'));
-  const browser = await puppeteer.launch({ executablePath: cfg.chrome, headless: 'shell', args: ['--no-sandbox', '--allow-file-access-from-files'] });
+  const cfg = existsSync(join(ROOT, 'env.json')) ? JSON.parse(readFileSync(join(ROOT, 'env.json'), 'utf8')) : {};
+  const FW = build.frame ? build.frame.w : 1080, FH = build.frame ? build.frame.h : 1920;
+  const browser = await puppeteer.launch({ executablePath: process.env.VP_CHROME || cfg.chrome, headless: 'shell', args: ['--no-sandbox', '--allow-file-access-from-files'] });
   const list = [];
   try {
     const page = await browser.newPage();
-    await page.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 0.5 });
+    await page.setViewport({ width: FW, height: FH, deviceScaleFactor: 0.5 });
     for (const S of build.scenes) {
       if (scene && S.id !== scene) continue;
       const shotAt = (ts) => (S.shots.find((s) => ts >= s.t0 && ts < s.t1) || S.shots.at(-1)).name;
@@ -54,7 +55,7 @@ export async function stills(project, { scene = null, out, seams = false, every 
         : wanted(S, { seams, ...(scene ? {} : { prev: build.scenes[build.scenes.indexOf(S) - 1]?.id, next: build.scenes[build.scenes.indexOf(S) + 1]?.id }) });
       if (!times.length) continue;
       const file = join(project, `__stills-${S.id}.html`);
-      writeFileSync(file, standalone(readFileSync(join(project, 'compositions', `${S.id}.html`), 'utf8')));
+      writeFileSync(file, standalone(readFileSync(join(project, 'compositions', `${S.id}.html`), 'utf8'), { w: FW, h: FH }));
       try {
         await page.goto(pathToFileURL(file).href, { waitUntil: 'load' });
         await page.evaluate(() => document.fonts && document.fonts.ready);

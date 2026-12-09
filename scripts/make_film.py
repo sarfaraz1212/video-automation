@@ -1,11 +1,13 @@
 """The finish in one command: build, check, render, level the sound, verify the sync, make the contact sheets, write a RESULT draft.
 
-    python -I -X utf8 scripts\\make_film.py <film dir> [--draft] [--skip-sync]
+    python -I -X utf8 scripts\\make_film.py <film dir> [--draft] [--skip-sync] [--ratio 16:9]
 
 Stops on the first failing step and prints which. <film dir> is a kit film folder (film.json, narration/, voice/, scenes...).
 Outputs: <film dir>/project (the HyperFrames project), work/<name>-raw.mp4 (the raw render), renders/<name>.mp4 (levelled),
 review/sheet-1s-NN.jpg and sheet-2s-NN.jpg (time burned in), RESULT-draft.md, make-film.json (the step numbers).
 <name> = <film id>[-draft][-scratch]; a scratch-voice render always ends in -scratch.mp4.
+--ratio 16:9 makes the landscape film (1920x1080) instead of the portrait one: the portrait project is built and looked at first (its probe says where each
+shot looks), then the landscape project is built from it into <film dir>/project-landscape and every later step runs on that. Its files end in -landscape.
 """
 import json
 import re
@@ -138,13 +140,18 @@ def measure_loudness(path, cfg=None):
     return parse_ebur128(r.stderr)
 
 
-def make_film(film_dir, draft=False, runner=run_cmd, cfg=None, measure=None, skip_sync=False, log=print, clock=time.monotonic):
+def make_film(film_dir, draft=False, runner=run_cmd, cfg=None, measure=None, skip_sync=False, log=print, clock=time.monotonic, ratio=None):
     cfg = cfg or envcfg.load()
     film = Path(film_dir).resolve()
     meta = json.loads((film / "film.json").read_text(encoding="utf-8"))
     env = envcfg.child_env(cfg)
-    project = film / "project"
-    name = meta["id"] + ("-draft" if draft else "") + ("-scratch" if meta.get("voice") == "scratch" else "")
+    ratio = ratio or meta.get("ratio") or "9:16"                 # film.json may carry it: video_agent writes it from the brief
+    if ratio not in ("9:16", "16:9"):
+        raise ValueError(f"the film kit draws 9:16 and 16:9; not {ratio}")
+    landscape = ratio == "16:9"
+    portrait = film / "project"                               # always built: for 16:9 its probe is where each shot looks
+    project = film / "project-landscape" if landscape else portrait
+    name = meta["id"] + ("-draft" if draft else "") + ("-scratch" if meta.get("voice") == "scratch" else "") + ("-landscape" if landscape else "")
     raw, final = film / "work" / f"{name}-raw.mp4", film / "renders" / f"{name}.mp4"
     measure = measure or (lambda p: measure_loudness(p, cfg))
     res = {"film": str(final), "raw": str(raw), "project": str(project), "failed": None, "steps": []}
@@ -164,13 +171,20 @@ def make_film(film_dir, draft=False, runner=run_cmd, cfg=None, measure=None, ski
         return ok
 
     def build():
-        rc, out = runner([node, ROOT / "kit" / "build.mjs", film, "--out", project, "--probe"], cwd=str(ROOT), env=env)   # --probe: the scenes are looked at in headless Chrome and every kit check runs
-        report = {}
-        try:
-            report = json.loads((project / "build-report.json").read_text(encoding="utf-8"))
-        except Exception:  # noqa: BLE001
-            pass
-        problems = report.get("problems", [])
+        def one(cmd, where):
+            rc, out = runner(cmd, cwd=str(ROOT), env=env)
+            report = {}
+            try:
+                report = json.loads((where / "build-report.json").read_text(encoding="utf-8"))
+            except Exception:  # noqa: BLE001
+                pass
+            return rc, out, report.get("problems", [])
+        # --probe: the scenes are looked at in headless Chrome and every kit check runs
+        rc, out, problems = one([node, ROOT / "kit" / "build.mjs", film, "--out", portrait, "--probe"], portrait)
+        if landscape and rc == 0 and not problems:
+            rc, out = runner([node, ROOT / "kit" / "framing.mjs", portrait], cwd=str(ROOT), env=env)
+            if rc == 0:
+                rc, out, problems = one([node, ROOT / "kit" / "build.mjs", film, "--out", project, "--probe", "--frame", "landscape", "--framing", portrait / "framing.json"], project)
         return rc == 0 and not problems, {"problems": problems, "output": out[-400:]}
 
     def check():
@@ -277,9 +291,10 @@ def make_film(film_dir, draft=False, runner=run_cmd, cfg=None, measure=None, ski
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    ratio = sys.argv[sys.argv.index("--ratio") + 1] if "--ratio" in sys.argv else None
+    args = [a for i, a in enumerate(sys.argv[1:]) if not a.startswith("--") and not (a == ratio and sys.argv[i] == "--ratio")]
     if len(args) != 1:
         sys.exit(__doc__)
-    out = make_film(args[0], draft="--draft" in sys.argv, skip_sync="--skip-sync" in sys.argv)
+    out = make_film(args[0], draft="--draft" in sys.argv, skip_sync="--skip-sync" in sys.argv, ratio=ratio)
     print("FILM READY: " + out["film"] if not out["failed"] else f"STOPPED at {out['failed']}")
     sys.exit(0 if not out["failed"] else 1)

@@ -4,7 +4,8 @@ export const ledger = ['L24'];
 export const needs = [];
 export const TOP = 170, BOTTOM = 1330;
 
-export function run({ timing }) {
+export function run({ timing, build }) {
+  if (build && build.frame && build.frame.name !== 'portrait') return [];   // the Shorts interface zones belong to the portrait frame
   const out = [];
   for (const x of timing.TEXTS || []) {
     if (x.top < TOP) out.push(`${x.scene}: "${x.text}" starts at y ${x.top}, above ${TOP}`);

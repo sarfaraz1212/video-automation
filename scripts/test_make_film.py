@@ -162,9 +162,10 @@ class Flow(unittest.TestCase):
             calls.append(joined)
             film = self.film
             if "build.mjs" in joined:
-                (film / "project").mkdir(exist_ok=True)
-                (film / "project" / "build-data.json").write_text(json.dumps(BUILD_DATA), encoding="utf-8")
-                (film / "project" / "build-report.json").write_text(json.dumps({"problems": []}), encoding="utf-8")
+                where = Path(cmd[cmd.index("--out") + 1])
+                where.mkdir(exist_ok=True)
+                (where / "build-data.json").write_text(json.dumps(BUILD_DATA), encoding="utf-8")
+                (where / "build-report.json").write_text(json.dumps({"problems": []}), encoding="utf-8")
                 rc, out = 0, "0 problems"
             elif "ffprobe" in joined:
                 rc, out = 0, "20.000"
@@ -213,6 +214,33 @@ class Flow(unittest.TestCase):
         mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, measure=lambda p: (-14.5, -1.8), log=lambda s: None)
         build = next(c for c in calls if "build.mjs" in c)
         self.assertIn("--probe", build)
+
+    def test_a_landscape_film_is_built_from_the_portrait_probe_and_everything_after_runs_on_it(self):
+        runner, calls = self.make()
+        res = mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, measure=lambda p: (-14.5, -1.8), log=lambda s: None, ratio="16:9")
+        self.assertEqual(res["failed"], None, res)
+        builds = [c for c in calls if "build.mjs" in c]
+        self.assertEqual(len(builds), 2)
+        self.assertNotIn("--frame", builds[0])
+        self.assertIn("--frame landscape", builds[1])
+        self.assertIn("framing.json", builds[1])
+        self.assertTrue(any("framing.mjs" in c for c in calls))
+        self.assertTrue(calls.index(next(c for c in calls if "framing.mjs" in c)) < calls.index(builds[1]))
+        render = next(c for c in calls if " render " in c)
+        self.assertIn("project-landscape", render)
+        self.assertTrue(res["film"].endswith("t-draft-landscape.mp4"), res["film"])
+
+    def test_the_ratio_can_come_from_film_json(self):
+        runner, calls = self.make()
+        conf = json.loads((self.film / "film.json").read_text(encoding="utf-8"))
+        (self.film / "film.json").write_text(json.dumps({**conf, "ratio": "16:9"}), encoding="utf-8")
+        mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, measure=lambda p: (-14.5, -1.8), log=lambda s: None)
+        self.assertTrue(any("--frame landscape" in c for c in calls))
+
+    def test_a_ratio_the_kit_does_not_draw_is_refused(self):
+        runner, _ = self.make()
+        with self.assertRaises(ValueError):
+            mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, log=lambda s: None, ratio="1:1")
 
     def test_the_first_failure_stops_the_run(self):
         runner, calls = self.make(fail_on="build.mjs")

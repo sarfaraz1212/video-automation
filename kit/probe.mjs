@@ -33,10 +33,10 @@ export function sampleTimes(scene, step = 0.5) {
   return [...out].map(([t, [why, shot]]) => [t, why, shot]).sort((a, b) => a[0] - b[0]);
 }
 
-export const standalone = (html) => {
+export const standalone = (html, { w = 1080, h = 1920 } = {}) => {
   const inner = html.replace(/^<template>/, '').replace(/<\/template>\s*$/, '');
-  return `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0a1424}</style>`
-    + `<script>window.__timelines = {};</script><script src="${pathToFileURL(GSAP).href}"></script></head><body><div style="position:relative;width:1080px;height:1920px;overflow:hidden">${inner}</div></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:${w}px;height:${h}px;overflow:hidden;background:#0a1424}</style>`
+    + `<script>window.__timelines = {};</script><script src="${pathToFileURL(GSAP).href}"></script></head><body><div style="position:relative;width:${w}px;height:${h}px;overflow:hidden">${inner}</div></body></html>`;
 };
 
 // runs in the page: the table of tagged elements, and a function that reads every tagged element at the current time
@@ -65,7 +65,7 @@ function pageCode() {
         }
         if (hidden || op < 0.03) continue;
         const r = el.getBoundingClientRect();
-        if (r.width <= 0 || r.height <= 0 || r.right < 0 || r.left > 1080 || r.bottom < 0 || r.top > 1920) continue;
+        if (r.width <= 0 || r.height <= 0 || r.right < 0 || r.left > window.__fw || r.bottom < 0 || r.top > window.__fh) continue;
         let rot = 0, fx = 0, fy = 0;
         if (el.getScreenCTM) { const m = el.getScreenCTM(); if (m) { fx = m.e; fy = m.f; } }
         // the lean of a soldier is on its inner .ln group (the jog); every other element is measured as it stands
@@ -82,20 +82,21 @@ function pageCode() {
 export async function probe(outDir, { step = 0.5, only = null, log = () => {} } = {}) {
   outDir = resolve(outDir);
   const build = JSON.parse(readFileSync(join(outDir, 'build-data.json'), 'utf8'));
-  const cfg = JSON.parse(readFileSync(join(ROOT, 'env.json'), 'utf8'));
-  const browser = await puppeteer.launch({ executablePath: cfg.chrome, headless: 'shell', args: ['--no-sandbox', '--allow-file-access-from-files'] });
-  const result = { film: build.film, fps: build.fps, step, scenes: {}, els: {}, samples: [], bright: [] };
+  const cfg = existsSync(join(ROOT, 'env.json')) ? JSON.parse(readFileSync(join(ROOT, 'env.json'), 'utf8')) : {};
+  const FW = build.frame ? build.frame.w : 1080, FH = build.frame ? build.frame.h : 1920;
+  const browser = await puppeteer.launch({ executablePath: process.env.VP_CHROME || cfg.chrome, headless: 'shell', args: ['--no-sandbox', '--allow-file-access-from-files'] });
+  const result = { film: build.film, ...(build.frame ? { frame: build.frame } : {}), fps: build.fps, step, scenes: {}, els: {}, samples: [], bright: [] };
   try {
     const page = await browser.newPage();
-    await page.setViewport({ width: 1080, height: 1920 });
+    await page.setViewport({ width: FW, height: FH });
     for (const S of build.scenes) {
       if (only && !only.includes(S.id)) continue;
       const file = join(outDir, `__probe-${S.id}.html`);
-      writeFileSync(file, standalone(readFileSync(join(outDir, 'compositions', `${S.id}.html`), 'utf8')));
+      writeFileSync(file, standalone(readFileSync(join(outDir, 'compositions', `${S.id}.html`), 'utf8'), { w: FW, h: FH }));
       try {
         await page.goto(pathToFileURL(file).href, { waitUntil: 'load' });
         await page.evaluate(() => document.fonts && document.fonts.ready);
-        await page.evaluate((id) => { window.__sceneId = id; }, S.id);
+        await page.evaluate((id, w, h) => { window.__sceneId = id; window.__fw = w; window.__fh = h; }, S.id, FW, FH);
         result.scenes[S.id] = { off: S.off, dur: S.dur };
         result.els[S.id] = await page.evaluate(pageCode);
         const times = sampleTimes(S, step);
@@ -105,14 +106,14 @@ export async function probe(outDir, { step = 0.5, only = null, log = () => {} } 
           result.samples.push({ t: r1(S.off + t), scene: S.id, why, ...(shot ? { shot } : {}), rows });
           if (wantShot(why)) {
             const jpg = await page.screenshot({ type: 'jpeg', quality: 30, encoding: 'base64' });
-            const { mean, std } = await page.evaluate(async (b64) => {
+            const { mean, std } = await page.evaluate(async (b64, ww, hh) => {
               const img = new Image(); img.src = 'data:image/jpeg;base64,' + b64; await img.decode();
-              const c = document.createElement('canvas'); c.width = 54; c.height = 96;
-              const g = c.getContext('2d'); g.drawImage(img, 0, 0, 54, 96);
-              const d = g.getImageData(0, 0, 54, 96).data; let s = 0, s2 = 0; const n = d.length / 4;
+              const c = document.createElement('canvas'); c.width = 54; c.height = Math.round(54 * hh / ww);
+              const g = c.getContext('2d'); g.drawImage(img, 0, 0, 54, c.height);
+              const d = g.getImageData(0, 0, 54, c.height).data; let s = 0, s2 = 0; const n = d.length / 4;
               for (let i = 0; i < d.length; i += 4) { const y = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; s += y; s2 += y * y; }
               return { mean: s / n, std: Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2)) };
-            }, jpg);
+            }, jpg, FW, FH);
             result.bright.push({ t: r1(S.off + t), scene: S.id, why, mean: Math.round(mean * 10) / 10, std: Math.round(std * 10) / 10 });
           }
         }

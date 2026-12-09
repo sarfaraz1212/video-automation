@@ -9,14 +9,29 @@
 //  - effects: tiled multi-depth snowfall and blizzard streaks, prayer-flag scraps, breath vapour, avalanche clouds, frost
 //    creeping over the lens, ice glints, sun/moon time-lapse; titles are revealed by a light-sweep and blown away by wind.
 import { rng, r1, r2, r3, seedOf, OL, FLAGC } from './rig.mjs';
+import { PORTRAIT, frameOf, viewWindow, viewTransform, DEFAULT_FOCUS } from './frame.mjs';
+
+// The frame the next scenes are built for, and (landscape) where each shot looks. build.mjs sets it once before the scenes are made;
+// the scene code never mentions it. Portrait is the default and every string it emits is the same as before frames existed.
+let CURRENT = { frame: PORTRAIT, framing: null };
+export function configure({ frame = 'portrait', framing = null } = {}) { CURRENT = { frame: frameOf(frame), framing }; }
 
 export const camC = (k, cx, cy) => `translate(${r2(540 - k * cx)},${r2(960 - k * cy)}) scale(${k})`;
 
 // short id prefix per scene: shot groups are <pre>-<name> (the scenes address them as '#h-B', '#w-C', ...)
 const SHORT = { hook: 'h', wazir: 'w', ladakh: 'l', baltistan: 'b', tibet: 't', winter: 's', toyo: 'x', chorten: 'c', legacy: 'g', ending: 'e' };
 export class Scene {
-  constructor(id, dur) { Object.assign(this, { id, dur, pre: SHORT[id] || id, shots: '', over: '', top: '', html: '', defs: '', js: [], n: 0, fx: 0, R: rng(seedOf(id)), hazeIn: null, hazeOut: null, texts: [], shotList: [], beats: [], fights: [], mapFights: [], transitions: [] }); }
+  constructor(id, dur) { Object.assign(this, { id, dur, frame: CURRENT.frame, W: CURRENT.frame.w, H: CURRENT.frame.h, framing: CURRENT.framing, views: {}, pre: SHORT[id] || id, shots: '', over: '', top: '', html: '', defs: '', js: [], n: 0, fx: 0, R: rng(seedOf(id)), hazeIn: null, hazeOut: null, texts: [], shotList: [], beats: [], fights: [], mapFights: [], transitions: [] }); }
   J(s) { this.js.push(s); }
+  get landscape() { return this.frame.name !== 'portrait'; }
+  // screen-space numbers the scene authors wrote for the portrait frame: x keeps its distance from the middle, y keeps its share of the height
+  sx(x) { return this.landscape ? r1(x + (this.W - PORTRAIT.w) / 2) : x; }
+  sy(y) { return this.landscape ? r1((y * this.H) / PORTRAIT.h) : y; }
+  // where a landscape shot looks: the window of the portrait screen from the framing, or the default
+  view(name) {
+    const f = this.framing && this.framing[`${this.id}:${name}`];
+    return (this.views[name] = f ? { ...viewWindow(this.frame, f), why: f.why } : { ...viewWindow(this.frame, DEFAULT_FOCUS), why: 'default' });
+  }
 }
 
 // ---------------- shots and camera ----------------
@@ -27,7 +42,9 @@ export function shot(S, name, t0, t1, o) {
   const c = o.cam || [1, 540, 960];
   // v6: the build checks the shot order and the battle holds from this list (html lets it find which shot a unit lives in)
   S.shotList.push({ name, sid, t0, t1, kind: o.kind || 'shot', html: o.layers.map((l) => l[1]).join(''), layers: o.layers.length, depth: o.layers.map((l) => l[0]), fade: o.fade || 0, cam: c, moves: 0 });
-  S.shots += `      <g id="${sid}" opacity="${t0 === 0 && !o.fade ? 1 : 0}"><g id="${sid}-tr"><g id="${sid}-cam" transform="${camC(...c)}">\n${layers}\n      </g></g></g>\n`;
+  // landscape: the whole shot (camera moves included) sits inside one window onto the portrait picture
+  const vf = S.landscape ? S.view(name) : null;
+  S.shots += `      <g id="${sid}" opacity="${t0 === 0 && !o.fade ? 1 : 0}"><g id="${sid}-tr">${vf ? `<g id="${sid}-vf" transform="${viewTransform(S.frame, vf)}">` : ''}<g id="${sid}-cam" transform="${camC(...c)}">\n${layers}\n      </g>${vf ? '</g>' : ''}</g></g>\n`;
   if (t0 > 0) S.J(o.fade ? `tl.fromTo('#${sid}', { opacity: 0 }, { opacity: 1, duration: ${o.fade}, ease: 'power1.inOut', immediateRender: false }, ${r2(t0)});` : `show('#${sid}', ${r2(t0)});`);
   if (t1 < S.dur) S.J(`hide('#${sid}', ${r2(t1)});`);
   return { S, sid, sel: `#${sid}`, depth: o.layers.map((l) => l[0]), c, off: [0, 0], t0, t1 };
@@ -68,7 +85,7 @@ export function gust(S, t, dir = 1) {
         <rect x="400" y="-200" width="600" height="2320" fill="#ffffff" opacity="0.6"/><rect x="1500" y="-200" width="500" height="2320" fill="#dfe9f5" opacity="0.7"/>${streak}</g>\n`;
     S._gust = true;
   }
-  const a = dir > 0 ? -3200 : 1300, b = dir > 0 ? 1300 : -3200, lead = dir > 0 ? 0.448 : 0.452;
+  const a = dir > 0 ? -3200 : S.W + 220, b = dir > 0 ? S.W + 220 : -3200, lead = dir > 0 ? 0.448 : 0.452;
   S.J(`tl.fromTo('#${S.id}-gust', { x: ${a} }, { x: ${b}, duration: 0.9, ease: 'none', immediateRender: false }, ${r2(t - lead)});`);
 }
 // prayer-flag wipe: a long string of prayer flags whips diagonally across the lens while the shots cross-fade
@@ -90,6 +107,7 @@ export function flagWipe(S, t, from, to) {
 }
 // breath-fog dissolve: cold vapour blooms from a point to fill the frame, the shot changes inside it, the fog thins out
 export function fog(S, t, x = 540, y = 960, col = '#eef4fb') {
+  x = S.sx(x); y = S.sy(y);
   S.transitions.push({ kind: 'fog', t: r2(t) });
   const id = `${S.id}-fog${S.fx++}`;
   S.defs += `<radialGradient id="${id}-g"><stop offset="0" stop-color="${col}"/><stop offset="0.62" stop-color="${col}" stop-opacity="0.97"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
@@ -103,7 +121,7 @@ export function whip(S, t, from, to, axis = 'x', dir = 1, o = {}) {
   if (!S._mb) { S.defs += `<filter id="${S.id}-mbx" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="46 0"/></filter><filter id="${S.id}-mby" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="0 46"/></filter>`; S._mb = true; }
   // v6 (battle hit): o.strong = a heavier blur (std 96) and a longer, harder run-out, for the cut from a board to the ground fight
   if (o.strong && !S._mbs) { S.defs += `<filter id="${S.id}-mbsx" x="-30%" y="-5%" width="160%" height="110%"><feGaussianBlur stdDeviation="96 0"/></filter><filter id="${S.id}-mbsy" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="0 96"/></filter>`; S._mbs = true; }
-  const D = axis === 'x' ? 1100 : 1900, fl = o.strong ? `mbs${axis}` : `mb${axis}`;
+  const D = axis === 'x' ? S.W + 20 : S.H - 20, fl = o.strong ? `mbs${axis}` : `mb${axis}`;
   S.J(`tl.set('#${S.id}-shots', { attr: { filter: 'url(#${S.id}-${fl})' } }, ${r2(t - 0.16)}); tl.set('#${S.id}-shots', { attr: { filter: 'none' } }, ${r2(t + (o.strong ? 0.26 : 0.2))});
       tl.fromTo('#${from.sid}-tr', { ${axis}: 0 }, { ${axis}: ${-dir * D}, duration: 0.17, ease: 'power2.in', immediateRender: false }, ${r2(t - 0.17)});
       tl.fromTo('#${to.sid}-tr', { ${axis}: ${dir * D} }, { ${axis}: 0, duration: 0.22, ease: 'power2.out', immediateRender: false }, ${r2(t)});`);
@@ -124,19 +142,19 @@ export function snow(S, o = {}) {
   const t0 = o.t0 || 0, t1 = o.t1 === undefined ? S.dur : o.t1;
   let tile = '';
   for (let i = 0; i < n; i++) {
-    const x = r1(R() * 1080), y = r1(R() * 1920), r = r1(rmin + R() * (rmax - rmin)), op = r2(omin + R() * (omax - omin));
+    const x = r1(R() * S.W), y = r1(R() * S.H), r = r1(rmin + R() * (rmax - rmin)), op = r2(omin + R() * (omax - omin));
     tile += o.streak
       ? `<path d="M${x},${y} l${r1(o.streak * wind / Math.hypot(wind, sp))},${r1(o.streak * sp / Math.hypot(wind, sp))}" stroke="${o.col || '#ffffff'}" stroke-width="${r}" stroke-linecap="round" opacity="${op}"/>`
       : o.flags ? `<rect x="${x}" y="${y}" width="${r1(r * 2.2)}" height="${r1(r * 2.6)}" fill="${FLAGC[i % 5]}" opacity="${op}" transform="rotate(${r1(R() * 360)} ${x} ${y})"/>`
       : `<circle cx="${x}" cy="${y}" r="${r}" fill="${o.col || '#ffffff'}" opacity="${op}"/>`;
   }
-  const up = sp < 0, Y = up ? 1920 : -1920;
-  const tiles = `<g id="${g}-t">${tile}</g><use href="#${g}-t" x="1080" y="0"/><use href="#${g}-t" x="0" y="${Y}"/><use href="#${g}-t" x="1080" y="${Y}"/>`;
+  const up = sp < 0, Y = up ? S.H : -S.H;
+  const tiles = `<g id="${g}-t">${tile}</g><use href="#${g}-t" x="${S.W}" y="0"/><use href="#${g}-t" x="0" y="${Y}"/><use href="#${g}-t" x="${S.W}" y="${Y}"/>`;
   const layer = `      <g id="${g}" opacity="${t0 > 0 ? 0 : o.alpha || 1}" pointer-events="none"><g id="${g}-y"><g id="${g}-x">${tiles}</g></g></g>\n`;
   if (o.behind) S.mid = (S.mid || '') + layer; else S.over += layer;
-  const per = r2(1920 / Math.abs(sp));
-  S.J(`tl.fromTo('#${g}-y', { y: 0 }, { y: ${up ? -1920 : 1920}, duration: ${per}, ease: 'none', repeat: ${Math.ceil(S.dur / per) + 1}, immediateRender: true }, 0);`);
-  if (wind) { const pw = r2(1080 / Math.abs(wind)); S.J(`tl.fromTo('#${g}-x', { x: ${wind > 0 ? -1080 : 0} }, { x: ${wind > 0 ? 0 : -1080}, duration: ${pw}, ease: 'none', repeat: ${Math.ceil(S.dur / pw) + 1}, immediateRender: true }, 0);`); }
+  const per = r2(S.H / Math.abs(sp));
+  S.J(`tl.fromTo('#${g}-y', { y: 0 }, { y: ${up ? -S.H : S.H}, duration: ${per}, ease: 'none', repeat: ${Math.ceil(S.dur / per) + 1}, immediateRender: true }, 0);`);
+  if (wind) { const pw = r2(S.W / Math.abs(wind)); S.J(`tl.fromTo('#${g}-x', { x: ${wind > 0 ? -S.W : 0} }, { x: ${wind > 0 ? 0 : -S.W}, duration: ${pw}, ease: 'none', repeat: ${Math.ceil(S.dur / pw) + 1}, immediateRender: true }, 0);`); }
   if (t0 > 0) S.J(`tl.fromTo('#${g}', { opacity: 0 }, { opacity: ${o.alpha || 1}, duration: ${o.fin || 0.6}, immediateRender: false }, ${r2(t0)});`);
   if (t1 < S.dur) S.J(`tl.fromTo('#${g}', { opacity: ${o.alpha || 1} }, { opacity: 0, duration: ${o.fout || 0.5}, immediateRender: false }, ${r2(t1 - (o.fout || 0.5))});`);
   return g;
@@ -152,10 +170,11 @@ export const weather = {
 };
 // drifting low ground mist / blowing spindrift (svg layer content + js), screen space
 export function drift(S, y0 = 1500, col = 'rgba(236,244,255,0.5)', n = 4) {
+  y0 = S.sy(y0);
   for (let i = 0; i < n; i++) {
     const id = `${S.id}-dr${S.fx++}`, w = r1(800 + S.R() * 600);
     S.defs += `<radialGradient id="${id}-g"><stop offset="0" stop-color="${col.replace(/,[\d.]+\)$/, ',1)')}" stop-opacity="${col.match(/,([\d.]+)\)$/)[1]}"/><stop offset="1" stop-color="${col.replace(/,[\d.]+\)$/, ',1)')}" stop-opacity="0"/></radialGradient>`;
-    S.over += `      <ellipse id="${id}" cx="${r1(S.R() * 1080)}" cy="${r1(y0 + i * 110 + S.R() * 80)}" rx="${w}" ry="${r1(110 + S.R() * 60)}" fill="url(#${id}-g)" pointer-events="none"/>\n`;
+    S.over += `      <ellipse id="${id}" cx="${r1(S.R() * S.W)}" cy="${r1(y0 + i * 110 + S.R() * 80)}" rx="${w}" ry="${r1(110 + S.R() * 60)}" fill="url(#${id}-g)" pointer-events="none"/>\n`;
     S.J(`tl.fromTo('#${id}', { x: ${r1(-200 - S.R() * 150)} }, { x: ${r1(220 + S.R() * 200)}, duration: ${S.dur}, ease: 'none', immediateRender: true }, 0);`);
   }
 }
@@ -166,7 +185,7 @@ export function frost(S, t, d = 2.5, peak = 0.85) {
     let s = '';
     for (let i = 0; i < 70; i++) {
       const side = Math.floor(R() * 4), u = R(), inset = 20 + ring * 70 + R() * 50;
-      const [x, y, ang] = side === 0 ? [u * 1080, inset, 90] : side === 1 ? [u * 1080, 1920 - inset, -90] : side === 2 ? [inset, u * 1920, 0] : [1080 - inset, u * 1920, 180];
+      const [x, y, ang] = side === 0 ? [u * S.W, inset, 90] : side === 1 ? [u * S.W, S.H - inset, -90] : side === 2 ? [inset, u * S.H, 0] : [S.W - inset, u * S.H, 180];
       const a = ((ang + (R() - 0.5) * 80) * Math.PI) / 180, L = 60 + R() * 110;
       const ex = x + Math.cos(a) * L, ey = y + Math.sin(a) * L;
       s += `<path d="M${r1(x)},${r1(y)} L${r1(ex)},${r1(ey)} M${r1((x + ex) / 2)},${r1((y + ey) / 2)} l${r1(Math.cos(a + 0.7) * L * 0.35)},${r1(Math.sin(a + 0.7) * L * 0.35)} M${r1((x + ex) / 2)},${r1((y + ey) / 2)} l${r1(Math.cos(a - 0.7) * L * 0.35)},${r1(Math.sin(a - 0.7) * L * 0.35)}" stroke="#f4faff" stroke-width="${r1(2 + R() * 2.5)}" stroke-linecap="round" opacity="${r2(0.5 + R() * 0.5)}"/>`;
@@ -174,14 +193,14 @@ export function frost(S, t, d = 2.5, peak = 0.85) {
     return `<g id="${id}${ring}" opacity="0">${s}</g>`;
   }).join('');
   S.defs += `<radialGradient id="${id}-v" cx="0.5" cy="0.5" r="0.72"><stop offset="0.55" stop-color="#dff0ff" stop-opacity="0"/><stop offset="1" stop-color="#e8f4ff" stop-opacity="0.85"/></radialGradient>`;
-  S.over += `      <g pointer-events="none"><rect id="${id}-vg" width="1080" height="1920" fill="url(#${id}-v)" opacity="0"/>${rings}</g>\n`;
+  S.over += `      <g pointer-events="none"><rect id="${id}-vg" width="${S.W}" height="${S.H}" fill="url(#${id}-v)" opacity="0"/>${rings}</g>\n`;
   S.J(`tl.fromTo('#${id}-vg', { opacity: 0 }, { opacity: ${peak}, duration: ${d}, ease: 'power1.inOut', immediateRender: false }, ${r2(t)});`
     + [0, 1, 2].map((ring) => ` tl.fromTo('#${id}${ring}', { opacity: 0 }, { opacity: ${peak}, duration: ${r2(d / 2)}, ease: 'power1.out', immediateRender: false }, ${r2(t + ring * d / 4)});`).join(''));
   return id;
 }
 export function frostOff(S, t, d = 0.4) { S.J(`tl.to(['#${S.id}-frost-vg', '#${S.id}-frost0', '#${S.id}-frost1', '#${S.id}-frost2'], { opacity: 0, duration: ${d} }, ${r2(t)});`); }
 // a full-frame colour pop (white impact, gold light)
-export function flashRect(S, name, col) { if (!S['_fl' + name]) { S.top += `      <rect id="${S.id}-${name}" width="1080" height="1920" fill="${col}" opacity="0" pointer-events="none"/>\n`; S['_fl' + name] = true; } return `#${S.id}-${name}`; }
+export function flashRect(S, name, col) { if (!S['_fl' + name]) { S.top += `      <rect id="${S.id}-${name}" width="${S.W}" height="${S.H}" fill="${col}" opacity="0" pointer-events="none"/>\n`; S['_fl' + name] = true; } return `#${S.id}-${name}`; }
 export function pop(S, t, peak = 0.7, out = 0.45, name = 'white', col = '#f4f9ff') {
   const sel = flashRect(S, name, col);
   S.J(`tl.fromTo('${sel}', { opacity: ${peak} }, { opacity: 0, duration: ${out}, ease: 'power2.out', immediateRender: false }, ${r2(t)});`);
@@ -258,14 +277,15 @@ export function rays(id, cx, cy, n, len, col, op, w = 0.05) {
 // ---------------- text ----------------
 // keywords in the Nalua v5 treatment: Mukta, one short word per beat, top centre, white (or dark on bright skies), blur-in
 export function kw(S, id, t, d, text, o = {}) {
-  S.texts.push({ t, e: t + d, top: o.top || 300, h: Math.round((o.size || 64) * 1.3), text });
-  const st = [o.top ? `top:${o.top}px` : '', o.size ? `font-size:${o.size}px` : ''].filter(Boolean).join(';');
+  const top = S.sy(o.top || 300);
+  S.texts.push({ t, e: t + d, top, h: Math.round((o.size || 64) * 1.3), text });
+  const st = [o.top ? `top:${top}px` : '', o.size ? `font-size:${o.size}px` : ''].filter(Boolean).join(';');
   S.html += `    <div id="${S.id}-${id}" class="kw clip${o.dark ? ' dark' : ''}" data-k="text" data-start="${r2(t)}" data-duration="${r2(d)}"${st ? ` style="${st}"` : ''}><span class="ln">${text}</span></div>\n`;
   S.J(`kwIn('#${S.id}-${id}', ${r2(t)}${o.inD ? `, ${o.inD}` : ''});${o.hold ? '' : ` kwOut('#${S.id}-${id}', ${r2(t + d - 0.3)});`}`);
 }
 // titles: big gold letters revealed by a sweeping light edge with ice glints; o.blow = the wind blows them away at that time
 export function title(S, id, t, d, text, o = {}) {
-  const size = o.size || 104, top = o.top || 300;
+  const size = o.size || 104, top = S.sy(o.top || 300);
   S.texts.push({ t, e: o.blow !== undefined ? o.blow : t + d, top, h: Math.round(size * 1.25) + 48, text });
   S.html += `    <div id="${S.id}-${id}" class="ttl clip" data-k="text" data-start="${r2(t)}" data-duration="${r2(d)}" style="top:${top}px;font-size:${size}px"><span class="ln">${text}</span><span class="bar"></span><span class="gl g1"></span><span class="gl g2"></span><span class="gl g3"></span></div>\n`;
   const sw = o.sweep || 0.55;
@@ -277,25 +297,26 @@ export function title(S, id, t, d, text, o = {}) {
 }
 // a counter (each value shows for `step`; the last holds to `end`), in the title style
 export function counter(S, id, vals, t0, step, end, o = {}) {
-  S.texts.push({ t: t0, e: end, top: o.top || 1080, h: Math.round((o.size || 130) * 1.25), text: vals[vals.length - 1] });
+  const top = S.sy(o.top || 1080);
+  S.texts.push({ t: t0, e: end, top, h: Math.round((o.size || 130) * 1.25), text: vals[vals.length - 1] });
   vals.forEach((v, i) => {
     const t = r2(t0 + i * step), d = i < vals.length - 1 ? step : r2(end - t);
-    S.html += `    <div id="${S.id}-${id}${i}" class="ttl clip" data-k="text" data-start="${t}" data-duration="${d}" style="top:${o.top || 1080}px;font-size:${o.size || 130}px"><span class="ln">${v}</span></div>\n`;
+    S.html += `    <div id="${S.id}-${id}${i}" class="ttl clip" data-k="text" data-start="${t}" data-duration="${d}" style="top:${top}px;font-size:${o.size || 130}px"><span class="ln">${v}</span></div>\n`;
     S.J(`tl.fromTo('#${S.id}-${id}${i} .ln', { opacity: 1, scale: 1.3 }, { opacity: 1, scale: 1, duration: ${Math.min(0.2, step)}, ease: 'power2.out', immediateRender: false }, ${t});${i === vals.length - 1 ? ` tl.to('#${S.id}-${id}${i} .ln', { opacity: 0, duration: 0.3 }, ${r2(end - 0.3)});` : ''}`);
   });
 }
 
 // ---------------- composition ----------------
 export const FONTS = `@font-face{font-family:'Mukta';src:url('assets/fonts/Mukta-Deva.woff2') format('woff2');font-weight:600;font-style:normal;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF;}@font-face{font-family:'Inter';src:url('assets/fonts/Inter-700.woff2') format('woff2');font-weight:600 800;font-style:normal;unicode-range:U+0020-007F,U+00B7,U+2013-2014,U+2018-2019,U+2192,U+223C;}`;
-const CSS = `
+const CSS = (fr) => `
     #root{position:absolute;inset:0;overflow:hidden;background:#0a1424;}
-    svg.stage{position:absolute;left:0;top:0;width:1080px;height:1920px;}
+    svg.stage{position:absolute;left:0;top:0;width:${fr.w}px;height:${fr.h}px;}
     .ol{stroke:${OL};stroke-width:5;stroke-linejoin:round;stroke-linecap:round;}
-    .kw{position:absolute;left:110px;width:860px;top:300px;text-align:center;font-family:'Mukta','Inter',sans-serif;font-weight:600;font-size:64px;line-height:1.3;color:#fff8ec;text-shadow:0 2px 3px rgba(0,0,0,.55),0 0 22px rgba(0,0,0,.45);}
+    .kw{position:absolute;left:${(fr.w - 860) / 2}px;width:860px;top:${fr.name === 'portrait' ? 300 : Math.round((300 * fr.h) / PORTRAIT.h)}px;text-align:center;font-family:'Mukta','Inter',sans-serif;font-weight:600;font-size:64px;line-height:1.3;color:#fff8ec;text-shadow:0 2px 3px rgba(0,0,0,.55),0 0 22px rgba(0,0,0,.45);}
     .kw .ln{display:block;}
     .kw.dark{color:#3a1406;text-shadow:0 0 16px rgba(255,244,214,.95),0 0 4px rgba(255,244,214,.9);}
     .kw.dark .ln{display:inline-block;padding:0 30px 6px;border-radius:20px;background:rgba(250,238,208,.84);box-shadow:0 0 22px 8px rgba(250,238,208,.5);}
-    .ttl{position:absolute;left:20px;width:1040px;text-align:center;font-family:'Mukta','Inter',sans-serif;font-weight:600;line-height:1.25;color:#fff3c8;}
+    .ttl{position:absolute;left:${(fr.w - 1040) / 2}px;width:1040px;text-align:center;font-family:'Mukta','Inter',sans-serif;font-weight:600;line-height:1.25;color:#fff3c8;}
     .ttl .ln{display:inline-block;padding:24px 40px;text-shadow:0 0 30px rgba(255,150,30,.95),0 4px 8px rgba(60,10,0,.75),0 0 4px rgba(60,10,0,.6);}
     .ttl .bar{position:absolute;top:8%;left:-8%;width:70px;height:84%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95),rgba(255,255,255,0));mix-blend-mode:screen;opacity:0;filter:blur(2px);}
     .ttl .gl{position:absolute;width:44px;height:44px;opacity:0;background:radial-gradient(circle,#ffffff 0,#ffffff 12%,rgba(220,240,255,0) 60%);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);}
@@ -364,18 +385,18 @@ export function build(S, last) {
   return `<template>
   <style>
     ${FONTS}
-    ${CSS}
+    ${CSS(S.frame)}
   </style>
-  <div id="root" data-composition-id="${S.id}" data-start="0" data-duration="${S.dur}" data-width="1080" data-height="1920">
-    <svg id="${S.id}-stage" class="stage" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">
+  <div id="root" data-composition-id="${S.id}" data-start="0" data-duration="${S.dur}" data-width="${S.W}" data-height="${S.H}">
+    <svg id="${S.id}-stage" class="stage" viewBox="0 0 ${S.W} ${S.H}" width="${S.W}" height="${S.H}" xmlns="http://www.w3.org/2000/svg">
 ${DEFS}
     <defs>${S.defs}</defs>
     <g id="${S.id}-shake">
     <g id="${S.id}-shots" filter="none">
 ${S.shots}    </g>
 ${S.mid || ''}    </g>
-${S.over}      <rect width="1080" height="1920" fill="url(#vig)" pointer-events="none"/>
-${S.top}${S.hazeIn ? `      <rect id="${S.id}-haze" width="1080" height="1920" fill="${S.hazeIn}" pointer-events="none"/>\n` : ''}${S.hazeOut ? `      <rect id="${S.id}-haze2" width="1080" height="1920" fill="${S.hazeOut}" opacity="0" pointer-events="none"/>\n` : ''}    </svg>
+${S.over}      <rect width="${S.W}" height="${S.H}" fill="url(#vig)" pointer-events="none"/>
+${S.top}${S.hazeIn ? `      <rect id="${S.id}-haze" width="${S.W}" height="${S.H}" fill="${S.hazeIn}" pointer-events="none"/>\n` : ''}${S.hazeOut ? `      <rect id="${S.id}-haze2" width="${S.W}" height="${S.H}" fill="${S.hazeOut}" opacity="0" pointer-events="none"/>\n` : ''}    </svg>
 ${S.html}  </div>
   <script>
     (function () {${PRELUDE}

@@ -29,12 +29,15 @@ export function* probeRows(probe, whys = null) {
   }
 }
 
-// the share of a box (0-1) that lies outside the 1080 x 1920 frame; bottomFree: the box may run off the bottom (a pole planted below the frame)
-export function outside(row, { bottomFree = false } = {}) {
-  const y1 = bottomFree ? Math.min(row.y1, 1920) : row.y1;
+// the frame a probe was taken in (portrait unless probe.json says otherwise)
+export const frameOf = (probe) => (probe && probe.frame) || { w: 1080, h: 1920 };
+
+// the share of a box (0-1) that lies outside the frame (1080 x 1920 unless given); bottomFree: the box may run off the bottom (a pole planted below the frame)
+export function outside(row, { bottomFree = false, frame = { w: 1080, h: 1920 } } = {}) {
+  const y1 = bottomFree ? Math.min(row.y1, frame.h) : row.y1;
   const area = (row.x1 - row.x0) * (y1 - row.y0);
   if (area <= 0) return 0;
-  const ix = Math.max(0, Math.min(row.x1, 1080) - Math.max(row.x0, 0)), iy = Math.max(0, Math.min(y1, 1920) - Math.max(row.y0, 0));
+  const ix = Math.max(0, Math.min(row.x1, frame.w) - Math.max(row.x0, 0)), iy = Math.max(0, Math.min(y1, frame.h) - Math.max(row.y0, 0));
   return Math.max(0, 1 - (ix * iy) / area);
 }
 
