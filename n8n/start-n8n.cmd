@@ -20,6 +20,8 @@ rem enable the Execute Command node, used by the "Video pipeline" workflow
 set NODES_EXCLUDE=[]
 rem the pipeline reads its models from here
 if not defined HF_HOME set "HF_HOME=%VP_DRIVE%\hf-cache"
+rem the video agent copies the run and runs.db to the R2 bucket named in env.json after every stage (set VP_R2_SYNC=0 to stop it)
+if not defined VP_R2_SYNC set "VP_R2_SYNC=1"
 
 rem the programs the workflow's commands call (the commands say %%VP_PYTHON%% and %%VP_BASH%%, never a fixed path)
 rem Python: the first "python" on PATH that is not the Microsoft Store stub

@@ -143,6 +143,23 @@ class Steps:
             raise RuntimeError(f"{Path(str(args[0])).name} failed: {(r.stderr or r.stdout).strip()[-600:]}")
         return r.stdout
 
+    def sync(self):
+        """Copy this run and runs.db to the R2 bucket (scripts/r2_sync.py). Only with VP_R2_SYNC=1 and r2_bucket in env.json.
+        Best effort: a bucket that cannot be reached is said in the returned text, never raised, so it cannot stop a film."""
+        if os.environ.get("VP_R2_SYNC") != "1" or not CFG.get("r2_bucket"):
+            return ""
+        said = []
+        for args in (("push-run", self.run_dir), ("push-db",)):
+            try:
+                r = subprocess.run([CFG["python"], "-I", "-X", "utf8", str(ROOT / "scripts" / "r2_sync.py"), *[str(a) for a in args]],
+                                   capture_output=True, text=True, encoding="utf-8", errors="replace", env=envcfg.child_env(CFG),
+                                   stdin=subprocess.DEVNULL, timeout=600)
+                if r.returncode:
+                    said.append(f"R2 sync failed ({args[0]}): {(r.stderr or r.stdout).strip()[-200:]}")
+            except Exception as e:
+                said.append(f"R2 sync failed ({args[0]}): {e}")
+        return "; ".join(said)
+
     def scratch_voice(self, film, lines):
         """voice/<line>.mp3 for every line: Razz's own cut take when there is one, else the scratch voice (marked .scratch)."""
         (film / "voice").mkdir(parents=True, exist_ok=True)
@@ -258,8 +275,9 @@ def _planned(film):
 
 
 class Log:
-    def __init__(self, run_id):
+    def __init__(self, run_id, after=None):
         self.run_id = run_id
+        self.after = after                      # called after every stage is written (the R2 copy); whatever it does, the stage stands
 
     def __call__(self, stage, ok, message=""):
         con = db.connect()
@@ -267,6 +285,13 @@ class Log:
             db.set_stage(con, self.run_id, stage, "ok" if ok else "check", message[:600])
         finally:
             con.close()
+        if self.after:
+            try:
+                said = self.after()
+                if said:
+                    print(said, file=sys.stderr, flush=True)
+            except Exception as e:
+                print(f"after-stage step failed: {e}", file=sys.stderr, flush=True)
 
 
 def _collect(done):
@@ -339,7 +364,7 @@ def _final(film, lines, take, steps, stage):
 
 
 def _make(run_id, run_dir, brief, narration, steps):
-    stage = Log(run_id)
+    stage = Log(run_id, getattr(steps, "sync", None))
     film = prepare(run_dir, run_id, narration)
     lines = _json(film / "narration" / "lines.json")["lines"]
     eleven = brief.get("voice") == "elevenlabs"

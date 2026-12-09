@@ -69,6 +69,13 @@ class Steps(va.Steps):
 
     def splice(self, film, line):
         self.note("splice " + line)
+
+    def sync(self):
+        if os.environ.get("VA_SYNC_NOTE"):
+            self.note("sync")
+        if os.environ.get("VA_SYNC_FAIL"):
+            raise RuntimeError("the bucket is unreachable")
+        return ""
 '''
 
 
@@ -248,6 +255,77 @@ class Scratch(Whole):
         finally:
             held.close()
         self.assertEqual(self.go().returncode, 0)
+
+
+class R2(Whole):
+    """The run is copied to R2 after every stage; a bucket that cannot be reached never stops a film."""
+
+    def test_the_run_is_synced_after_each_stage(self):
+        self.stage("script approved")
+        out = self.out(self.go(VA_SYNC_NOTE="1"))
+        self.assertEqual(out["status"], "draft ready")
+        self.assertEqual(self.calls().count("sync"), 4)         # storyboard ready, scenes built, self-review passed, film ready
+
+    def test_an_unreachable_bucket_does_not_stop_the_film(self):
+        self.stage("script approved")
+        out = self.out(self.go(VA_SYNC_FAIL="1"))
+        self.assertEqual((out["status"], out["problems"]), ("draft ready", []))
+        self.assertEqual(self.stages()[-1], "film ready")
+
+
+class RealSync(unittest.TestCase):
+    """va.Steps.sync itself, with subprocess.run replaced: nothing leaves the PC in these tests."""
+
+    def setUp(self):
+        self.calls, self.rc = [], 0
+        self.real_run, self.real_env = va.subprocess.run, os.environ.get("VP_R2_SYNC")
+        va.subprocess.run = self.fake_run
+        os.environ.pop("VP_R2_SYNC", None)
+        self.cfg = dict(va.CFG)
+        va.CFG["r2_bucket"] = "bkt"
+
+    def tearDown(self):
+        va.subprocess.run = self.real_run
+        va.CFG.clear(); va.CFG.update(self.cfg)
+        os.environ.pop("VP_R2_SYNC", None)
+        if self.real_env is not None:
+            os.environ["VP_R2_SYNC"] = self.real_env
+
+    def fake_run(self, cmd, **kw):
+        self.calls.append([str(c) for c in cmd])
+        return subprocess.CompletedProcess(cmd, self.rc, "ok", "bad news" if self.rc else "")
+
+    def test_off_unless_asked_for(self):
+        self.assertEqual(va.Steps("X:/runs/r1").sync(), "")
+        self.assertEqual(self.calls, [])
+
+    def test_off_without_a_bucket_in_env_json(self):
+        os.environ["VP_R2_SYNC"] = "1"
+        del va.CFG["r2_bucket"]
+        self.assertEqual(va.Steps("X:/runs/r1").sync(), "")
+        self.assertEqual(self.calls, [])
+
+    def test_on_it_pushes_the_run_and_the_database(self):
+        os.environ["VP_R2_SYNC"] = "1"
+        self.assertEqual(va.Steps("X:/runs/r1").sync(), "")
+        self.assertEqual([[c for c in cmd if c in ("push-run", "push-db")] for cmd in self.calls], [["push-run"], ["push-db"]])
+        self.assertTrue(all(cmd[-3].endswith("r2_sync.py") or cmd[-2].endswith("r2_sync.py") for cmd in self.calls))
+        self.assertTrue(self.calls[0][-1].replace("\\", "/").endswith("runs/r1"))
+
+    def test_a_failure_is_said_not_raised(self):
+        os.environ["VP_R2_SYNC"] = "1"
+        self.rc = 1
+        msg = va.Steps("X:/runs/r1").sync()
+        self.assertIn("R2 sync failed", msg)
+        self.assertIn("bad news", msg)
+
+    def test_a_crash_of_the_call_is_said_not_raised(self):
+        os.environ["VP_R2_SYNC"] = "1"
+
+        def boom(cmd, **kw):
+            raise OSError("no such program")
+        va.subprocess.run = boom
+        self.assertIn("R2 sync failed", va.Steps("X:/runs/r1").sync())
 
 
 class ElevenLabs(Whole):
