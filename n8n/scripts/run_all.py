@@ -5,7 +5,7 @@ Usage: run_all.py "<topic>" [--length 30] [--platform "YouTube Shorts"] [--appro
   brief (save_brief.py) -> research (research_agent.py) -> script (script_agent.py) -> video (video_agent.py --approve)
 The video step needs the script approved. Without --approve the chain stops after the script, and Razz approves it on the
 findings page. --approve approves it for him: only for tests of the pipeline. Prints one JSON summary at the end.
-Env: all the steps' own variables (MAX_VIDEO_MIN, VP_CLAUDE_CMD, VP_TTS_CMD, ...).
+Env: all the steps' own variables (WHISPER_MODEL, VP_CLAUDE_CMD, VP_TTS_CMD, ...).
 """
 import base64
 import json

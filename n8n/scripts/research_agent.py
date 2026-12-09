@@ -16,7 +16,7 @@ What it does (everything lands in pipeline/runs/<id>/research/):
     stage "research done". Prints a short JSON summary.
 
 Env: SEARXNG_URL, OLLAMA_URL, OLLAMA_MODEL (see find_sources.py), VP_PIPELINE_DIR, DRY_RUN=1 (no network, no model),
-MAX_VIDEO_MIN (longest video to download for transcription, default 45), WHISPER_MODEL (default large-v3).
+WHISPER_MODEL (default large-v3). There is no video length limit.
 """
 import datetime
 import json
@@ -33,7 +33,6 @@ import db
 MAX_KEPT = 16
 PER_ROUND = 14
 MAX_RAW_CHARS = 120_000
-MAX_VIDEO_MIN = int(os.environ.get("MAX_VIDEO_MIN", "45"))
 WHISPER_MODEL = os.environ.get("WHISPER_MODEL", "large-v3")
 SHORT_MAX_S = 120   # a video of up to 2 minutes gets short research; anything longer gets the full job
 
@@ -195,8 +194,6 @@ def transcribe_video(url, work, whisper=True):
                 return info.get("title", ""), meta, text, f"captions ({lang})"
     if not whisper:
         raise RuntimeError("no usable captions, and short research does not run Whisper")
-    if (info.get("duration") or 0) > MAX_VIDEO_MIN * 60:
-        raise RuntimeError(f"no captions and the video is longer than {MAX_VIDEO_MIN} min")
     with yt_dlp.YoutubeDL({**base, "format": "bestaudio"}) as y:
         audio = Path(y.prepare_filename(y.extract_info(url, download=True)))
     from faster_whisper import WhisperModel
@@ -220,11 +217,11 @@ def slug(text, n=30):
     return s or "source"
 
 
-def save_text(folder, sub, n, name, header, body):
+def save_text(folder, sub, n, name, header, body, limit=MAX_RAW_CHARS):
     d = folder / sub
     d.mkdir(parents=True, exist_ok=True)
     f = d / f"{n:02d}-{slug(name, 30)}.md"
-    f.write_text(header + "\n\n" + clip(body, MAX_RAW_CHARS) + "\n", encoding="utf-8")
+    f.write_text(header + "\n\n" + (clip(body, limit) if limit else body) + "\n", encoding="utf-8")
     return f.relative_to(folder).as_posix()
 
 
@@ -314,7 +311,7 @@ def run(run_id):
                 header = (f"# {title}\n\nURL: {s['url']}\nChannel: {meta['channel']} | duration: {meta['duration_s']} s | "
                           f"uploaded: {meta['upload_date']}\nTranscript: {method}\n\nDescription: {meta['description']}")
                 s["title"] = title
-                s["file"] = save_text(folder, "research/transcripts", s["n"], video_id(s["url"]), header, text)
+                s["file"] = save_text(folder, "research/transcripts", s["n"], video_id(s["url"]), header, text, limit=None)
                 s["chars"] = len(text)
                 s["method"] = method
             except Exception as e:
