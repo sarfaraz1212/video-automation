@@ -1,0 +1,764 @@
+{
+  "run_id": "20261208-234329-battle-of-chamkaur-1704-40-sikhs-against",
+  "topic": "Battle of Chamkaur (1704): 40 Sikhs against the army called ten lakh",
+  "length_s": 60,
+  "platform": "Instagram Reel",
+  "research_mode": "short",
+  "queries": [
+    "Battle of Chamkaur 1704 historical analysis Sikh history encyclopedia",
+    "Chamkaur ka samna 40 sikhe aur laakhon fauj ki kahani academic sources"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "kind": "page",
+      "url": "https://www.sikhiwiki.org/index.php/Second_battle_of_Chamkaur_Sahib",
+      "title": "Second battle of Chamkaur Sahib - SikhiWiki, free Sikh encyclopedia.",
+      "found_by": "Battle of Chamkaur 1704 historical analysis Sikh history encyclopedia",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "SikhiWiki is a well-established, free Sikh encyclopedia that provides detailed historical accounts with citations.",
+      "file": "raw/01-second-battle-of-chamkaur-sahi.md",
+      "chars": 31635,
+      "digest": {
+        "facts": [
+          {
+            "claim": "The Second Battle of Chamkaur took place between December 20 and 23, 1704.",
+            "date": "December 20-23, 1704",
+            "people": [
+              "Guru Gobind Singh",
+              "Baba Ajit Singh",
+              "Baba Jujhar Singh",
+              "Aurangzeb",
+              "Wazir Khan"
+            ],
+            "place": "Chamkaur Sahib"
+          },
+          {
+            "claim": "The Sikh force consisted of approximately 40 to 45 warriors, including the Guru, his two eldest sons, and the Panj Piare.",
+            "date": "",
+            "people": [
+              "Guru Gobind Singh",
+              "Baba Ajit Singh",
+              "Baba Jujhar Singh",
+              "Panj Piare"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The opposing Mughal army was estimated to be around 1,000,000 strong (some sources say 700,000).",
+            "date": "",
+            "people": [
+              "Mughal Empire",
+              "Wazir Khan",
+              "Nahar Khan",
+              "Ghairat Khan"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The battle resulted in a Mughal victory, but they failed to capture Guru Gobind Singh.",
+            "date": "",
+            "people": [
+              "Guru Gobind Singh",
+              "Mughal Generals"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Baba Ajit Singh and five other Sikhs fought and were martyred (Shaheed) during the battle.",
+            "date": "",
+            "people": [
+              "Baba Ajit Singh",
+              "Muhar Singh",
+              "Kirat Singh",
+              "Anand Singh",
+              "Lal Singh",
+              "Kesar Singh",
+              "Amolak Singh",
+              "Bhai Mohkam Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Baba Jujhar Singh also requested to fight and was martyred after his brother's death.",
+            "date": "",
+            "people": [
+              "Baba Jujhar Singh",
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The Sikhs defended a mud fortress known as Kachi Garhi located on a small hill.",
+            "date": "",
+            "people": [
+              "Chaudhari Roop Chand",
+              "Jagat Singh"
+            ],
+            "place": "Kachi Garhi, Chamkaur"
+          },
+          {
+            "claim": "The Mughal army broke their oath of safe passage given to the Sikhs leaving Anandpur Sahib.",
+            "date": "December 20, 1704",
+            "people": [
+              "Aurangzeb",
+              "Ajmer Chand",
+              "Rajput Hill Chieftains"
+            ],
+            "place": "Anandpur Sahib to Chamkaur"
+          },
+          {
+            "claim": "Guru Gobind Singh referenced this battle in his letter, the Zafarnamah.",
+            "date": "",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The Guru's mother and his two youngest sons were separated from the main Sikh group during the crossing of the Sarsa rivulet.",
+            "date": "",
+            "people": [
+              "Guru's Mother",
+              "Guru's two youngest sons"
+            ],
+            "place": "Sarsa rivulet"
+          },
+          {
+            "claim": "Baba Ajit Singh fought with a sword, then a spear, and finally from the ground after his horse was injured.",
+            "date": "",
+            "people": [
+              "Baba Ajit Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The battle occurred during the period of Poh Samat 1761 Bikrmi.",
+            "date": "Poh Samat 1761 Bikrmi",
+            "people": [],
+            "place": ""
+          }
+        ],
+        "open_questions": [
+          "What specifically happened to the Guru's mother and his two youngest sons after they were separated from the main group?",
+          "Why did the Mughal generals, who were promised safe passage on oaths sworn on the Quran and cow, betray the Guru immediately?",
+          "How did the Sikhs sustain themselves without food during the prolonged siege and battle?"
+        ]
+      }
+    },
+    {
+      "n": 2,
+      "kind": "page",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Chamkaur",
+      "title": "Battle of Chamkaur - Wikipedia",
+      "found_by": "Battle of Chamkaur 1704 historical analysis Sikh history encyclopedia",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "Wikipedia is a reliable starting point for historical events, though it requires verification of specific numerical claims like 'ten lakh' against primary sources.",
+      "file": "raw/02-battle-of-chamkaur-wikipedia.md",
+      "chars": 21356,
+      "digest": {
+        "facts": [
+          {
+            "claim": "The Battle of Chamkaur was fought between the Khalsa led by Guru Gobind Singh and a coalition of Mughal forces and Hindu hill chiefs.",
+            "date": "6 December 1704",
+            "people": [
+              "Guru Gobind Singh",
+              "Wazir Khan",
+              "Zabardast Khan",
+              "Ajmer Chand",
+              "Fateh Shah"
+            ],
+            "place": "Near the village of Chamkaur, Rupnagar district, Punjab, India"
+          },
+          {
+            "claim": "The Sikh force consisted of 40 soldiers.",
+            "date": "6 December 1704",
+            "people": [
+              "Guru Gobind Singh",
+              "Daya Singh",
+              "Dharam Singh",
+              "Mohkam Singh",
+              "Himmat Singh",
+              "Sahib Singh",
+              "Alam Singh Nachna",
+              "Ajit Singh",
+              "Jujhar Singh"
+            ],
+            "place": "Near the village of Chamkaur, Rupnagar district, Punjab, India"
+          },
+          {
+            "claim": "Contemporary Mughal sources state the opposing force consisted of 700 cavalry and a park of artillery.",
+            "date": "6 December 1704",
+            "people": [
+              "Wazir Khan"
+            ],
+            "place": "Near the village of Chamkaur, Rupnagar district, Punjab, India"
+          },
+          {
+            "claim": "Guru Gobind Singh's Zafarnama metaphorically states the Mughal soldiers numbered 1 million (or ten lakh).",
+            "date": "6 December 1704",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": "Near the village of Chamkaur, Rupnagar district, Punjab, India"
+          },
+          {
+            "claim": "The battle resulted in a victory for the Mughals and Hindu Hill Chiefs.",
+            "date": "6 December 1704",
+            "people": [
+              "Wazir Khan",
+              "Ajmer Chand",
+              "Fateh Shah"
+            ],
+            "place": "Near the village of Chamkaur, Rupnagar district, Punjab, India"
+          },
+          {
+            "claim": "All 40 Sikhs present at the battle were killed.",
+            "date": "6 December 1704",
+            "people": [
+              "Guru Gobind Singh",
+              "Daya Singh",
+              "Dharam Singh",
+              "Mohkam Singh",
+              "Himmat Singh",
+              "Sahib Singh",
+              "Alam Singh Nachna",
+              "Ajit Singh",
+              "Jujhar Singh",
+              "Sangat Singh"
+            ],
+            "place": "Near the village of Chamkaur, Rupnagar district, Punjab, India"
+          },
+          {
+            "claim": "Mughal commanders Nahar Khan and Ghairat Khan were killed, while Khwaja Muhammad was injured.",
+            "date": "6 December 1704",
+            "people": [
+              "Nahar Khan",
+              "Ghairat Khan",
+              "Khwaja Muhammad"
+            ],
+            "place": "Near the village of Chamkaur, Rupnagar district, Punjab, India"
+          },
+          {
+            "claim": "The battle occurred after Guru Gobind Singh left Anandpur Sahib and crossed the Sarsa River.",
+            "date": "6 December 1704",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": "Near the village of Chamkaur, Rupnagar district, Punjab, India"
+          },
+          {
+            "claim": "The Sikhs initially sought shelter in a local zamindar's haveli, which was refused by the city chief but granted by the zamindar's younger brother.",
+            "date": "6 December 1704",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": "Near the village of Chamkaur, Rupnagar district, Punjab, India"
+          },
+          {
+            "claim": "The battle is also known as the Second Battle of Chamkaur.",
+            "date": "6 December 1704",
+            "people": [],
+            "place": "Near the village of Chamkaur, Rupnagar district, Punjab, India"
+          },
+          {
+            "claim": "Guru Gobind Singh referenced this battle in his letter, the Zafarnama.",
+            "date": "6 December 1704",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": "Near the village of Chamkaur, Rupnagar district, Punjab, India"
+          }
+        ],
+        "open_questions": [
+          "Why does the text note that the Wikipedia article needs more citations and may contain unsourced material?",
+          "What is the historical accuracy of the '1 million' figure mentioned in the Zafarnama compared to the contemporary Mughal source of 700 cavalry?",
+          "What specific events occurred during the battle that led to the death of all 40 Sikhs?"
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "kind": "page",
+      "url": "https://www.discoversikhism.com/sikhism/sikh_battle_of_chamkaur1704.html",
+      "title": "Sikh Battle of Chamkaur 1704 | Discover Sikhism",
+      "found_by": "Battle of Chamkaur 1704 historical analysis Sikh history encyclopedia",
+      "user_reference": false,
+      "credibility": "medium",
+      "reason": "The site provides historical details on the battle but is a personal blog rather than an academic or institutional source.",
+      "file": "raw/03-sikh-battle-of-chamkaur-1704-d.md",
+      "chars": 26062,
+      "digest": {
+        "facts": [
+          {
+            "claim": "The Battle of Chamkaur was fought between the Khalsa led by Guru Gobind Singh and the Mughal army along with Ajmer Chand's Rajput Hill Chieftains.",
+            "date": "21st, 22nd and 23rd December 1704",
+            "people": [
+              "Guru Gobind Singh",
+              "Ajmer Chand",
+              "Mughal army"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "Guru Gobind Singh and his entourage left Anandpur Sahib on the night of 20th December 1704 after a prolonged siege.",
+            "date": "20th December 1704",
+            "people": [
+              "Guru Gobind Singh",
+              "400 Sikhs"
+            ],
+            "place": "Anandpur Sahib"
+          },
+          {
+            "claim": "The Mughals and Rajput Chieftains betrayed their oath of safe passage signed on the Quran and cow.",
+            "date": "20th-21st December 1704",
+            "people": [
+              "Emperor Aurangzeb",
+              "Mughal generals",
+              "Rajput Chieftains"
+            ],
+            "place": "Rivulet Sirsa"
+          },
+          {
+            "claim": "Only 40 Sikhs, Guru Gobind Singh, his two eldest sons, and the Panj Pyare crossed the river and regrouped at Chamkaur.",
+            "date": "21st December 1704",
+            "people": [
+              "Guru Gobind Singh",
+              "Sahibzada Ajit Singh",
+              "Sahibzada Jujhar Singh",
+              "Panj Pyare",
+              "40 Sikhs"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The Sikhs took control of Kachi Garhi, a mud fortress owned by Chaudhari Roop Chand and Jagat Singh.",
+            "date": "21st December 1704",
+            "people": [
+              "Chaudhari Roop Chand",
+              "Jagat Singh"
+            ],
+            "place": "Kachi Garhi, Chamkaur"
+          },
+          {
+            "claim": "Guru Gobind Singh and the 40 Sikhs were attacked by an army of around 10,000 soldiers.",
+            "date": "21st December 1704",
+            "people": [
+              "Guru Gobind Singh",
+              "40 Sikhs",
+              "Mughal army"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "Baba Ajit Singh fought alongside five other Sikhs (including Mohkam Singh) and was killed in battle.",
+            "date": "21st December 1704",
+            "people": [
+              "Baba Ajit Singh",
+              "Mohkam Singh",
+              "Muhar Singh",
+              "Kirat Singh",
+              "Anand Singh",
+              "Lal Singh",
+              "Kesar Singh",
+              "Amolak Singh"
+            ],
+            "place": "Chamkaur battlefield"
+          },
+          {
+            "claim": "Guru Gobind Singh wrote about the battle and the betrayal of oaths in the Zafarnamah.",
+            "date": "Post-1704",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The Guru's mother and his two youngest sons were separated from the main group during the crossing of the rivulet.",
+            "date": "20th-21st December 1704",
+            "people": [
+              "Guru's mother",
+              "Two youngest sons"
+            ],
+            "place": "Rivulet Sirsa"
+          },
+          {
+            "claim": "A Gurdwara named Parivar Vichora was built on the spot where the Guru's family was separated.",
+            "date": "Unknown",
+            "people": [],
+            "place": "Rivulet Sirsa area"
+          },
+          {
+            "claim": "The Sikhs used the slogan 'Sat Sri Akal' to inspire each other during the battle.",
+            "date": "21st December 1704",
+            "people": [
+              "40 Sikhs"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "Baba Ajit Singh's sword broke during the fight, and he continued fighting with a Neja and later a talwar.",
+            "date": "21st December 1704",
+            "people": [
+              "Baba Ajit Singh"
+            ],
+            "place": "Chamkaur battlefield"
+          }
+        ],
+        "open_questions": [
+          "What happened to the Guru's mother and his two youngest sons after they were separated from the Khalsa forces?",
+          "Why did the Mughal generals specifically target the fort of Chamkaur immediately after the initial attack?",
+          "How did the Sikhs sustain themselves without food during the three-day battle?"
+        ]
+      }
+    },
+    {
+      "n": 4,
+      "kind": "page",
+      "url": "https://www.sikhiwiki.org/index.php/Battles_by_Guru_Gobind_Singh",
+      "title": "Battles by Guru Gobind Singh - SikhiWiki, free Sikh encyclopedia.",
+      "found_by": "Battle of Chamkaur 1704 historical analysis Sikh history encyclopedia",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "SikhiWiki is a well-established, free Sikh encyclopedia providing accurate historical accounts of battles involving Guru Gobind Singh.",
+      "file": "raw/04-battles-by-guru-gobind-singh-s.md",
+      "chars": 42458,
+      "digest": {
+        "facts": [
+          {
+            "claim": "The Battle of Chamkaur took place in 1703.",
+            "date": "1703",
+            "people": [
+              "Guru Gobind Singh",
+              "Forty Sikhs"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "Forty Sikhs fought valiantly against thousands of enemies and became martyrs.",
+            "date": "1703",
+            "people": [
+              "Forty Sikhs",
+              "Guru Gobind Singh"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The two elder sons of Guru Gobind Singh died fighting in the Battle of Chamkaur.",
+            "date": "1703",
+            "people": [
+              "Sahibzada Ajit Singh",
+              "Sahibzada Zorawar Singh",
+              "Guru Gobind Singh"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The battle occurred after the Sikhs abandoned Anandpur Sahib.",
+            "date": "1703",
+            "people": [
+              "Guru Gobind Singh",
+              "Sikhs"
+            ],
+            "place": "Anandpur Sahib, Chamkaur"
+          },
+          {
+            "claim": "The opposing force was a Mughal Army.",
+            "date": "1703",
+            "people": [
+              "Mughal Army"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The Sikhs sacrificed their lives while fighting in the defense of the Guru.",
+            "date": "1703",
+            "people": [
+              "Forty Sikhs",
+              "Guru Gobind Singh"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The Guru blessed the martyrs of this battle as 'muktas'.",
+            "date": "1703",
+            "people": [
+              "Guru Gobind Singh",
+              "Forty Sikhs"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The Battle of Chamkaur is listed as one of the battles fought by the tenth master, Guru Gobind Singh.",
+            "date": "1703",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The battle is often referred to as '40 Sikhs against the army called ten lakh'.",
+            "date": "1704",
+            "people": [
+              "Forty Sikhs",
+              "Mughal Army"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The Battle of Muktsar also involved forty Sikhs who returned to the Guru and sacrificed their lives.",
+            "date": "1703",
+            "people": [
+              "Forty Sikhs",
+              "Guru Gobind Singh"
+            ],
+            "place": "Muktsar"
+          },
+          {
+            "claim": "The Battle of Anandpur Sahib (1700) preceded the Battle of Chamkaur.",
+            "date": "1700",
+            "people": [
+              "Guru Gobind Singh",
+              "Mughals",
+              "Hill Rajas"
+            ],
+            "place": "Anandpur Sahib"
+          },
+          {
+            "claim": "The Battle of Bhangani (1689) and Battle of Nadaun (1690) were earlier victories by Guru Gobind Singh.",
+            "date": "1689, 1690",
+            "people": [
+              "Guru Gobind Singh",
+              "Raja Bhim Chand",
+              "Mughals"
+            ],
+            "place": "Bhangani, Nadaun"
+          }
+        ],
+        "open_questions": [
+          "What is the historical accuracy of the 'ten lakh' enemy force count mentioned in the video title versus the text's description of 'thousands'?",
+          "Why does the text list the Battle of Chamkaur as occurring in 1703 in one section and 1704 in the video topic description?",
+          "What specific events led to the forty Sikhs abandoning Anandpur Sahib and traveling to Chamkaur?"
+        ]
+      }
+    },
+    {
+      "n": 5,
+      "kind": "page",
+      "url": "https://war-history.probir.dev/battles/1735",
+      "title": "Battle of Chamkaur (1st) (1704 AD) — War History Archive",
+      "found_by": "Battle of Chamkaur 1704 historical analysis Sikh history encyclopedia",
+      "user_reference": false,
+      "credibility": "medium",
+      "reason": "The source is a dedicated history archive website that provides specific details about the battle, though it is not a traditional academic or museum publication.",
+      "file": "raw/05-battle-of-chamkaur-1st-1704-ad.md",
+      "chars": 1358,
+      "digest": {
+        "facts": [
+          {
+            "claim": "The First Battle of Chamkaur took place in 1704 AD.",
+            "date": "1704 AD",
+            "people": [],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The battle was a significant engagement during the Mughal-Sikh Wars.",
+            "date": "",
+            "people": [],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "A small force of 40 Sikhs led by Guru Gobind Singh was besieged.",
+            "date": "",
+            "people": [
+              "Guru Gobind Singh",
+              "40 Sikhs"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The besieging force was a much larger Mughal army.",
+            "date": "",
+            "people": [
+              "Mughal Empire"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The Sikhs defended the fortress for two days.",
+            "date": "",
+            "people": [],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The Sikhs made a strategic night escape after the defense.",
+            "date": "",
+            "people": [],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The Mughals achieved a tactical victory.",
+            "date": "",
+            "people": [
+              "Mughal Empire"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The Sikhs achieved a strategic survival by preserving their leadership.",
+            "date": "",
+            "people": [
+              "Sikhs"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The battle occurred in Punjab, India.",
+            "date": "",
+            "people": [],
+            "place": "Punjab, India"
+          },
+          {
+            "claim": "The battle is part of the series of Mughal-Sikh Wars.",
+            "date": "",
+            "people": [],
+            "place": "India"
+          },
+          {
+            "claim": "The casualty figures for both sides are not recorded in the source text.",
+            "date": "",
+            "people": [],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The battle coordinates are approximately 30.8927°N, 76.4129°E.",
+            "date": "",
+            "people": [],
+            "place": "Chamkaur"
+          }
+        ],
+        "open_questions": [
+          "What was the actual size of the Mughal army compared to the 40 Sikhs?",
+          "Why does the source text mention 'ten lakh' in the video topic but list '5,000' as the Mughal strength in the data table?",
+          "What specific events occurred during the two-day defense before the night escape?"
+        ]
+      }
+    },
+    {
+      "n": 6,
+      "kind": "page",
+      "url": "https://war-history.probir.dev/battles/1736",
+      "title": "Battle of Chamkaur (2nd) (1704 AD) — War History Archive",
+      "found_by": "Battle of Chamkaur 1704 historical analysis Sikh history encyclopedia",
+      "user_reference": false,
+      "credibility": "medium",
+      "reason": "The source covers the specific topic but is a modern AI-generated content site rather than an established academic or archival institution.",
+      "file": "raw/06-battle-of-chamkaur-2nd-1704-ad.md",
+      "chars": 1361,
+      "digest": {
+        "facts": [
+          {
+            "claim": "The Second Battle of Chamkaur took place in 1704 AD.",
+            "date": "1704 AD",
+            "people": [],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The battle was part of the Mughal-Sikh Wars.",
+            "date": "",
+            "people": [
+              "Mughal Empire",
+              "Sikhs"
+            ],
+            "place": "India"
+          },
+          {
+            "claim": "The Mughal force besieged and attacked a small band of Sikh defenders.",
+            "date": "",
+            "people": [
+              "Mughal force",
+              "Sikh defenders"
+            ],
+            "place": "Chamkaur fort"
+          },
+          {
+            "claim": "Guru Gobind Singh led the Sikh defenders.",
+            "date": "",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": "Chamkaur fort"
+          },
+          {
+            "claim": "The Sikhs broke through the siege at night.",
+            "date": "",
+            "people": [
+              "Sikhs"
+            ],
+            "place": "Chamkaur fort"
+          },
+          {
+            "claim": "The retreat was marked by heavy losses for the Sikhs.",
+            "date": "",
+            "people": [
+              "Sikhs"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The Mughal force strength was estimated at 10,000.",
+            "date": "",
+            "people": [
+              "Mughal Empire"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The Sikh force strength was estimated at 40.",
+            "date": "",
+            "people": [
+              "Sikhs"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Mughal casualties were estimated at 1,000.",
+            "date": "",
+            "people": [
+              "Mughal Empire"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Sikh casualties were estimated at 35.",
+            "date": "",
+            "people": [
+              "Sikhs"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The battle is classified as a tactical retreat rather than a decisive Mughal victory.",
+            "date": "",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The coordinates of the battle site are 30.8927°N, 76.4129°E.",
+            "date": "",
+            "people": [],
+            "place": "Chamkaur"
+          }
+        ],
+        "open_questions": [
+          "Why does the source text describe the Sikh force as '40' while the video topic mentions '40 Sikhs against the army called ten lakh'?",
+          "What is the historical origin of the 'ten lakh' figure mentioned in the video topic, given the text estimates the Mughal force at 10,000?",
+          "Are the casualty figures (1,000 Mughal, 35 Sikh) reliable estimates or AI-generated approximations as labeled in the text?"
+        ]
+      }
+    }
+  ],
+  "created": "2026-12-08T23:50:34"
+}
