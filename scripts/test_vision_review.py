@@ -186,6 +186,35 @@ class Review(Base):
         self.assertAlmostEqual(rv["cost"], 0.14)
         self.assertEqual(rv["models"], ["claude-sonnet-5-5", "claude-opus-5-5"])
 
+    def test_a_local_ollama_model_judges_when_asked_and_costs_nothing(self):
+        import io
+        sent = {}
+
+        class Resp(io.BytesIO):
+            __enter__ = lambda s: s
+            __exit__ = lambda s, *a: None
+
+        def fake(req, timeout=None):
+            sent.update(json.loads(req.data), url=req.full_url)
+            names = re.findall(r"FRAME (f\d+\.png)", sent["messages"][0]["content"])
+            return Resp(json.dumps({"message": {"content": json.dumps({"results": [{"frame": n, "item": "level", "verdict": "fail", "note": "flat", "region": "", "fix": ""} for n in names]})}}).encode())
+        old = vr.urllib.request.urlopen
+        vr.urllib.request.urlopen = fake
+        try:
+            rv = vr.review(self.frames, ["level"], self.ctx, [self.ref], env={**self.env, "VP_VISION_OLLAMA": "qwen3-vl:8b"}, cfg=CFG)
+        finally:
+            vr.urllib.request.urlopen = old
+        self.assertEqual((sent["model"], sent["url"]), ("qwen3-vl:8b", "http://localhost:11435/api/chat"))
+        self.assertEqual(len(sent["messages"][0]["images"]), 3)          # the reference first, then the two frames
+        self.assertEqual(([x["verdict"] for x in rv["results"]], rv["models"], rv["cost"]), (["fail", "fail"], ["ollama:qwen3-vl:8b"], None))
+
+    def test_the_local_switch_means_the_research_model(self):
+        self.assertIsNone(vr.local_model({}))
+        self.assertIsNone(vr.local_model({"VP_VISION_OLLAMA": "0"}))
+        self.assertEqual(vr.local_model({"VP_VISION_OLLAMA": "1"}), "qwen3.5-9b:q4_k_m")
+        self.assertEqual(vr.local_model({"VP_VISION_OLLAMA": "1", "OLLAMA_MODEL": "gemma4:e2b"}), "gemma4:e2b")
+        self.assertEqual(vr.local_model({"VP_VISION_OLLAMA": "qwen3-vl:8b"}), "qwen3-vl:8b")
+
     def test_the_operators_vision_model_beats_an_items_own_model(self):
         env = {**self.env, "VP_VISION_MODEL": "claude-haiku-5-5"}
         vr.review(self.frames, ["level", "prop-reads-real"], self.ctx, [self.ref], env=env, cfg=CFG)
