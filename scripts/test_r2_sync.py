@@ -150,6 +150,28 @@ class Database(unittest.TestCase):
             finally:
                 c.close()
 
+    def test_a_dated_backup_is_a_new_object_and_the_latest_stays(self):
+        import datetime
+        with tempfile.TemporaryDirectory() as d:
+            db, fake = Path(d) / "runs.db", Fake()
+            self.make_db(db)
+            r2.push_db(db, fake, BUCKET)
+            key = r2.backup_db(db, fake, BUCKET, now=datetime.datetime(2026, 12, 9, 11, 5, 7))
+            self.assertEqual(key, "db/backups/runs-20261209-110507.db")
+            self.assertEqual(sorted(fake.objects), ["db/backups/runs-20261209-110507.db", "db/runs.db"])
+            r2.backup_db(db, fake, BUCKET, now=datetime.datetime(2026, 12, 9, 11, 6, 0))
+            self.assertEqual(len(fake.objects), 3)          # the first backup was not replaced
+
+    def test_a_dated_backup_can_be_fetched_by_its_key(self):
+        import datetime
+        with tempfile.TemporaryDirectory() as d:
+            db, fake = Path(d) / "runs.db", Fake()
+            self.make_db(db)
+            key = r2.backup_db(db, fake, BUCKET, now=datetime.datetime(2026, 12, 9, 11, 5, 7))
+            new = Path(d) / "restored.db"
+            r2.pull_db(new, fake, BUCKET, key=key)
+            self.assertEqual(r2.run_ids(new), ["r1", "r2"])
+
     def test_pulling_never_replaces_a_database_that_is_there(self):
         with tempfile.TemporaryDirectory() as d:
             db, fake = Path(d) / "runs.db", Fake()

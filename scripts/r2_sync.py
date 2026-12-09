@@ -3,6 +3,7 @@
     python -I -X utf8 scripts\\r2_sync.py push-run <run dir>     one run (brief, research, script, storyboard, scenes, voice, review)
     python -I -X utf8 scripts\\r2_sync.py pull-run <run id>      it comes back into pipeline\\runs\\ (never over a folder that is there)
     python -I -X utf8 scripts\\r2_sync.py push-db                runs.db, a consistent copy (sqlite's own backup)
+    python -I -X utf8 scripts\\r2_sync.py backup-db              runs.db again as db/backups/runs-<date>-<time>.db (a new object each time)
     python -I -X utf8 scripts\\r2_sync.py pull-db [--force]      into pipeline\\runs.db (refuses to replace one that is there)
     python -I -X utf8 scripts\\r2_sync.py push-all               db + every run + sound effects + usage log + Zorawar's real voice clips
     python -I -X utf8 scripts\\r2_sync.py pull-all               the same, back: what exists on this PC is kept, the rest is fetched
@@ -12,6 +13,7 @@ and `pull-all` finds the run ids in the pulled runs.db. Wrangler is called the w
 a file over 300 MiB cannot go that way (no archive here comes close). Nothing is public: the bucket has no public URL.
 Left out on purpose: renders and video (.mp4/.mov), work\\ folders, node_modules, __pycache__, .lock files, secrets, n8n's own database.
 """
+import datetime
 import os
 import shutil
 import sqlite3
@@ -110,7 +112,7 @@ def pull_tree(name, dest_parent, runner, bucket):
     return len([m for m in members if m.isfile()])
 
 
-def push_db(db, runner, bucket):
+def push_db(db, runner, bucket, key=DB_KEY):
     with tempfile.TemporaryDirectory() as d:
         copy = Path(d) / "runs.db"
         src = sqlite3.connect(Path(db).resolve().as_uri() + "?mode=ro", uri=True)
@@ -118,16 +120,23 @@ def push_db(db, runner, bucket):
         src.backup(dst)
         dst.close()
         src.close()
-        _run(runner, put_cmd(bucket, DB_KEY, copy), "upload of runs.db")
+        _run(runner, put_cmd(bucket, key, copy), f"upload of {key}")
 
 
-def pull_db(dest, runner, bucket, force=False):
+def backup_db(db, runner, bucket, now=None):
+    """A dated copy db/backups/runs-<date>-<time>.db next to the latest one; an older backup is never replaced. Returns the key."""
+    key = f"db/backups/runs-{(now or datetime.datetime.now()).strftime('%Y%m%d-%H%M%S')}.db"
+    push_db(db, runner, bucket, key=key)
+    return key
+
+
+def pull_db(dest, runner, bucket, force=False, key=DB_KEY):
     dest = Path(dest)
     if dest.exists() and not force:
         raise FileExistsError(f"{dest} is already there: not replaced (--force to replace it)")
     with tempfile.TemporaryDirectory() as d:
         got = Path(d) / "runs.db"
-        r = runner(get_cmd(bucket, DB_KEY, got))
+        r = runner(get_cmd(bucket, key, got))
         if r.returncode or not got.is_file():
             raise RuntimeError(f"could not get runs.db from the bucket: {(r.stderr or r.stdout or '').strip()[-300:]}")
         check = sqlite3.connect(got)
@@ -203,6 +212,8 @@ def main(argv):
         elif cmd == "push-db" and not args:
             push_db(ROOT / "pipeline" / "runs.db", runner, bucket)
             print("runs.db up")
+        elif cmd == "backup-db" and not args:
+            print("dated backup up:", backup_db(ROOT / "pipeline" / "runs.db", runner, bucket))
         elif cmd == "pull-db" and args in ([], ["--force"]):
             pull_db(ROOT / "pipeline" / "runs.db", runner, bucket, force=bool(args))
             print("runs.db fetched")
