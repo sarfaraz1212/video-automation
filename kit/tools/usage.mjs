@@ -27,7 +27,7 @@ mkdirSync(T, { recursive: true });
 // ---- copy the kit; instrument the block modules ----
 const MODULES = ['rig.mjs', 'engine.mjs', 'settings.mjs', 'war.mjs', 'fight.mjs', 'mapfight.mjs', 'lib/forts.mjs', 'lib/armies.mjs'];
 for (const f of ['film.mjs', 'frame.mjs', 'sfx-table.mjs', 'build.mjs']) cpSync(join(KIT, f), join(T, f));
-for (const d of ['assets', 'template', 'checks', 'soldiers']) cpSync(join(KIT, d), join(T, d), { recursive: true });
+for (const d of ['assets', 'template', 'checks', 'soldiers', 'characters']) cpSync(join(KIT, d), join(T, d), { recursive: true });
 cpSync(filmDir, join(T, rel), { recursive: true, filter: (s) => !s.endsWith('golden') });
 mkdirSync(join(T, 'lib'), { recursive: true });
 for (const m of MODULES) {

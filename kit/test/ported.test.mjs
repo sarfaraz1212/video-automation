@@ -67,7 +67,8 @@ test('buildings and props are not larger than a vertical frame by more than thei
 
 test('the Nalwa palettes carry the look of the film: plumes, grey beard and armour on Nalwa, a closed eye on Ranjit Singh', () => {
   const out = spawnSync(process.execPath, ['--input-type=module', '-e', `
-    import { hariSinghNalwa, ranjitSingh, youngNalwa } from './kit/cast.mjs';
+    import { hariSinghNalwa, youngNalwa } from './kit/characters/hari-singh-nalwa/index.mjs';
+    import { ranjitSingh } from './kit/characters/ranjit-singh/index.mjs';
     const a = hariSinghNalwa('n', 0, 0, 1), b = ranjitSingh('r', 0, 0, 1), c = youngNalwa('y', 0, 0, 1);
     console.log(JSON.stringify({ armor: a.includes('id="n-armor"'), plumes: (a.match(/#1a1210/g) || []).length >= 3, grey: a.includes('#8a8078'), oneEye: b.includes('translate(27,-530) scale(1.15)"><path d="M-19,-2'), young: c.includes('opacity="0.9"') }));
   `], { encoding: 'utf8', env: kitEnv(), cwd: ROOT });

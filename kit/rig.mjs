@@ -12,6 +12,15 @@ import { TIBETAN } from './soldiers/tibetan/look.mjs';
 import { KHALSA_REGULAR } from './soldiers/khalsa/look.mjs';
 import { FRENCH } from './soldiers/french/look.mjs';
 import { GHAZI } from './soldiers/afghan/look.mjs';
+import { ZORAWAR, ZORAWAR_YOUNG } from './characters/zorawar-singh/look.mjs';
+import { GULAB_SINGH } from './characters/gulab-singh/look.mjs';
+import { GYALPO } from './characters/tsepal-namgyal/look.mjs';
+import { NALWA, NALWA_YOUNG } from './characters/hari-singh-nalwa/look.mjs';
+import { RANJIT } from './characters/ranjit-singh/look.mjs';
+import { AKBAR_KHAN } from './characters/akbar-khan/look.mjs';
+import { AZIM_KHAN } from './characters/azim-khan/look.mjs';
+import { MAHAN_SINGH } from './characters/mahan-singh/look.mjs';
+import { NAPOLEON } from './characters/napoleon/look.mjs';
 export const OL = '#2b1a14';
 export function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 export const r1 = (n) => Math.round(n * 10) / 10;
@@ -367,25 +376,10 @@ export function toon(p, pal, o) {
 
 // ---------------- palettes ----------------
 export const PAL = {
-  // General Zorawar Singh: saffron pagri over a crimson crown, gold sarpech, saffron plume; chainmail coif; upturned black
-  // moustache with grey side-hair (no beard, as in v1); maroon quilted coat with steel pauldrons; brown fur cloak; leather
-  // gauntlets; dark boots; talwar and a black shield with gold bosses. Fierce at rest.
-  zorawar: { skin: '#c98e64', skinSh: '#a8704a', cloth: '#7a1e2c', clothSh: '#5a1420', border: '#c9a040', torso: '#7a1e2c', quilt: true, sleeve: '#7a1e2c',
-    armband: false, vambrace: '#6a4428', glove: '#6a4428', legs: '#4a1a20', shoe: '#3a2618', bootTop: true, belt: '#5a3a22', buckle: true, pauldron: true, strap: '#5a3a22',
-    cloak: '#7a5434', cloakHi: '#b08a5e', hw: 'pagri', crown: '#f0962a', crownSh: '#c8701a', pagriTop: '#b8243a', gem: '#c8283a', mail: 'coif', hair: '#2a2420',
-    sideHair: '#b8b0a8', stache: 'curl', stacheCol: '#1a1410', stacheK: 1.2, angry: true, eg: 'lak', glow: '#fff3b0', lid: 5, browW: 11 },
-  // young Zorawar, a new soldier at Reasi: plain saffron pagri, off-white angarkha, smaller moustache
-  young: { skin: '#c98e64', skinSh: '#a8704a', cloth: '#efe4cc', clothSh: '#d4c4a4', border: '#b8243a', torso: '#efe4cc', sleeve: '#efe4cc', armband: false, band: '#c9ccd6',
-    legs: '#efe4cc', shoe: '#5a3418', belt: '#b8243a', hw: 'pagriPlain', crown: '#f0962a', crownSh: '#c8701a', gem: '#c8283a', hair: '#1d1410',
-    stache: 'thin', stacheCol: '#1a1410', eg: 'lak', lid: 5, browW: 8 },
-  // Raja Gulab Singh of Jammu: white-and-gold royal turban with sarpech and white plume, full black beard, maroon robe, pearls
-  gulab: { skin: '#d09a70', skinSh: '#b07a50', cloth: '#8a1e30', clothSh: '#6a1424', border: '#e0b040', torso: '#8a1e30', sleeve: '#8a1e30', armband: false, band: '#e0b040',
-    legs: '#8a1e30', shoe: '#5a2a14', belt: '#e0b040', pearls: true, hw: 'royal', crown: '#f6f0e0', crownSh: '#d8b860', gem: '#2f8a4a', hair: '#141010',
-    beard: '#141010', beardHi: '#3a3030', beardType: 'full', stache: 'curl', stacheCol: '#141010', lid: 5, browW: 8 },
-  // the Gyalpo of Ladakh (Tsepal Namgyal): brocade hat, deep-red goncha with gold borders, turquoise earrings
-  gyalpo: { skin: '#c4885e', skinSh: '#a46a44', cloth: '#8a2030', clothSh: '#6a1424', border: '#e0b040', torso: '#8a2030', sleeve: '#8a2030', armband: false, band: '#e0b040',
-    legs: '#8a2030', shoe: '#5a2a14', belt: '#e0b040', sash: '#e0b040', hw: 'gyalpo', crown: '#c8a040', crownSh: '#8a2030', hair: '#141010', braid: true,
-    earring: '#30b0a8', stache: 'curl', stacheK: 0.82, stacheCol: '#2a1a14', cheek: 0.4, lid: 5, browW: 7 },
+  zorawar: ZORAWAR,
+  young: ZORAWAR_YOUNG,
+  gulab: GULAB_SINGH,
+  gyalpo: GYALPO,
   // a Tibetan commander / envoy: fur-brimmed hat, dark chuba with fur trim, turquoise earring, braid
   tibet: { skin: '#bf8660', skinSh: '#9f6640', cloth: '#5a2a2a', clothSh: '#3e1c1c', border: '#a8805a', torso: '#5a2a2a', sleeve: '#5a2a2a', armband: false, band: '#a8805a',
     legs: '#3a2a22', shoe: '#2a1a12', belt: '#c89a3a', hw: 'tibFur', crown: '#a82a2a', crownSh: '#7a1a1a', fur: '#7a5a3a', hair: '#141010', braid: true,
@@ -398,44 +392,21 @@ export const PAL = {
   lama: { skin: '#c08a62', skinSh: '#a06a44', cloth: '#7a1a24', clothSh: '#5a1018', border: '#e8a030', torso: '#e8a030', sleeve: '#7a1a24', armband: false, band: '#7a1a24',
     legs: '#7a1a24', shoe: '#5a2a14', belt: '#7a1a24', sash: '#7a1a24', bald: true, hair: '#c08a62', cheek: 0.4, lid: 5, browW: 6 },
 };
-// Napoleon Bonaparte, the figure of the hook's question (respectful, not a caricature): black bicorne worn sideways with a tricolour
-// cockade, dark-blue coat with red facings and gold epaulettes, white waistcoat and breeches, black boots, one hand in the waistcoat
-PAL.napoleon = { breeches: true, skin: '#e2bc96', skinSh: '#c29a74', cloth: '#f0ede2', clothSh: '#cfcab8', border: '#17171c', torso: '#1f3a7a', sleeve: '#1f3a7a', armband: false, band: '#b8242c',
-  legs: '#f0ede2', shoe: '#17171c', bootTop: true, belt: '#efece0', hw: 'bicorne', crown: '#17171e', crownSh: '#3a3a46', hair: '#4a3426', sideHair: '#4a3426',
-  vest: '#f4f2ea', lapel: '#b8242c', epaulet: '#d8a830', cheek: 0.22, lid: 5, browW: 7 };
+PAL.napoleon = NAPOLEON;
 PAL.zorawarGhost = { ...PAL.zorawar };
 
 // ---------------- the Nalwa film's cast (hari-singh-nalwa v5): ported from nalwa-generator.mjs PAL, lines 979-1011 ----------------
 const SAFF = '#f0902a', KBLUE = '#1f3a8a';
 Object.assign(PAL, {
-  // Sardar Hari Singh Nalwa: blue-and-red dastar with a saffron band, chakar and kalgi plumes; kesari chola under a char-aina plate; steel kara; full grey beard over a chainmail coif
-  nalwa: { skin: '#d9a476', skinSh: '#b8845a', cloth: '#c8283a', clothSh: '#9a1c2a', border: '#e0b040', sash: null, torso: '#c8283a', sleeve: '#c8283a', band: '#c9ccd6', armband: false,
-    vambrace: true, shawl: '#f2e6c8', legs: '#c8a040', shoe: '#a01a2a', belt: '#f0c030', beltH: 34, neck: false, armor: 'gold', gem: '#c8283a', shieldCol: '#b87a4a',
-    crown: '#c8283a', crownSh: '#9a1c2a', hw: 'nalwa', hair: '#1d1410', beard: '#8a8078', beardHi: '#c8c0b8', beardType: 'long', stache: 'curl',
-    glow: '#fff3b0', glowHalo: '#ffc64a', eg: 'lak', lid: 5, browW: 10, angry: true },
-  // the young Hari Singh: same face, first beard, a plain dastar, no armour
-  nalwaYoung: { skin: '#d9a476', skinSh: '#b8845a', cloth: '#eea040', clothSh: '#c8801a', border: KBLUE, sash: KBLUE, torso: '#eea040', sleeve: '#eea040', band: '#c9ccd6', armband: false,
-    legs: '#f4ead8', shoe: '#5a2a14', belt: '#f4ead8', beltH: 22, neck: false, gem: '#c8283a', crown: '#c8283a', crownSh: '#9a1c2a', dastarBand: '#f0a020', hw: 'dastarYoung',
-    hair: '#1d1410', beard: '#2a1a12', beardType: 'young', stache: 'young', glow: '#fff3b0', glowHalo: '#ffc64a', eg: 'lak', lid: 5, browW: 8 },
-  // Maharaja Ranjit Singh: white beard, cream attire, jewelled royal turban; blind in one eye (drawn closed, with dignity)
-  ranjit: { skin: '#d9a476', skinSh: '#b8845a', cloth: '#f6f0e0', clothSh: '#e0d6c0', border: '#e0b040', sash: '#e0b040', torso: '#f6f0e0', sleeve: '#f6f0e0', band: '#e0b040', armband: false,
-    legs: '#f6f0e0', shoe: '#8a2a1a', belt: '#e0b040', beltH: 22, neck: true, gem: '#2f8a4a', crown: '#f6f0e0', crownSh: '#d8ccb0', hw: 'royalN',
-    hair: '#f2eee6', beard: '#f2eee6', beardHi: '#c8c0b0', beardType: 'full', stache: 'plain', oneEye: true, glow: '#fff3b0', glowHalo: '#ffc64a', eg: 'lak', lid: 5, browW: 7 },
-  // Sardar Akbar Khan: white turban over a maroon kulla, green chapan robe, trimmed dark beard; eyes glow amber
-  akbar: { skin: '#d6a07a', skinSh: '#b8805a', cloth: '#2e5a3a', clothSh: '#1f4028', border: '#e0b040', sash: null, torso: '#e8dcc4', sleeve: '#2e5a3a', robe: '#2e5a3a', robeStripe: '#7a2a2a',
-    band: '#e0b040', armband: false, legs: '#e8dcc4', shoe: '#4a2a14', belt: '#7a2a2a', beltH: 22, neck: false, gem: '#2f8a4a', crown: '#ece6d8', crownSh: '#c8c0b0', kulla: '#7a2a2a', hw: 'afghan',
-    hair: '#1a1210', beard: '#1a1210', beardType: 'trim', stache: 'plain', glow: '#fff0d0', eg: 'amb', lid: 6, browW: 9 },
-  // Sardar Azim Khan (Nowshera): grey-blue turban over a green kulla, slate chapan, greying beard
-  azim: { skin: '#d6a07a', skinSh: '#b8805a', cloth: '#3a4a5a', clothSh: '#2a3644', border: '#e0b040', sash: null, torso: '#e8dcc4', sleeve: '#3a4a5a', robe: '#3a4a5a', robeStripe: '#5a7a8a',
-    band: '#e0b040', armband: false, legs: '#e8dcc4', shoe: '#4a2a14', belt: '#2e5a3a', beltH: 22, neck: false, gem: '#2f8a4a', crown: '#d8dce4', crownSh: '#a8b0bc', kulla: '#2e5a3a', hw: 'afghan',
-    hair: '#2a2420', beard: '#4a4440', beardHi: '#8a8480', beardType: 'trim', stache: 'plain', glow: '#fff0d0', eg: 'amb', lid: 6, browW: 9 },
+  nalwa: NALWA,
+  nalwaYoung: NALWA_YOUNG,
+  ranjit: RANJIT,
+  akbar: AKBAR_KHAN,
+  azim: AZIM_KHAN,
+  mahan: MAHAN_SINGH,
   // an Afghan mother in a chadar
   mother: { skin: '#e0b088', skinSh: '#c08a68', cloth: '#8a2a3a', clothSh: '#6a1a2a', border: '#e0b040', sash: null, torso: '#8a2a3a', sleeve: '#8a2a3a', band: '#e0b040', armband: false,
     legs: '#8a2a3a', shoe: '#4a2a14', belt: '#8a2a3a', beltH: 22, neck: false, gem: '#c8283a', crown: '#d8c8a8', crownSh: '#b8a888', hw: 'chadar', hair: '#1a1210', glow: '#fff3b0', lid: 5, browW: 6 },
-  // Mahan Singh, commander of the Jamrud garrison
-  mahan: { skin: '#c8946a', skinSh: '#a8744a', cloth: '#2a4a8a', clothSh: '#1f3a6a', border: SAFF, sash: SAFF, torso: '#2a4a8a', sleeve: '#2a4a8a', band: '#c9ccd6', armband: false,
-    legs: '#f4ead8', shoe: '#5a2a14', belt: SAFF, beltH: 22, neck: false, gem: '#2f6fd6', crown: SAFF, crownSh: '#c8701a', dastarBand: '#2a4a8a', hw: 'dastarYoung',
-    hair: '#1d1410', beard: '#2a1e18', beardType: 'full', stache: 'plain', glow: '#fff3b0', eg: 'lak', lid: 5, browW: 8 },
 });
 // a generic Afghan horseman / swordsman (unnamed; the rival army, drawn with respect)
 PAL.ghazi = { ...PAL.akbar, ...GHAZI };

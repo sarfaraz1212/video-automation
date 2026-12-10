@@ -4,6 +4,8 @@
 import { makeAssets, FIG } from './assets.mjs';
 import { NIHANG } from '../soldiers/khalsa/look.mjs';
 import { AFGHAN } from '../soldiers/afghan/look.mjs';
+import { PHULA_SINGH, PHULA_YOUNG } from '../characters/phula-singh/look.mjs';
+import { NAINA_SINGH } from '../characters/naina-singh/look.mjs';
 
 const OL = '#2b1a14';
 const r1 = (n) => Math.round(n * 10) / 10, r2 = (n) => Math.round(n * 100) / 100;
@@ -15,9 +17,9 @@ const J = JSON.stringify;
 
 // ---------------- palettes ----------------
 const PAL = {
-  phula: { skin: '#8a5636', robe: '#17276c', robeD: '#0b1544', sash: '#f0902a', turban: '#182a7a', turbanD: '#0c1850', beard: '#ece8e0', browC: '#e4dfd4', bt: 'hero', hw: 'akali', hero: true, legs: '#0f1a4a', brow: 20, gatra: '#e8b04a', farla: '#f0902a' },
-  young: { skin: '#7d5236', robe: '#2346a6', robeD: '#152c6e', sash: '#f0902a', turban: '#1d3a8f', turbanD: '#12286a', beard: null, hw: 'dumalaS', chakkar: 0, legs: '#1a2b5e', brow: 6, gatra: '#e8b04a', farla: '#1d3a8f' },
-  naina: { skin: '#8e5e40', robe: '#23409a', robeD: '#152c6e', sash: '#f0b04a', turban: '#1a3480', turbanD: '#102460', beard: '#efebe4', bt: 'long', browC: '#d8d4cc', hw: 'dumala', chakkar: 1, legs: '#1a2b5e', brow: 4, gatra: '#e8b04a', farla: '#f0902a' },
+  phula: PHULA_SINGH,
+  young: PHULA_YOUNG,
+  naina: NAINA_SINGH,
   nihang: NIHANG,
   ranjit: { skin: '#c99a70', robe: '#efe2c2', robeD: '#cdb88c', sash: '#c9962a', turban: '#f3e6c4', turbanD: '#cdb07a', beard: '#f2efe8', bt: 'long', browC: '#e8e4dc', hw: 'royal', legs: '#e6dbc0', brow: 2, oneEye: true, pearls: true },
   afghan: AFGHAN,
@@ -406,13 +408,6 @@ function medal(pfx, cx, cy, R, inner, stops) {
 // ---------------- v7 helpers (Maahir cut) ----------------
 // sangat: ordinary devotees in white (plea beat of the tankhah)
 PAL.sangat = { skin: '#a87a58', robe: '#efe8d6', robeD: '#cfc4a8', sash: '#f0902a', turban: '#f6f2e8', turbanD: '#d8cfb8', beard: '#cfcbc4', bt: 'full', hw: 'dumalaS', chakkar: 0, legs: '#e8e0cc', brow: 3 };
-// Nalwa-rig variants (rjToon o.pal overrides RJ for that figure only): Hari Singh Nalua (red dastar, three black plumes, grey beard,
-// gold chest armour, cream shawl, red sleeves) and Shehzada Sher Singh (young: dark beard, blue jama)
-// v9: twoEyes - only the Maharaja has the closed blind eye; every other figure on this rig gets two open eyes and a thinner lid
-const RJ_NALUA = { twoEyes: true, lid: 2.5, cloth: '#b8282e', clothSh: '#8a1a22', border: '#f0c04a', sash: '#f0902a', torso: '#e0b040', sleeve: '#b8282e', band: '#c9ccd6', legs: '#b8282e', shoe: '#8a2a1a', belt: '#f0c04a',
-  crown: '#b8282e', crownSh: '#7a1018', hair: '#8e8e8a', beard: '#8e8e8a', beardHi: '#c8c8c2', shawl: '#f1e6cc', gold: '#f0c04a', plume: '#16100e', plumes: 3, gem: '#f0902a', skin: '#c99068', skinSh: '#a8704a' };
-const RJ_SHER = { twoEyes: true, lid: 2.5, cloth: '#2a4aa8', clothSh: '#1a3070', border: '#f0c04a', sash: '#f0902a', torso: '#2a4aa8', sleeve: '#2a4aa8', band: '#c9ccd6', legs: '#2a4aa8', shoe: '#8a2a1a', belt: '#f0c04a',
-  crown: '#f3e6c4', crownSh: '#cdb07a', hair: '#1c1410', beard: '#1c1410', beardHi: '#4a3a30', shawl: '#f1e6cc', gold: '#f0c04a', plume: '#ffffff', skin: '#c99068', skinSh: '#a8704a' };
 // brass vessels (seva of the tankhah): kind thaal / lota / deg / katori, base-centre at (x,y); shine 0 = used, dull
 function brass(x, y, kind, s = 1, shine = 1) {
   const g = shine ? '#e8b848' : '#9a7a3a', gd = shine ? '#b8862a' : '#6a5020', hi = shine ? '#fff0b0' : '#b8a060';
@@ -462,22 +457,12 @@ export const akaliSeed = (n = 11) => { seed = n; };
 // the one height table of the Akali film: how tall each kind of figure stands for the scale H of Akali ji in that depth
 export { FIG as AKALI_FIG };
 
-// Akali Phula Singh ji, the Nihang jathedar: deep-blue robe, the three-tier steel and gold dumala, full white beard, saffron sash, regalia and a sheathed talwar
-export const akaliPhulaSingh = (id, o = {}) => person(id, { pal: 'phula', ...o });
-// young Phula Singh, the boy of the birth scene: plain blue pagri, no beard
-export const youngPhula = (id, o = {}) => person(id, { pal: 'young', ...o });
-// Naina Singh, his father: blue robe and a single-ring dumala, long white beard
-export const nainaSingh = (id, o = {}) => person(id, { pal: 'naina', ...o });
 // nihangSikh is in kit/soldiers/khalsa/index.mjs; person() draws every Akali-film figure
-export { person as akaliPerson };
+export { person as akaliPerson, rjToon as akaliRjToon };   // the makers of kit/soldiers and kit/characters draw with these
 // Akali ji's own headgear alone, in the person rig's head space: pass his palette
 export const akaliDumala = (P = PAL.phula) => ART.akaliDumala(P);
 // a talwar drawn in forearm space: disc pommel, knuckle guard, curved blade with a bright edge; the fist is at (0,76)
 export const akaliTalwar = () => ART.talwar();
-// Maharaja Sher Singh in the Nalwa rig (rjToon): blue jama, saffron sash and a jewelled turban
-export const sherSingh = (id, o = {}) => rjToon(id, { pal: RJ_SHER, ...o });
-// Hari Singh Nalwa in the Nalwa rig as the Akali film draws him (rjToon): red jama, gold torso
-export const naluaInAkali = (id, o = {}) => rjToon(id, { pal: RJ_NALUA, ...o });
 // a mounted Nihang (or any palette): the rider sits on the saddle, the near leg hangs to a stirrup; o = { pal, pose, item, coat, flip }
 export const akaliRider = (id, x, y, s, o = {}) => ART.mounted(id, x, y, s, o);
 // the Maharaja, Nalwa or Sher Singh on horseback (rjToon rig clipped at the saddle)
