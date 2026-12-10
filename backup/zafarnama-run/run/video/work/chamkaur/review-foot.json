@@ -1,0 +1,136 @@
+{
+ "film": "20261209-220500-guru-gobind-singh-ji",
+ "items": [
+  "fort-grounded"
+ ],
+ "frames": [
+  "chamkaur-B-m.png",
+  "chamkaur-B-m-zoom.png",
+  "chamkaur-C-m.png",
+  "chamkaur-C-m-zoom.png",
+  "chamkaur-J-m.png",
+  "chamkaur-J-m-zoom.png",
+  "chamkaur-L-m.png",
+  "chamkaur-L-m-zoom.png"
+ ],
+ "results": [
+  {
+   "frame": "chamkaur-B-m.png",
+   "item": "fort-grounded",
+   "verdict": "pass",
+   "note": "Wall base meets the ground at a straight line with grass tufts and a darker strip; no gap.",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L15"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m-zoom.png",
+   "item": "fort-grounded",
+   "verdict": "pass",
+   "note": "2x view: wall and gate base touch the ground, with grass at the join; no background shows between them.",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L15"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m.png",
+   "item": "fort-grounded",
+   "verdict": "pass",
+   "note": "Wall base sits on the ground with grass at the join; the ground is flat, so a straight base is fine.",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L15"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m-zoom.png",
+   "item": "fort-grounded",
+   "verdict": "pass",
+   "note": "2x view crops out the wall base, so no floating is visible.",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L15"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-m.png",
+   "item": "fort-grounded",
+   "verdict": "pass",
+   "note": "The small background towers stand in the crowd and haze, and their bases show no gap.",
+   "region": "",
+   "fix": "",
+   "t": 95.21,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "L15"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-m-zoom.png",
+   "item": "fort-grounded",
+   "verdict": "pass",
+   "note": "2x view: the tower base melts into the dusty ground and the crowd, with no gap.",
+   "region": "",
+   "fix": "",
+   "t": 95.21,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "L15"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m.png",
+   "item": "fort-grounded",
+   "verdict": "pass",
+   "note": "Walls and towers go down into the ground mist and grass; no gap and no hard cut-off line.",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L15"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m-zoom.png",
+   "item": "fort-grounded",
+   "verdict": "pass",
+   "note": "2x view: tower and wall bases reach the misty ground with grass in front; nothing hovers.",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L15"
+   ]
+  }
+ ],
+ "cost": 0.05817,
+ "seconds": 14.4,
+ "model": "claude-sonnet-5-5",
+ "models": [
+  "claude-sonnet-5-5"
+ ]
+}

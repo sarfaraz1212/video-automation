@@ -1,0 +1,997 @@
+{
+ "scene": "end",
+ "kind": "legacy-and-endings",
+ "date": "1708",
+ "dur": 34.967,
+ "line_id": "n08_end",
+ "line": "सत्रह सौ आठ में, गुरु जी ने बंदा सिंह बहादुर को, नगाड़ा, निशान साहिब और पाँच तीर देकर, पंजाब की ओर रवाना किया। और सत्रह सौ दस में, चप्पड़ चिड़ी की जंग में, वही वज़ीर ख़ान मारा गया, जिसके हुक्म पर छोटे साहिबज़ादे शहीद हुए थे। गुरु जी ने तलवार भी उठाई… और क़लम भी। ज़ुल्म को जवाब, दोनों से दिया। वाहेगुरु जी का ख़ालसा… वाहेगुरु जी की फ़तेह!",
+ "words": [
+  {
+   "w": "सत्रह",
+   "t": 0.52
+  },
+  {
+   "w": "सौ",
+   "t": 0.8
+  },
+  {
+   "w": "आठ",
+   "t": 1.08
+  },
+  {
+   "w": "में,",
+   "t": 1.46
+  },
+  {
+   "w": "गुरु",
+   "t": 2.06
+  },
+  {
+   "w": "जी",
+   "t": 2.32
+  },
+  {
+   "w": "ने",
+   "t": 2.48
+  },
+  {
+   "w": "बंदा",
+   "t": 2.7
+  },
+  {
+   "w": "सिंह",
+   "t": 3.0
+  },
+  {
+   "w": "बहादुर",
+   "t": 3.26
+  },
+  {
+   "w": "को,",
+   "t": 3.9
+  },
+  {
+   "w": "नगाड़ा,",
+   "t": 4.18
+  },
+  {
+   "w": "निशान",
+   "t": 5.11
+  },
+  {
+   "w": "साहिब",
+   "t": 5.46
+  },
+  {
+   "w": "और",
+   "t": 5.96
+  },
+  {
+   "w": "पाँच",
+   "t": 6.26
+  },
+  {
+   "w": "तीर",
+   "t": 6.62
+  },
+  {
+   "w": "देकर,",
+   "t": 7.0
+  },
+  {
+   "w": "पंजाब",
+   "t": 7.44
+  },
+  {
+   "w": "की",
+   "t": 8.04
+  },
+  {
+   "w": "ओर",
+   "t": 8.3
+  },
+  {
+   "w": "रवाना",
+   "t": 8.54
+  },
+  {
+   "w": "किया।",
+   "t": 8.86
+  },
+  {
+   "w": "और",
+   "t": 10.4
+  },
+  {
+   "w": "सत्रह",
+   "t": 10.55
+  },
+  {
+   "w": "सौ",
+   "t": 10.93
+  },
+  {
+   "w": "दस",
+   "t": 11.08
+  },
+  {
+   "w": "में,",
+   "t": 11.24
+  },
+  {
+   "w": "चप्पड़",
+   "t": 12.06
+  },
+  {
+   "w": "चिड़ी",
+   "t": 12.44
+  },
+  {
+   "w": "की",
+   "t": 12.71
+  },
+  {
+   "w": "जंग",
+   "t": 12.94
+  },
+  {
+   "w": "में,",
+   "t": 13.16
+  },
+  {
+   "w": "वही",
+   "t": 13.72
+  },
+  {
+   "w": "वज़ीर",
+   "t": 13.96
+  },
+  {
+   "w": "ख़ान",
+   "t": 14.46
+  },
+  {
+   "w": "मारा",
+   "t": 14.74
+  },
+  {
+   "w": "गया,",
+   "t": 15.1
+  },
+  {
+   "w": "जिसके",
+   "t": 15.75
+  },
+  {
+   "w": "हुक्म",
+   "t": 16.0
+  },
+  {
+   "w": "पर",
+   "t": 16.32
+  },
+  {
+   "w": "छोटे",
+   "t": 16.62
+  },
+  {
+   "w": "साहिबज़ादे",
+   "t": 16.91
+  },
+  {
+   "w": "शहीद",
+   "t": 17.71
+  },
+  {
+   "w": "हुए",
+   "t": 18.18
+  },
+  {
+   "w": "थे।",
+   "t": 18.38
+  },
+  {
+   "w": "गुरु",
+   "t": 19.85
+  },
+  {
+   "w": "जी",
+   "t": 20.14
+  },
+  {
+   "w": "ने",
+   "t": 20.28
+  },
+  {
+   "w": "तलवार",
+   "t": 20.52
+  },
+  {
+   "w": "भी",
+   "t": 21.02
+  },
+  {
+   "w": "उठाई…",
+   "t": 21.21
+  },
+  {
+   "w": "और",
+   "t": 22.85
+  },
+  {
+   "w": "क़लम",
+   "t": 23.0
+  },
+  {
+   "w": "भी।",
+   "t": 23.3
+  },
+  {
+   "w": "ज़ुल्म",
+   "t": 24.7
+  },
+  {
+   "w": "को",
+   "t": 24.89
+  },
+  {
+   "w": "जवाब,",
+   "t": 25.18
+  },
+  {
+   "w": "दोनों",
+   "t": 25.64
+  },
+  {
+   "w": "से",
+   "t": 26.14
+  },
+  {
+   "w": "दिया।",
+   "t": 26.3
+  },
+  {
+   "w": "वाहेगुरु",
+   "t": 27.78
+  },
+  {
+   "w": "जी",
+   "t": 28.29
+  },
+  {
+   "w": "का",
+   "t": 28.53
+  },
+  {
+   "w": "ख़ालसा…",
+   "t": 28.75
+  },
+  {
+   "w": "वाहेगुरु",
+   "t": 30.4
+  },
+  {
+   "w": "जी",
+   "t": 30.95
+  },
+  {
+   "w": "की",
+   "t": 31.15
+  },
+  {
+   "w": "फ़तेह!",
+   "t": 31.37
+  }
+ ],
+ "shots": [
+  {
+   "id": "A",
+   "kind": "scene",
+   "setting": "the camp at dawn, the gifts laid out",
+   "shows": "dawn over a camp of tents: the Nishan Sahib stands upright, a nagara drum and a folded saffron cloth lie ready on a stone table with five arrows beside them",
+   "cast": [],
+   "stands_for": {
+    "guru": "the camp where the gifts are laid out; no figure of him"
+   },
+   "blocks": [
+    "sky",
+    "sun",
+    "rays",
+    "tent",
+    "nishanSahib",
+    "jawan",
+    "peaks",
+    "field"
+   ],
+   "layers": [
+    "dawn sky and rays",
+    "far hills",
+    "the tents",
+    "the stone table with the gifts",
+    "the flag and the camp"
+   ],
+   "life": [
+    "the flag waves",
+    "rays turn",
+    "smoke of cooking fires"
+   ],
+   "figures": {
+    "count": 6,
+    "doing": "stand ready round the table"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "haze",
+    "color": "#f4e4c8"
+   },
+   "texts": [
+    "1708"
+   ],
+   "sfx": [
+    "drumBed",
+    "swell"
+   ],
+   "sources": [
+    {
+     "claim": "Guru Gobind Singh blessed Banda Singh in 1708",
+     "quote": "Guru Gobind Singh met Banda Singh in 1708, baptized him"
+    }
+   ],
+   "t0": 0.0,
+   "t1": 2.6
+  },
+  {
+   "id": "B",
+   "at": {
+    "w": "बंदा",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "a warrior kneels before the flag",
+   "shows": "a Khalsa warrior kneels with joined palms before an upright Nishan Sahib held out to him while the camp watches",
+   "cast": [],
+   "stands_for": {
+    "banda": "the unnamed Khalsa warrior who kneels at the head of the column"
+   },
+   "blocks": [
+    "jawan",
+    "nishanSahib",
+    "sky",
+    "sun",
+    "glow",
+    "tent"
+   ],
+   "layers": [
+    "dawn sky",
+    "the tents",
+    "the kneeling warrior",
+    "the upright flag"
+   ],
+   "life": [
+    "the flag waves",
+    "glow",
+    "cloaks stir"
+   ],
+   "figures": {
+    "count": 8,
+    "doing": "one kneels while the camp watches"
+   },
+   "camera": "push in",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "बंदा सिंह बहादुर"
+   ],
+   "sfx": [
+    "swell",
+    "drum"
+   ],
+   "t0": 2.6,
+   "t1": 4.08
+  },
+  {
+   "id": "C",
+   "at": {
+    "w": "नगाड़ा",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the nagara and the Nishan Sahib",
+   "shows": "a war-drum, the nagara, is struck as the Nishan Sahib is raised upright over it, gold sparks flying from the drumhead",
+   "cast": [],
+   "things": [
+    "nishan"
+   ],
+   "blocks": [
+    "nishanSahib",
+    "jawan",
+    "glow",
+    "sparks",
+    "pennant",
+    "sky"
+   ],
+   "layers": [
+    "dawn sky",
+    "the raised flag",
+    "the drum and drummers",
+    "sparks in front"
+   ],
+   "life": [
+    "sparks fly",
+    "the flag waves",
+    "pennants wave"
+   ],
+   "figures": {
+    "count": 4,
+    "doing": "strike the drum"
+   },
+   "camera": "punch in on the drum",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "नगाड़ा और निशान साहिब"
+   ],
+   "sfx": [
+    "drum",
+    "impact",
+    "horn"
+   ],
+   "sources": [
+    {
+     "claim": "Banda Singh was given a nagara and the Nishan Sahib",
+     "quote": "Banda Singh was given a Nagara (war drum), Nishan Sahib"
+    }
+   ],
+   "t0": 4.08,
+   "t1": 5.86
+  },
+  {
+   "id": "D",
+   "at": {
+    "w": "और",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "five arrows in gold light",
+   "shows": "five arrows bound in a saffron cloth lie in a quiver; a warrior lifts them in both hands, the arrowheads catching gold light",
+   "cast": [],
+   "blocks": [
+    "jawan",
+    "glow",
+    "goldIn",
+    "sparks",
+    "sky"
+   ],
+   "layers": [
+    "gold-lit sky",
+    "the quiver and cloth",
+    "the lifting hands",
+    "glints in front"
+   ],
+   "life": [
+    "gold glints",
+    "sparks",
+    "cloth stirs"
+   ],
+   "figures": {
+    "count": 2,
+    "doing": "lift the arrows together"
+   },
+   "camera": "push in on the arrows",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "पाँच तीर"
+   ],
+   "sfx": [
+    "unsheath",
+    "swell"
+   ],
+   "sources": [
+    {
+     "claim": "five arrows given as a blessing",
+     "quote": "Guru Gobind Singh gave Banda Singh five arrows as a blessing for battles"
+    }
+   ],
+   "t0": 5.86,
+   "t1": 7.34
+  },
+  {
+   "id": "E",
+   "at": {
+    "w": "पंजाब",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the column marches north",
+   "shows": "a Khalsa column marches north through green fields under the Nishan Sahib, the nagara beating at its head",
+   "cast": [],
+   "things": [
+    "punjab"
+   ],
+   "blocks": [
+    "sky",
+    "sun",
+    "field",
+    "poplar",
+    "denseRanks",
+    "jawan",
+    "nishanSahib",
+    "pennant"
+   ],
+   "layers": [
+    "bright sky",
+    "far poplars",
+    "the green fields",
+    "the marching column and flag"
+   ],
+   "life": [
+    "pennants wave",
+    "dust rises",
+    "birds cross"
+   ],
+   "figures": {
+    "count": 40,
+    "doing": "march in step"
+   },
+   "camera": "truck with the column",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "पंजाब की ओर"
+   ],
+   "sfx": [
+    "drumBed",
+    "horn"
+   ],
+   "t0": 7.34,
+   "t1": 10.2
+  },
+  {
+   "id": "F",
+   "at": {
+    "w": "और",
+    "nth": 2,
+    "d": -0.2
+   },
+   "kind": "map",
+   "date": "1710-05-12",
+   "setting": "map: Chappar Chiri",
+   "shows": "the saffron Khalsa column arrives on the plain near Chappar Chiri; the green army of the Sirhind governor faces it; the two fight on the map until the green block breaks and its emblem card is stamped",
+   "cast": [],
+   "things": [
+    "chappar"
+   ],
+   "stands_for": {
+    "wazir": "his green block and its emblem card on the map"
+   },
+   "blocks": [
+    "campaignMap",
+    "mapFrame",
+    "arrow",
+    "label",
+    "place_",
+    "unit",
+    "mapFight",
+    "clash",
+    "pushBack",
+    "loss",
+    "stamp",
+    "card",
+    "northArrow"
+   ],
+   "battles": [
+    {
+     "id": "chappar",
+     "contact": {
+      "w": "जंग",
+      "d": 0.0
+     }
+    }
+   ],
+   "figures": {
+    "count": 28,
+    "doing": "meet, fight and rout on the map"
+   },
+   "camera": "slow push to Chappar Chiri",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "1710",
+    "चप्पड़ चिड़ी"
+   ],
+   "sfx": [
+    "drum",
+    "clash",
+    "slash",
+    "horn"
+   ],
+   "sources": [
+    {
+     "claim": "Chappar Chiri was fought on 12 May 1710",
+     "quote": "12 May 1710 AD"
+    }
+   ],
+   "t0": 10.2,
+   "t1": 15.45
+  },
+  {
+   "id": "G",
+   "at": {
+    "w": "जिसके",
+    "d": -0.3
+   },
+   "kind": "scene",
+   "setting": "Sirhind's tower at first light",
+   "shows": "Sirhind's tower at first light, the two small lamps still burning in its window, a few Khalsa warriors standing below in silence",
+   "cast": [],
+   "stands_for": {
+    "sahibzade_small": "the two small lamps in the tower window"
+   },
+   "blocks": [
+    "akaliFort",
+    "lamp",
+    "glow",
+    "sky",
+    "sun",
+    "jawan"
+   ],
+   "layers": [
+    "first-light sky",
+    "the tall tower",
+    "the two lamps",
+    "the warriors below"
+   ],
+   "life": [
+    "lamp flames",
+    "birds lift",
+    "mist drifts"
+   ],
+   "figures": {
+    "count": 6,
+    "doing": "stand in silence below the tower"
+   },
+   "camera": "crane up the tower",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "जिसके हुक्म पर"
+   ],
+   "sfx": [
+    "bell",
+    "deep"
+   ],
+   "t0": 15.45,
+   "t1": 17.52
+  },
+  {
+   "id": "H",
+   "at": {
+    "w": "शहीद",
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "the two lamps turn gold",
+   "shows": "the two lamps turn gold and their light spreads over the tower as the Khalsa warriors below bow their heads together",
+   "cast": [],
+   "stands_for": {
+    "sahibzade_small": "the two lamps turning gold"
+   },
+   "blocks": [
+    "akaliFort",
+    "glow",
+    "goldIn",
+    "lamp",
+    "jawan",
+    "sky"
+   ],
+   "layers": [
+    "gold sky",
+    "the tall tower",
+    "the two golden lamps",
+    "the bowing warriors"
+   ],
+   "life": [
+    "gold glow",
+    "embers drift",
+    "birds lift"
+   ],
+   "figures": {
+    "count": 6,
+    "doing": "bow their heads together"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "छोटे साहिबज़ादे"
+   ],
+   "sfx": [
+    "bell",
+    "swell"
+   ],
+   "t0": 17.52,
+   "t1": 19.65
+  },
+  {
+   "id": "I",
+   "at": {
+    "w": "गुरु",
+    "nth": 2,
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "a raised talwar in saffron dawn",
+   "shows": "a Khalsa warrior raises a talwar high into saffron dawn light; the blade throws a gold flash over the Nishan Sahib behind him",
+   "cast": [],
+   "stands_for": {
+    "guru": "the raised talwar and the Nishan Sahib behind it; no figure of him"
+   },
+   "blocks": [
+    "jawan",
+    "nishanSahib",
+    "sky",
+    "sun",
+    "rays",
+    "sparks",
+    "akaliTalwar"
+   ],
+   "layers": [
+    "saffron dawn sky and rays",
+    "far hills",
+    "the Nishan Sahib",
+    "the raised talwar and warrior"
+   ],
+   "life": [
+    "the flag waves",
+    "rays turn",
+    "sparks glint"
+   ],
+   "figures": {
+    "count": 3,
+    "doing": "raise the talwar together"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "तलवार भी"
+   ],
+   "sfx": [
+    "unsheath",
+    "impact"
+   ],
+   "t0": 19.65,
+   "t1": 22.65
+  },
+  {
+   "id": "J",
+   "at": {
+    "w": "और",
+    "nth": 3,
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "the reed pen on the scroll",
+   "shows": "a reed pen moves over the scroll in lamplight with a thread of gold ink following it while a Khalsa warrior bends over the desk",
+   "cast": [],
+   "blocks": [
+    "lamp",
+    "glow",
+    "goldIn",
+    "jawan",
+    "puff"
+   ],
+   "layers": [
+    "dark room",
+    "the lamp and desk",
+    "the scroll and pen",
+    "the warrior bending over it"
+   ],
+   "life": [
+    "lamp flame",
+    "gold ink glints",
+    "dust motes"
+   ],
+   "figures": {
+    "count": 1,
+    "doing": "bends over the scroll"
+   },
+   "camera": "push in on the pen",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "क़लम भी"
+   ],
+   "sfx": [
+    "whoosh",
+    "swell"
+   ],
+   "t0": 22.65,
+   "t1": 24.6
+  },
+  {
+   "id": "K",
+   "at": {
+    "w": "ज़ुल्म",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "talwar and pen crossed on the saffron cloth",
+   "shows": "a talwar and a reed pen lie crossed on a saffron cloth over the scroll in gold light while a Khalsa warrior stands behind them with a hand on his heart",
+   "cast": [],
+   "blocks": [
+    "glow",
+    "goldIn",
+    "rays",
+    "jawan",
+    "lamp",
+    "sparks"
+   ],
+   "layers": [
+    "gold rays",
+    "the table",
+    "the crossed talwar and pen",
+    "the standing warrior"
+   ],
+   "life": [
+    "rays turn",
+    "sparks",
+    "lamp flame"
+   ],
+   "figures": {
+    "count": 1,
+    "doing": "stands with a hand on his heart"
+   },
+   "camera": "slow pull back",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "तलवार भी, क़लम भी"
+   ],
+   "sfx": [
+    "clang",
+    "swell",
+    "bell"
+   ],
+   "t0": 24.6,
+   "t1": 27.63
+  },
+  {
+   "id": "L",
+   "at": {
+    "w": "वाहेगुरु",
+    "d": -0.15
+   },
+   "kind": "scene",
+   "setting": "the Nishan Sahib fills the frame",
+   "shows": "the Nishan Sahib at sunrise fills the frame; Khalsa ranks cheer below as the greeting is said",
+   "cast": [],
+   "things": [
+    "khalsa"
+   ],
+   "blocks": [
+    "nishanSahib",
+    "pennant",
+    "denseRanks",
+    "jawan",
+    "sky",
+    "rays",
+    "peaks",
+    "field"
+   ],
+   "symbols": [
+    "nishan-sahib"
+   ],
+   "layers": [
+    "sunrise sky and rays",
+    "far range",
+    "the great flag",
+    "cheering ranks"
+   ],
+   "life": [
+    "the flag waves",
+    "cheering",
+    "rays turn"
+   ],
+   "figures": {
+    "count": 30,
+    "doing": "cheer on the greeting"
+   },
+   "camera": "slow crane up the flag",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "वाहेगुरु जी का ख़ालसा"
+   ],
+   "sfx": [
+    "swell",
+    "drum"
+   ],
+   "t0": 27.63,
+   "t1": 30.2
+  },
+  {
+   "id": "M",
+   "at": {
+    "w": "वाहेगुरु",
+    "nth": 2,
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "the flag held to the end",
+   "shows": "the Nishan Sahib fills the frame at sunrise and holds; the greeting stays on a clear picture with no title over the flag",
+   "cast": [],
+   "blocks": [
+    "nishanSahib",
+    "pennant",
+    "denseRanks",
+    "jawan",
+    "sky",
+    "rays",
+    "peaks",
+    "field"
+   ],
+   "symbols": [
+    "nishan-sahib"
+   ],
+   "layers": [
+    "sunrise sky and rays",
+    "far range",
+    "the great flag",
+    "cheering ranks"
+   ],
+   "life": [
+    "the flag waves",
+    "cheering",
+    "rays turn"
+   ],
+   "figures": {
+    "count": 30,
+    "doing": "cheer and raise their weapons"
+   },
+   "camera": "slow crane up the flag to the sky",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "वाहेगुरु जी का ख़ालसा",
+    "वाहेगुरु जी की फ़तेह!"
+   ],
+   "sfx": [
+    "swell",
+    "impact",
+    "yell",
+    "drumBed"
+   ],
+   "length_reason": "the greeting holds to the end of the film",
+   "t0": 30.2,
+   "t1": 34.97
+  }
+ ],
+ "battles": [
+  {
+   "id": "chappar",
+   "name": "Chappar Chiri",
+   "date": "1710-05-12",
+   "mode": "map",
+   "outcome": "routed",
+   "present": [
+    "banda",
+    "wazir"
+   ]
+  }
+ ],
+ "people": {}
+}

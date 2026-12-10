@@ -1,0 +1,676 @@
+{
+ "scene": "sirhind",
+ "kind": "death-and-honour",
+ "date": "1704",
+ "dur": 21.2,
+ "line_id": "n06_sirhind",
+ "line": "उधर, छोटे साहिबज़ादे, बाबा ज़ोरावर सिंह और बाबा फ़तेह सिंह, सरहिंद के हाकिम वज़ीर ख़ान के हाथ आ गए। इस्लाम क़बूल करने से, दोनों ने इनकार कर दिया… और शहादत पाई। दादी, माता गुजरी जी भी, कुछ ही समय बाद, चल बसीं।",
+ "words": [
+  {
+   "w": "उधर,",
+   "t": 0.5
+  },
+  {
+   "w": "छोटे",
+   "t": 1.02
+  },
+  {
+   "w": "साहिबज़ादे,",
+   "t": 1.26
+  },
+  {
+   "w": "बाबा",
+   "t": 2.49
+  },
+  {
+   "w": "ज़ोरावर",
+   "t": 2.84
+  },
+  {
+   "w": "सिंह",
+   "t": 3.34
+  },
+  {
+   "w": "और",
+   "t": 3.66
+  },
+  {
+   "w": "बाबा",
+   "t": 4.12
+  },
+  {
+   "w": "फ़तेह",
+   "t": 4.54
+  },
+  {
+   "w": "सिंह,",
+   "t": 4.84
+  },
+  {
+   "w": "सरहिंद",
+   "t": 5.61
+  },
+  {
+   "w": "के",
+   "t": 6.0
+  },
+  {
+   "w": "हाकिम",
+   "t": 6.22
+  },
+  {
+   "w": "वज़ीर",
+   "t": 6.62
+  },
+  {
+   "w": "ख़ान",
+   "t": 7.12
+  },
+  {
+   "w": "के",
+   "t": 7.38
+  },
+  {
+   "w": "हाथ",
+   "t": 7.62
+  },
+  {
+   "w": "आ",
+   "t": 7.82
+  },
+  {
+   "w": "गए।",
+   "t": 8.04
+  },
+  {
+   "w": "इस्लाम",
+   "t": 9.45
+  },
+  {
+   "w": "क़बूल",
+   "t": 9.82
+  },
+  {
+   "w": "करने",
+   "t": 10.2
+  },
+  {
+   "w": "से,",
+   "t": 10.56
+  },
+  {
+   "w": "दोनों",
+   "t": 11.2
+  },
+  {
+   "w": "ने",
+   "t": 11.54
+  },
+  {
+   "w": "इनकार",
+   "t": 11.72
+  },
+  {
+   "w": "कर",
+   "t": 12.18
+  },
+  {
+   "w": "दिया…",
+   "t": 12.42
+  },
+  {
+   "w": "और",
+   "t": 13.84
+  },
+  {
+   "w": "शहादत",
+   "t": 14.02
+  },
+  {
+   "w": "पाई।",
+   "t": 14.52
+  },
+  {
+   "w": "दादी,",
+   "t": 16.02
+  },
+  {
+   "w": "माता",
+   "t": 16.4
+  },
+  {
+   "w": "गुजरी",
+   "t": 16.8
+  },
+  {
+   "w": "जी",
+   "t": 17.32
+  },
+  {
+   "w": "भी,",
+   "t": 17.48
+  },
+  {
+   "w": "कुछ",
+   "t": 18.13
+  },
+  {
+   "w": "ही",
+   "t": 18.24
+  },
+  {
+   "w": "समय",
+   "t": 18.46
+  },
+  {
+   "w": "बाद,",
+   "t": 18.76
+  },
+  {
+   "w": "चल",
+   "t": 19.16
+  },
+  {
+   "w": "बसीं।",
+   "t": 19.5
+  }
+ ],
+ "shots": [
+  {
+   "id": "A",
+   "kind": "scene",
+   "setting": "Sirhind's cold tower at dusk",
+   "shows": "a tall cold stone tower stands over Sirhind in the blue dusk, two small lamps burning in its high window while two guards pace below",
+   "cast": [],
+   "stands_for": {
+    "sahibzade_small": "the two small lamps in the high window"
+   },
+   "blocks": [
+    "akaliFort",
+    "lamp",
+    "glow",
+    "sky",
+    "jawan",
+    "field"
+   ],
+   "layers": [
+    "blue dusk sky",
+    "the far town roofs",
+    "the tall tower",
+    "the pacing guards in front"
+   ],
+   "life": [
+    "lamp flames",
+    "crows cross",
+    "dust drifts"
+   ],
+   "figures": {
+    "count": 2,
+    "doing": "pace below the tower"
+   },
+   "camera": "crane up the tower",
+   "transition": {
+    "kind": "haze",
+    "color": "#2b3a5c"
+   },
+   "texts": [
+    "छोटे साहिबज़ादे"
+   ],
+   "sfx": [
+    "bell",
+    "deep"
+   ],
+   "t0": 0.0,
+   "t1": 2.34
+  },
+  {
+   "id": "B",
+   "at": {
+    "w": "बाबा",
+    "d": -0.15
+   },
+   "kind": "scene",
+   "setting": "the first lamp, close at the window",
+   "shows": "the camera closes on the high window: one lamp burns steady while a guard's shadow passes the street below",
+   "cast": [],
+   "stands_for": {
+    "zsahib": "the first lamp in the high window"
+   },
+   "blocks": [
+    "lamp",
+    "glow",
+    "puff",
+    "jawan"
+   ],
+   "layers": [
+    "dark stone",
+    "the window arch",
+    "the steady lamp",
+    "the guard below"
+   ],
+   "life": [
+    "lamp flame",
+    "a moth circles",
+    "frost glints"
+   ],
+   "figures": {
+    "count": 1,
+    "doing": "a guard walks the street below"
+   },
+   "camera": "push in on the window",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "बाबा ज़ोरावर सिंह"
+   ],
+   "sfx": [
+    "bell",
+    "swell"
+   ],
+   "t0": 2.34,
+   "t1": 4.02
+  },
+  {
+   "id": "C",
+   "at": {
+    "w": "बाबा",
+    "nth": 2,
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the two lamps side by side",
+   "shows": "a second lamp is lit beside the first; the two flames stand side by side in the window",
+   "cast": [],
+   "stands_for": {
+    "fsahib": "the second lamp lit beside the first"
+   },
+   "blocks": [
+    "lamp",
+    "glow",
+    "puff",
+    "jawan"
+   ],
+   "layers": [
+    "dark stone",
+    "the window sill",
+    "the two lamps",
+    "a guard's lantern in front"
+   ],
+   "life": [
+    "two flames",
+    "sparks rise",
+    "breath of frost"
+   ],
+   "figures": {
+    "count": 1,
+    "doing": "a guard raises his lantern and looks up"
+   },
+   "camera": "truck along the sill",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "बाबा फ़तेह सिंह"
+   ],
+   "sfx": [
+    "bell",
+    "whoosh"
+   ],
+   "t0": 4.02,
+   "t1": 5.46
+  },
+  {
+   "id": "D",
+   "at": {
+    "w": "सरहिंद",
+    "d": -0.15
+   },
+   "kind": "scene",
+   "setting": "Sirhind and the governor's army",
+   "shows": "the fort town of Sirhind spreads under the Mughal banner; the governor's ranks stand drawn up in the square under his standard",
+   "cast": [],
+   "things": [
+    "sirhind"
+   ],
+   "stands_for": {
+    "wazir": "his standard and the ranks drawn up under it"
+   },
+   "blocks": [
+    "akaliFort",
+    "banner",
+    "denseRanks",
+    "jawan",
+    "sky",
+    "field",
+    "pennant"
+   ],
+   "layers": [
+    "grey sky",
+    "the town and its fort",
+    "the drawn-up ranks",
+    "the standard in front"
+   ],
+   "life": [
+    "banners wave",
+    "dust",
+    "horses shift"
+   ],
+   "figures": {
+    "count": 40,
+    "doing": "stand in ranks in the square"
+   },
+   "camera": "truck along the ranks",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "सरहिंद · वज़ीर ख़ान"
+   ],
+   "sfx": [
+    "horn",
+    "drumBed"
+   ],
+   "t0": 5.46,
+   "t1": 7.52
+  },
+  {
+   "id": "E",
+   "at": {
+    "w": "हाथ",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the escort on the road",
+   "shows": "Mughal horsemen with torches ride along the road escorting a small covered litter lit by two lanterns",
+   "cast": [],
+   "stands_for": {
+    "sahibzade_small": "the two small lanterns in the midst of the escort"
+   },
+   "blocks": [
+    "sawar",
+    "horse",
+    "flames",
+    "jawan",
+    "sky",
+    "field",
+    "lamp"
+   ],
+   "layers": [
+    "dusk sky",
+    "the far town lights",
+    "the road",
+    "the riders and their lanterns"
+   ],
+   "life": [
+    "torch flames",
+    "dust under hooves",
+    "horses breathe"
+   ],
+   "figures": {
+    "count": 12,
+    "doing": "ride in a close escort"
+   },
+   "camera": "truck with the escort",
+   "transition": {
+    "kind": "gust"
+   },
+   "texts": [
+    "वज़ीर ख़ान के हाथ"
+   ],
+   "sfx": [
+    "gallop",
+    "deep"
+   ],
+   "t0": 7.52,
+   "t1": 9.35
+  },
+  {
+   "id": "F",
+   "at": {
+    "w": "इस्लाम",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the governor's hall, wide",
+   "shows": "in the governor's hall two small lamps stand on the carpet before the empty raised seat, a folded robe laid out in front of them",
+   "cast": [],
+   "stands_for": {
+    "sahibzade_small": "the two small lamps standing on the carpet"
+   },
+   "blocks": [
+    "hall",
+    "lamp",
+    "glow",
+    "jawan"
+   ],
+   "layers": [
+    "arched hall wall",
+    "carpet and hangings",
+    "the raised seat",
+    "the two lamps and the robe",
+    "the courtiers"
+   ],
+   "life": [
+    "lamp flames",
+    "dust motes",
+    "robes stir"
+   ],
+   "figures": {
+    "count": 6,
+    "doing": "stand in rows along the carpet"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "इस्लाम क़बूल?"
+   ],
+   "sfx": [
+    "thud",
+    "swell"
+   ],
+   "t0": 9.35,
+   "t1": 11.1
+  },
+  {
+   "id": "G",
+   "at": {
+    "w": "दोनों",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "two flames at floor level",
+   "shows": "a gust crosses the hall and every flame leans over except the two small ones, which stand upright and steady",
+   "cast": [],
+   "stands_for": {
+    "sahibzade_small": "the two flames that do not lean"
+   },
+   "blocks": [
+    "hall",
+    "lamp",
+    "glow",
+    "puff",
+    "jawan"
+   ],
+   "layers": [
+    "carpet close up",
+    "the leaning flames",
+    "the two steady flames",
+    "the courtiers' feet and robes"
+   ],
+   "life": [
+    "leaning flames",
+    "dust blows",
+    "robes flutter"
+   ],
+   "figures": {
+    "count": 6,
+    "doing": "stand still as the wind passes"
+   },
+   "camera": "push in on the two flames",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "दोनों ने इनकार किया"
+   ],
+   "sfx": [
+    "whoosh",
+    "deep"
+   ],
+   "t0": 11.1,
+   "t1": 13.74
+  },
+  {
+   "id": "H",
+   "at": {
+    "w": "और",
+    "nth": 2,
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "gold in the high window",
+   "shows": "in the tower's high window the two lamps turn gold and their light spreads over the stone while a few townsfolk in the lane below bow their heads",
+   "cast": [],
+   "stands_for": {
+    "sahibzade_small": "the two lamps turning gold"
+   },
+   "blocks": [
+    "akaliFort",
+    "glow",
+    "goldIn",
+    "lamp",
+    "sky",
+    "jawan"
+   ],
+   "layers": [
+    "dawn sky",
+    "the tall tower",
+    "the two golden lamps",
+    "the lane and bowing townsfolk"
+   ],
+   "life": [
+    "gold glow",
+    "birds lift",
+    "embers drift"
+   ],
+   "figures": {
+    "count": 4,
+    "doing": "bow their heads in the lane"
+   },
+   "camera": "slow crane up",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "शहादत"
+   ],
+   "sfx": [
+    "bell",
+    "swell"
+   ],
+   "t0": 13.74,
+   "t1": 15.92
+  },
+  {
+   "id": "I",
+   "at": {
+    "w": "दादी",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "one lamp in the cold tower room",
+   "shows": "a single lamp burns alone by a folded shawl in the tower room; the night is bitter and frost whitens the sill",
+   "cast": [],
+   "stands_for": {
+    "gujri": "the single lamp and the folded shawl"
+   },
+   "blocks": [
+    "lamp",
+    "frost",
+    "breath",
+    "glow",
+    "jawan"
+   ],
+   "layers": [
+    "dark stone wall",
+    "the frosted sill",
+    "the lamp and the shawl",
+    "a guard's breath at the door"
+   ],
+   "life": [
+    "lamp flame",
+    "frost glints",
+    "breath clouds"
+   ],
+   "figures": {
+    "count": 1,
+    "doing": "a guard stands at the door, his breath in clouds"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "माता गुजरी जी"
+   ],
+   "sfx": [
+    "bell",
+    "deep"
+   ],
+   "t0": 15.92,
+   "t1": 19.06
+  },
+  {
+   "id": "J",
+   "at": {
+    "w": "चल",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "dawn at the tower",
+   "shows": "the lamp is quiet at dawn; first light climbs the tower, birds lift from its roof and the guards stand with lowered spears",
+   "cast": [],
+   "blocks": [
+    "akaliFort",
+    "sky",
+    "sun",
+    "rays",
+    "jawan",
+    "puff"
+   ],
+   "layers": [
+    "pale dawn sky",
+    "rays",
+    "the tower",
+    "the guards with lowered spears"
+   ],
+   "life": [
+    "birds lift from the roof",
+    "rays turn",
+    "mist drifts"
+   ],
+   "figures": {
+    "count": 3,
+    "doing": "stand with lowered spears"
+   },
+   "camera": "pull back",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "कुछ ही समय बाद"
+   ],
+   "sfx": [
+    "bell",
+    "swell"
+   ],
+   "t0": 19.06,
+   "t1": 21.2
+  }
+ ],
+ "battles": [],
+ "people": {}
+}

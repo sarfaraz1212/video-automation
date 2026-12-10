@@ -1,0 +1,1284 @@
+{
+ "film": "20261209-220500-guru-gobind-singh-ji",
+ "items": [
+  "level",
+  "background-depth",
+  "picture-shows-line",
+  "feet-on-ground",
+  "faces-readable",
+  "headwear-on-head",
+  "props-in-hands",
+  "flags-in-year",
+  "respect"
+ ],
+ "frames": [
+  "sarsa-A-a.png",
+  "sarsa-A-m.png",
+  "sarsa-C-a.png",
+  "sarsa-C-m.png",
+  "sarsa-D-a.png",
+  "sarsa-D-m.png",
+  "sarsa-E-a.png",
+  "sarsa-E-m.png",
+  "sarsa-F-a.png",
+  "sarsa-F-m.png"
+ ],
+ "results": [
+  {
+   "frame": "sarsa-A-a.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "night river, moon, trees, dense torch-lit column with faces and Nishan Sahib; rich layers",
+   "region": "",
+   "fix": "",
+   "t": 60.57,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": []
+  },
+  {
+   "frame": "sarsa-A-a.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "sky/moon, tree line, river, column, grass foreground; torch flames and water glints",
+   "region": "",
+   "fix": "",
+   "t": 60.57,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "sarsa-A-a.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "Sikh column at dark river bank",
+   "region": "",
+   "fix": "",
+   "t": 60.57,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "sarsa-A-a.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "column stands behind reeds, legs hidden, nobody floats",
+   "region": "",
+   "fix": "",
+   "t": 60.57,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "sarsa-A-a.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "front-row faces with both eyes and stern expression",
+   "region": "",
+   "fix": "",
+   "t": 60.57,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "sarsa-A-a.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "turbans sit on the brow",
+   "region": "",
+   "fix": "",
+   "t": 60.57,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "sarsa-A-a.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "spears and torches held upright",
+   "region": "",
+   "fix": "",
+   "t": 60.57,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "sarsa-A-a.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "plain saffron triangular Nishan Sahib, fits 1704",
+   "region": "",
+   "fix": "",
+   "t": 60.57,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "sarsa-A-a.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "Nishan Sahib upright, calm",
+   "region": "",
+   "fix": "",
+   "t": 60.57,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "sarsa-A-m.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "same rich night scene with title glow",
+   "region": "",
+   "fix": "",
+   "t": 61.31,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": []
+  },
+  {
+   "frame": "sarsa-A-m.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "moon, trees, river, column, reeds; sparkles",
+   "region": "",
+   "fix": "",
+   "t": 61.31,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "sarsa-A-m.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "Sarsa river bank with the column",
+   "region": "",
+   "fix": "",
+   "t": 61.31,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "sarsa-A-m.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "feet hidden by reeds, no hovering",
+   "region": "",
+   "fix": "",
+   "t": 61.31,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "sarsa-A-m.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "faces clear, title is above them",
+   "region": "",
+   "fix": "",
+   "t": 61.31,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "sarsa-A-m.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "turbans on heads",
+   "region": "",
+   "fix": "",
+   "t": 61.31,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "sarsa-A-m.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "spears gripped",
+   "region": "",
+   "fix": "",
+   "t": 61.31,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "sarsa-A-m.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "plain Nishan Sahib",
+   "region": "",
+   "fix": "",
+   "t": 61.31,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "sarsa-A-m.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "dignified, flag upright",
+   "region": "",
+   "fix": "",
+   "t": 61.31,
+   "scene": "sarsa",
+   "shot": "A",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "sarsa-C-a.png",
+   "item": "level",
+   "verdict": "unsure",
+   "note": "white wipe covers the right half; cannot judge the whole frame",
+   "region": "",
+   "fix": "",
+   "t": 66.54,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": []
+  },
+  {
+   "frame": "sarsa-C-a.png",
+   "item": "background-depth",
+   "verdict": "unsure",
+   "note": "mid-transition; visible left half has rain, river, trees, column",
+   "region": "",
+   "fix": "",
+   "t": 66.54,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "sarsa-C-a.png",
+   "item": "picture-shows-line",
+   "verdict": "unsure",
+   "note": "transition frame, half covered",
+   "region": "",
+   "fix": "",
+   "t": 66.54,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "sarsa-C-a.png",
+   "item": "feet-on-ground",
+   "verdict": "unsure",
+   "note": "feet hidden by reeds and wipe",
+   "region": "",
+   "fix": "",
+   "t": 66.54,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "sarsa-C-a.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "visible faces readable",
+   "region": "",
+   "fix": "",
+   "t": 66.54,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "sarsa-C-a.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "visible turbans on heads",
+   "region": "",
+   "fix": "",
+   "t": 66.54,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "sarsa-C-a.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "spears held",
+   "region": "",
+   "fix": "",
+   "t": 66.54,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "sarsa-C-a.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "no flag visible",
+   "region": "",
+   "fix": "",
+   "t": 66.54,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "sarsa-C-a.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "nothing disrespectful visible",
+   "region": "",
+   "fix": "",
+   "t": 66.54,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "sarsa-C-m.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "rain, flooded black river with foam, torch-lit column, reeds; polished",
+   "region": "",
+   "fix": "",
+   "t": 66.86,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": []
+  },
+  {
+   "frame": "sarsa-C-m.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "sky, trees, river with foam, column, reeds, rain",
+   "region": "",
+   "fix": "",
+   "t": 66.86,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "sarsa-C-m.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "rain on dark river, column at the bank",
+   "region": "",
+   "fix": "",
+   "t": 66.86,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "sarsa-C-m.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "feet hidden by reeds, no hovering",
+   "region": "",
+   "fix": "",
+   "t": 66.86,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "sarsa-C-m.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "front faces clear and stern",
+   "region": "",
+   "fix": "",
+   "t": 66.86,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "sarsa-C-m.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "turbans on brow",
+   "region": "",
+   "fix": "",
+   "t": 66.86,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "sarsa-C-m.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "spears upright in hands",
+   "region": "",
+   "fix": "",
+   "t": 66.86,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "sarsa-C-m.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "no flag shown",
+   "region": "",
+   "fix": "",
+   "t": 66.86,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "sarsa-C-m.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "calm",
+   "region": "",
+   "fix": "",
+   "t": 66.86,
+   "scene": "sarsa",
+   "shot": "C",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "sarsa-D-a.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "linked Sikhs in stormy river with faces, rain, foam, trees; shield in water",
+   "region": "",
+   "fix": "",
+   "t": 67.77,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": []
+  },
+  {
+   "frame": "sarsa-D-a.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "sky, trees, flood, people, rain and foam moving",
+   "region": "",
+   "fix": "",
+   "t": 67.77,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "sarsa-D-a.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "Sikhs link arms, shield swept by the water",
+   "region": "",
+   "fix": "",
+   "t": 67.77,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "sarsa-D-a.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "men wade waist-deep, foam at the waterline",
+   "region": "",
+   "fix": "",
+   "t": 67.77,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "sarsa-D-a.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "faces visible and grim, far ones small but readable",
+   "region": "",
+   "fix": "",
+   "t": 67.77,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "sarsa-D-a.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "turbans sit on heads",
+   "region": "",
+   "fix": "",
+   "t": 67.77,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "sarsa-D-a.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "arms linked; shield floats freely as intended",
+   "region": "",
+   "fix": "",
+   "t": 67.77,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "sarsa-D-a.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "no flag shown",
+   "region": "",
+   "fix": "",
+   "t": 67.77,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "sarsa-D-a.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "non-graphic, dignified",
+   "region": "",
+   "fix": "",
+   "t": 67.77,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "sarsa-D-m.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "same stormy river scene with chain of Sikhs, shield, rain",
+   "region": "",
+   "fix": "",
+   "t": 68.21,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": []
+  },
+  {
+   "frame": "sarsa-D-m.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "trees, mist, river, people, rain and foam",
+   "region": "",
+   "fix": "",
+   "t": 68.21,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "sarsa-D-m.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "Sikhs crossing and carried by the flood",
+   "region": "",
+   "fix": "",
+   "t": 68.21,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "sarsa-D-m.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "wading in water with foam; faint shadow patches",
+   "region": "",
+   "fix": "",
+   "t": 68.21,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "sarsa-D-m.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "faces visible with expressions",
+   "region": "",
+   "fix": "",
+   "t": 68.21,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "sarsa-D-m.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "turbans on heads",
+   "region": "",
+   "fix": "",
+   "t": 68.21,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "sarsa-D-m.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "arms linked",
+   "region": "",
+   "fix": "",
+   "t": 68.21,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "sarsa-D-m.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "no flag shown",
+   "region": "",
+   "fix": "",
+   "t": 68.21,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "sarsa-D-m.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "non-graphic",
+   "region": "",
+   "fix": "",
+   "t": 68.21,
+   "scene": "sarsa",
+   "shot": "D",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "sarsa-E-a.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "lamp-lit party on bank with faces, glow, reeds, river and trees behind",
+   "region": "",
+   "fix": "",
+   "t": 69.25,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": []
+  },
+  {
+   "frame": "sarsa-E-a.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "sky, trees, river, bank party, reeds, rain, glints",
+   "region": "",
+   "fix": "",
+   "t": 69.25,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "sarsa-E-a.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "small party gathered round a covered lamp and small lamps with Nishan Sahib",
+   "region": "",
+   "fix": "",
+   "t": 69.25,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "sarsa-E-a.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "men stand on the bank with feet and soft shadows",
+   "region": "",
+   "fix": "",
+   "t": 69.25,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "sarsa-E-a.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "all faces visible with both eyes and stern look",
+   "region": "",
+   "fix": "",
+   "t": 69.25,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "sarsa-E-a.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "turbans sit on brows",
+   "region": "",
+   "fix": "",
+   "t": 69.25,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "sarsa-E-a.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "flag held beside the right man; lamps on the ground",
+   "region": "",
+   "fix": "",
+   "t": 69.25,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "sarsa-E-a.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "plain saffron Nishan Sahib",
+   "region": "",
+   "fix": "",
+   "t": 69.25,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "sarsa-E-a.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "flag upright, calm",
+   "region": "",
+   "fix": "",
+   "t": 69.25,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "sarsa-E-m.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "same lamp-lit gathering, layered and polished",
+   "region": "",
+   "fix": "",
+   "t": 70.41,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": []
+  },
+  {
+   "frame": "sarsa-E-m.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "sky, trees, river, bank, reeds, rain",
+   "region": "",
+   "fix": "",
+   "t": 70.41,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "sarsa-E-m.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "party gathered round the covered lamp",
+   "region": "",
+   "fix": "",
+   "t": 70.41,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "sarsa-E-m.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "feet on the bank with soft shadows",
+   "region": "",
+   "fix": "",
+   "t": 70.41,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "sarsa-E-m.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "faces clear",
+   "region": "",
+   "fix": "",
+   "t": 70.41,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "sarsa-E-m.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "turbans on heads",
+   "region": "",
+   "fix": "",
+   "t": 70.41,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "sarsa-E-m.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "Nishan Sahib held up; lamps set down",
+   "region": "",
+   "fix": "",
+   "t": 70.41,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "sarsa-E-m.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "plain Nishan Sahib",
+   "region": "",
+   "fix": "",
+   "t": 70.41,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "sarsa-E-m.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "dignified, flag upright",
+   "region": "",
+   "fix": "",
+   "t": 70.41,
+   "scene": "sarsa",
+   "shot": "E",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "sarsa-F-a.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "starry sky, far torch column across water, small party with lamp in reeds",
+   "region": "",
+   "fix": "",
+   "t": 72.17,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": []
+  },
+  {
+   "frame": "sarsa-F-a.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "stars, trees, far column, river, bank, reeds",
+   "region": "",
+   "fix": "",
+   "t": 72.17,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "sarsa-F-a.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "small party and the distant main column apart across the water",
+   "region": "",
+   "fix": "",
+   "t": 72.17,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "sarsa-F-a.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "feet hidden by reeds; walking on the bank",
+   "region": "",
+   "fix": "",
+   "t": 72.17,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "sarsa-F-a.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "faces visible with stern expressions",
+   "region": "",
+   "fix": "",
+   "t": 72.17,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "sarsa-F-a.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "turbans on heads",
+   "region": "",
+   "fix": "",
+   "t": 72.17,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "sarsa-F-a.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "small lamps at hand height; covered lamp on the ground",
+   "region": "",
+   "fix": "",
+   "t": 72.17,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "sarsa-F-a.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "no flag shown",
+   "region": "",
+   "fix": "",
+   "t": 72.17,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "sarsa-F-a.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "calm",
+   "region": "",
+   "fix": "",
+   "t": 72.17,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "sarsa-F-m.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "starry sky, far torches, river, party with glowing lamp; polished",
+   "region": "",
+   "fix": "",
+   "t": 73,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": []
+  },
+  {
+   "frame": "sarsa-F-m.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "stars, trees, far column, river, bank, reeds",
+   "region": "",
+   "fix": "",
+   "t": 73,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "sarsa-F-m.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "party separated from the distant column by the water",
+   "region": "",
+   "fix": "",
+   "t": 73,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "sarsa-F-m.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "lower legs hidden by reeds, figures stay on the bank",
+   "region": "",
+   "fix": "",
+   "t": 73,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "sarsa-F-m.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "faces clear",
+   "region": "",
+   "fix": "",
+   "t": 73,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "sarsa-F-m.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "turbans on heads",
+   "region": "",
+   "fix": "",
+   "t": 73,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "sarsa-F-m.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "lamps carried at chest height",
+   "region": "",
+   "fix": "",
+   "t": 73,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "sarsa-F-m.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "no flag shown",
+   "region": "",
+   "fix": "",
+   "t": 73,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "sarsa-F-m.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "calm, dignified",
+   "region": "",
+   "fix": "",
+   "t": 73,
+   "scene": "sarsa",
+   "shot": "F",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  }
+ ],
+ "cost": 0.151811,
+ "seconds": 53.3,
+ "model": "claude-sonnet-5-5",
+ "models": [
+  "claude-sonnet-5-5"
+ ]
+}

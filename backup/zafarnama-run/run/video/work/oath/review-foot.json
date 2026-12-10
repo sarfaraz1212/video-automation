@@ -1,0 +1,46 @@
+{
+ "film": "20261209-220500-guru-gobind-singh-ji",
+ "items": [
+  "fort-grounded"
+ ],
+ "frames": [
+  "oath-A-m.png",
+  "oath-A-m-zoom.png"
+ ],
+ "results": [
+  {
+   "frame": "oath-A-m.png",
+   "item": "fort-grounded",
+   "verdict": "pass",
+   "note": "Towers and walls sit on a brown plinth that meets the green ground along its whole length; no gap or hovering.",
+   "region": "",
+   "fix": "",
+   "t": 37.85,
+   "scene": "oath",
+   "shot": "A",
+   "ledger": [
+    "L15"
+   ]
+  },
+  {
+   "frame": "oath-A-m-zoom.png",
+   "item": "fort-grounded",
+   "verdict": "pass",
+   "note": "In the 2x view the wall base and plinth run straight into the ground edge with no background showing between them.",
+   "region": "",
+   "fix": "",
+   "t": 37.85,
+   "scene": "oath",
+   "shot": "A",
+   "ledger": [
+    "L15"
+   ]
+  }
+ ],
+ "cost": 0.016942,
+ "seconds": 7.5,
+ "model": "claude-sonnet-5-5",
+ "models": [
+  "claude-sonnet-5-5"
+ ]
+}

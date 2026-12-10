@@ -1,0 +1,737 @@
+{
+ "scene": "guru",
+ "kind": "court",
+ "date": null,
+ "dur": 25.067,
+ "line_id": "n02_guru",
+ "line": "ये थे… गुरु गोबिंद सिंह जी, सिखों के दसवें गुरु। सिर्फ़ नौ साल की उम्र में, जब उनके पिता गुरु तेग़ बहादुर जी, औरंगज़ेब के हुक्म पर शहीद हुए, तब गुरु की ज़िम्मेदारी, उनके कंधों पर आई। फिर सोलह सौ निन्यानवे में, उन्होंने ख़ालसा पंथ की नींव रखी… सिख योद्धाओं की एक क़ौम।",
+ "words": [
+  {
+   "w": "ये",
+   "t": 0.5
+  },
+  {
+   "w": "थे…",
+   "t": 0.62
+  },
+  {
+   "w": "गुरु",
+   "t": 2.07
+  },
+  {
+   "w": "गोबिंद",
+   "t": 2.34
+  },
+  {
+   "w": "सिंह",
+   "t": 2.72
+  },
+  {
+   "w": "जी,",
+   "t": 3.04
+  },
+  {
+   "w": "सिखों",
+   "t": 3.44
+  },
+  {
+   "w": "के",
+   "t": 4.0
+  },
+  {
+   "w": "दसवें",
+   "t": 4.16
+  },
+  {
+   "w": "गुरु।",
+   "t": 4.52
+  },
+  {
+   "w": "सिर्फ़",
+   "t": 6.03
+  },
+  {
+   "w": "नौ",
+   "t": 6.26
+  },
+  {
+   "w": "साल",
+   "t": 6.52
+  },
+  {
+   "w": "की",
+   "t": 6.86
+  },
+  {
+   "w": "उम्र",
+   "t": 7.08
+  },
+  {
+   "w": "में,",
+   "t": 7.38
+  },
+  {
+   "w": "जब",
+   "t": 8.03
+  },
+  {
+   "w": "उनके",
+   "t": 8.3
+  },
+  {
+   "w": "पिता",
+   "t": 8.62
+  },
+  {
+   "w": "गुरु",
+   "t": 9.02
+  },
+  {
+   "w": "तेग़",
+   "t": 9.34
+  },
+  {
+   "w": "बहादुर",
+   "t": 9.6
+  },
+  {
+   "w": "जी,",
+   "t": 10.14
+  },
+  {
+   "w": "औरंगज़ेब",
+   "t": 10.7
+  },
+  {
+   "w": "के",
+   "t": 11.2
+  },
+  {
+   "w": "हुक्म",
+   "t": 11.42
+  },
+  {
+   "w": "पर",
+   "t": 11.72
+  },
+  {
+   "w": "शहीद",
+   "t": 12.0
+  },
+  {
+   "w": "हुए,",
+   "t": 12.36
+  },
+  {
+   "w": "तब",
+   "t": 12.96
+  },
+  {
+   "w": "गुरु",
+   "t": 13.1
+  },
+  {
+   "w": "की",
+   "t": 13.4
+  },
+  {
+   "w": "ज़िम्मेदारी,",
+   "t": 13.56
+  },
+  {
+   "w": "उनके",
+   "t": 14.49
+  },
+  {
+   "w": "कंधों",
+   "t": 14.74
+  },
+  {
+   "w": "पर",
+   "t": 15.22
+  },
+  {
+   "w": "आई।",
+   "t": 15.36
+  },
+  {
+   "w": "फिर",
+   "t": 16.79
+  },
+  {
+   "w": "सोलह",
+   "t": 16.94
+  },
+  {
+   "w": "सौ",
+   "t": 17.14
+  },
+  {
+   "w": "निन्यानवे",
+   "t": 17.24
+  },
+  {
+   "w": "में,",
+   "t": 17.7
+  },
+  {
+   "w": "उन्होंने",
+   "t": 18.78
+  },
+  {
+   "w": "ख़ालसा",
+   "t": 19.16
+  },
+  {
+   "w": "पंथ",
+   "t": 19.66
+  },
+  {
+   "w": "की",
+   "t": 20.02
+  },
+  {
+   "w": "नींव",
+   "t": 20.25
+  },
+  {
+   "w": "रखी…",
+   "t": 20.46
+  },
+  {
+   "w": "सिख",
+   "t": 22.0
+  },
+  {
+   "w": "योद्धाओं",
+   "t": 22.18
+  },
+  {
+   "w": "की",
+   "t": 22.88
+  },
+  {
+   "w": "एक",
+   "t": 23.1
+  },
+  {
+   "w": "क़ौम।",
+   "t": 23.36
+  }
+ ],
+ "shots": [
+  {
+   "id": "A",
+   "kind": "scene",
+   "setting": "dawn on a hill, the Nishan Sahib rising",
+   "shows": "Khalsa warriors raise the Nishan Sahib on a hilltop at dawn as the line begins: 'ये थे…'",
+   "cast": [],
+   "blocks": [
+    "sky",
+    "sun",
+    "rays",
+    "peaks",
+    "field",
+    "nishanSahib",
+    "jawan"
+   ],
+   "layers": [
+    "dawn sky with sun rays",
+    "far hills",
+    "the hilltop",
+    "the warriors and the rising flag"
+   ],
+   "life": [
+    "the flag waves",
+    "rays turn",
+    "birds cross"
+   ],
+   "figures": {
+    "count": 6,
+    "doing": "raise the staff together"
+   },
+   "camera": "crane up the flag",
+   "transition": {
+    "kind": "haze",
+    "color": "#f6e6c8"
+   },
+   "texts": [
+    "ये थे…"
+   ],
+   "sfx": [
+    "riser",
+    "swell"
+   ],
+   "t0": 0.0,
+   "t1": 1.97
+  },
+  {
+   "id": "B",
+   "at": {
+    "w": "गुरु",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "gold light behind the Nishan Sahib",
+   "shows": "gold light swells behind the upright Nishan Sahib as the name is said; a ring of Khalsa warriors bow their heads",
+   "cast": [],
+   "stands_for": {
+    "guru": "the Nishan Sahib in rising gold light; no figure of him"
+   },
+   "blocks": [
+    "sky",
+    "glow",
+    "goldIn",
+    "rays",
+    "nishanSahib",
+    "jawan",
+    "title"
+   ],
+   "layers": [
+    "gold sky",
+    "rays",
+    "the Nishan Sahib",
+    "the ring of bowing warriors"
+   ],
+   "life": [
+    "rays turn slowly",
+    "gold dust drifts",
+    "the flag waves"
+   ],
+   "figures": {
+    "count": 8,
+    "doing": "bow their heads on the name"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "गुरु गोबिंद सिंह जी"
+   ],
+   "sfx": [
+    "impact",
+    "swell",
+    "drum"
+   ],
+   "t0": 1.97,
+   "t1": 3.34
+  },
+  {
+   "id": "C",
+   "at": {
+    "w": "सिखों",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "ten lamps on a long stone ledge",
+   "shows": "ten lamps stand in a row on a stone ledge and light one after another; the tenth, at the end, burns brightest; Sikhs stand behind them",
+   "cast": [],
+   "stands_for": {
+    "guru": "the tenth lamp, lit last, burning brightest"
+   },
+   "blocks": [
+    "lamp",
+    "glow",
+    "jawan",
+    "sky"
+   ],
+   "layers": [
+    "dusk sky",
+    "the long stone ledge",
+    "ten lamps in a row",
+    "the Sikhs behind"
+   ],
+   "life": [
+    "ten flames",
+    "sparks rise",
+    "the crowd stirs"
+   ],
+   "figures": {
+    "count": 8,
+    "doing": "stand in a line behind the lamps"
+   },
+   "camera": "truck along the lamps",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "सिखों के दसवें गुरु"
+   ],
+   "sfx": [
+    "bell",
+    "deep"
+   ],
+   "t0": 3.34,
+   "t1": 5.93
+  },
+  {
+   "id": "D",
+   "at": {
+    "w": "सिर्फ़",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the small empty gaddi in a hall of elders",
+   "shows": "a small saffron-draped seat stands empty in a wide hall of elders with the Nishan Sahib behind it; the number nine glows beside it",
+   "cast": [],
+   "stands_for": {
+    "guru": "the small empty gaddi and the saffron cloth; no child is drawn"
+   },
+   "blocks": [
+    "hall",
+    "lamp",
+    "glow",
+    "nishanSahib",
+    "jawan"
+   ],
+   "layers": [
+    "hall wall and hangings",
+    "carpet and lamps",
+    "the small gaddi",
+    "the standing elders"
+   ],
+   "life": [
+    "lamp flames",
+    "the flag stirs",
+    "elders' robes move"
+   ],
+   "figures": {
+    "count": 6,
+    "doing": "stand with folded hands round the seat"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "सिर्फ़ 9 साल"
+   ],
+   "sfx": [
+    "thud",
+    "swell"
+   ],
+   "sources": [
+    {
+     "claim": "he became Guru at the age of nine",
+     "quote": "formally made the leader of the Sikhs at the age of nine"
+    }
+   ],
+   "t0": 5.93,
+   "t1": 7.93
+  },
+  {
+   "id": "E",
+   "at": {
+    "w": "जब",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "a lone lamp before an old city gate at dusk",
+   "shows": "one lamp burns on a stone ledge before the great gate of an old walled city at dusk while a few Sikhs stand with bowed heads",
+   "cast": [],
+   "stands_for": {
+    "tegh": "the lone lamp and the closed gate; no figure of him"
+   },
+   "blocks": [
+    "akaliFort",
+    "sky",
+    "sun",
+    "lamp",
+    "glow",
+    "jawan"
+   ],
+   "layers": [
+    "dusk sky and low sun",
+    "the city wall and gate",
+    "the stone ledge with the lamp",
+    "the bowing Sikhs"
+   ],
+   "life": [
+    "lamp flame",
+    "crows cross",
+    "dust drifts"
+   ],
+   "figures": {
+    "count": 4,
+    "doing": "stand with bowed heads"
+   },
+   "camera": "slow pull back",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "गुरु तेग़ बहादुर जी"
+   ],
+   "sfx": [
+    "bell",
+    "deep"
+   ],
+   "t0": 7.93,
+   "t1": 10.55
+  },
+  {
+   "id": "F",
+   "at": {
+    "w": "औरंगज़ेब",
+    "d": -0.15
+   },
+   "kind": "scene",
+   "setting": "the Mughal hall, the farman sealed",
+   "shows": "in a Mughal hall a seal is pressed onto a farman laid on the raised cushion seat while courtiers watch in silence",
+   "cast": [],
+   "stands_for": {
+    "aurangzeb": "the raised seat and the sealed farman; no face is drawn"
+   },
+   "blocks": [
+    "hall",
+    "lamp",
+    "glow",
+    "puff",
+    "jawan"
+   ],
+   "layers": [
+    "arched hall wall",
+    "lamps and carpet",
+    "the seat and the farman",
+    "the watching courtiers"
+   ],
+   "life": [
+    "lamp flames",
+    "dust motes",
+    "the seal stamps"
+   ],
+   "figures": {
+    "count": 6,
+    "doing": "watch the seal come down"
+   },
+   "camera": "push in on the seal",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "औरंगज़ेब का हुक्म"
+   ],
+   "sfx": [
+    "thud",
+    "impact"
+   ],
+   "t0": 10.55,
+   "t1": 12.86
+  },
+  {
+   "id": "G",
+   "at": {
+    "w": "तब",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the hill road to Anandpur at dawn",
+   "shows": "a long line of Sikhs climbs the hill road carrying the Nishan Sahib and a folded saffron cloth on their shoulders; the hill town waits above",
+   "cast": [],
+   "stands_for": {
+    "guru": "the saffron cloth and the Nishan Sahib carried up to the town; no figure of him"
+   },
+   "blocks": [
+    "sky",
+    "sun",
+    "peaks",
+    "hillFort",
+    "field",
+    "jawan",
+    "nishanSahib"
+   ],
+   "layers": [
+    "dawn sky",
+    "far hills",
+    "the hill town on its crest",
+    "the road",
+    "the climbing line"
+   ],
+   "life": [
+    "the flag waves",
+    "mist lifts",
+    "birds cross"
+   ],
+   "figures": {
+    "count": 14,
+    "doing": "climb the road with the flag and the cloth"
+   },
+   "camera": "truck with the climb",
+   "transition": {
+    "kind": "gust"
+   },
+   "texts": [
+    "ज़िम्मेदारी कंधों पर"
+   ],
+   "sfx": [
+    "drum",
+    "whoosh"
+   ],
+   "t0": 12.86,
+   "t1": 16.69
+  },
+  {
+   "id": "H",
+   "at": {
+    "w": "फिर",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "date": "1699",
+   "setting": "the great gathering below the hill town",
+   "shows": "a sea of saffron turbans fills the field below the hill town, the Nishan Sahib flying above it; the year glows over the crowd",
+   "cast": [],
+   "blocks": [
+    "sky",
+    "sun",
+    "peaks",
+    "hillFort",
+    "denseRanks",
+    "jawan",
+    "nishanSahib",
+    "pennant"
+   ],
+   "symbols": [
+    "nishan-sahib"
+   ],
+   "layers": [
+    "bright sky",
+    "far hills",
+    "the hill town",
+    "the dense crowd",
+    "front pennants"
+   ],
+   "life": [
+    "pennants wave",
+    "the crowd sways",
+    "birds cross"
+   ],
+   "figures": {
+    "count": 40,
+    "doing": "gather in dense ranks"
+   },
+   "camera": "crane up over the crowd",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "1699"
+   ],
+   "sfx": [
+    "drumBed",
+    "swell"
+   ],
+   "sources": [
+    {
+     "claim": "the Khalsa was founded in 1699",
+     "quote": "founded the Sikh warrior community called Khalsa in 1699"
+    }
+   ],
+   "t0": 16.69,
+   "t1": 18.68
+  },
+  {
+   "id": "I",
+   "at": {
+    "w": "उन्होंने",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the Khalsa rising on a saffron field",
+   "shows": "Khalsa warriors rise in rows on a saffron-lit field round a Nishan Sahib raised at the centre; the name of the Panth glows",
+   "cast": [],
+   "things": [
+    "khalsa"
+   ],
+   "blocks": [
+    "sky",
+    "glow",
+    "goldIn",
+    "denseRanks",
+    "jawan",
+    "nishanSahib"
+   ],
+   "layers": [
+    "saffron sky",
+    "gold haze",
+    "the rows of warriors",
+    "the central flag"
+   ],
+   "life": [
+    "the flag waves",
+    "gold dust",
+    "the ranks stir"
+   ],
+   "figures": {
+    "count": 30,
+    "doing": "rise and stand in rows"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "ख़ालसा पंथ"
+   ],
+   "sfx": [
+    "drum",
+    "swell",
+    "yell"
+   ],
+   "t0": 18.68,
+   "t1": 21.9
+  },
+  {
+   "id": "J",
+   "at": {
+    "w": "सिख",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "ranks of Khalsa warriors, wide",
+   "shows": "the camera pulls back over ranks of Khalsa warriors, spears and the Nishan Sahib in golden light: a whole people of warriors",
+   "cast": [],
+   "blocks": [
+    "sky",
+    "rays",
+    "peaks",
+    "field",
+    "denseRanks",
+    "jawan",
+    "nishanSahib",
+    "pennant"
+   ],
+   "layers": [
+    "gold sky and rays",
+    "far range",
+    "the plain",
+    "the ranks and flags"
+   ],
+   "life": [
+    "flags wave",
+    "rays turn",
+    "dust"
+   ],
+   "figures": {
+    "count": 60,
+    "doing": "stand in dense ranks, spears upright"
+   },
+   "camera": "pull back",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "सिख योद्धाओं की क़ौम"
+   ],
+   "sfx": [
+    "yell",
+    "drumBed"
+   ],
+   "t0": 21.9,
+   "t1": 25.07
+  }
+ ],
+ "battles": [],
+ "people": {}
+}

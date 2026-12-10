@@ -1,0 +1,355 @@
+{
+ "scene": "hook",
+ "kind": "hook",
+ "date": null,
+ "dur": 11.033,
+ "line_id": "n01_hook",
+ "line": "जिसका क़िला छूट गया, जिसके बेटे शहीद हो गए, और जो जंगलों में भटक रहा था… उसने बादशाह औरंगज़ेब को, कैसा ख़त लिखा?",
+ "words": [
+  {
+   "w": "जिसका",
+   "t": 0.5
+  },
+  {
+   "w": "क़िला",
+   "t": 0.76
+  },
+  {
+   "w": "छूट",
+   "t": 1.12
+  },
+  {
+   "w": "गया,",
+   "t": 1.52
+  },
+  {
+   "w": "जिसके",
+   "t": 2.16
+  },
+  {
+   "w": "बेटे",
+   "t": 2.44
+  },
+  {
+   "w": "शहीद",
+   "t": 2.78
+  },
+  {
+   "w": "हो",
+   "t": 3.26
+  },
+  {
+   "w": "गए,",
+   "t": 3.46
+  },
+  {
+   "w": "और",
+   "t": 4.14
+  },
+  {
+   "w": "जो",
+   "t": 4.32
+  },
+  {
+   "w": "जंगलों",
+   "t": 4.46
+  },
+  {
+   "w": "में",
+   "t": 4.96
+  },
+  {
+   "w": "भटक",
+   "t": 5.12
+  },
+  {
+   "w": "रहा",
+   "t": 5.44
+  },
+  {
+   "w": "था…",
+   "t": 5.62
+  },
+  {
+   "w": "उसने",
+   "t": 7.12
+  },
+  {
+   "w": "बादशाह",
+   "t": 7.34
+  },
+  {
+   "w": "औरंगज़ेब",
+   "t": 8.29
+  },
+  {
+   "w": "को,",
+   "t": 8.62
+  },
+  {
+   "w": "कैसा",
+   "t": 8.89
+  },
+  {
+   "w": "ख़त",
+   "t": 9.29
+  },
+  {
+   "w": "लिखा?",
+   "t": 9.57
+  }
+ ],
+ "shots": [
+  {
+   "id": "A",
+   "kind": "scene",
+   "setting": "the open gate of Anandpur at dusk, one Khalsa warrior",
+   "shows": "a lone Khalsa warrior stands large in the foreground, the Nishan Sahib upright in his hand; behind him the hill fort's gate stands open and empty; he turns his back on it",
+   "cast": [],
+   "stands_for": {
+    "guru": "the Nishan Sahib he carries is the flag of the man the question is about"
+   },
+   "blocks": [
+    "sky",
+    "sun",
+    "peaks",
+    "hillFort",
+    "footing",
+    "jawan",
+    "nishanSahib",
+    "rocks"
+   ],
+   "layers": [
+    "dusk sky with a low sun",
+    "far hills",
+    "the hill fort with its open gate",
+    "the warrior and the flag",
+    "front rocks"
+   ],
+   "life": [
+    "the flag waves",
+    "birds cross the sky",
+    "dust drifts"
+   ],
+   "figures": {
+    "count": 1,
+    "doing": "stands, then turns away from the open gate, the flag upright"
+   },
+   "camera": "slow push in on the warrior",
+   "texts": [
+    "क़िला छूट गया"
+   ],
+   "sfx": [
+    "stormBed",
+    "swell"
+   ],
+   "t0": 0.0,
+   "t1": 2.06
+  },
+  {
+   "id": "B",
+   "at": {
+    "w": "जिसके",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "two gold lights on a dark ridge",
+   "shows": "two small kalgi plumes stand lit in gold on a rock at dusk while two Khalsa warriors bow their heads beside them",
+   "cast": [],
+   "new": [
+    {
+     "id": "kalgi",
+     "reason": "the kalgi plume stands for a Sahibzada, who is never drawn; the kit has no standalone plume"
+    }
+   ],
+   "blocks": [
+    "sky",
+    "glow",
+    "goldIn",
+    "peaks",
+    "rocks",
+    "jawan"
+   ],
+   "layers": [
+    "deep dusk sky",
+    "dark ridge line",
+    "the rock with the two lit plumes",
+    "the bowing warriors"
+   ],
+   "life": [
+    "gold glow breathes",
+    "embers drift up"
+   ],
+   "figures": {
+    "count": 2,
+    "doing": "bow their heads beside the two lights"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "बेटे शहीद"
+   ],
+   "sfx": [
+    "bell",
+    "deep"
+   ],
+   "t0": 2.06,
+   "t1": 4.04
+  },
+  {
+   "id": "C",
+   "at": {
+    "w": "और",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "a night jungle path",
+   "shows": "a small band of Khalsa warriors winds through dark jungle, the Nishan Sahib held upright above the branches; a torn saffron cloth hangs from a thorn",
+   "cast": [],
+   "blocks": [
+    "sky",
+    "moon",
+    "deodar",
+    "field",
+    "jawan",
+    "nishanSahib",
+    "rocks"
+   ],
+   "layers": [
+    "night sky with a moon",
+    "black tree line",
+    "the winding path and thorns",
+    "the walking band and the flag"
+   ],
+   "life": [
+    "mist drifts",
+    "leaves sway",
+    "the flag waves"
+   ],
+   "figures": {
+    "count": 5,
+    "doing": "walk in single file through the trees"
+   },
+   "camera": "truck with the walk",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "जंगलों में"
+   ],
+   "sfx": [
+    "drumBed",
+    "whoosh"
+   ],
+   "t0": 4.04,
+   "t1": 6.92
+  },
+  {
+   "id": "D",
+   "at": {
+    "w": "उसने",
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "a reed pen in lamplight",
+   "shows": "a reed pen, an inkpot and a blank scroll lit by one lamp; the pen begins to write by itself; a Khalsa companion keeps watch at the tent flap",
+   "cast": [],
+   "stands_for": {
+    "guru": "the pen writes in the lamplight; his hand and face are not drawn"
+   },
+   "new": [
+    {
+     "id": "scroll",
+     "reason": "the letter itself: a scroll with Persian lines and a seal; the kit has no scroll"
+    }
+   ],
+   "blocks": [
+    "tent",
+    "lamp",
+    "glow",
+    "puff",
+    "jawan"
+   ],
+   "layers": [
+    "tent wall in shadow",
+    "the lamp and the low desk",
+    "the scroll with pen and ink",
+    "the watching companion"
+   ],
+   "life": [
+    "lamp flame",
+    "a moth circles the flame",
+    "ink ripples"
+   ],
+   "figures": {
+    "count": 1,
+    "doing": "a companion stands guard at the tent flap"
+   },
+   "camera": "push in on the pen",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "एक ख़त"
+   ],
+   "sfx": [
+    "deep",
+    "whoosh"
+   ],
+   "t0": 6.92,
+   "t1": 8.19
+  },
+  {
+   "id": "E",
+   "at": {
+    "w": "औरंगज़ेब",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the empty Mughal hall",
+   "shows": "a vast Mughal hall of arches: a raised cushion seat under a canopy stands empty, a sealed farman lies before it and courtiers wait in a row; the question hangs over it",
+   "cast": [],
+   "stands_for": {
+    "aurangzeb": "the raised seat and the sealed farman before it; no face is drawn"
+   },
+   "blocks": [
+    "hall",
+    "lamp",
+    "glow",
+    "jawan"
+   ],
+   "layers": [
+    "arched hall wall",
+    "lamps and carpet",
+    "the raised seat and the farman",
+    "two rows of waiting courtiers"
+   ],
+   "life": [
+    "lamp flames",
+    "dust motes in the light",
+    "a courtier's robe moves"
+   ],
+   "figures": {
+    "count": 8,
+    "doing": "stand in silence along the carpet"
+   },
+   "camera": "slow push toward the seat",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "कैसा ख़त?"
+   ],
+   "sfx": [
+    "impact",
+    "swell"
+   ],
+   "t0": 8.19,
+   "t1": 11.03
+  }
+ ],
+ "battles": [],
+ "people": {}
+}

@@ -1,0 +1,106 @@
+{
+ "film": "20261209-220500-guru-gobind-singh-ji",
+ "items": [
+  "board-legend",
+  "picture-shows-line",
+  "hit-seen"
+ ],
+ "frames": [
+  "chamkaur-I-a.png",
+  "chamkaur-I-m.png"
+ ],
+ "results": [
+  {
+   "frame": "chamkaur-I-a.png",
+   "item": "board-legend",
+   "verdict": "pass",
+   "note": "Orange arrow head points up from the garhi at the green ring. Orange and green are clearly different, each side has a labelled flag, and the units sit mid-frame. One green block touches the Mughal flag label.",
+   "region": "",
+   "fix": "",
+   "t": 92.31,
+   "scene": "chamkaur",
+   "shot": "I",
+   "ledger": [
+    "L05",
+    "C10"
+   ]
+  },
+  {
+   "frame": "chamkaur-I-a.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "The mud garhi, the Sikh block inside it and the ring of Mughal blocks are all shown, which matches the line about Chamkaur, the Sikhs and the big host.",
+   "region": "",
+   "fix": "",
+   "t": 92.31,
+   "scene": "chamkaur",
+   "shot": "I",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "chamkaur-I-a.png",
+   "item": "hit-seen",
+   "verdict": "pass",
+   "note": "Not shown: no arrow, spear or shot in this frame.",
+   "region": "",
+   "fix": "",
+   "t": 92.31,
+   "scene": "chamkaur",
+   "shot": "I",
+   "ledger": [
+    "C06"
+   ]
+  },
+  {
+   "frame": "chamkaur-I-m.png",
+   "item": "board-legend",
+   "verdict": "pass",
+   "note": "The orange arrow reaches the green line and a crossed-swords clash badge sits on its tip. The two sides are clearly different colours with a flag each, and the units sit mid-frame. The badge covers the arrow head, and the 'चमकौर की गढ़ी' label overlaps the faded green blocks.",
+   "region": "",
+   "fix": "",
+   "t": 93.12,
+   "scene": "chamkaur",
+   "shot": "I",
+   "ledger": [
+    "L05",
+    "C10"
+   ]
+  },
+  {
+   "frame": "chamkaur-I-m.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "The garhi is labelled, the saffron Sikh block strikes out of its gate, and the Mughal ring surrounds it. This matches the line.",
+   "region": "",
+   "fix": "",
+   "t": 93.12,
+   "scene": "chamkaur",
+   "shot": "I",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "chamkaur-I-m.png",
+   "item": "hit-seen",
+   "verdict": "pass",
+   "note": "Not shown: no arrow or spear is stuck in anything. The clash is drawn as a badge.",
+   "region": "",
+   "fix": "",
+   "t": 93.12,
+   "scene": "chamkaur",
+   "shot": "I",
+   "ledger": [
+    "C06"
+   ]
+  }
+ ],
+ "cost": 0.035648,
+ "seconds": 13.5,
+ "model": "claude-sonnet-5-5",
+ "models": [
+  "claude-sonnet-5-5"
+ ]
+}

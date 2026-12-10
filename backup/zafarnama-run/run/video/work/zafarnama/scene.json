@@ -1,0 +1,1280 @@
+{
+ "scene": "zafarnama",
+ "kind": "legacy-and-endings",
+ "date": "1705",
+ "dur": 44.167,
+ "line_id": "n07_zafarnama",
+ "line": "इतना सब खोकर भी, गुरु जी झुके नहीं। उन्होंने फ़ारसी में, औरंगज़ेब को एक ख़त लिखा… ज़फ़रनामा। यानी, जीत की चिट्ठी। उसमें साफ़ लिखा था, कि क़ुरान की क़सम खाकर भी, जिन्होंने वादा तोड़ा, उन पर अब कोई भरोसा नहीं। चमकौर में एक मुग़ल सिपहसालार, दीवार के पीछे छिप गया, ये बात भी ख़त में दर्ज है। और, ज़ुल्म और झूठ पर टिकी सल्तनत, ज़्यादा दिन नहीं टिकेगी… ये भी। सोचिए… जिसके बेटे शहीद हो चुके हों, वो उसी बादशाह को, उसी की क़सम याद दिला रहा है!",
+ "words": [
+  {
+   "w": "इतना",
+   "t": 0.51
+  },
+  {
+   "w": "सब",
+   "t": 0.74
+  },
+  {
+   "w": "खोकर",
+   "t": 1.08
+  },
+  {
+   "w": "भी,",
+   "t": 1.48
+  },
+  {
+   "w": "गुरु",
+   "t": 1.78
+  },
+  {
+   "w": "जी",
+   "t": 2.17
+  },
+  {
+   "w": "झुके",
+   "t": 2.36
+  },
+  {
+   "w": "नहीं।",
+   "t": 2.64
+  },
+  {
+   "w": "उन्होंने",
+   "t": 4.21
+  },
+  {
+   "w": "फ़ारसी",
+   "t": 4.58
+  },
+  {
+   "w": "में,",
+   "t": 5.06
+  },
+  {
+   "w": "औरंगज़ेब",
+   "t": 5.58
+  },
+  {
+   "w": "को",
+   "t": 6.08
+  },
+  {
+   "w": "एक",
+   "t": 6.32
+  },
+  {
+   "w": "ख़त",
+   "t": 6.64
+  },
+  {
+   "w": "लिखा…",
+   "t": 6.86
+  },
+  {
+   "w": "ज़फ़रनामा।",
+   "t": 8.48
+  },
+  {
+   "w": "यानी,",
+   "t": 10.14
+  },
+  {
+   "w": "जीत",
+   "t": 10.52
+  },
+  {
+   "w": "की",
+   "t": 10.98
+  },
+  {
+   "w": "चिट्ठी।",
+   "t": 11.18
+  },
+  {
+   "w": "उसमें",
+   "t": 12.86
+  },
+  {
+   "w": "साफ़",
+   "t": 13.14
+  },
+  {
+   "w": "लिखा",
+   "t": 13.52
+  },
+  {
+   "w": "था,",
+   "t": 13.79
+  },
+  {
+   "w": "कि",
+   "t": 14.53
+  },
+  {
+   "w": "क़ुरान",
+   "t": 14.68
+  },
+  {
+   "w": "की",
+   "t": 15.04
+  },
+  {
+   "w": "क़सम",
+   "t": 15.25
+  },
+  {
+   "w": "खाकर",
+   "t": 15.51
+  },
+  {
+   "w": "भी,",
+   "t": 15.96
+  },
+  {
+   "w": "जिन्होंने",
+   "t": 16.6
+  },
+  {
+   "w": "वादा",
+   "t": 17.09
+  },
+  {
+   "w": "तोड़ा,",
+   "t": 17.39
+  },
+  {
+   "w": "उन",
+   "t": 18.17
+  },
+  {
+   "w": "पर",
+   "t": 18.3
+  },
+  {
+   "w": "अब",
+   "t": 18.55
+  },
+  {
+   "w": "कोई",
+   "t": 18.71
+  },
+  {
+   "w": "भरोसा",
+   "t": 19.03
+  },
+  {
+   "w": "नहीं।",
+   "t": 19.53
+  },
+  {
+   "w": "चमकौर",
+   "t": 21.05
+  },
+  {
+   "w": "में",
+   "t": 21.44
+  },
+  {
+   "w": "एक",
+   "t": 21.68
+  },
+  {
+   "w": "मुग़ल",
+   "t": 22.0
+  },
+  {
+   "w": "सिपहसालार,",
+   "t": 22.4
+  },
+  {
+   "w": "दीवार",
+   "t": 23.22
+  },
+  {
+   "w": "के",
+   "t": 23.84
+  },
+  {
+   "w": "पीछे",
+   "t": 24.06
+  },
+  {
+   "w": "छिप",
+   "t": 24.5
+  },
+  {
+   "w": "गया,",
+   "t": 24.76
+  },
+  {
+   "w": "ये",
+   "t": 25.51
+  },
+  {
+   "w": "बात",
+   "t": 25.64
+  },
+  {
+   "w": "भी",
+   "t": 26.0
+  },
+  {
+   "w": "ख़त",
+   "t": 26.22
+  },
+  {
+   "w": "में",
+   "t": 26.36
+  },
+  {
+   "w": "दर्ज",
+   "t": 26.58
+  },
+  {
+   "w": "है।",
+   "t": 26.94
+  },
+  {
+   "w": "और,",
+   "t": 28.73
+  },
+  {
+   "w": "ज़ुल्म",
+   "t": 28.91
+  },
+  {
+   "w": "और",
+   "t": 29.37
+  },
+  {
+   "w": "झूठ",
+   "t": 29.6
+  },
+  {
+   "w": "पर",
+   "t": 30.03
+  },
+  {
+   "w": "टिकी",
+   "t": 30.29
+  },
+  {
+   "w": "सल्तनत,",
+   "t": 30.55
+  },
+  {
+   "w": "ज़्यादा",
+   "t": 31.15
+  },
+  {
+   "w": "दिन",
+   "t": 31.77
+  },
+  {
+   "w": "नहीं",
+   "t": 31.93
+  },
+  {
+   "w": "टिकेगी…",
+   "t": 32.29
+  },
+  {
+   "w": "ये",
+   "t": 33.95
+  },
+  {
+   "w": "भी।",
+   "t": 34.13
+  },
+  {
+   "w": "सोचिए…",
+   "t": 35.51
+  },
+  {
+   "w": "जिसके",
+   "t": 37.03
+  },
+  {
+   "w": "बेटे",
+   "t": 37.3
+  },
+  {
+   "w": "शहीद",
+   "t": 37.7
+  },
+  {
+   "w": "हो",
+   "t": 38.18
+  },
+  {
+   "w": "चुके",
+   "t": 38.36
+  },
+  {
+   "w": "हों,",
+   "t": 38.62
+  },
+  {
+   "w": "वो",
+   "t": 39.17
+  },
+  {
+   "w": "उसी",
+   "t": 39.36
+  },
+  {
+   "w": "बादशाह",
+   "t": 39.58
+  },
+  {
+   "w": "को,",
+   "t": 40.22
+  },
+  {
+   "w": "उसी",
+   "t": 40.82
+  },
+  {
+   "w": "की",
+   "t": 40.94
+  },
+  {
+   "w": "क़सम",
+   "t": 41.24
+  },
+  {
+   "w": "याद",
+   "t": 41.42
+  },
+  {
+   "w": "दिला",
+   "t": 41.84
+  },
+  {
+   "w": "रहा",
+   "t": 42.08
+  },
+  {
+   "w": "है!",
+   "t": 42.3
+  }
+ ],
+ "shots": [
+  {
+   "id": "A",
+   "kind": "scene",
+   "setting": "the Nishan Sahib in the wind",
+   "shows": "a storm wind tears across a ridge at dusk but the Nishan Sahib stands upright and does not bend; a few Khalsa warriors stand beside it",
+   "cast": [],
+   "stands_for": {
+    "guru": "the Nishan Sahib that does not bend; no figure of him"
+   },
+   "blocks": [
+    "sky",
+    "peaks",
+    "field",
+    "nishanSahib",
+    "jawan",
+    "rocks",
+    "weather"
+   ],
+   "layers": [
+    "storm sky",
+    "dark ridge",
+    "the field and rocks",
+    "the flag and the warriors"
+   ],
+   "life": [
+    "the flag streams but stays upright",
+    "wind-blown dust",
+    "cloaks flutter"
+   ],
+   "figures": {
+    "count": 5,
+    "doing": "stand firm beside the flag in the wind"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "haze",
+    "color": "#9a8aa0"
+   },
+   "texts": [
+    "झुके नहीं"
+   ],
+   "sfx": [
+    "stormBed",
+    "swell"
+   ],
+   "t0": 0.0,
+   "t1": 4.01
+  },
+  {
+   "id": "B",
+   "at": {
+    "w": "उन्होंने",
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "the pen and the scroll in lamplight",
+   "shows": "Persian script flows onto a scroll under a reed pen in lamplight, the emperor's title written at its head",
+   "cast": [],
+   "stands_for": {
+    "guru": "the pen writes by itself; no hand drawn",
+    "aurangzeb": "his title written at the head of the scroll in Persian script"
+   },
+   "blocks": [
+    "lamp",
+    "glow",
+    "puff",
+    "tent",
+    "jawan"
+   ],
+   "layers": [
+    "tent wall in shadow",
+    "the lamp and desk",
+    "the scroll and the pen",
+    "a companion at the flap"
+   ],
+   "life": [
+    "lamp flame",
+    "ink glints",
+    "a moth circles"
+   ],
+   "figures": {
+    "count": 1,
+    "doing": "a companion keeps watch at the flap"
+   },
+   "camera": "push in along the line of script",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "फ़ारसी में ख़त"
+   ],
+   "sfx": [
+    "whoosh",
+    "swell"
+   ],
+   "t0": 4.01,
+   "t1": 6.22
+  },
+  {
+   "id": "C",
+   "at": {
+    "w": "एक",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the letter rolled and sealed",
+   "shows": "the scroll is rolled, tied with a cord and sealed; a Khalsa messenger takes it in both hands with a bow of his head",
+   "cast": [],
+   "blocks": [
+    "lamp",
+    "glow",
+    "jawan",
+    "tent"
+   ],
+   "layers": [
+    "tent wall",
+    "lamp and carpet",
+    "the sealed scroll",
+    "the messenger and a companion"
+   ],
+   "life": [
+    "lamp flame",
+    "the seal gleams",
+    "cloaks stir"
+   ],
+   "figures": {
+    "count": 2,
+    "doing": "hand over and take the scroll"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "औरंगज़ेब को एक ख़त"
+   ],
+   "sfx": [
+    "thud",
+    "bell"
+   ],
+   "t0": 6.22,
+   "t1": 8.18
+  },
+  {
+   "id": "D",
+   "at": {
+    "w": "ज़फ़रनामा",
+    "d": -0.3
+   },
+   "kind": "scene",
+   "setting": "the name blazing on the scroll",
+   "shows": "the scroll opens fully and its title blazes in gold letters, ज़फ़रनामा, as light spreads across the table",
+   "cast": [],
+   "things": [
+    "zafarnama"
+   ],
+   "blocks": [
+    "lamp",
+    "glow",
+    "goldIn",
+    "rays",
+    "jawan",
+    "title"
+   ],
+   "layers": [
+    "dark room",
+    "gold rays",
+    "the table",
+    "the open scroll",
+    "two watching Sikhs"
+   ],
+   "life": [
+    "rays turn",
+    "gold dust",
+    "lamp flames"
+   ],
+   "figures": {
+    "count": 2,
+    "doing": "watch the title light up"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "ज़फ़रनामा"
+   ],
+   "sfx": [
+    "impact",
+    "swell"
+   ],
+   "t0": 8.18,
+   "t1": 9.99
+  },
+  {
+   "id": "E",
+   "at": {
+    "w": "यानी",
+    "d": -0.15
+   },
+   "kind": "scene",
+   "setting": "the victory letter and the flag",
+   "shows": "gold rays rise from the open letter into a dark sky and the Nishan Sahib unfurls behind it: the letter is a victory",
+   "cast": [],
+   "blocks": [
+    "sky",
+    "rays",
+    "glow",
+    "goldIn",
+    "nishanSahib",
+    "jawan"
+   ],
+   "layers": [
+    "dark sky",
+    "gold rays",
+    "the rising letter",
+    "the flag and Khalsa warriors"
+   ],
+   "life": [
+    "rays turn",
+    "the flag waves",
+    "gold dust"
+   ],
+   "figures": {
+    "count": 6,
+    "doing": "stand with raised fists before the flag"
+   },
+   "camera": "crane up",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "जीत की चिट्ठी"
+   ],
+   "sfx": [
+    "swell",
+    "drum",
+    "impact"
+   ],
+   "t0": 9.99,
+   "t1": 12.66
+  },
+  {
+   "id": "F",
+   "at": {
+    "w": "उसमें",
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "the lines of script, close",
+   "shows": "a pointer of light slides along the Persian lines of the letter, line by line, over a dark desk",
+   "cast": [],
+   "blocks": [
+    "lamp",
+    "glow",
+    "puff",
+    "jawan"
+   ],
+   "layers": [
+    "dark desk",
+    "the script lines",
+    "the sliding light",
+    "a reader at the edge"
+   ],
+   "life": [
+    "lamp flame",
+    "the light slides",
+    "dust motes"
+   ],
+   "figures": {
+    "count": 1,
+    "doing": "a reader follows the line with his eyes"
+   },
+   "camera": "truck along the lines",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "साफ़ लिखा था"
+   ],
+   "sfx": [
+    "whoosh",
+    "deep"
+   ],
+   "t0": 12.66,
+   "t1": 14.33
+  },
+  {
+   "id": "G",
+   "at": {
+    "w": "कि",
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "the oath on the low table",
+   "shows": "on a low table a closed, cloth-wrapped holy book rests beside an oath scroll; two envoys lay their palms on it and swear; the seal is pressed whole",
+   "cast": [],
+   "things": [
+    "quran"
+   ],
+   "blocks": [
+    "tent",
+    "lamp",
+    "glow",
+    "hall",
+    "jawan"
+   ],
+   "layers": [
+    "tent wall",
+    "lamp and carpet",
+    "the table with the book and the scroll",
+    "the two envoys"
+   ],
+   "life": [
+    "lamp flame",
+    "the seal gleams",
+    "robes move"
+   ],
+   "figures": {
+    "count": 3,
+    "doing": "swear with palms on the book"
+   },
+   "camera": "push in on the table",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "क़ुरान की क़सम"
+   ],
+   "sfx": [
+    "thud",
+    "bell"
+   ],
+   "t0": 14.33,
+   "t1": 16.4
+  },
+  {
+   "id": "H",
+   "at": {
+    "w": "जिन्होंने",
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "the envoys walk out into the dark",
+   "shows": "the two envoys rise from the table and walk out of the tent into the dark, the oath scroll left behind them",
+   "cast": [],
+   "blocks": [
+    "tent",
+    "lamp",
+    "jawan",
+    "sky"
+   ],
+   "layers": [
+    "night sky",
+    "the tent flap",
+    "the lamp and table",
+    "the walking envoys"
+   ],
+   "life": [
+    "lamp flame",
+    "the tent flap sways",
+    "dust"
+   ],
+   "figures": {
+    "count": 2,
+    "doing": "walk out of the tent"
+   },
+   "camera": "truck with the walk",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "वादा तोड़ा"
+   ],
+   "sfx": [
+    "deep",
+    "whoosh"
+   ],
+   "t0": 16.4,
+   "t1": 18.07
+  },
+  {
+   "id": "I",
+   "at": {
+    "w": "उन",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the cracked seal falls into the sand",
+   "shows": "the cracked wax seal falls from the oath scroll into the sand and breaks while the lamp beside it dims",
+   "cast": [],
+   "blocks": [
+    "lamp",
+    "puff",
+    "glow",
+    "sky",
+    "field",
+    "jawan"
+   ],
+   "layers": [
+    "dusk sky",
+    "the sand",
+    "the scroll's edge",
+    "the falling seal",
+    "a bystander"
+   ],
+   "life": [
+    "sand puffs",
+    "lamp flame dims",
+    "dust drifts"
+   ],
+   "figures": {
+    "count": 1,
+    "doing": "a bystander watches it fall"
+   },
+   "camera": "push in on the seal",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "कोई भरोसा नहीं"
+   ],
+   "sfx": [
+    "snap",
+    "deep"
+   ],
+   "t0": 18.07,
+   "t1": 20.85
+  },
+  {
+   "id": "J",
+   "at": {
+    "w": "चमकौर",
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "Chamkaur and the Mughal command at dawn",
+   "shows": "at dawn the mud garhi of Chamkaur sits on its hill; on a hillock before it a Mughal commander's tent and banner stand over his guards",
+   "cast": [],
+   "things": [
+    "chamkaur"
+   ],
+   "blocks": [
+    "fortJamrud",
+    "tent",
+    "banner",
+    "sky",
+    "sun",
+    "field",
+    "jawan",
+    "sawar"
+   ],
+   "layers": [
+    "dawn sky and sun",
+    "the mud fort on its hill",
+    "the hillock with the command tent",
+    "guards and horsemen"
+   ],
+   "life": [
+    "banners wave",
+    "dust",
+    "crows"
+   ],
+   "figures": {
+    "count": 14,
+    "doing": "stand guard round the commander's tent"
+   },
+   "camera": "crane up",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "चमकौर"
+   ],
+   "sfx": [
+    "horn",
+    "drum"
+   ],
+   "t0": 20.85,
+   "t1": 23.02
+  },
+  {
+   "id": "K",
+   "at": {
+    "w": "दीवार",
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "behind the wall",
+   "shows": "a Mughal general crouches behind a whole mud wall with his guards while arrows fly high over their heads and the Sikh line holds beyond",
+   "cast": [],
+   "blocks": [
+    "rocks",
+    "jawan",
+    "sky",
+    "field",
+    "puff",
+    "banner"
+   ],
+   "layers": [
+    "morning sky",
+    "arrows crossing high",
+    "the mud wall",
+    "the crouching general and guards"
+   ],
+   "life": [
+    "arrows streak overhead",
+    "dust puffs",
+    "banners wave"
+   ],
+   "figures": {
+    "count": 6,
+    "doing": "crouch behind the wall"
+   },
+   "camera": "truck along the wall",
+   "transition": {
+    "kind": "gust"
+   },
+   "texts": [
+    "दीवार के पीछे"
+   ],
+   "sfx": [
+    "whoosh",
+    "thud"
+   ],
+   "t0": 23.02,
+   "t1": 25.41
+  },
+  {
+   "id": "L",
+   "at": {
+    "w": "ये",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the marked line on the wide table",
+   "shows": "the letter lies open across a wide table and a gold line burns under one passage as lamplight sweeps over it",
+   "cast": [],
+   "blocks": [
+    "lamp",
+    "glow",
+    "goldIn",
+    "tent",
+    "jawan"
+   ],
+   "layers": [
+    "tent wall",
+    "the wide table",
+    "the open letter with its gold line",
+    "a companion at the edge"
+   ],
+   "life": [
+    "lamp flames",
+    "gold line pulses",
+    "dust motes"
+   ],
+   "figures": {
+    "count": 1,
+    "doing": "a companion points to the marked line"
+   },
+   "camera": "slow pull back",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "ख़त में दर्ज"
+   ],
+   "sfx": [
+    "swell",
+    "whoosh"
+   ],
+   "t0": 25.41,
+   "t1": 28.63
+  },
+  {
+   "id": "M",
+   "at": {
+    "w": "और",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the long shadow of the empire",
+   "shows": "at dusk the great skyline of a Mughal city throws a long shadow across the plain over a crowd of small figures",
+   "cast": [],
+   "blocks": [
+    "akaliFort",
+    "sky",
+    "sun",
+    "field",
+    "akaliThrong",
+    "glow"
+   ],
+   "layers": [
+    "red dusk sky",
+    "the city skyline",
+    "the long shadow",
+    "the small crowd in front"
+   ],
+   "life": [
+    "the shadow creeps",
+    "dust drifts",
+    "banners stir"
+   ],
+   "figures": {
+    "count": 30,
+    "doing": "stand small in the long shadow"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "ज़ुल्म और झूठ पर टिकी सल्तनत"
+   ],
+   "sfx": [
+    "deep",
+    "drumBed"
+   ],
+   "t0": 28.63,
+   "t1": 31.05
+  },
+  {
+   "id": "N",
+   "at": {
+    "w": "ज़्यादा",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the shadow thins at sunrise",
+   "shows": "the dawn sun climbs and the long shadow thins and shortens across the plain while the lamps of the great hall go out one by one",
+   "cast": [],
+   "blocks": [
+    "sky",
+    "sun",
+    "rays",
+    "akaliFort",
+    "field",
+    "lamp",
+    "akaliThrong"
+   ],
+   "layers": [
+    "sunrise sky",
+    "rays",
+    "the city skyline",
+    "the thinning shadow",
+    "the crowd"
+   ],
+   "life": [
+    "rays turn",
+    "the shadow thins",
+    "lamps go out"
+   ],
+   "figures": {
+    "count": 20,
+    "doing": "look up as the light grows"
+   },
+   "camera": "crane up",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "ज़्यादा दिन नहीं"
+   ],
+   "sfx": [
+    "swell",
+    "whoosh"
+   ],
+   "t0": 31.05,
+   "t1": 33.85
+  },
+  {
+   "id": "O",
+   "at": {
+    "w": "ये",
+    "nth": 2,
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "a clear plain, the shadow gone",
+   "shows": "the sun stands clear over the plain with no shadow left, and the Nishan Sahib flies upright on a ridge with a few watchers",
+   "cast": [],
+   "blocks": [
+    "sky",
+    "sun",
+    "rays",
+    "peaks",
+    "field",
+    "nishanSahib",
+    "jawan"
+   ],
+   "layers": [
+    "bright sky",
+    "far range",
+    "the plain",
+    "the ridge with the flag and watchers"
+   ],
+   "life": [
+    "the flag waves",
+    "rays turn",
+    "birds cross"
+   ],
+   "figures": {
+    "count": 5,
+    "doing": "stand and watch the sun"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "ये भी…"
+   ],
+   "sfx": [
+    "swell",
+    "horn"
+   ],
+   "t0": 33.85,
+   "t1": 35.41
+  },
+  {
+   "id": "P",
+   "at": {
+    "w": "सोचिए",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "a lone rider on a moonlit ridge",
+   "shows": "stillness: a single Khalsa rider on a ridge looks out over a moonlit plain with the letter case at his saddle",
+   "cast": [],
+   "blocks": [
+    "sky",
+    "moon",
+    "stars",
+    "peaks",
+    "field",
+    "sawar",
+    "horse",
+    "jawan"
+   ],
+   "layers": [
+    "night sky with moon and stars",
+    "far range",
+    "the moonlit plain",
+    "the rider and horse"
+   ],
+   "life": [
+    "stars",
+    "the horse's mane stirs",
+    "mist drifts"
+   ],
+   "figures": {
+    "count": 1,
+    "doing": "sits his horse and looks out"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "सोचिए…"
+   ],
+   "sfx": [
+    "deep",
+    "stormBed"
+   ],
+   "t0": 35.41,
+   "t1": 36.93
+  },
+  {
+   "id": "Q",
+   "at": {
+    "w": "जिसके",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "two gold lights over the dark plain",
+   "shows": "two gold kalgi lights glow above a dark plain under the stars while a few Khalsa warriors stand with bowed heads below",
+   "cast": [],
+   "blocks": [
+    "sky",
+    "stars",
+    "glow",
+    "goldIn",
+    "jawan",
+    "field"
+   ],
+   "layers": [
+    "starry sky",
+    "far dark plain",
+    "the two gold lights",
+    "the bowed warriors"
+   ],
+   "life": [
+    "gold glow",
+    "stars",
+    "embers drift"
+   ],
+   "figures": {
+    "count": 4,
+    "doing": "stand with bowed heads"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "बेटे शहीद हो चुके"
+   ],
+   "sfx": [
+    "bell",
+    "deep"
+   ],
+   "t0": 36.93,
+   "t1": 39.07
+  },
+  {
+   "id": "R",
+   "at": {
+    "w": "वो",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the great hall, the letter before the seat",
+   "shows": "in the great hall the letter lies on a cushion before the empty raised seat, lamps in rows and courtiers frozen",
+   "cast": [],
+   "stands_for": {
+    "aurangzeb": "the empty raised seat; no face is drawn"
+   },
+   "blocks": [
+    "hall",
+    "lamp",
+    "glow",
+    "jawan"
+   ],
+   "layers": [
+    "arched hall wall",
+    "lamps and carpet",
+    "the empty seat and the letter",
+    "the frozen courtiers"
+   ],
+   "life": [
+    "lamp flames",
+    "dust motes",
+    "a courtier's robe stirs"
+   ],
+   "figures": {
+    "count": 8,
+    "doing": "stand frozen along the carpet"
+   },
+   "camera": "push in on the seat",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "उसी बादशाह को"
+   ],
+   "sfx": [
+    "impact",
+    "deep"
+   ],
+   "t0": 39.07,
+   "t1": 40.72
+  },
+  {
+   "id": "S",
+   "at": {
+    "w": "उसी",
+    "nth": 2,
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the cracked seal before the throne",
+   "shows": "the cracked oath seal lies on the letter before the empty seat; golden light falls on it as the hall stays silent",
+   "cast": [],
+   "stands_for": {
+    "aurangzeb": "the empty raised seat; no face is drawn"
+   },
+   "blocks": [
+    "hall",
+    "lamp",
+    "glow",
+    "goldIn",
+    "jawan"
+   ],
+   "layers": [
+    "hall wall in shadow",
+    "the carpet",
+    "the letter and the cracked seal in gold light",
+    "the silent courtiers"
+   ],
+   "life": [
+    "gold glow",
+    "lamp flames",
+    "dust motes"
+   ],
+   "figures": {
+    "count": 8,
+    "doing": "stand silent in the gold light"
+   },
+   "camera": "slow push in, then hold",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "उसी की क़सम याद दिलाई"
+   ],
+   "sfx": [
+    "swell",
+    "bell",
+    "deep"
+   ],
+   "t0": 40.72,
+   "t1": 44.17
+  }
+ ],
+ "battles": [],
+ "people": {}
+}

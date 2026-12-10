@@ -1,0 +1,316 @@
+{
+ "film": "20261209-220500-guru-gobind-singh-ji",
+ "items": [
+  "level",
+  "fight-not-flat",
+  "feet-on-ground",
+  "picture-shows-line",
+  "flags-in-year",
+  "respect",
+  "fort-regional-type"
+ ],
+ "frames": [
+  "chamkaur-J-a.png",
+  "chamkaur-J-m.png",
+  "chamkaur-J-m-zoom.png"
+ ],
+ "results": [
+  {
+   "frame": "chamkaur-J-a.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "Layered scene: clouded dusk sky, dark army with spears, mud-brick wall, kalgi lights, and drawn Sikh and Mughal fighters with faces, clothes and weapons.",
+   "region": "",
+   "fix": "",
+   "t": 94.53,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": []
+  },
+  {
+   "frame": "chamkaur-J-a.png",
+   "item": "fight-not-flat",
+   "verdict": "pass",
+   "note": "Close, low framing with angled figures, crossing spears and a glow behind the melee, not a flat side-on duel.",
+   "region": "",
+   "fix": "",
+   "t": 94.53,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "C07"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-a.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "Both ranks stand on the same ground line with soft shadows under their feet; no mist over the feet.",
+   "region": "",
+   "fix": "",
+   "t": 94.53,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-a.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "Mud-brick garhi wall, Sikh fighters, two kalgi lights and a huge massed army are on screen, matching the line.",
+   "region": "",
+   "fix": "",
+   "t": 94.53,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-a.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "A plain saffron pennant over the Sikhs and plain green banners over the Mughal side; nothing out of period.",
+   "region": "",
+   "fix": "",
+   "t": 94.53,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-a.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "Both sides are drawn with dignity and the same care; no blood and no flag on the ground.",
+   "region": "",
+   "fix": "",
+   "t": 94.53,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-a.png",
+   "item": "fort-regional-type",
+   "verdict": "pass",
+   "note": "A small crenellated mud-brick garhi wall and tower, not a European castle.",
+   "region": "",
+   "fix": "",
+   "t": 94.53,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "L16"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-m.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "Same layered scene with a gold flash, the 'शहीद' text, sparkles and a tumbling enemy; rich enough. The tumbling figure is a little rough.",
+   "region": "",
+   "fix": "",
+   "t": 95.21,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": []
+  },
+  {
+   "frame": "chamkaur-J-m.png",
+   "item": "fight-not-flat",
+   "verdict": "pass",
+   "note": "Spears are levelled, a Mughal figure is knocked back and tumbling, and a glow ring marks the impact.",
+   "region": "",
+   "fix": "",
+   "t": 95.21,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "C07"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-m.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "Standing figures have feet and shadows on the ground line; the tumbling figure is mid-fall, not floating.",
+   "region": "",
+   "fix": "",
+   "t": 95.21,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-m.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "'शहीद' is on screen, with the Sikh charge, the garhi wall, the kalgi lights and the large army.",
+   "region": "",
+   "fix": "",
+   "t": 95.21,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-m.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "Saffron pennant for the Sikhs and green banners for the Mughals; nothing anachronistic.",
+   "region": "",
+   "fix": "",
+   "t": 95.21,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-m.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "The only figure falling is a non-graphic Mughal soldier, with no blood; the hero is not shown being hit and no flag is down.",
+   "region": "",
+   "fix": "",
+   "t": 95.21,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-m.png",
+   "item": "fort-regional-type",
+   "verdict": "pass",
+   "note": "Low crenellated mud-brick walls suit a kachi garhi, not a European castle.",
+   "region": "",
+   "fix": "",
+   "t": 95.21,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "L16"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-m-zoom.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "Punch-in close-up with detailed faces, turbans and spears; the golden kalgi lights, the dark army behind and the glow ring give depth.",
+   "region": "",
+   "fix": "",
+   "t": 95.21,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": []
+  },
+  {
+   "frame": "chamkaur-J-m-zoom.png",
+   "item": "fight-not-flat",
+   "verdict": "pass",
+   "note": "A strong close-up with crossing spears, a falling enemy and an impact ring, clearly dynamic.",
+   "region": "",
+   "fix": "",
+   "t": 95.21,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "C07"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-m-zoom.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "The foreground Sikh soldiers' feet rest on the ground with small shadows; the fallen enemy is mid-tumble.",
+   "region": "",
+   "fix": "",
+   "t": 95.21,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-m-zoom.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "The Sikh fighters, the two kalgi lights, the garhi wall and the vast army are on screen during the fight.",
+   "region": "",
+   "fix": "",
+   "t": 95.21,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-m-zoom.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "A green Mughal banner over the opposing side and a saffron pennant at the edge; both are plausible for 1704.",
+   "region": "",
+   "fix": "",
+   "t": 95.21,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-m-zoom.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "Serious, dignified faces on both sides; no gore and no flag on the ground.",
+   "region": "",
+   "fix": "",
+   "t": 95.21,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "chamkaur-J-m-zoom.png",
+   "item": "fort-regional-type",
+   "verdict": "pass",
+   "note": "The mud-brick crenellated wall piece is regionally plausible and not European.",
+   "region": "",
+   "fix": "",
+   "t": 95.21,
+   "scene": "chamkaur",
+   "shot": "J",
+   "ledger": [
+    "L16"
+   ]
+  }
+ ],
+ "cost": 0.05589,
+ "seconds": 24.0,
+ "model": "claude-sonnet-5-5",
+ "models": [
+  "claude-sonnet-5-5"
+ ]
+}

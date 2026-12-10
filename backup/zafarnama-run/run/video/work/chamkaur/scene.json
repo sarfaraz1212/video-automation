@@ -1,0 +1,867 @@
+{
+ "scene": "chamkaur",
+ "kind": "battles",
+ "date": "1704",
+ "dur": 27.267,
+ "line_id": "n05_chamkaur",
+ "line": "फिर चमकौर की कच्ची गढ़ी। गुरु जी के साथ, चालीस के क़रीब सिख। सामने इतनी बड़ी फ़ौज, कि गुरु जी ने अपने ख़त में, उसे दस लाख कहा है। यहीं, बड़े साहिबज़ादे, बाबा अजीत सिंह और बाबा जुझार सिंह, मैदान में उतरे… और शहीद हुए। साथियों के कहने पर, गुरु जी रात में, गढ़ी से निकल गए।",
+ "words": [
+  {
+   "w": "फिर",
+   "t": 0.51
+  },
+  {
+   "w": "चमकौर",
+   "t": 0.68
+  },
+  {
+   "w": "की",
+   "t": 1.18
+  },
+  {
+   "w": "कच्ची",
+   "t": 1.38
+  },
+  {
+   "w": "गढ़ी।",
+   "t": 1.7
+  },
+  {
+   "w": "गुरु",
+   "t": 3.29
+  },
+  {
+   "w": "जी",
+   "t": 3.51
+  },
+  {
+   "w": "के",
+   "t": 3.62
+  },
+  {
+   "w": "साथ,",
+   "t": 3.9
+  },
+  {
+   "w": "चालीस",
+   "t": 4.56
+  },
+  {
+   "w": "के",
+   "t": 4.92
+  },
+  {
+   "w": "क़रीब",
+   "t": 5.12
+  },
+  {
+   "w": "सिख।",
+   "t": 5.44
+  },
+  {
+   "w": "सामने",
+   "t": 7.07
+  },
+  {
+   "w": "इतनी",
+   "t": 7.46
+  },
+  {
+   "w": "बड़ी",
+   "t": 7.84
+  },
+  {
+   "w": "फ़ौज,",
+   "t": 8.14
+  },
+  {
+   "w": "कि",
+   "t": 8.84
+  },
+  {
+   "w": "गुरु",
+   "t": 8.92
+  },
+  {
+   "w": "जी",
+   "t": 9.16
+  },
+  {
+   "w": "ने",
+   "t": 9.28
+  },
+  {
+   "w": "अपने",
+   "t": 9.62
+  },
+  {
+   "w": "ख़त",
+   "t": 9.98
+  },
+  {
+   "w": "में,",
+   "t": 10.26
+  },
+  {
+   "w": "उसे",
+   "t": 10.79
+  },
+  {
+   "w": "दस",
+   "t": 11.02
+  },
+  {
+   "w": "लाख",
+   "t": 11.3
+  },
+  {
+   "w": "कहा",
+   "t": 11.54
+  },
+  {
+   "w": "है।",
+   "t": 11.88
+  },
+  {
+   "w": "यहीं,",
+   "t": 13.4
+  },
+  {
+   "w": "बड़े",
+   "t": 13.66
+  },
+  {
+   "w": "साहिबज़ादे,",
+   "t": 14.16
+  },
+  {
+   "w": "बाबा",
+   "t": 15.3
+  },
+  {
+   "w": "अजीत",
+   "t": 15.64
+  },
+  {
+   "w": "सिंह",
+   "t": 16.06
+  },
+  {
+   "w": "और",
+   "t": 16.4
+  },
+  {
+   "w": "बाबा",
+   "t": 16.78
+  },
+  {
+   "w": "जुझार",
+   "t": 17.22
+  },
+  {
+   "w": "सिंह,",
+   "t": 17.66
+  },
+  {
+   "w": "मैदान",
+   "t": 17.98
+  },
+  {
+   "w": "में",
+   "t": 18.56
+  },
+  {
+   "w": "उतरे…",
+   "t": 18.76
+  },
+  {
+   "w": "और",
+   "t": 20.3
+  },
+  {
+   "w": "शहीद",
+   "t": 20.48
+  },
+  {
+   "w": "हुए।",
+   "t": 20.84
+  },
+  {
+   "w": "साथियों",
+   "t": 22.26
+  },
+  {
+   "w": "के",
+   "t": 22.7
+  },
+  {
+   "w": "कहने",
+   "t": 22.88
+  },
+  {
+   "w": "पर,",
+   "t": 23.2
+  },
+  {
+   "w": "गुरु",
+   "t": 23.54
+  },
+  {
+   "w": "जी",
+   "t": 23.97
+  },
+  {
+   "w": "रात",
+   "t": 24.18
+  },
+  {
+   "w": "में,",
+   "t": 24.46
+  },
+  {
+   "w": "गढ़ी",
+   "t": 24.76
+  },
+  {
+   "w": "से",
+   "t": 25.18
+  },
+  {
+   "w": "निकल",
+   "t": 25.42
+  },
+  {
+   "w": "गए।",
+   "t": 25.72
+  }
+ ],
+ "shots": [
+  {
+   "id": "A",
+   "kind": "scene",
+   "setting": "the mud fort on its hill at dusk",
+   "shows": "the small mud-brick garhi stands on a low hill above the fields, the Nishan Sahib on its roof, a huge dusk sky behind",
+   "cast": [],
+   "things": [
+    "chamkaur",
+    "garhi"
+   ],
+   "blocks": [
+    "fortJamrud",
+    "footing",
+    "sky",
+    "sun",
+    "nishanSahib",
+    "field",
+    "contactShadow",
+    "jawan"
+   ],
+   "layers": [
+    "dusk sky and low sun",
+    "far fields",
+    "the mud fort on its hill",
+    "the roof sentries and flag"
+   ],
+   "life": [
+    "the flag waves",
+    "crows circle",
+    "dust drifts"
+   ],
+   "figures": {
+    "count": 6,
+    "doing": "stand sentry on the roof"
+   },
+   "camera": "crane up toward the roof",
+   "transition": {
+    "kind": "haze",
+    "color": "#c9a98a"
+   },
+   "texts": [
+    "चमकौर की कच्ची गढ़ी"
+   ],
+   "sfx": [
+    "deep",
+    "horn"
+   ],
+   "t0": 0.0,
+   "t1": 3.09
+  },
+  {
+   "id": "B",
+   "at": {
+    "w": "गुरु",
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "the Sikhs take their posts on the roof",
+   "shows": "the Sikhs climb to the roof with bows and spears and take their posts, the Nishan Sahib standing upright above the gate",
+   "cast": [],
+   "stands_for": {
+    "guru": "the Nishan Sahib above the gate they gather round; no figure of him"
+   },
+   "blocks": [
+    "fortJamrud",
+    "jawan",
+    "nishanSahib",
+    "sky",
+    "lamp"
+   ],
+   "layers": [
+    "dusk sky",
+    "the roof line",
+    "the climbing Sikhs",
+    "the upright flag"
+   ],
+   "life": [
+    "the flag waves",
+    "torch flames",
+    "men shift their grip"
+   ],
+   "figures": {
+    "count": 14,
+    "doing": "climb to the roof and take their posts"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "गुरु जी के साथ"
+   ],
+   "sfx": [
+    "drumBed",
+    "bell"
+   ],
+   "t0": 3.09,
+   "t1": 4.46
+  },
+  {
+   "id": "C",
+   "at": {
+    "w": "चालीस",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "forty on the walls",
+   "shows": "forty Sikhs stand in a tight line along the garhi's roof and walls, small against the sky",
+   "cast": [],
+   "blocks": [
+    "jawan",
+    "fortJamrud",
+    "sky",
+    "nishanSahib",
+    "banner"
+   ],
+   "layers": [
+    "pale sky",
+    "the mud wall",
+    "the tight line of Sikhs",
+    "the flag"
+   ],
+   "life": [
+    "the flag waves",
+    "dust",
+    "men shift"
+   ],
+   "figures": {
+    "count": 40,
+    "doing": "stand shoulder to shoulder along the walls"
+   },
+   "camera": "truck along the line",
+   "transition": {
+    "kind": "gust"
+   },
+   "texts": [
+    "चालीस के क़रीब सिख"
+   ],
+   "sfx": [
+    "yell",
+    "drum"
+   ],
+   "sources": [
+    {
+     "claim": "about forty Sikhs",
+     "quote": "attacked his Sikhs who were only forty in number and without food"
+    }
+   ],
+   "t0": 4.46,
+   "t1": 6.97
+  },
+  {
+   "id": "D",
+   "at": {
+    "w": "सामने",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the Mughal host on the plain at dawn",
+   "shows": "a dark sea of the Mughal army, with ranks, banners and horsemen, fills the plain to the horizon at dawn",
+   "cast": [],
+   "blocks": [
+    "sky",
+    "sun",
+    "field",
+    "akaliThrong",
+    "denseRanks",
+    "sawar",
+    "horse",
+    "banner",
+    "jawan"
+   ],
+   "layers": [
+    "dawn sky",
+    "the far host as small silhouettes",
+    "the middle ranks",
+    "banners and horsemen in front"
+   ],
+   "life": [
+    "banners wave",
+    "dust rises",
+    "horses move"
+   ],
+   "figures": {
+    "count": 100,
+    "doing": "stand in great ranks across the plain"
+   },
+   "camera": "crane up over the host",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "सामने इतनी बड़ी फ़ौज"
+   ],
+   "sfx": [
+    "horn",
+    "drumBed"
+   ],
+   "t0": 6.97,
+   "t1": 8.72
+  },
+  {
+   "id": "E",
+   "at": {
+    "w": "कि",
+    "d": -0.12
+   },
+   "kind": "scene",
+   "setting": "the letter's line in lamplight",
+   "shows": "the scroll of the Zafarnama lies open in lamplight and a gold line of Persian script rises from it; a Khalsa companion reads at the lamp",
+   "cast": [],
+   "stands_for": {
+    "guru": "the letter he wrote; no hand is drawn"
+   },
+   "blocks": [
+    "lamp",
+    "glow",
+    "puff",
+    "jawan"
+   ],
+   "layers": [
+    "dark wall",
+    "the lamp and low desk",
+    "the scroll with its rising gold line",
+    "the reading companion"
+   ],
+   "life": [
+    "lamp flame",
+    "gold script glints",
+    "a moth circles"
+   ],
+   "figures": {
+    "count": 1,
+    "doing": "bends over the scroll to read"
+   },
+   "camera": "push in on the script",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "अपने ख़त में"
+   ],
+   "sfx": [
+    "whoosh",
+    "swell"
+   ],
+   "t0": 8.72,
+   "t1": 10.69
+  },
+  {
+   "id": "F",
+   "at": {
+    "w": "उसे",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the host from edge to edge",
+   "shows": "the Mughal host fills the whole plain from edge to edge while the gold words 'दस लाख' glow over it, as the Guru's own wording in his letter",
+   "cast": [],
+   "blocks": [
+    "sky",
+    "field",
+    "akaliThrong",
+    "denseRanks",
+    "banner",
+    "glow"
+   ],
+   "layers": [
+    "grey sky",
+    "the host to the horizon",
+    "dense ranks",
+    "banners in front"
+   ],
+   "life": [
+    "banners wave",
+    "dust",
+    "the gold words pulse"
+   ],
+   "figures": {
+    "count": 120,
+    "doing": "fill the plain in ranks"
+   },
+   "camera": "slow pull back",
+   "transition": {
+    "kind": "gust"
+   },
+   "texts": [
+    "दस लाख: गुरु जी के अपने शब्द"
+   ],
+   "sfx": [
+    "horn",
+    "deep"
+   ],
+   "sources": [
+    {
+     "claim": "ten lakh is the Guru's word Dahlakh, which historians translate as infinite or ten lakh",
+     "quote": "It is a Persian word and historians translate it to mean"
+    }
+   ],
+   "t0": 10.69,
+   "t1": 13.2
+  },
+  {
+   "id": "G",
+   "at": {
+    "w": "यहीं",
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "arrows from the garhi wall",
+   "shows": "Sikh archers on the garhi roof loose volleys of arrows over the parapet at the host, and two gold kalgis stand lit at the top of the wall",
+   "cast": [],
+   "stands_for": {
+    "sahibzade_big": "two kalgis lit at the wall top"
+   },
+   "blocks": [
+    "fortJamrud",
+    "jawan",
+    "sky",
+    "glow",
+    "puff",
+    "nishanSahib"
+   ],
+   "layers": [
+    "morning sky",
+    "the host far below",
+    "the parapet and archers",
+    "the two lit kalgis"
+   ],
+   "life": [
+    "arrows streak out",
+    "smoke drifts",
+    "the flag waves"
+   ],
+   "figures": {
+    "count": 12,
+    "doing": "loose arrows over the parapet"
+   },
+   "camera": "truck along the parapet",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "बड़े साहिबज़ादे"
+   ],
+   "sfx": [
+    "whoosh",
+    "snap"
+   ],
+   "t0": 13.2,
+   "t1": 15.2
+  },
+  {
+   "id": "H",
+   "at": {
+    "w": "बाबा",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "two kalgis cross the courtyard",
+   "shows": "two gold kalgis move forward together across the dusty courtyard toward the gate while Sikh warriors line both sides and bow",
+   "cast": [],
+   "stands_for": {
+    "ajit": "the first kalgi with a steel spear shining beside it",
+    "jujhar": "the second kalgi, side by side with the first"
+   },
+   "blocks": [
+    "jawan",
+    "glow",
+    "goldIn",
+    "fortJamrud",
+    "sky"
+   ],
+   "layers": [
+    "gold-grey sky",
+    "the mud wall and gate",
+    "the two lit kalgis",
+    "the bowing lines of warriors"
+   ],
+   "life": [
+    "gold glow",
+    "dust glints",
+    "robes move"
+   ],
+   "figures": {
+    "count": 10,
+    "doing": "line the courtyard and bow as the lights pass"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "अजीत सिंह · जुझार सिंह"
+   ],
+   "sfx": [
+    "swell",
+    "bell"
+   ],
+   "t0": 15.2,
+   "t1": 17.88
+  },
+  {
+   "id": "I",
+   "at": {
+    "w": "मैदान",
+    "d": -0.1
+   },
+   "kind": "board",
+   "setting": "board: the garhi against the host",
+   "shows": "from above, the small saffron block of the garhi holds the mud fort while the green blocks of the host ring it; the saffron block surges out through the gate and strikes the green line",
+   "cast": [],
+   "things": [
+    "chamkaur"
+   ],
+   "blocks": [
+    "ground",
+    "ridge",
+    "formation",
+    "unit",
+    "arrow",
+    "clash",
+    "pushBack",
+    "card",
+    "northArrow",
+    "label"
+   ],
+   "battles": [
+    {
+     "id": "chamkaur",
+     "contact": {
+      "w": "उतरे",
+      "d": 0.0
+     }
+    }
+   ],
+   "figures": {
+    "count": 16,
+    "doing": "close and strike"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "मैदान में"
+   ],
+   "sfx": [
+    "drum",
+    "clash",
+    "whoosh"
+   ],
+   "t0": 17.88,
+   "t1": 20.1
+  },
+  {
+   "id": "J",
+   "at": {
+    "w": "और",
+    "nth": 2,
+    "d": -0.2
+   },
+   "kind": "fight",
+   "setting": "the sortie at the garhi gate",
+   "shows": "the Sikh charge breaks out of the gate into the Mughal ranks; hard fighting in dust; on 'शहीद' a gold flash fills the frame and the two kalgi lights stand steady above the melee; both sides fight with dignity",
+   "cast": [],
+   "blocks": [
+    "groundFight",
+    "jawan",
+    "fortJamrud",
+    "sky",
+    "field",
+    "goldIn",
+    "glow",
+    "nishanSahib"
+   ],
+   "battles": [
+    "chamkaur"
+   ],
+   "layers": [
+    "dust sky",
+    "the mud fort",
+    "the fighting lines",
+    "dust and sparks in front"
+   ],
+   "life": [
+    "dust",
+    "sparks",
+    "banners"
+   ],
+   "figures": {
+    "count": 30,
+    "doing": "charge, strike and fall back"
+   },
+   "camera": "punch in with blur",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "शहीद"
+   ],
+   "sfx": [
+    "clash",
+    "yell",
+    "impact"
+   ],
+   "t0": 20.1,
+   "t1": 22.06
+  },
+  {
+   "id": "K",
+   "at": {
+    "w": "साथियों",
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "the council in the garhi at night",
+   "shows": "by torchlight the companions stand in a ring round the Nishan Sahib, palms joined, asking him to leave under the cover of the dark",
+   "cast": [],
+   "blocks": [
+    "jawan",
+    "nishanSahib",
+    "flames",
+    "sky",
+    "stars",
+    "lamp"
+   ],
+   "layers": [
+    "night sky and stars",
+    "the mud wall",
+    "the ring of companions",
+    "the upright flag and torches"
+   ],
+   "life": [
+    "torch flames",
+    "stars",
+    "the flag stirs"
+   ],
+   "figures": {
+    "count": 8,
+    "doing": "stand in a ring with joined palms"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "साथियों के कहने पर"
+   ],
+   "sfx": [
+    "bell",
+    "deep"
+   ],
+   "t0": 22.06,
+   "t1": 23.44
+  },
+  {
+   "id": "L",
+   "at": {
+    "w": "गुरु",
+    "nth": 3,
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "a small light slips out of the garhi",
+   "shows": "a small light slips out through the back gate of the garhi into the dark fields while the Nishan Sahib stays upright on the roof and the Sikhs watch from the wall; the Mughal campfires glow far off",
+   "cast": [],
+   "stands_for": {
+    "guru": "the small light moving through the dark fields; the Nishan Sahib stays upright on the roof"
+   },
+   "blocks": [
+    "fortJamrud",
+    "nishanSahib",
+    "sky",
+    "moon",
+    "stars",
+    "field",
+    "campfire",
+    "lamp",
+    "jawan"
+   ],
+   "layers": [
+    "night sky with moon and stars",
+    "the far campfires",
+    "the mud fort with its flag",
+    "the dark fields",
+    "the watching Sikhs"
+   ],
+   "life": [
+    "the flag waves",
+    "campfire flames",
+    "stars"
+   ],
+   "figures": {
+    "count": 8,
+    "doing": "watch from the wall as the light goes"
+   },
+   "camera": "truck with the light",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "रात में गढ़ी से निकले"
+   ],
+   "sfx": [
+    "whoosh",
+    "deep",
+    "stormBed"
+   ],
+   "t0": 23.44,
+   "t1": 27.27
+  }
+ ],
+ "battles": [
+  {
+   "id": "chamkaur",
+   "name": "Chamkaur",
+   "date": "1704-12",
+   "mode": "ground",
+   "outcome": "routed",
+   "present": [
+    "guru",
+    "ajit",
+    "jujhar"
+   ]
+  }
+ ],
+ "people": {}
+}

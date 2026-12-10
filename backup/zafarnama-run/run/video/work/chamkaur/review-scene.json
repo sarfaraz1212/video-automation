@@ -1,0 +1,1285 @@
+{
+ "film": "20261209-220500-guru-gobind-singh-ji",
+ "items": [
+  "level",
+  "background-depth",
+  "picture-shows-line",
+  "feet-on-ground",
+  "faces-readable",
+  "headwear-on-head",
+  "props-in-hands",
+  "flags-in-year",
+  "respect",
+  "fort-regional-type"
+ ],
+ "frames": [
+  "chamkaur-B-a.png",
+  "chamkaur-B-m.png",
+  "chamkaur-B-m-zoom.png",
+  "chamkaur-C-a.png",
+  "chamkaur-C-m.png",
+  "chamkaur-C-m-zoom.png",
+  "chamkaur-L-a.png",
+  "chamkaur-L-m.png",
+  "chamkaur-L-m-zoom.png"
+ ],
+ "results": [
+  {
+   "frame": "chamkaur-B-a.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "Dusk sky with clouds and birds, roof with turbaned archers and spearmen, torches, Nishan Sahib, wall with ladders and gate",
+   "region": "",
+   "fix": "",
+   "t": 77.52,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": []
+  },
+  {
+   "frame": "chamkaur-B-a.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "Sky, dark distant silhouette, roof with people, wall and grass foreground; birds and torch flames give life",
+   "region": "",
+   "fix": "",
+   "t": 77.52,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-a.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "Sikhs with Guru ji's flag on the garhi roof",
+   "region": "",
+   "fix": "",
+   "t": 77.52,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-a.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "Men stand behind the roof edge; none float",
+   "region": "",
+   "fix": "",
+   "t": 77.52,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-a.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "Faces with both eyes open and stern expressions",
+   "region": "",
+   "fix": "",
+   "t": 77.52,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-a.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "Turbans sit on the brows",
+   "region": "",
+   "fix": "",
+   "t": 77.52,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-a.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "Spears, bows and torches are held at hand height",
+   "region": "",
+   "fix": "",
+   "t": 77.52,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-a.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "Plain saffron Nishan Sahib, fits 1704",
+   "region": "",
+   "fix": "",
+   "t": 77.52,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-a.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "Calm and dignified, flag upright",
+   "region": "",
+   "fix": "",
+   "t": 77.52,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-a.png",
+   "item": "fort-regional-type",
+   "verdict": "pass",
+   "note": "Plain brick garhi with arched studded gate and flat crenellated roof, not a European castle",
+   "region": "",
+   "fix": "",
+   "t": 77.52,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L16"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "Same rich dusk scene, figures with faces, clothes, torches, flag and wall",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": []
+  },
+  {
+   "frame": "chamkaur-B-m.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "Sky, silhouette tree and parapet, roof men, wall, grass, birds",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "Sikhs on the garhi roof with the flag",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "Feet rest on the roof with soft shadows",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "Faces clear, eyes open, fierce",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "Turbans on heads",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "Spears, bows and torches gripped",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "Plain saffron Nishan Sahib",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "Dignified, flag upright",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m.png",
+   "item": "fort-regional-type",
+   "verdict": "pass",
+   "note": "Regional garhi wall and arched gate",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L16"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m-zoom.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "Close-up of archers with faces, clothes, torch, flag and wall detail",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": []
+  },
+  {
+   "frame": "chamkaur-B-m-zoom.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "Sky, dark tree and parapet, roof men, wall and gate, grass; flame gives life",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m-zoom.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "Sikhs and Nishan Sahib on the roof",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m-zoom.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "Feet on the roof with shadows",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m-zoom.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "Main archers' faces clear with both eyes; one partly overlapped by a neighbour",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m-zoom.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "Turbans sit on the heads",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m-zoom.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "Bows and torch held by hands",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m-zoom.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "Plain saffron Nishan Sahib",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m-zoom.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "Respectful",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "chamkaur-B-m-zoom.png",
+   "item": "fort-regional-type",
+   "verdict": "pass",
+   "note": "Brick wall with arched studded gate",
+   "region": "",
+   "fix": "",
+   "t": 77.91,
+   "scene": "chamkaur",
+   "shot": "B",
+   "ledger": [
+    "L16"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-a.png",
+   "item": "level",
+   "verdict": "unsure",
+   "note": "A white cloud wipe covers the right half; the visible left ranks look rich",
+   "region": "",
+   "fix": "",
+   "t": 78.89,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": []
+  },
+  {
+   "frame": "chamkaur-C-a.png",
+   "item": "background-depth",
+   "verdict": "unsure",
+   "note": "Mid-wipe; the left shows sky, birds, ranks and wall but the rest is hidden",
+   "region": "",
+   "fix": "",
+   "t": 78.89,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-a.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "Rank of Sikhs on the garhi wall",
+   "region": "",
+   "fix": "",
+   "t": 78.89,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-a.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "Visible ranks stand on the wall top with shadows",
+   "region": "",
+   "fix": "",
+   "t": 78.89,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-a.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "Visible faces clear",
+   "region": "",
+   "fix": "",
+   "t": 78.89,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-a.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "Turbans on heads",
+   "region": "",
+   "fix": "",
+   "t": 78.89,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-a.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "Spears held upright",
+   "region": "",
+   "fix": "",
+   "t": 78.89,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-a.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "Flag hidden by wipe, not shown",
+   "region": "",
+   "fix": "",
+   "t": 78.89,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-a.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "Respectful",
+   "region": "",
+   "fix": "",
+   "t": 78.89,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-a.png",
+   "item": "fort-regional-type",
+   "verdict": "pass",
+   "note": "Garhi wall and arched gate",
+   "region": "",
+   "fix": "",
+   "t": 78.89,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L16"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "Full line of Sikhs with faces and clothes, overcast sky and birds, flag, wall and gate, grass",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": []
+  },
+  {
+   "frame": "chamkaur-C-m.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "Layered sky and clouds, rank, wall, grass foreground, birds",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "A tight line of about forty Sikhs on the garhi",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "Ranks stand on one ground line with soft shadows",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "Faces readable, both eyes open",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "Turbans on brows",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "Spears gripped",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "Plain saffron Nishan Sahib",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "Respectful",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m.png",
+   "item": "fort-regional-type",
+   "verdict": "pass",
+   "note": "Regional garhi wall and gate",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L16"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m-zoom.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "Close-up of expressive faces, turbans and clothes with shadows, wall and gate detail",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": []
+  },
+  {
+   "frame": "chamkaur-C-m-zoom.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "Sky with clouds, ranks, parapet, wall and gate; tight crop but layered",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m-zoom.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "Line of Sikhs on the wall",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m-zoom.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "Feet in two rows with soft shadows on the roof",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m-zoom.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "Eyes open, stern, mustaches; spear shafts only graze some faces",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m-zoom.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "Turbans sit on heads",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m-zoom.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "Spears held in fists",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m-zoom.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "No flag in this crop",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m-zoom.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "Respectful",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "chamkaur-C-m-zoom.png",
+   "item": "fort-regional-type",
+   "verdict": "pass",
+   "note": "Brick wall with arched studded gate",
+   "region": "",
+   "fix": "",
+   "t": 79.85,
+   "scene": "chamkaur",
+   "shot": "C",
+   "ledger": [
+    "L16"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-a.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "Night mood shot: moon, stars, mist, garhi, Sikhs on wall, enemy campfires, a small lamp, grass and rocks",
+   "region": "",
+   "fix": "",
+   "t": 97.87,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": []
+  },
+  {
+   "frame": "chamkaur-L-a.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "Starry sky, far dune and campfires, garhi, misty grass foreground; flames and mist give life",
+   "region": "",
+   "fix": "",
+   "t": 97.87,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-a.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "Garhi at night with a small light outside",
+   "region": "",
+   "fix": "",
+   "t": 97.87,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-a.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "Small men stand on the wall top; mist stays below them",
+   "region": "",
+   "fix": "",
+   "t": 97.87,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-a.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "Faces small and dim but present; distant figures",
+   "region": "",
+   "fix": "",
+   "t": 97.87,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-a.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "Turbans on heads",
+   "region": "",
+   "fix": "",
+   "t": 97.87,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-a.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "Spears upright in hands",
+   "region": "",
+   "fix": "",
+   "t": 97.87,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-a.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "Plain saffron Nishan Sahib upright",
+   "region": "",
+   "fix": "",
+   "t": 97.87,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-a.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "Calm; flag upright; Mughal camp shown as quiet campfires",
+   "region": "",
+   "fix": "",
+   "t": 97.87,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-a.png",
+   "item": "fort-regional-type",
+   "verdict": "pass",
+   "note": "Mud-brick garhi with square towers and arched gate",
+   "region": "",
+   "fix": "",
+   "t": 97.87,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L16"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "Same night scene with moon, mist, fort, enemy fires, glowing lamp",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": []
+  },
+  {
+   "frame": "chamkaur-L-m.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "Sky, glowing horizon with campfires, garhi, grass and rock foreground; fires and mist alive",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "Garhi with a small light slipping out into the fields",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "Men stand on the wall top, mist below",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "Faces small and dim but present",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "Turbans on heads",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "Spears held",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "Plain saffron Nishan Sahib upright",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "Respectful",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m.png",
+   "item": "fort-regional-type",
+   "verdict": "pass",
+   "note": "Regional garhi",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L16"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m-zoom.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "Pan across the garhi at night with Sikhs, enemy camp glow, mist, grass and rock; moody and layered",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": []
+  },
+  {
+   "frame": "chamkaur-L-m-zoom.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "Night sky, glowing horizon, wall and towers, misty grass foreground, campfire",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m-zoom.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "The garhi at night with Sikhs on the wall",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m-zoom.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "Men stand behind the wall top, no floating",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m-zoom.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "Dim but both eyes and mustaches are readable",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m-zoom.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "Turbans sit on heads",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m-zoom.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "Swords and spears held",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m-zoom.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "Saffron Nishan Sahib corner at top-left, no anachronism",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m-zoom.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "Respectful",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "chamkaur-L-m-zoom.png",
+   "item": "fort-regional-type",
+   "verdict": "pass",
+   "note": "Brick garhi towers and crenellations, regional",
+   "region": "",
+   "fix": "",
+   "t": 99.48,
+   "scene": "chamkaur",
+   "shot": "L",
+   "ledger": [
+    "L16"
+   ]
+  }
+ ],
+ "cost": 0.161759,
+ "seconds": 67.1,
+ "model": "claude-sonnet-5-5",
+ "models": [
+  "claude-sonnet-5-5"
+ ]
+}

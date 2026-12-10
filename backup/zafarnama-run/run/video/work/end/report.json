@@ -1,0 +1,12 @@
+{
+ "scene": "end",
+ "calls": 0,
+ "rounds": 0,
+ "problems": [
+  "stopped: claude exited 1: s\":107,\"subtype\":\"success\",\"api_error_status\":429,\"api_error_type\":\"rate_limit_error\",\"api_error_origin\":\"first_party\",\"api_error\":\"usage_limit_reached\",\"result\":\"You've hit your 5-hour limit · resets 10:30am (Asia/Kolkata)\",\"type\":\"result\",\"duration_ms\":1448958,\"uuid\":\"1c64c19e-7a79-45e1-a943-5a6b4999c0c0\",\"queued_turn_count\":0,\"result_index\":0,\"credential_expires_at\":\"2027-01-06T05:54:00.989Z\"}\n"
+ ],
+ "fails": [],
+ "cost": 0.0,
+ "seconds": 1450.0,
+ "seen": "56f895b6be95dca0aa8cc0d55bc6a44872427349"
+}

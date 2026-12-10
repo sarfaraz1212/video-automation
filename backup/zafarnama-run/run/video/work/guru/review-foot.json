@@ -1,0 +1,46 @@
+{
+ "film": "20261209-220500-guru-gobind-singh-ji",
+ "items": [
+  "fort-grounded"
+ ],
+ "frames": [
+  "guru-G-m.png",
+  "guru-G-m-zoom.png"
+ ],
+ "results": [
+  {
+   "frame": "guru-G-m.png",
+   "item": "fort-grounded",
+   "verdict": "pass",
+   "note": "The fort's plinth sits on the flat hilltop with no gap. The small towers on the slope and the right-hand ridge sit on the hillside with no background showing under them.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L15"
+   ]
+  },
+  {
+   "frame": "guru-G-m-zoom.png",
+   "item": "fort-grounded",
+   "verdict": "pass",
+   "note": "In the 2x view the fort's plinth sits on the hilltop. The small towers on the left slope are embedded in the hill with no visible gap. The plinth's left end overhangs the slope edge slightly, but background doesn't show under it.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L15"
+   ]
+  }
+ ],
+ "cost": 0.029591,
+ "seconds": 9.3,
+ "model": "claude-sonnet-5-5",
+ "models": [
+  "claude-sonnet-5-5"
+ ]
+}

@@ -1,0 +1,162 @@
+{
+ "film": "20261209-220500-guru-gobind-singh-ji",
+ "items": [
+  "period-map",
+  "picture-shows-line",
+  "flags-in-year",
+  "hit-seen",
+  "on-the-map"
+ ],
+ "frames": [
+  "sarsa-B-a.png",
+  "sarsa-B-m.png"
+ ],
+ "results": [
+  {
+   "frame": "sarsa-B-a.png",
+   "item": "period-map",
+   "verdict": "pass",
+   "note": "Parchment with ruled frame and degree marks, compass, km scale, year ribbon 1704, territories, named Satluj and Sarsa rivers, no modern borders",
+   "region": "",
+   "fix": "",
+   "t": 62.65,
+   "scene": "sarsa",
+   "shot": "B",
+   "ledger": [
+    "L04"
+   ]
+  },
+  {
+   "frame": "sarsa-B-a.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "Sarsa river labelled, Sikh column and Mughal blocks clash at night beside it",
+   "region": "",
+   "fix": "",
+   "t": 62.65,
+   "scene": "sarsa",
+   "shot": "B",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "sarsa-B-a.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "Plain saffron pennant for the Sikhs, blue pennant banner for the Mughals; no Khanda or anachronistic symbol",
+   "region": "",
+   "fix": "",
+   "t": 62.65,
+   "scene": "sarsa",
+   "shot": "B",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "sarsa-B-a.png",
+   "item": "hit-seen",
+   "verdict": "pass",
+   "note": "Not shown; only sword melee, no arrows or shots",
+   "region": "",
+   "fix": "",
+   "t": 62.65,
+   "scene": "sarsa",
+   "shot": "B",
+   "ledger": [
+    "C06"
+   ]
+  },
+  {
+   "frame": "sarsa-B-a.png",
+   "item": "on-the-map",
+   "verdict": "pass",
+   "note": "Small mixed soldiers with swords clash with orange and blue blocks on the parchment; the cluster is small but it is a real fight on the map",
+   "region": "",
+   "fix": "",
+   "t": 62.65,
+   "scene": "sarsa",
+   "shot": "B",
+   "ledger": [
+    "L01"
+   ]
+  },
+  {
+   "frame": "sarsa-B-m.png",
+   "item": "period-map",
+   "verdict": "pass",
+   "note": "Same complete parchment map with frame, grid marks, compass, scale, ribbon, and added Anandpur and Sarsa labels",
+   "region": "",
+   "fix": "",
+   "t": 64.3,
+   "scene": "sarsa",
+   "shot": "B",
+   "ledger": [
+    "L04"
+   ]
+  },
+  {
+   "frame": "sarsa-B-m.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "Sarsa and Anandpur named, column pushed back and splitting into parts, with fallen ghost figures",
+   "region": "",
+   "fix": "",
+   "t": 64.3,
+   "scene": "sarsa",
+   "shot": "B",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "sarsa-B-m.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "Same period-appropriate flags, each over its own side",
+   "region": "",
+   "fix": "",
+   "t": 64.3,
+   "scene": "sarsa",
+   "shot": "B",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "sarsa-B-m.png",
+   "item": "hit-seen",
+   "verdict": "pass",
+   "note": "Not shown; no missiles in frame",
+   "region": "",
+   "fix": "",
+   "t": 64.3,
+   "scene": "sarsa",
+   "shot": "B",
+   "ledger": [
+    "C06"
+   ]
+  },
+  {
+   "frame": "sarsa-B-m.png",
+   "item": "on-the-map",
+   "verdict": "pass",
+   "note": "Armies still fight on the parchment, with a blue block pushing in along the river and the Sikh side breaking into groups; the fight is small but on the map",
+   "region": "",
+   "fix": "",
+   "t": 64.3,
+   "scene": "sarsa",
+   "shot": "B",
+   "ledger": [
+    "L01"
+   ]
+  }
+ ],
+ "cost": 0.039671,
+ "seconds": 15.8,
+ "model": "claude-sonnet-5-5",
+ "models": [
+  "claude-sonnet-5-5"
+ ]
+}

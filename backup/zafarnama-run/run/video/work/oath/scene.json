@@ -1,0 +1,695 @@
+{
+ "scene": "oath",
+ "kind": "sieges",
+ "date": "1704",
+ "dur": 24.167,
+ "line_id": "n03_oath",
+ "line": "आनंदपुर साहिब, गुरु जी का गढ़। महीनों तक, मुग़ल फ़ौज और पहाड़ी राजाओं ने, उसे घेरे रखा। रसद और गोला-बारूद, ख़त्म होने लगे। तब घेरने वालों ने, क़ुरान और गाय की क़सम खाकर, सुरक्षित रास्ता देने का वादा किया। गुरु जी ने क़िला छोड़ा… और क़सम टूट गई।",
+ "words": [
+  {
+   "w": "आनंदपुर",
+   "t": 0.5
+  },
+  {
+   "w": "साहिब,",
+   "t": 1.04
+  },
+  {
+   "w": "गुरु",
+   "t": 1.52
+  },
+  {
+   "w": "जी",
+   "t": 1.89
+  },
+  {
+   "w": "का",
+   "t": 2.08
+  },
+  {
+   "w": "गढ़।",
+   "t": 2.34
+  },
+  {
+   "w": "महीनों",
+   "t": 3.7
+  },
+  {
+   "w": "तक,",
+   "t": 4.12
+  },
+  {
+   "w": "मुग़ल",
+   "t": 4.38
+  },
+  {
+   "w": "फ़ौज",
+   "t": 4.84
+  },
+  {
+   "w": "और",
+   "t": 5.22
+  },
+  {
+   "w": "पहाड़ी",
+   "t": 5.46
+  },
+  {
+   "w": "राजाओं",
+   "t": 5.88
+  },
+  {
+   "w": "ने,",
+   "t": 6.46
+  },
+  {
+   "w": "उसे",
+   "t": 6.91
+  },
+  {
+   "w": "घेरे",
+   "t": 7.14
+  },
+  {
+   "w": "रखा।",
+   "t": 7.44
+  },
+  {
+   "w": "रसद",
+   "t": 9.01
+  },
+  {
+   "w": "और",
+   "t": 9.38
+  },
+  {
+   "w": "गोला-बारूद,",
+   "t": 9.86
+  },
+  {
+   "w": "ख़त्म",
+   "t": 10.63
+  },
+  {
+   "w": "होने",
+   "t": 10.8
+  },
+  {
+   "w": "लगे।",
+   "t": 10.98
+  },
+  {
+   "w": "तब",
+   "t": 12.47
+  },
+  {
+   "w": "घेरने",
+   "t": 12.56
+  },
+  {
+   "w": "वालों",
+   "t": 13.04
+  },
+  {
+   "w": "ने,",
+   "t": 13.4
+  },
+  {
+   "w": "क़ुरान",
+   "t": 13.87
+  },
+  {
+   "w": "और",
+   "t": 14.24
+  },
+  {
+   "w": "गाय",
+   "t": 14.48
+  },
+  {
+   "w": "की",
+   "t": 14.78
+  },
+  {
+   "w": "क़सम",
+   "t": 15.04
+  },
+  {
+   "w": "खाकर,",
+   "t": 15.21
+  },
+  {
+   "w": "सुरक्षित",
+   "t": 16.11
+  },
+  {
+   "w": "रास्ता",
+   "t": 16.62
+  },
+  {
+   "w": "देने",
+   "t": 16.96
+  },
+  {
+   "w": "का",
+   "t": 17.27
+  },
+  {
+   "w": "वादा",
+   "t": 17.5
+  },
+  {
+   "w": "किया।",
+   "t": 17.79
+  },
+  {
+   "w": "गुरु",
+   "t": 19.27
+  },
+  {
+   "w": "जी",
+   "t": 19.53
+  },
+  {
+   "w": "ने",
+   "t": 19.69
+  },
+  {
+   "w": "क़िला",
+   "t": 19.89
+  },
+  {
+   "w": "छोड़ा…",
+   "t": 20.16
+  },
+  {
+   "w": "और",
+   "t": 21.77
+  },
+  {
+   "w": "क़सम",
+   "t": 21.91
+  },
+  {
+   "w": "टूट",
+   "t": 22.27
+  },
+  {
+   "w": "गई।",
+   "t": 22.57
+  }
+ ],
+ "shots": [
+  {
+   "id": "A",
+   "kind": "scene",
+   "setting": "Anandpur fort on its hill at dawn",
+   "shows": "the hill fort of Anandpur stands on its crest at dawn, the Nishan Sahib flying over its keep and sentries pacing the wall",
+   "cast": [],
+   "things": [
+    "anandpur"
+   ],
+   "stands_for": {
+    "guru": "the Nishan Sahib flying over the fort he holds; no figure of him"
+   },
+   "blocks": [
+    "sky",
+    "sun",
+    "peaks",
+    "hillFort",
+    "footing",
+    "nishanSahib",
+    "jawan",
+    "contactShadow"
+   ],
+   "layers": [
+    "dawn sky and sun",
+    "far hills",
+    "the hill fort",
+    "the slope and rocks",
+    "the sentries"
+   ],
+   "life": [
+    "the flag waves",
+    "birds circle the keep",
+    "mist drifts"
+   ],
+   "figures": {
+    "count": 8,
+    "doing": "pace along the wall"
+   },
+   "camera": "crane up to the fort",
+   "transition": {
+    "kind": "haze",
+    "color": "#e8d8c0"
+   },
+   "texts": [
+    "आनंदपुर साहिब"
+   ],
+   "sfx": [
+    "horn",
+    "swell"
+   ],
+   "t0": 0.0,
+   "t1": 3.5
+  },
+  {
+   "id": "B",
+   "at": {
+    "w": "महीनों",
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "the camps ringing the hill",
+   "shows": "camps of Mughal tents and the hill rajas' banners spread round the hill in a great ring while a day wheel turns through the months",
+   "cast": [],
+   "blocks": [
+    "sky",
+    "peaks",
+    "field",
+    "tent",
+    "denseRanks",
+    "jawan",
+    "banner",
+    "dayWheel"
+   ],
+   "layers": [
+    "grey sky",
+    "far hills",
+    "the ring of camps",
+    "ranks and banners in front"
+   ],
+   "life": [
+    "banners wave",
+    "camp smoke rises",
+    "the day wheel turns"
+   ],
+   "figures": {
+    "count": 40,
+    "doing": "stand in camp ranks round the hill"
+   },
+   "camera": "truck round the camps",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "महीनों तक घेराबंदी"
+   ],
+   "sfx": [
+    "drumBed",
+    "horn"
+   ],
+   "t0": 3.5,
+   "t1": 6.71
+  },
+  {
+   "id": "C",
+   "at": {
+    "w": "उसे",
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "the ring seen from the fort wall",
+   "shows": "from the wall the Sikhs watch the besieging lines close round the hill; bows are kept ready and nothing flies",
+   "cast": [],
+   "blocks": [
+    "hillFort",
+    "jawan",
+    "sky",
+    "field",
+    "denseRanks",
+    "banner"
+   ],
+   "layers": [
+    "grey sky",
+    "the besieging lines far below",
+    "the wall and parapet",
+    "the watching Sikhs in front"
+   ],
+   "life": [
+    "banners wave",
+    "smoke of far fires",
+    "a sentry shifts"
+   ],
+   "figures": {
+    "count": 12,
+    "doing": "watch from the parapet"
+   },
+   "camera": "slow pull back",
+   "transition": {
+    "kind": "gust"
+   },
+   "texts": [
+    "चारों ओर घेरा"
+   ],
+   "sfx": [
+    "horn",
+    "deep"
+   ],
+   "t0": 6.71,
+   "t1": 8.91
+  },
+  {
+   "id": "D",
+   "at": {
+    "w": "रसद",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the empty grain store",
+   "shows": "a Sikh turns an empty sack upside down in the dim storeroom; a few grains fall",
+   "cast": [],
+   "blocks": [
+    "sack",
+    "lamp",
+    "puff",
+    "jawan"
+   ],
+   "layers": [
+    "stone wall with dark arches",
+    "lamps and floor",
+    "sacks and the soldier"
+   ],
+   "life": [
+    "grain dust puffs",
+    "lamp flame"
+   ],
+   "figures": {
+    "count": 1,
+    "doing": "shakes the empty sack"
+   },
+   "camera": "push in on the grains",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "रसद ख़त्म"
+   ],
+   "sfx": [
+    "deep",
+    "whoosh"
+   ],
+   "t0": 8.91,
+   "t1": 10.48
+  },
+  {
+   "id": "E",
+   "at": {
+    "w": "ख़त्म",
+    "d": -0.15
+   },
+   "kind": "scene",
+   "setting": "the empty powder store",
+   "shows": "the last powder barrels stand open and empty; a gunner scrapes the bottom of one and holds up his bare palm",
+   "cast": [],
+   "blocks": [
+    "sack",
+    "lamp",
+    "puff",
+    "jawan"
+   ],
+   "layers": [
+    "dark stone vault",
+    "the row of open barrels",
+    "the gunner and his lamp"
+   ],
+   "life": [
+    "dust puffs",
+    "lamp flame"
+   ],
+   "figures": {
+    "count": 2,
+    "doing": "scrape the barrels and show empty hands"
+   },
+   "camera": "punch in on the barrel",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "गोला-बारूद ख़त्म"
+   ],
+   "sfx": [
+    "thud",
+    "whoosh"
+   ],
+   "t0": 10.48,
+   "t1": 12.37
+  },
+  {
+   "id": "F",
+   "at": {
+    "w": "तब",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the envoys ride up the hill road",
+   "shows": "Mughal and hill-chief envoys ride up the hill road under their banners toward the fort gate",
+   "cast": [],
+   "blocks": [
+    "sky",
+    "field",
+    "sawar",
+    "horse",
+    "banner",
+    "jawan",
+    "footing"
+   ],
+   "layers": [
+    "pale sky",
+    "far ring of camps",
+    "the climbing road",
+    "the envoys on horseback"
+   ],
+   "life": [
+    "dust under hooves",
+    "banners wave",
+    "horses toss their heads"
+   ],
+   "figures": {
+    "count": 6,
+    "doing": "ride up the hill road"
+   },
+   "camera": "truck with the riders",
+   "transition": {
+    "kind": "gust"
+   },
+   "texts": [
+    "घेरने वालों का वादा"
+   ],
+   "sfx": [
+    "gallop",
+    "whoosh"
+   ],
+   "t0": 12.37,
+   "t1": 13.77
+  },
+  {
+   "id": "G",
+   "at": {
+    "w": "क़ुरान",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the oath over the table",
+   "shows": "in a tent an envoy lays his palm over a sealed oath scroll on a low table, the wax seal whole and bright, as the oath on the Quran and on the cow is sworn",
+   "cast": [],
+   "things": [
+    "quran"
+   ],
+   "intact": [
+    "seal"
+   ],
+   "blocks": [
+    "tent",
+    "lamp",
+    "glow",
+    "jawan"
+   ],
+   "layers": [
+    "tent wall",
+    "lamp and carpet",
+    "the table with the sealed scroll",
+    "the envoys"
+   ],
+   "life": [
+    "lamp flame",
+    "the seal gleams",
+    "robes move"
+   ],
+   "figures": {
+    "count": 3,
+    "doing": "swear with a palm on the oath"
+   },
+   "camera": "push in on the seal",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "क़ुरान और गाय की क़सम"
+   ],
+   "sfx": [
+    "thud",
+    "swell"
+   ],
+   "t0": 13.77,
+   "t1": 16.01
+  },
+  {
+   "id": "H",
+   "at": {
+    "w": "सुरक्षित",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "the safe road in morning light",
+   "shows": "a clear road lit by morning light runs from the gate through the hills; the envoys stand aside and give the pledge",
+   "cast": [],
+   "blocks": [
+    "sky",
+    "sun",
+    "peaks",
+    "field",
+    "jawan",
+    "footing"
+   ],
+   "layers": [
+    "morning sky and sun",
+    "far hills",
+    "the open road",
+    "the envoys at its side"
+   ],
+   "life": [
+    "dust glints in the light",
+    "birds cross",
+    "robes move"
+   ],
+   "figures": {
+    "count": 6,
+    "doing": "stand aside and bow their heads"
+   },
+   "camera": "truck down the road",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "सुरक्षित रास्ता"
+   ],
+   "sfx": [
+    "horn",
+    "swell"
+   ],
+   "t0": 16.01,
+   "t1": 19.07
+  },
+  {
+   "id": "I",
+   "at": {
+    "w": "गुरु",
+    "nth": 2,
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "the gate opens at night",
+   "shows": "the great gate swings open in the dark and the Sikhs file out behind the upright Nishan Sahib, torches in hand",
+   "cast": [],
+   "stands_for": {
+    "guru": "the Nishan Sahib held upright at the head of the file; no figure of him"
+   },
+   "blocks": [
+    "hillFort",
+    "nishanSahib",
+    "jawan",
+    "flames",
+    "sky",
+    "stars",
+    "moon"
+   ],
+   "layers": [
+    "night sky with moon and stars",
+    "the fort wall and open gate",
+    "the file of torch bearers",
+    "the flag"
+   ],
+   "life": [
+    "torch flames",
+    "stars",
+    "the flag waves"
+   ],
+   "figures": {
+    "count": 30,
+    "doing": "file out through the gate"
+   },
+   "camera": "truck with the column",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "गढ़ छोड़ा"
+   ],
+   "sfx": [
+    "drum",
+    "whoosh"
+   ],
+   "t0": 19.07,
+   "t1": 21.57
+  },
+  {
+   "id": "J",
+   "at": {
+    "w": "और",
+    "nth": 4,
+    "d": -0.2
+   },
+   "kind": "scene",
+   "setting": "the seal cracks as riders charge",
+   "shows": "the oath seal splits across the frame as the besiegers' riders charge the departing column in a cloud of dust",
+   "cast": [],
+   "breaks": [
+    {
+     "what": "seal",
+     "cause": "the besiegers turn on the departing column",
+     "sound": "snap"
+    }
+   ],
+   "blocks": [
+    "sky",
+    "puff",
+    "sawar",
+    "horse",
+    "jawan",
+    "shake"
+   ],
+   "layers": [
+    "grey dawn sky",
+    "dust haze",
+    "the charging riders",
+    "the cracking seal in front"
+   ],
+   "life": [
+    "dust",
+    "sparks",
+    "torch smoke"
+   ],
+   "figures": {
+    "count": 20,
+    "doing": "ride in on the column"
+   },
+   "camera": "shake and push in",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "क़सम टूट गई"
+   ],
+   "sfx": [
+    "snap",
+    "gallop",
+    "impact"
+   ],
+   "t0": 21.57,
+   "t1": 24.17
+  }
+ ],
+ "battles": [],
+ "people": {}
+}

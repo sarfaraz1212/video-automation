@@ -1,0 +1,445 @@
+{
+ "film": "20261209-220500-guru-gobind-singh-ji",
+ "items": [
+  "level",
+  "background-depth",
+  "picture-shows-line",
+  "feet-on-ground",
+  "faces-readable",
+  "headwear-on-head",
+  "props-in-hands",
+  "flags-in-year",
+  "respect",
+  "fort-regional-type"
+ ],
+ "frames": [
+  "guru-G-a.png",
+  "guru-G-m.png",
+  "guru-G-m-zoom.png"
+ ],
+ "results": [
+  {
+   "frame": "guru-G-a.png",
+   "item": "level",
+   "verdict": "unsure",
+   "note": "Transition frame: a white cloud wipe covers the right half. The visible left half is rich, with sunburst sky, mountains, pine, hill town and marchers.",
+   "region": "",
+   "fix": "",
+   "t": 24.19,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": []
+  },
+  {
+   "frame": "guru-G-a.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "Sky, far snow mountain, hill with houses and tower, marchers in front, and birds in the sky, all visible on the left.",
+   "region": "",
+   "fix": "",
+   "t": 24.19,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "guru-G-a.png",
+   "item": "picture-shows-line",
+   "verdict": "unsure",
+   "note": "Mid-wipe, so the Nishan Sahib and cloth bearers are mostly hidden. Marchers and a saffron flag are seen on the left.",
+   "region": "",
+   "fix": "",
+   "t": 24.19,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "guru-G-a.png",
+   "item": "feet-on-ground",
+   "verdict": "unsure",
+   "note": "Most of the line is under the cloud wipe. Visible feet are cut off at the frame edge.",
+   "region": "",
+   "fix": "",
+   "t": 24.19,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "guru-G-a.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "The visible marchers have both eyes open and stern expressions.",
+   "region": "",
+   "fix": "",
+   "t": 24.19,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "guru-G-a.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "The visible turbans sit on the heads at the brow line.",
+   "region": "",
+   "fix": "",
+   "t": 24.19,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "guru-G-a.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "Spears are held at hand height and the flag pole is gripped; nothing covers a face.",
+   "region": "",
+   "fix": "",
+   "t": 24.19,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "guru-G-a.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "Plain saffron triangular Nishan with no Khanda, which fits 1699.",
+   "region": "",
+   "fix": "",
+   "t": 24.19,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "guru-G-a.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "The flag is upright and the drawing is calm and dignified.",
+   "region": "",
+   "fix": "",
+   "t": 24.19,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "guru-G-a.png",
+   "item": "fort-regional-type",
+   "verdict": "unsure",
+   "note": "Only one tower and some hill houses show; the cloud hides the fort.",
+   "region": "",
+   "fix": "",
+   "t": 24.19,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L16"
+   ]
+  },
+  {
+   "frame": "guru-G-m.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "Layered sunset sky, snow mountains, fort on a hill, hill houses, a long line of individual men with faces, clothes and shadows, plus birds and grass.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": []
+  },
+  {
+   "frame": "guru-G-m.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "Sky and sun, far mountains, fort hill, marching road and foreground rocks; birds fly over the fort.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "guru-G-m.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "A line of Sikhs carries the Nishan Sahib and a saffron cloth toward the hill town, matching 'responsibility on shoulders'.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "guru-G-m.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "The marchers walk on the road with small shadows under their feet, and no mist covers them.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "guru-G-m.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "Every main face shows both eyes and a stern expression.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "guru-G-m.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "The turbans sit on the heads at the brow line.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "guru-G-m.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "The saffron cloth is carried on the shoulders and hands, spears and swords are gripped, and no prop covers a face.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "guru-G-m.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "Plain saffron Nishan Sahib flags with no Khanda or anachronistic symbol.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "guru-G-m.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "The Nishan Sahib is upright and the mood is calm and dignified.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "guru-G-m.png",
+   "item": "fort-regional-type",
+   "verdict": "pass",
+   "note": "A flat-roofed crenellated stone fort on a hill with small flat-roofed houses; no conical roofs or drawbridge.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L16"
+   ]
+  },
+  {
+   "frame": "guru-G-m-zoom.png",
+   "item": "level",
+   "verdict": "pass",
+   "note": "A close-up of the same rich scene, with detailed faces, clothes, fort, mountains, sun glow and grass.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": []
+  },
+  {
+   "frame": "guru-G-m-zoom.png",
+   "item": "background-depth",
+   "verdict": "pass",
+   "note": "Sky, mountain, fort and hill, marchers and grass in front; birds fly at the top.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L19"
+   ]
+  },
+  {
+   "frame": "guru-G-m-zoom.png",
+   "item": "picture-shows-line",
+   "verdict": "pass",
+   "note": "Marchers carrying the Nishan Sahib and a saffron cloth under the hill fort fit the line about responsibility.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L28"
+   ]
+  },
+  {
+   "frame": "guru-G-m-zoom.png",
+   "item": "feet-on-ground",
+   "verdict": "pass",
+   "note": "Feet rest on the path with dark contact shadows, and there is no fog.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L13"
+   ]
+  },
+  {
+   "frame": "guru-G-m-zoom.png",
+   "item": "faces-readable",
+   "verdict": "pass",
+   "note": "Both eyes and stern brows are readable on all the close faces.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L11"
+   ]
+  },
+  {
+   "frame": "guru-G-m-zoom.png",
+   "item": "headwear-on-head",
+   "verdict": "pass",
+   "note": "The turbans sit snugly on the heads at the brow.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L10"
+   ]
+  },
+  {
+   "frame": "guru-G-m-zoom.png",
+   "item": "props-in-hands",
+   "verdict": "pass",
+   "note": "The cloth rests on the shoulders and hands, swords and spears are gripped, and nothing covers a face.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L12"
+   ]
+  },
+  {
+   "frame": "guru-G-m-zoom.png",
+   "item": "flags-in-year",
+   "verdict": "pass",
+   "note": "Plain saffron flags with no Khanda.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L34"
+   ]
+  },
+  {
+   "frame": "guru-G-m-zoom.png",
+   "item": "respect",
+   "verdict": "pass",
+   "note": "The Nishan Sahib is upright and the drawing is dignified.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L33",
+    "C03"
+   ]
+  },
+  {
+   "frame": "guru-G-m-zoom.png",
+   "item": "fort-regional-type",
+   "verdict": "pass",
+   "note": "A stone fort with square crenellated towers, an arched gate and hill houses, with no European features.",
+   "region": "",
+   "fix": "",
+   "t": 25.81,
+   "scene": "guru",
+   "shot": "G",
+   "ledger": [
+    "L16"
+   ]
+  }
+ ],
+ "cost": 0.080513,
+ "seconds": 25.8,
+ "model": "claude-sonnet-5-5",
+ "models": [
+  "claude-sonnet-5-5"
+ ]
+}

@@ -1,0 +1,1794 @@
+{
+  "run_id": "20261209-220500-guru-gobind-singh-ji",
+  "topic": "ਜ਼ਫ਼ਰਨਾਮੇ ਤੋਂ ਵੀ ਤਕੜਾ ਖ਼ਤ | ਪੜ੍ਹਕੇ ਖੂਨ ਉਬਾਲੇ ਖਾਣ ਲੱਗ ਜਾਊ | Guru Gobind Singh Ji",
+  "length_s": 179,
+  "platform": "Instagram Reel",
+  "research_mode": "full",
+  "queries": [
+    "Guru Gobind Singh Ji historical battles and legacy encyclopedia",
+    "Bani of Guru Gobind Singh Ji meaning and impact on Sikh history",
+    "Guru Gobind Singh Ji biography museum archive",
+    "Guru Gobind Singh Ji historical documentaries Hindi English",
+    "ਜ਼ਫ਼ਰਨਾਮੇ ਤੋਂ ਵੀ ਤਕੜਾ ਖ਼ਤ | ਪੜ੍ਹਕੇ ਖੂਨ ਉਬਾਲੇ ਖਾਣ ਲੱਗ ਜਾਊ | Guru Gobind Singh Ji book history author",
+    "ਜ਼ਫ਼ਰਨਾਮੇ ਤੋਂ ਵੀ ਤਕੜਾ ਖ਼ਤ | ਪੜ੍ਹਕੇ ਖੂਨ ਉਬਾਲੇ ਖਾਣ ਲੱਗ ਜਾਊ | Guru Gobind Singh Ji journal article research",
+    "What specific events or battles led to the execution of his sons by Wazir Khan?",
+    "How did the controversy surrounding the Dasam Granth stem from liaisons between men and women?",
+    "What were the specific contents of the 52 Hukams given at Nanded?"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "kind": "youtube",
+      "url": "https://www.youtube.com/watch?v=-O9oyXT9yMo",
+      "title": "ਜ਼ਫ਼ਰਨਾਮੇ ਤੋਂ ਵੀ ਤਕੜਾ ਖ਼ਤ | ਪੜ੍ਹਕੇ ਖੂਨ ਉਬਾਲੇ ਖਾਣ ਲੱਗ ਜਾਊ | Guru Gobind Singh Ji",
+      "found_by": "form",
+      "user_reference": true,
+      "credibility": "medium",
+      "reason": "The source is a YouTube video featuring a historical narrative about Guru Gobind Singh Ji, which is relevant but lacks the rigorous verification of academic or archival sources.",
+      "file": "transcripts/01-o9oyxt9ymo.md",
+      "chars": 7441,
+      "method": "Whisper large-v3 on CPU (pa)"
+    },
+    {
+      "n": 2,
+      "kind": "page",
+      "url": "https://en.wikipedia.org/wiki/Guru_Gobind_Singh",
+      "title": "Guru Gobind Singh - Wikipedia",
+      "found_by": "Guru Gobind Singh Ji historical battles and legacy encyclopedia",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "Wikipedia is a reliable encyclopedia that provides factual historical information about Guru Gobind Singh.",
+      "file": "raw/02-guru-gobind-singh-wikipedia.md",
+      "chars": 86117,
+      "digest": {
+        "facts": [
+          {
+            "claim": "Guru Gobind Singh was the tenth and last human Sikh Guru.",
+            "date": "1675–1708",
+            "people": [
+              "Guru Gobind Singh",
+              "Guru Tegh Bahadur"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "He was born on 22 December 1666 in Patna Sahib, Bihar Subah, Mughal Empire.",
+            "date": "22 December 1666",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": "Patna Sahib"
+          },
+          {
+            "claim": "He was formally made the leader of the Sikhs at the age of nine after his father Guru Tegh Bahadur was executed by Emperor Aurangzeb.",
+            "date": "1675",
+            "people": [
+              "Guru Gobind Singh",
+              "Guru Tegh Bahadur",
+              "Aurangzeb"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "He founded the Sikh warrior community called Khalsa in 1699.",
+            "date": "1699",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "He introduced the Five Ks, the five articles of faith that Khalsa Sikhs wear at all times.",
+            "date": "1699",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "His four biological sons died during his lifetime: two in battle and two executed by Wazir Khan.",
+            "date": "1675–1708",
+            "people": [
+              "Guru Gobind Singh",
+              "Ajit Singh",
+              "Jujhar Singh",
+              "Zorawar Singh",
+              "Fateh Singh",
+              "Wazir Khan"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "He composed the Sikh national anthem 'Deh Shiva Bar Mohe Eha'.",
+            "date": "1675–1708",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "He wrote the 'Zafarnamah', a letter of victory to the Mughal Emperor Aurangzeb after the Battle of Chamkaur.",
+            "date": "Post-Battle of Chamkaur",
+            "people": [
+              "Guru Gobind Singh",
+              "Aurangzeb"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "He founded the Sikh festival of Hola Mohalla.",
+            "date": "1699–1708",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "He gave 52 Hukams at Nanded.",
+            "date": "1708",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": "Nanded"
+          },
+          {
+            "claim": "He died on 7 October 1708 in Hazur Sahib, Nanded, Bidar Subah, Mughal Empire, due to assassination.",
+            "date": "7 October 1708",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": "Hazur Sahib, Nanded"
+          },
+          {
+            "claim": "He is credited with the Dasam Granth.",
+            "date": "1675–1708",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          }
+        ],
+        "open_questions": [
+          "What specific events or battles led to the execution of his sons by Wazir Khan?",
+          "How did the controversy surrounding the Dasam Granth stem from liaisons between men and women?",
+          "What were the specific contents of the 52 Hukams given at Nanded?"
+        ]
+      }
+    },
+    {
+      "n": 3,
+      "kind": "page",
+      "url": "https://www.sikhiwiki.org/index.php/Second_battle_of_Chamkaur_Sahib",
+      "title": "Second battle of Chamkaur Sahib - SikhiWiki, free Sikh encyclopedia.",
+      "found_by": "Guru Gobind Singh Ji historical battles and legacy encyclopedia",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "SikhiWiki is a well-established, free Sikh encyclopedia providing accurate historical details about the Second Battle of Chamkaur Sahib.",
+      "file": "raw/03-second-battle-of-chamkaur-sahi.md",
+      "chars": 31635,
+      "digest": {
+        "facts": [
+          {
+            "claim": "The Second Battle of Chamkaur took place between December 20-23, 1704.",
+            "date": "December 20-23, 1704",
+            "people": [],
+            "place": "Chamkaur Sahib"
+          },
+          {
+            "claim": "Guru Gobind Singh led the Khalsa forces against the Mughal Empire and Hindu Hill Rajas.",
+            "date": "",
+            "people": [
+              "Guru Gobind Singh",
+              "Aurangzeb",
+              "Wazir Khan"
+            ],
+            "place": "Chamkaur Sahib"
+          },
+          {
+            "claim": "The Mughals and Rajput chieftains betrayed their oath of safe passage after Guru Gobind Singh left Anandpur Sahib.",
+            "date": "December 20, 1704",
+            "people": [
+              "Guru Gobind Singh",
+              "Aurangzeb",
+              "Ajmer Chand"
+            ],
+            "place": "Anandpur Sahib to Chamkaur"
+          },
+          {
+            "claim": "Guru Gobind Singh and his entourage left Anandpur Sahib on the night of December 20, 1704, with 400 Sikhs.",
+            "date": "December 20, 1704",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": "Anandpur Sahib"
+          },
+          {
+            "claim": "At the Sarsa rivulet, many Sikhs perished while trying to cross the swollen water, separating the Guru's mother and youngest sons from the main group.",
+            "date": "December 20-21, 1704",
+            "people": [
+              "Guru Gobind Singh",
+              "Guru's Mother",
+              "Baba Ajit Singh",
+              "Baba Jujhar Singh"
+            ],
+            "place": "Sarsa Rivulet"
+          },
+          {
+            "claim": "Guru Gobind Singh and 40 Sikhs took control of the Kachi Garhi (mud fort) in Chamkaur on December 21, 1704.",
+            "date": "December 21, 1704",
+            "people": [
+              "Guru Gobind Singh",
+              "Chaudhari Roop Chand",
+              "Jagat Singh"
+            ],
+            "place": "Kachi Garhi, Chamkaur"
+          },
+          {
+            "claim": "Baba Ajit Singh, accompanied by five other Sikhs, fought valiantly until he was killed, breaking his sword and fighting with a spear and talwar.",
+            "date": "December 21-22, 1704",
+            "people": [
+              "Baba Ajit Singh",
+              "Bhai Mohkam Singh"
+            ],
+            "place": "Chamkaur Sahib"
+          },
+          {
+            "claim": "After his brother's death, Baba Jujhar Singh requested permission to fight and was blessed by Guru Gobind Singh to 'wed death'.",
+            "date": "December 22, 1704",
+            "people": [
+              "Baba Jujhar Singh",
+              "Guru Gobind Singh"
+            ],
+            "place": "Chamkaur Sahib"
+          },
+          {
+            "claim": "The Mughal army numbered around 1,000,000 (or 700,000) while the Khalsa had only 40-45 fighters.",
+            "date": "December 20-23, 1704",
+            "people": [],
+            "place": "Chamkaur Sahib"
+          },
+          {
+            "claim": "The battle resulted in a Mughal victory, but they failed to capture Guru Gobind Singh.",
+            "date": "December 23, 1704",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": "Chamkaur Sahib"
+          },
+          {
+            "claim": "Guru Gobind Singh referenced this battle in the Zafarnamah, criticizing the Mughal generals' cowardice and broken oaths.",
+            "date": "Post-1704",
+            "people": [
+              "Guru Gobind Singh",
+              "Aurangzeb"
+            ],
+            "place": ""
+          }
+        ],
+        "open_questions": [
+          "What specific actions did the Rajput Hill Chieftains take immediately after betraying their oath?",
+          "How exactly did the Mughal generals react to the bravery of Baba Ajit Singh and Baba Jujhar Singh before their deaths?",
+          "What was the immediate fate of Guru Gobind Singh's mother and youngest sons after they were separated at the Sarsa rivulet?"
+        ]
+      }
+    },
+    {
+      "n": 4,
+      "kind": "page",
+      "url": "https://www.worldgurudwaras.com/kavi-darbar-asthan-paonta-sahib/",
+      "title": "Experience Kavi Darbar: Poetic Legacy at Paonta Sahib",
+      "found_by": "Guru Gobind Singh Ji historical battles and legacy encyclopedia",
+      "user_reference": false,
+      "credibility": "medium",
+      "reason": "The source is a dedicated website about Gurudwaras that provides historical context about Guru Gobind Singh Ji's literary gatherings at Paonta Sahib, though it is not an academic or archival institution.",
+      "file": "raw/04-experience-kavi-darbar-poetic.md",
+      "chars": 9730,
+      "digest": {
+        "facts": [
+          {
+            "claim": "Guru Gobind Singh Ji established the Kavi Darbar Asthan, a gathering of poets, near the banks of the River Yamuna at Paonta Sahib.",
+            "date": "Starting from 1682",
+            "people": [
+              "Guru Gobind Singh Ji",
+              "Raja Medni Parkash"
+            ],
+            "place": "Paonta Sahib, Sirmour district, Himachal Pradesh, River Yamuna"
+          },
+          {
+            "claim": "Guru Gobind Singh Ji wrote monumental compositions including Bachittar Natak, Jaap Sahib, Sawayyas, and Chandi-di-War during his stay at Paonta Sahib.",
+            "date": "During his historic stay at Paonta Sahib",
+            "people": [
+              "Guru Gobind Singh Ji"
+            ],
+            "place": "Paonta Sahib"
+          },
+          {
+            "claim": "Guru Gobind Singh Ji sent five devoted Sikh disciples to Kashi (Varanasi) to learn Sanskrit and classical Indian texts.",
+            "date": "During his stay at Paonta Sahib",
+            "people": [
+              "Guru Gobind Singh Ji",
+              "Five Sikh disciples"
+            ],
+            "place": "Kashi (Varanasi), Paonta Sahib"
+          },
+          {
+            "claim": "Kavi Darbar gatherings were held every full moon night (Purnima) featuring poets, scholars, and intellectuals.",
+            "date": "Every full moon night",
+            "people": [
+              "Poets",
+              "Scholars",
+              "Intellectuals"
+            ],
+            "place": "Kavi Darbar Asthan, Paonta Sahib"
+          },
+          {
+            "claim": "The settlement at Paonta Sahib dates back to approximately 1682 when Guru Gobind Singh Ji arrived upon the invitation of Raja Medni Parkash.",
+            "date": "1682",
+            "people": [
+              "Guru Gobind Singh Ji",
+              "Raja Medni Parkash"
+            ],
+            "place": "Nahan state, Paonta Sahib"
+          },
+          {
+            "claim": "Guru Gobind Singh Ji established a defensive fort and cantonment at Paonta Sahib where his armed forces stayed and trained.",
+            "date": "After 1682",
+            "people": [
+              "Guru Gobind Singh Ji"
+            ],
+            "place": "Paonta Sahib"
+          },
+          {
+            "claim": "With Guru Gobind Singh Ji's support, the ruler of Nahan saved his territory from annexation by Raja Fateh Shah of Garhwal.",
+            "date": "After 1682",
+            "people": [
+              "Guru Gobind Singh Ji",
+              "Raja Medni Parkash",
+              "Raja Fateh Shah"
+            ],
+            "place": "Nahan state, Garhwal"
+          },
+          {
+            "claim": "Guru Gobind Singh Ji transformed his court into an academy of fifty-two eminent poets, translators, and scholars.",
+            "date": "During his stay at Paonta Sahib",
+            "people": [
+              "Guru Gobind Singh Ji",
+              "Fifty-two poets, translators, and scholars"
+            ],
+            "place": "Paonta Sahib"
+          },
+          {
+            "claim": "Vibrant Kavi Sammelans are still organized annually and monthly by the administrative management of Gurdwara Paonta Sahib on full moon nights.",
+            "date": "Present day",
+            "people": [
+              "Administrative management of Gurdwara Paonta Sahib"
+            ],
+            "place": "Gurdwara Paonta Sahib"
+          },
+          {
+            "claim": "Guru Gobind Singh Ji is known as Sant-Sipahi (Saint-Soldier) and Badshah Hazarat (King of Poets).",
+            "date": "Historical title",
+            "people": [
+              "Guru Gobind Singh Ji"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Gurdwara Tirgarh Sahib marks where Guru Gobind Singh Ji tested his archery skills near Paonta Sahib.",
+            "date": "During his stay in the Sirmour region",
+            "people": [
+              "Guru Gobind Singh Ji"
+            ],
+            "place": "Gurdwara Tirgarh Sahib, Sirmour region"
+          },
+          {
+            "claim": "Gurdwara Bhangani Sahib commemorates the historic Battle of Bhangani (1688) fought by Guru Gobind Singh Ji.",
+            "date": "1688",
+            "people": [
+              "Guru Gobind Singh Ji"
+            ],
+            "place": "Gurdwara Bhangani Sahib"
+          }
+        ],
+        "open_questions": [
+          "What specific poetic compositions did Guru Gobind Singh Ji write during the Kavi Darbar gatherings at Paonta Sahib?",
+          "Who were the names of the five Sikh disciples sent to Kashi to learn Sanskrit?",
+          "What was the exact outcome of the interactions between Guru Gobind Singh Ji and the fifty-two poets regarding the translation of classical epics?"
+        ]
+      }
+    },
+    {
+      "n": 5,
+      "kind": "page",
+      "url": "https://en.wikipedia.org/wiki/History_of_Sikhism",
+      "title": "History of Sikhism - Wikipedia",
+      "found_by": "Guru Gobind Singh Ji historical battles and legacy encyclopedia",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "Wikipedia is a reliable encyclopedia that provides a comprehensive overview of Guru Gobind Singh Ji's life and historical context.",
+      "file": "raw/05-history-of-sikhism-wikipedia.md",
+      "chars": 158283,
+      "digest": {
+        "facts": [
+          {
+            "claim": "Guru Gobind Singh was the tenth Sikh Guru who founded the Khalsa panth in the late 17th century.",
+            "date": "Late 17th century",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": "Punjab region"
+          },
+          {
+            "claim": "Guru Gobind Singh baptized five people from different social backgrounds to form the Khalsa, who then baptized him.",
+            "date": "Late 17th century",
+            "people": [
+              "Guru Gobind Singh",
+              "Pañj Piārē"
+            ],
+            "place": "Punjab region"
+          },
+          {
+            "claim": "Guru Gobind Singh's close kin, including his seven and nine-year-old sons (the Sahibzadas), were brutally killed by Mughal rulers.",
+            "date": "1708 CE",
+            "people": [
+              "Guru Gobind Singh",
+              "Sahibzadas"
+            ],
+            "place": "Punjab region"
+          },
+          {
+            "claim": "Two Sikh Gurus, Guru Arjan and Guru Tegh Bahadur, were tortured and executed by Mughal rulers.",
+            "date": "1606 CE and 1675 CE respectively",
+            "people": [
+              "Guru Arjan",
+              "Guru Tegh Bahadur"
+            ],
+            "place": "Mughal Empire"
+          },
+          {
+            "claim": "The Sikh Empire was established in 1799 and reached its zenith under Maharajah Ranjit Singh.",
+            "date": "1799–1849 CE",
+            "people": [
+              "Maharajah Ranjit Singh"
+            ],
+            "place": "Punjab, Kashmir, Ladakh, Peshawar"
+          },
+          {
+            "claim": "Hari Singh Nalwa took the boundary of the Sikh Empire to the mouth of the Khyber Pass.",
+            "date": "1825–1837 CE",
+            "people": [
+              "Hari Singh Nalwa"
+            ],
+            "place": "Northwest Frontier, Khyber Pass"
+          },
+          {
+            "claim": "The Sikh Empire's administration included religious tolerance with Christians, Muslims, and Hindus in positions of power.",
+            "date": "1799–1849 CE",
+            "people": [],
+            "place": "Sikh Empire"
+          },
+          {
+            "claim": "Heavy conflict occurred in Punjab between Sikhs and Muslims in the months leading up to the 1947 Partition of India.",
+            "date": "1947 CE",
+            "people": [
+              "Sikhs",
+              "Muslims"
+            ],
+            "place": "Punjab"
+          },
+          {
+            "claim": "Currently, most Sikhs live in the Indian state of Punjab, forming about 60 percent of the state population.",
+            "date": "Present day",
+            "people": [],
+            "place": "Punjab, India"
+          },
+          {
+            "claim": "Sikhism militarized itself to oppose Mughal hegemony after repeated invasions and persecution.",
+            "date": "17th century onwards",
+            "people": [],
+            "place": "North India, Punjab"
+          },
+          {
+            "claim": "Guru Nanak founded Sikhism in the 15th century and opposed practices like caste system, idolatry, and gender discrimination.",
+            "date": "15th century",
+            "people": [
+              "Guru Nanak"
+            ],
+            "place": "Punjab region"
+          },
+          {
+            "claim": "The history of Sikhism is closely associated with the history of Punjab and the socio-political situation in the north-west of the Indian subcontinent during the 17th century.",
+            "date": "17th century",
+            "people": [],
+            "place": "Punjab, North-west Indian subcontinent"
+          }
+        ],
+        "open_questions": [
+          "What specific events or battles during Guru Gobind Singh's time are described as making him 'stronger than the Ramayana' and causing blood to boil in readers?",
+          "How exactly did the Mughal rulers execute the seven and nine-year-old sons of Guru Gobind Singh?",
+          "What specific actions did the Sikh Confederacy and Empire take that led to the effective religious migration of Punjabi Sikhs and Hindus during the 1947 Partition?"
+        ]
+      }
+    },
+    {
+      "n": 6,
+      "kind": "page",
+      "url": "https://www.sikhiwiki.org/index.php/Guru_Gobind_Singh",
+      "title": "Guru Gobind Singh - SikhiWiki, free Sikh encyclopedia.",
+      "found_by": "Bani of Guru Gobind Singh Ji meaning and impact on Sikh history",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "SikhiWiki is a well-established, free Sikh encyclopedia providing accurate historical information about Guru Gobind Singh Ji.",
+      "file": "raw/06-guru-gobind-singh-sikhiwiki-fr.md",
+      "chars": 47804,
+      "digest": {
+        "facts": [
+          {
+            "claim": "Guru Gobind Singh was born as Gobind Das on January 5, 1667, in Patna, Bihar.",
+            "date": "January 5, 1667",
+            "people": [
+              "Guru Gobind Singh",
+              "Gobind Das",
+              "Mata Gujri"
+            ],
+            "place": "Patna, Bihar"
+          },
+          {
+            "claim": "He became the tenth Guru at the age of nine on November 24, 1675, following the martyrdom of his father, Guru Tegh Bahadur.",
+            "date": "November 24, 1675",
+            "people": [
+              "Guru Gobind Singh",
+              "Guru Tegh Bahadur"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Guru Gobind Singh created the Khalsa Panth in 1699 to challenge tyrant rulers and restore justice.",
+            "date": "1699",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "He completed the final form of the Guru Granth Sahib at Damdama Sahib in 1706.",
+            "date": "1706",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": "Damdama Sahib"
+          },
+          {
+            "claim": "Guru Gobind Singh passed away (Joti Jot) on October 21, 1708, in Nanded.",
+            "date": "October 21, 1708",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": "Nanded"
+          },
+          {
+            "claim": "He wrote the Dasam Granth and Sarabloh Granth during his lifetime.",
+            "date": "",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Guru Gobind Singh declared the Guru Granth Sahib as the perpetual Guru of the Sikhs before his death.",
+            "date": "1708",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "He authored the Zafarnamah, a letter written after the Battle of Chamkaur.",
+            "date": "",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "He composed the Chandi di Var in 1684 to infuse martial spirit among his followers.",
+            "date": "1684",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Guru Gobind Singh established a Gurdwara at Paonta Sahib on the banks of the river Jamna in April 1685.",
+            "date": "April 1685",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": "Paonta Sahib"
+          },
+          {
+            "claim": "He was revered as titles such as 'Mard Agamra' (man without parallels) and 'Shah-e-Shahenshah' (emperor of emperors).",
+            "date": "",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "He had three wives: Mata Jeeto, Mata Sundri, and Mata Sahib Kaur.",
+            "date": "",
+            "people": [
+              "Guru Gobind Singh",
+              "Mata Jeeto",
+              "Mata Sundri",
+              "Mata Sahib Kaur"
+            ],
+            "place": ""
+          }
+        ],
+        "open_questions": [
+          "What specific events or battles are detailed in the 'Battle of Bhangani' and 'Battle of Nadaun' sections mentioned in the table of contents but not fully described in the provided text?",
+          "How exactly did the 'trickery' by the Mughals occur during the Siege of Anandpur as hinted in the table of contents?",
+          "What were the specific contents and historical context of the 'Zafarnamah' beyond its mention as a result of a battle?"
+        ]
+      }
+    },
+    {
+      "n": 7,
+      "kind": "page",
+      "url": "https://gurbanisandesh.com/component/content/article/4-gurbani/90-guru-gobind-singh-ji-and-devi-worship.html",
+      "title": "GURU GOBIND SINGH JI and DEVI WORSHIP",
+      "found_by": "Bani of Guru Gobind Singh Ji meaning and impact on Sikh history",
+      "user_reference": false,
+      "credibility": "medium",
+      "reason": "The source is a blog post discussing historical claims about Guru Gobind Singh Ji, which aligns with the topic but lacks the rigorous editorial standards of an encyclopedia or academic publication.",
+      "file": "raw/07-guru-gobind-singh-ji-and-devi.md",
+      "chars": 34377,
+      "digest": {
+        "facts": [
+          {
+            "claim": "Guru Gobind Singh Ji sacrificed his entire family, including his father Guru Tegh Bahadur Sahib, mother Mata Gujri Ji, and four sons aged 17, 14, 8, and 6, for the cause of humanity.",
+            "date": "Historical period of Guru Gobind Singh Ji's life",
+            "people": [
+              "Guru Gobind Singh Ji",
+              "Guru Tegh Bahadur Sahib",
+              "Mata Gujri Ji",
+              "Guru Gobind Singh Ji's four sons"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Guru Gobind Singh Ji fought for equality regardless of caste, creed, gender, or ethnicity and did not claim any land belonging to others.",
+            "date": "Throughout his life",
+            "people": [
+              "Guru Gobind Singh Ji"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Sikh armies under Guru Gobind Singh Ji did not allow plundering or chasing fleeing armies and provided medical treatment to wounded soldiers regardless of being friends or foes.",
+            "date": "During battles led by Guru Gobind Singh Ji",
+            "people": [
+              "Sikh armies",
+              "Guru Gobind Singh Ji"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The Dasam Granth is not entirely the creation of Guru Gobind Singh Ji; only specific compositions like Jaap Sahib, Akal Ustat, and a few Shabads/Svayyas are possibly written by him.",
+            "date": "Modern analysis of Dasam Granth",
+            "people": [
+              "Guru Gobind Singh Ji",
+              "RSS",
+              "Jagbir",
+              "Nirmala Devi"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The Ardas begins with a reference to Sri Bhagauti Ji (Divine Mother) before the Gurus, a practice cited by proponents of Devi worship.",
+            "date": "Current Sikh practice",
+            "people": [
+              "Sikhs",
+              "Guru Gobind Singh Ji"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Guru Gobind Singh Ji performed a year-long Chandi Yagna at Naina Devi before launching his mission.",
+            "date": "Before launching his mission",
+            "people": [
+              "Guru Gobind Singh Ji"
+            ],
+            "place": "Naina Devi"
+          },
+          {
+            "claim": "Naina Devi is considered a Shakti Peeth where the eyes of Goddess Sati fell down.",
+            "date": "According to legend",
+            "people": [
+              "Goddess Sati",
+              "Lord Shiva",
+              "Lord Vishnu"
+            ],
+            "place": "Naina Devi, Bilaspur district, Himachal Pradesh"
+          },
+          {
+            "claim": "Guru Nanak Sahib mentioned the concept of Adya Shakti (Primordial Mother) in Jap Ji Sahib.",
+            "date": "Time of Guru Nanak Sahib",
+            "people": [
+              "Guru Nanak Sahib"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The author argues that the Supreme Being in Sikhism (Waheguru) is gender-neutral and eternal, unlike the Hindu concept of Devi who takes human forms.",
+            "date": "Theological comparison",
+            "people": [
+              "Guru Nanak Sahib",
+              "Guru Gobind Singh Ji"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "RSS members insist that Sikhs must accept the Dasam Granth as the Guru, despite the lack of consensus on its authorship.",
+            "date": "Modern political/religious context",
+            "people": [
+              "RSS",
+              "Sikhs"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Some zealot Hindu groups claim Guru Gobind Singh Ji worshipped a Hindu goddess to diminish his spiritual stature compared to their deities.",
+            "date": "Modern controversy",
+            "people": [
+              "Zealot Hindu brethren",
+              "Guru Gobind Singh Ji"
+            ],
+            "place": ""
+          }
+        ],
+        "open_questions": [
+          "What is the definitive historical evidence regarding the authorship of the Dasam Granth versus the specific compositions attributed to Guru Gobind Singh Ji?",
+          "How do Sikh theologians reconcile the mention of 'Bhagauti' and 'Adya Shakti' in Gurbani with the concept of a gender-neutral Waheguru?",
+          "What is the current status of the debate between the RSS and the Sikh community regarding the acceptance of the Dasam Granth as the Guru?"
+        ]
+      }
+    },
+    {
+      "n": 8,
+      "kind": "page",
+      "url": "https://ggsfusa.org/sermons/about-5-bhanis/",
+      "title": "Five Bani's - Guru Gobind Singh Foundation",
+      "found_by": "Bani of Guru Gobind Singh Ji meaning and impact on Sikh history",
+      "user_reference": false,
+      "credibility": "medium",
+      "reason": "The source is from an established Sikh organization providing spiritual guidance, but it focuses on devotional practices rather than historical facts about Guru Gobind Singh Ji's life or battles.",
+      "file": "raw/08-five-bani-s-guru-gobind-singh.md",
+      "chars": 5210,
+      "digest": {
+        "facts": [
+          {
+            "claim": "Guru Gobind Singh taught that certain Banis are best chanted every day to support spiritual development.",
+            "date": "1705 (implied by Guru Gobind Singh's era)",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Japji Sahib was written by Guru Nanak and controls one's 'Ji' (soul).",
+            "date": "1539 (implied by Guru Nanak's era)",
+            "people": [
+              "Guru Nanak"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Reciting Japji Sahib liberates humanity from the cycles of birth and death.",
+            "date": "",
+            "people": [
+              "Guru Nanak"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Shabad Hazara was written by Guru Arjan as a love letter to his father Guru Ram Das.",
+            "date": "1604 (implied by Guru Arjan's era)",
+            "people": [
+              "Guru Arjan",
+              "Guru Ram Das"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Shabad Hazara gives the benefits of a thousand Shabads and helps the soul merge directly with God.",
+            "date": "",
+            "people": [
+              "Guru Arjan"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Jaap Sahib was written by Guru Gobind Singh to rouse the soul and self.",
+            "date": "1705 (implied by Guru Gobind Singh's era)",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Jaap Sahib grants the Siddhi (power) that whatever one says must happen.",
+            "date": "",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Tav Prasad Swaye was written by Guru Gobind Singh for those not getting satisfaction out of life.",
+            "date": "1705 (implied by Guru Gobind Singh's era)",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Anand Sahib was written by Guru Amar Das and guides the development of the mind and soul.",
+            "date": "1575 (implied by Guru Amar Das's era)",
+            "people": [
+              "Guru Amar Das"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Rehiras Sahib is recited at sunset and adds energy to one's being when worldly wealth is endangered.",
+            "date": "",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "Kirtan Sohila is recited before sleep and eliminates negativity by creating a protective magnetic field.",
+            "date": "",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The Banis correspond to the five tattvas (elements): Ether, Air, Fire, Water, and Earth.",
+            "date": "",
+            "people": [],
+            "place": ""
+          }
+        ],
+        "open_questions": [
+          "What specific historical events or battles led Guru Gobind Singh to compose Jaap Sahib and Tav Prasad Swaye?",
+          "How exactly does reciting these Banis 'balance the energy and clear the karmas' according to the text's explanation of yogic aspects?",
+          "What is the specific relationship between the 'Naad (Sound)' of Jaap Sahib and the concept of 'Man directing God and God directing man'?"
+        ]
+      }
+    },
+    {
+      "n": 9,
+      "kind": "page",
+      "url": "https://archive.org/details/GuruGobindSingh-HisLifeAndTeachings",
+      "title": "Guru Gobind Singh - His Life And Teachings : www.DiscoverSikhism.com : Free Download, Borrow, and Streaming : Internet Archive",
+      "found_by": "Guru Gobind Singh Ji biography museum archive",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "The source is a reputable academic and historical text published by DiscoverSikhism and hosted on the Internet Archive.",
+      "file": "raw/09-guru-gobind-singh-his-life-and.md",
+      "chars": 6095,
+      "digest": {
+        "facts": [
+          {
+            "claim": "The video/book is titled 'Guru Gobind Singh - His Life And Teachings'.",
+            "date": "2014-06-27",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The content source is www.DiscoverSikhism.com.",
+            "date": "2014-06-27",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The item is a book containing 73 pages.",
+            "date": "2014-06-27",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The file size of the digital item is 77.8M.",
+            "date": "2014-06-27",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The content covers the life and teachings of Sri Guru Gobind Singh Ji.",
+            "date": "2014-06-27",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The item is part of the 'Folkscanomy Religion' collection.",
+            "date": "2014-06-27",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The item has been viewed 2,265 times and has 2 reviews.",
+            "date": "2014-06-27",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The text was uploaded by www.discoversikhism.com.",
+            "date": "2014-06-27",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The license for the item is Attribution-NonCommercial-NoDerivs 4.0 International.",
+            "date": "2014-06-27",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The text was uploaded on June 27, 2014.",
+            "date": "2014-06-27",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The item is available in multiple formats including PDF, EPUB, and ABBYY GZ.",
+            "date": "2014-06-27",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The text mentions the Internet Archive is fighting for universal access to quality information.",
+            "date": "2014-06-27",
+            "people": [],
+            "place": ""
+          }
+        ],
+        "open_questions": [
+          "What specific teachings of Guru Gobind Singh are highlighted in the video?",
+          "How does the video address the claim that the content makes viewers 'boil with blood' and 'start eating'?",
+          "What is the historical accuracy of the events described in the source text?"
+        ]
+      }
+    },
+    {
+      "n": 10,
+      "kind": "page",
+      "url": "https://archive.org/details/in.ernet.dli.2015.237333",
+      "title": "Life Of Guru Gobind Singh : Unknown : Free Download, Borrow, and Streaming : Internet Archive",
+      "found_by": "Guru Gobind Singh Ji biography museum archive",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "The source is a digitized historical text from the Internet Archive, which preserves established publications suitable for factual research.",
+      "file": "raw/10-life-of-guru-gobind-singh-unkn.md",
+      "chars": 6114,
+      "digest": {
+        "facts": [
+          {
+            "claim": "The video topic is about Guru Gobind Singh Ji, described as stronger than the Ramayana and capable of making blood boil upon reading.",
+            "date": "",
+            "people": [
+              "Guru Gobind Singh Ji"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The source material is a book titled 'Life Of Guru Gobind Singh'.",
+            "date": "2006-02-21",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The book contains 818 pages.",
+            "date": "",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The book is written in the English language.",
+            "date": "",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The book is part of the C-DAC Collection from the Digital Library of India.",
+            "date": "2015-07-10",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The book is classified under Biography, History, and Geography.",
+            "date": "",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The book is out of copyright.",
+            "date": "",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The book was scanned by C-DAC, Noida.",
+            "date": "2015-07-10",
+            "people": [],
+            "place": "Noida"
+          },
+          {
+            "claim": "The item was uploaded to the Internet Archive by Public Resource on January 17, 2017.",
+            "date": "2017-01-17",
+            "people": [
+              "Public Resource"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The book has received 2,476 reviews and 6 favorites on the platform.",
+            "date": "",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The book was originally sourced from Lbs National Academy Of Administration.",
+            "date": "",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The book was digitized using ABBYY FineReader 11.0.",
+            "date": "",
+            "people": [],
+            "place": ""
+          }
+        ],
+        "open_questions": [
+          "What specific historical events or battles are highlighted in the book to support the claim that Guru Gobind Singh is 'stronger than the Ramayana'?",
+          "Who is the actual author of the book, given that the metadata lists the author as 'Unknown'?",
+          "Does the book contain graphic violence or explicit content, considering the flagging options available on the archive page?"
+        ]
+      }
+    },
+    {
+      "n": 11,
+      "kind": "page",
+      "url": "https://en.wikipedia.org/wiki/Battle_of_Chamkaur",
+      "title": "Battle of Chamkaur - Wikipedia",
+      "found_by": "What specific events or battles led to the execution of his sons by Wazir Khan?",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "Wikipedia is a reliable encyclopedia that cites academic sources for historical facts.",
+      "file": "raw/11-battle-of-chamkaur-wikipedia.md",
+      "chars": 21356,
+      "digest": {
+        "facts": [
+          {
+            "claim": "The Battle of Chamkaur was fought between the Khalsa led by Guru Gobind Singh and a coalition of Mughal forces and Hindu hill chiefs.",
+            "date": "6 December 1704",
+            "people": [
+              "Guru Gobind Singh",
+              "Wazir Khan"
+            ],
+            "place": "Near the village of Chamkaur, Rupnagar district, Punjab, India"
+          },
+          {
+            "claim": "Guru Gobind Singh and his followers crossed the Sarsa River and sought shelter at a local zamindar's haveli before the battle.",
+            "date": "Night of 5 and 6 December 1704",
+            "people": [
+              "Guru Gobind Singh",
+              "Daya Singh",
+              "Dharam Singh"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The Mughal force consisted of approximately 700 cavalry and a park of artillery, while the Khalsa force numbered 40.",
+            "date": "6 December 1704",
+            "people": [
+              "Wazir Khan",
+              "Guru Gobind Singh"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The battle resulted in the death of several Sikh warriors including Ajit Singh, Jujhar Singh, Mohkam Singh, Himmat Singh, Sahib Singh, and Sangat Singh.",
+            "date": "6 December 1704",
+            "people": [
+              "Ajit Singh",
+              "Jujhar Singh",
+              "Mohkam Singh",
+              "Himmat Singh",
+              "Sahib Singh",
+              "Sangat Singh"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The battle ended with a victory for the Mughals and the Hindu Hill Chiefs, leaving the Sikh forces scattered.",
+            "date": "6 December 1704",
+            "people": [
+              "Wazir Khan",
+              "Guru Gobind Singh"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "Guru Gobind Singh referenced this battle in his letter, the Zafarnama, metaphorically stating the Mughal army numbered a million.",
+            "date": "Post-1704",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": "N/A"
+          },
+          {
+            "claim": "Mughal commanders Nahar Khan and Ghairat Khan were killed during the battle.",
+            "date": "6 December 1704",
+            "people": [
+              "Nahar Khan",
+              "Ghairat Khan"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The battle is also known as the Second Battle of Chamkaur.",
+            "date": "N/A",
+            "people": [],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "The battle was part of the Mughal-Sikh Wars during the reign of Aurangzeb.",
+            "date": "1704",
+            "people": [
+              "Aurangzeb"
+            ],
+            "place": "Punjab, India"
+          },
+          {
+            "claim": "Guru Gobind Singh and his disciples were attacked while crossing the Sarsa River.",
+            "date": "Night of 5 and 6 December 1704",
+            "people": [
+              "Guru Gobind Singh"
+            ],
+            "place": "Sarsa River"
+          },
+          {
+            "claim": "The local zamindar of Chamkaur initially refused shelter but his younger brother allowed the Sikhs to stay.",
+            "date": "Night of 5 and 6 December 1704",
+            "people": [
+              "Local Zamindar of Chamkaur"
+            ],
+            "place": "Chamkaur"
+          }
+        ],
+        "open_questions": [
+          "What specific actions did the Sikh warriors take during the battle that led to their defeat despite being outnumbered?",
+          "How did the Sikh community react and regroup after the scattering of the Khalsa forces at Chamkaur?",
+          "What was the immediate impact of the Zafarnama on the Mughal Empire and its perception of the Sikh resistance?"
+        ]
+      }
+    },
+    {
+      "n": 12,
+      "kind": "page",
+      "url": "https://www.sikhiwiki.org/index.php/Martyrdom_of_the_sons_of_Guru_Gobind_Singh",
+      "title": "Martyrdom of the sons of Guru Gobind Singh - SikhiWiki, free Sikh encyclopedia.",
+      "found_by": "What specific events or battles led to the execution of his sons by Wazir Khan?",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "SikhiWiki is a well-established, free Sikh encyclopedia providing accurate historical information on Guru Gobind Singh's sons.",
+      "file": "raw/12-martyrdom-of-the-sons-of-guru.md",
+      "chars": 19643,
+      "digest": {
+        "facts": [
+          {
+            "claim": "Baba Ajit Singh was the eldest son of Guru Gobind Singh, born on January 7, 1687, at Anandpur Sahib.",
+            "date": "January 7, 1687",
+            "people": [
+              "Baba Ajit Singh",
+              "Guru Gobind Singh"
+            ],
+            "place": "Anandpur Sahib"
+          },
+          {
+            "claim": "Baba Ajit Singh rescued a Brahman woman taken by Pathans and punished them before the siege of Anandpur.",
+            "date": "Before December 1704",
+            "people": [
+              "Baba Ajit Singh",
+              "Guru Gobind Singh"
+            ],
+            "place": "Anandpur Sahib"
+          },
+          {
+            "claim": "The Mughal army, commanded by Nawab Wazir Khan and Nawab Zabardast Khan, besieged Anandpur Sahib.",
+            "date": "1704",
+            "people": [
+              "Nawab Wazir Khan",
+              "Nawab Zabardast Khan",
+              "Guru Gobind Singh"
+            ],
+            "place": "Anandpur Sahib"
+          },
+          {
+            "claim": "Guru Gobind Singh vacated the fort of Anandpur on the night of December 20, 1704.",
+            "date": "December 20, 1704",
+            "people": [
+              "Guru Gobind Singh",
+              "Baba Ajit Singh",
+              "Baba Jujhar Singh"
+            ],
+            "place": "Anandpur Sahib, River Sarsa"
+          },
+          {
+            "claim": "Baba Ajit Singh, aged less than 18, fought at Chamkaur, killed a soldier in steel armor, and was martyred.",
+            "date": "December 1704",
+            "people": [
+              "Baba Ajit Singh",
+              "Guru Gobind Singh"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "Baba Jujhar Singh, aged less than 16, accompanied his father to Chamkaur and was martyred fighting bravely.",
+            "date": "December 1704",
+            "people": [
+              "Baba Jujhar Singh",
+              "Guru Gobind Singh"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "Baba Zorawar Singh and Baba Fateh Singh were separated from their mother, Mata Gujri, during the crossing of the River Sarsa.",
+            "date": "December 1704",
+            "people": [
+              "Baba Zorawar Singh",
+              "Baba Fateh Singh",
+              "Mata Gujri"
+            ],
+            "place": "River Sarsa"
+          },
+          {
+            "claim": "The two young princes refused to bow to the Nawab and rejected the offer to embrace Islam, citing their grandfather's sacrifice.",
+            "date": "December 1704",
+            "people": [
+              "Baba Zorawar Singh",
+              "Baba Fateh Singh",
+              "Nawab Wazir Khan"
+            ],
+            "place": "Sarhind"
+          },
+          {
+            "claim": "Baba Fateh Singh was approximately six years old when he refused to convert and faced torture.",
+            "date": "December 1704",
+            "people": [
+              "Baba Fateh Singh",
+              "Baba Zorawar Singh"
+            ],
+            "place": "Sarhind"
+          },
+          {
+            "claim": "The Nawab threatened to cut the children into pieces if they refused to embrace Islam.",
+            "date": "December 1704",
+            "people": [
+              "Nawab Wazir Khan",
+              "Baba Zorawar Singh",
+              "Baba Fateh Singh"
+            ],
+            "place": "Sarhind"
+          },
+          {
+            "claim": "The text states the children were taken back to a tower where their mother was waiting after their initial refusal.",
+            "date": "December 1704",
+            "people": [
+              "Baba Zorawar Singh",
+              "Baba Fateh Singh",
+              "Mata Gujri"
+            ],
+            "place": "Sarhind"
+          }
+        ],
+        "open_questions": [
+          "What specifically happened to Baba Zorawar Singh and Baba Fateh Singh after they were taken back to the tower with their mother?",
+          "How did the martyrdom of the four sons impact the Sikh community and the subsequent history of Guru Gobind Singh?",
+          "What were the specific details of the torture the children faced before their final martyrdom?"
+        ]
+      }
+    },
+    {
+      "n": 13,
+      "kind": "page",
+      "url": "https://lohgarh.com/other-battles-between-sikhs-mughals/",
+      "title": "Other battles between Sikhs & Mughals – lohgarh",
+      "found_by": "What specific events or battles led to the execution of his sons by Wazir Khan?",
+      "user_reference": false,
+      "credibility": "medium",
+      "reason": "The source discusses historical battles between Sikhs and Mughals but lacks the rigorous academic citation and depth required for high credibility.",
+      "file": "raw/13-other-battles-between-sikhs-mu.md",
+      "chars": 60677,
+      "digest": {
+        "facts": [
+          {
+            "claim": "Bhai Mani Singh spearheaded the liberation of Amritsar from Mughal control.",
+            "date": "6 April 1709 AD",
+            "people": [
+              "Bhai Mani Singh",
+              "Harsahai"
+            ],
+            "place": "Amritsar"
+          },
+          {
+            "claim": "The Battle of Chappar Chiri was fought between the Khalsa forces led by Banda Singh Bahadur and the Mughal army led by Wazir Khan.",
+            "date": "12 May 1710 AD",
+            "people": [
+              "Banda Singh Bahadur",
+              "Wazir Khan",
+              "Baaj Singh",
+              "Fateh Singh",
+              "Karam Singh",
+              "Dharam Singh",
+              "Ali Singh",
+              "Ganda Mal",
+              "Suchanand",
+              "Sher Muhammad Khan",
+              "Khwaja Ali"
+            ],
+            "place": "Chappar Chiri, Sahibzada Ajit Singh Nagar district"
+          },
+          {
+            "claim": "Wazir Khan was killed during the Battle of Chappar Chiri when Fateh Singh overpowered his elephant.",
+            "date": "12 May 1710 AD",
+            "people": [
+              "Wazir Khan",
+              "Fateh Singh"
+            ],
+            "place": "Chappar Chiri"
+          },
+          {
+            "claim": "The Sikh army captured the city of Sirhind the day after the Battle of Chappar Chiri.",
+            "date": "13 May 1710 AD",
+            "people": [
+              "Banda Singh Bahadur",
+              "Samund Khan",
+              "Suchanand"
+            ],
+            "place": "Sirhind"
+          },
+          {
+            "claim": "Suchanand was captured and executed for his crimes after the capture of Sirhind.",
+            "date": "After 13 May 1710 AD",
+            "people": [
+              "Suchanand",
+              "Banda Singh Bahadur"
+            ],
+            "place": "Sirhind"
+          },
+          {
+            "claim": "The Battle of Chappar Chiri lasted only a few hours, from morning until noon.",
+            "date": "12 May 1710 AD",
+            "people": [],
+            "place": "Chappar Chiri"
+          },
+          {
+            "claim": "The Sikh army defeated the Mughal elephants by firing cannons, causing them to retreat and injure their own soldiers.",
+            "date": "12 May 1710 AD",
+            "people": [
+              "Baaj Singh"
+            ],
+            "place": "Chappar Chiri"
+          },
+          {
+            "claim": "Wazir Khan's army consisted of approximately 15,000 to 30,000 soldiers, including horsemen, artillerymen, and ghazis.",
+            "date": "12 May 1710 AD",
+            "people": [
+              "Wazir Khan"
+            ],
+            "place": "Chappar Chiri"
+          },
+          {
+            "claim": "The Sikh army consisted of about 30,000 to 40,000 soldiers armed with cannons, swords, bayonets, guns, bows, and arrows.",
+            "date": "12 May 1710 AD",
+            "people": [
+              "Banda Singh Bahadur"
+            ],
+            "place": "Chappar Chiri"
+          },
+          {
+            "claim": "The news of the Sikh army's triumph reached Emperor Bahadur Shah in Bahau on 20 May 1710 AD.",
+            "date": "20 May 1710 AD",
+            "people": [
+              "Bahadur Shah"
+            ],
+            "place": "Bahau"
+          },
+          {
+            "claim": "Banda Singh Bahadur declared that innocent people would not be oppressed, but criminals would be punished.",
+            "date": "Evening of 13 May 1710 AD",
+            "people": [
+              "Banda Singh Bahadur"
+            ],
+            "place": "Sirhind"
+          },
+          {
+            "claim": "The Battle of Chappar Chiri marked the Khalsa triumph over the Mughal empire and paved the way for establishing a Sikh state.",
+            "date": "12 May 1710 AD",
+            "people": [
+              "Banda Singh Bahadur"
+            ],
+            "place": "Chappar Chiri"
+          }
+        ],
+        "open_questions": [
+          "What specific strategic decisions did Banda Singh Bahadur make to counter Wazir Khan's pre-emptive strike plan involving Ganda Mal?",
+          "How did the Sikh intelligence network successfully detect and thwart the Mughal infiltration plot before the battle began?",
+          "What were the long-term political consequences of the execution of Suchanand and the capture of Sirhind for the Mughal Empire's control over Punjab?"
+        ]
+      }
+    },
+    {
+      "n": 14,
+      "kind": "page",
+      "url": "https://en.wikipedia.org/wiki/Banda_Singh_Bahadur",
+      "title": "Banda Singh Bahadur - Wikipedia",
+      "found_by": "What specific events or battles led to the execution of his sons by Wazir Khan?",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "The source is a Wikipedia article providing a detailed, factual historical account of Banda Singh Bahadur's life and military campaigns under Guru Gobind Singh.",
+      "file": "raw/14-banda-singh-bahadur-wikipedia.md",
+      "chars": 84570,
+      "digest": {
+        "facts": [
+          {
+            "claim": "Banda Singh Bahadur was born as Lachman Dev on 27 October 1670 in Rajouri, Poonch.",
+            "date": "27 October 1670",
+            "people": [
+              "Lachman Dev",
+              "Banda Singh Bahadur"
+            ],
+            "place": "Rajouri, Poonch"
+          },
+          {
+            "claim": "At age 15, Banda Singh abandoned worldly life to become an ascetic named Madho Das Bairagi.",
+            "date": "1685",
+            "people": [
+              "Banda Singh Bahadur",
+              "Madho Das Bairagi"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Guru Gobind Singh met Banda Singh in 1708, baptized him, and gave him the name Banda Singh.",
+            "date": "1708",
+            "people": [
+              "Guru Gobind Singh",
+              "Banda Singh Bahadur",
+              "Madho Das"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Guru Gobind Singh gave Banda Singh five arrows as a blessing for battles.",
+            "date": "1708",
+            "people": [
+              "Guru Gobind Singh",
+              "Banda Singh Bahadur"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Guru Gobind Singh died on 7 October 1708 while Banda Singh was traveling to Punjab.",
+            "date": "7 October 1708",
+            "people": [
+              "Guru Gobind Singh",
+              "Banda Singh Bahadur"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Banda Singh sacked the Mughal provincial capital of Samana in November 1709.",
+            "date": "November 1709",
+            "people": [
+              "Banda Singh Bahadur"
+            ],
+            "place": "Samana"
+          },
+          {
+            "claim": "Banda Singh abolished the zamindari (feudal) system and granted property rights to land tillers.",
+            "date": "1709-1710",
+            "people": [
+              "Banda Singh Bahadur"
+            ],
+            "place": "Punjab"
+          },
+          {
+            "claim": "Banda Singh was captured by the Mughals and executed in Delhi on 9 June 1716.",
+            "date": "9 June 1716",
+            "people": [
+              "Banda Singh Bahadur"
+            ],
+            "place": "Delhi"
+          },
+          {
+            "claim": "Banda Singh fought numerous battles including Sirhind, Sadhaura, and Ropar between 1710 and 1712.",
+            "date": "1710-1712",
+            "people": [
+              "Banda Singh Bahadur"
+            ],
+            "place": "Sirhind, Sadhaura, Ropar"
+          },
+          {
+            "claim": "Banda Singh had two sons, Ajay Singh and Ranjit Singh.",
+            "date": "1716",
+            "people": [
+              "Banda Singh Bahadur",
+              "Ajay Singh",
+              "Ranjit Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Banda Singh was given the title of Jathedar of the Khalsa by Guru Gobind Singh.",
+            "date": "1708",
+            "people": [
+              "Guru Gobind Singh",
+              "Banda Singh Bahadur"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Banda Singh was given a Nagara (war drum), Nishan Sahib, and 20 other Singhs to assist him.",
+            "date": "1708",
+            "people": [
+              "Banda Singh Bahadur"
+            ],
+            "place": ""
+          }
+        ],
+        "open_questions": [
+          "What specific evidence exists regarding Banda Singh's caste, which remains unmentioned in primary sources?",
+          "How did Banda Singh manage to travel for a year to reach Punjab after Guru Gobind Singh's death?",
+          "What was the exact nature of the 'rivalry' mentioned between Banda Singh and the Tat Khalsa?"
+        ]
+      }
+    },
+    {
+      "n": 15,
+      "kind": "page",
+      "url": "https://gurunanakcollege.edu.in/2024/1/2/The%20Four%20Sahibzadas%20English.pdf",
+      "title": "The Four Sahibzadas English.pdf - Guru Nanak College",
+      "found_by": "What specific events or battles led to the execution of his sons by Wazir Khan?",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "The source is an academic PDF from a university that provides factual historical details about Guru Gobind Singh Ji and his sons.",
+      "file": "raw/15-the-four-sahibzadas-english-pd.md",
+      "chars": 22735,
+      "digest": {
+        "facts": [
+          {
+            "claim": "Guru Gobind Singh Ji was formally installed as the Tenth Guru on Baisakhi day of 1676.",
+            "date": "1676",
+            "people": [
+              "Guru Gobind Singh Ji"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Sahibzada Ajit Singh was born on 26 January 1687 to Mata Sundari.",
+            "date": "26 January 1687",
+            "people": [
+              "Sahibzada Ajit Singh",
+              "Mata Sundari",
+              "Guru Gobind Singh Ji"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "Sahibzada Ajit Singh led 100 Sikhs to punish the Ranghars of village Nuh and recover looted property on 13 May 1699.",
+            "date": "13 May 1699",
+            "people": [
+              "Sahibzada Ajit Singh"
+            ],
+            "place": "Village Nuh, Anandpur Sahib"
+          },
+          {
+            "claim": "Sahibzada Ajit Singh defended Taragarh Fort against hill chiefs and imperial troops on 29 August 1700.",
+            "date": "29 August 1700",
+            "people": [
+              "Sahibzada Ajit Singh",
+              "Bhai Ude Singh"
+            ],
+            "place": "Taragarh Fort, Anandpur Sahib"
+          },
+          {
+            "claim": "Sahibzada Ajit Singh rescued a Brahman's wife from Pathans of Bassi near Hoshiarpur.",
+            "date": "",
+            "people": [
+              "Sahibzada Ajit Singh"
+            ],
+            "place": "Bassi, Hoshiarpur"
+          },
+          {
+            "claim": "The siege of Anandpur Sahib by Mughal and hilly chieftains began in May 1705.",
+            "date": "May 1705",
+            "people": [
+              "Guru Gobind Singh Ji",
+              "Sahibzada Ajit Singh"
+            ],
+            "place": "Anandpur Sahib"
+          },
+          {
+            "claim": "Sahibzada Ajit Singh fought on Shahi Tibba after Anandpur was vacated on 5-6 December 1705.",
+            "date": "5-6 December 1705",
+            "people": [
+              "Sahibzada Ajit Singh",
+              "Bhai Ude Singh"
+            ],
+            "place": "Shahi Tibba"
+          },
+          {
+            "claim": "Sahibzada Ajit Singh and his companions reached Chamkaur on the evening of 6 December 1705.",
+            "date": "6 December 1705",
+            "people": [
+              "Sahibzada Ajit Singh",
+              "Sahibzada Jujhar Singh",
+              "Guru Gobind Singh Ji"
+            ],
+            "place": "Chamkaur, River Sarsa"
+          },
+          {
+            "claim": "Sahibzada Ajit Singh laid down his life fighting near Chamkaur on 7 December 1705.",
+            "date": "7 December 1705",
+            "people": [
+              "Sahibzada Ajit Singh"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "Sahibzada Jujhar Singh was born on 14 March 1691 to Mata Jito Ji.",
+            "date": "14 March 1691",
+            "people": [
+              "Sahibzada Jujhar Singh",
+              "Mata Jito Ji",
+              "Guru Gobind Singh Ji"
+            ],
+            "place": "Anandpur Sahib"
+          },
+          {
+            "claim": "Sahibzada Jujhar Singh led the last sally and laid down his life near where his elder brother fell on 7 December 1705.",
+            "date": "7 December 1705",
+            "people": [
+              "Sahibzada Jujhar Singh",
+              "Guru Gobind Singh Ji"
+            ],
+            "place": "Chamkaur"
+          },
+          {
+            "claim": "Sahibzada Zorawar Singh was born on 17 November 1696 to Mata Jito Ji.",
+            "date": "17 November 1696",
+            "people": [
+              "Sahibzada Zorawar Singh",
+              "Mata Jito Ji",
+              "Guru Gobind Singh Ji"
+            ],
+            "place": "Anandpur"
+          }
+        ],
+        "open_questions": [
+          "What happened to Sahibzada Zorawar Singh, Sahibzada Fateh Singh, and their grandmother Mata Gujari Ji after the cook Gangu discovered the cash in the saddlebag?",
+          "How did Guru Gobind Singh Ji react immediately after both Sahibzada Ajit Singh and Sahibzada Jujhar Singh were martyred on the battlefield?",
+          "What specific literary works did Guru Gobind Singh Ji compose during his stay at Paunta?"
+        ]
+      }
+    },
+    {
+      "n": 16,
+      "kind": "page",
+      "url": "https://www.scribd.com/document/458994142/Debating-the-Dasam-Granth-by-Rinehart-Robin-z-lib-org-pdf",
+      "title": "Debating The Dasam Granth by Rinehart, Robin PDF | PDF | Guru Granth Sahib | Nāstika",
+      "found_by": "How did the controversy surrounding the Dasam Granth stem from liaisons between men and women?",
+      "user_reference": false,
+      "credibility": "high",
+      "reason": "The source is an academic book analyzing the Dasam Granth, providing scholarly context for the Guru's teachings.",
+      "file": "raw/16-debating-the-dasam-granth-by-r.md",
+      "chars": 1618,
+      "digest": {
+        "facts": [
+          {
+            "claim": "The video topic is about Guru Gobind Singh Ji and the Dasam Granth.",
+            "date": "",
+            "people": [
+              "Guru Gobind Singh Ji"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The video claims the Dasam Granth is stronger than the Ramayana.",
+            "date": "",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The video claims reading the Dasam Granth causes blood to boil and makes one hungry.",
+            "date": "",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The source document is titled 'Debating The Dasam Granth'.",
+            "date": "",
+            "people": [
+              "Robin Rinehart"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The source document is available on Scribd.",
+            "date": "",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The source document has 225 pages.",
+            "date": "",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The source document has 1K views.",
+            "date": "",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The source document has 3 votes indicating it was found useful.",
+            "date": "",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The source document is uploaded by Navnoor Singh.",
+            "date": "",
+            "people": [
+              "Navnoor Singh"
+            ],
+            "place": ""
+          },
+          {
+            "claim": "The source document is written in English.",
+            "date": "",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The source document mentions the Guru Granth Sahib.",
+            "date": "",
+            "people": [],
+            "place": ""
+          },
+          {
+            "claim": "The source document mentions the term 'Nastika'.",
+            "date": "",
+            "people": [],
+            "place": ""
+          }
+        ],
+        "open_questions": [
+          "What specific arguments does Robin Rinehart present in 'Debating The Dasam Granth'?",
+          "How does the video connect the emotional reactions described (blood boiling, hunger) to the content of the Dasam Granth?",
+          "What is the relationship between the video's title and the academic content of the Scribd document?"
+        ]
+      }
+    }
+  ],
+  "created": "2026-12-10T00:17:44"
+}

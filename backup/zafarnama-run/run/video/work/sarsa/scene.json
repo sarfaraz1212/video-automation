@@ -1,0 +1,446 @@
+{
+ "scene": "sarsa",
+ "kind": "battles",
+ "date": "1704",
+ "dur": 13.866,
+ "line_id": "n04_sarsa",
+ "line": "सरसा नदी के किनारे, रात के अँधेरे में, हमला हो गया। बारिश से उफनती नदी में, कई सिख बह गए, और गुरु जी की माता और दो छोटे साहिबज़ादे, बिछड़ गए।",
+ "words": [
+  {
+   "w": "सरसा",
+   "t": 0.52
+  },
+  {
+   "w": "नदी",
+   "t": 0.86
+  },
+  {
+   "w": "के",
+   "t": 1.2
+  },
+  {
+   "w": "किनारे,",
+   "t": 1.44
+  },
+  {
+   "w": "रात",
+   "t": 2.18
+  },
+  {
+   "w": "के",
+   "t": 2.42
+  },
+  {
+   "w": "अँधेरे",
+   "t": 2.66
+  },
+  {
+   "w": "में,",
+   "t": 3.08
+  },
+  {
+   "w": "हमला",
+   "t": 3.34
+  },
+  {
+   "w": "हो",
+   "t": 3.72
+  },
+  {
+   "w": "गया।",
+   "t": 3.92
+  },
+  {
+   "w": "बारिश",
+   "t": 5.35
+  },
+  {
+   "w": "से",
+   "t": 5.68
+  },
+  {
+   "w": "उफनती",
+   "t": 5.92
+  },
+  {
+   "w": "नदी",
+   "t": 6.36
+  },
+  {
+   "w": "में,",
+   "t": 6.68
+  },
+  {
+   "w": "कई",
+   "t": 7.3
+  },
+  {
+   "w": "सिख",
+   "t": 7.46
+  },
+  {
+   "w": "बह",
+   "t": 7.75
+  },
+  {
+   "w": "गए,",
+   "t": 7.98
+  },
+  {
+   "w": "और",
+   "t": 8.78
+  },
+  {
+   "w": "गुरु",
+   "t": 8.95
+  },
+  {
+   "w": "जी",
+   "t": 9.19
+  },
+  {
+   "w": "की",
+   "t": 9.31
+  },
+  {
+   "w": "माता",
+   "t": 9.59
+  },
+  {
+   "w": "और",
+   "t": 10.03
+  },
+  {
+   "w": "दो",
+   "t": 10.35
+  },
+  {
+   "w": "छोटे",
+   "t": 10.61
+  },
+  {
+   "w": "साहिबज़ादे,",
+   "t": 10.95
+  },
+  {
+   "w": "बिछड़",
+   "t": 11.75
+  },
+  {
+   "w": "गए।",
+   "t": 12.27
+  }
+ ],
+ "shots": [
+  {
+   "id": "A",
+   "kind": "scene",
+   "setting": "the night bank of the Sarsa",
+   "shows": "a column of Sikhs reaches a dark river bank by torchlight, the Nishan Sahib upright at its head",
+   "cast": [],
+   "things": [
+    "sarsa"
+   ],
+   "blocks": [
+    "sky",
+    "moon",
+    "stars",
+    "water",
+    "field",
+    "jawan",
+    "nishanSahib",
+    "flames"
+   ],
+   "layers": [
+    "night sky with moon and stars",
+    "dark far bank",
+    "the river",
+    "the column and the flag"
+   ],
+   "life": [
+    "torch flames",
+    "water glints",
+    "the flag waves"
+   ],
+   "figures": {
+    "count": 30,
+    "doing": "halt on the bank with torches"
+   },
+   "camera": "truck along the bank",
+   "transition": {
+    "kind": "haze",
+    "color": "#2b3a5c"
+   },
+   "texts": [
+    "सरसा नदी"
+   ],
+   "sfx": [
+    "stormBed",
+    "drum"
+   ],
+   "t0": 0.0,
+   "t1": 2.08
+  },
+  {
+   "id": "B",
+   "at": {
+    "w": "रात",
+    "d": -0.1
+   },
+   "kind": "map",
+   "setting": "map: the night attack at the Sarsa",
+   "shows": "the Sikh column's route from Anandpur reaches the Sarsa; Mughal blocks strike its flank in the dark, the two sides fight on the map, the column is pushed back and breaks into parts",
+   "cast": [],
+   "things": [
+    "sarsa"
+   ],
+   "blocks": [
+    "campaignMap",
+    "mapFrame",
+    "arrow",
+    "label",
+    "place_",
+    "unit",
+    "mapFight",
+    "clash",
+    "pushBack",
+    "card",
+    "northArrow"
+   ],
+   "battles": [
+    {
+     "id": "sarsa",
+     "contact": {
+      "w": "हमला",
+      "d": 0.0
+     }
+    }
+   ],
+   "figures": {
+    "count": 24,
+    "doing": "meet, fight and scatter on the map"
+   },
+   "camera": "slow push toward the Sarsa",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "रात का हमला"
+   ],
+   "sfx": [
+    "drum",
+    "slash",
+    "clash"
+   ],
+   "t0": 2.08,
+   "t1": 5.97
+  },
+  {
+   "id": "C",
+   "at": {
+    "w": "उफनती",
+    "d": 0.05
+   },
+   "kind": "scene",
+   "setting": "the swollen river in the rain",
+   "shows": "rain hammers a black river in flood while the Sikh column clings to the bank",
+   "cast": [],
+   "blocks": [
+    "sky",
+    "water",
+    "weather",
+    "jawan",
+    "rocks",
+    "field"
+   ],
+   "layers": [
+    "storm sky",
+    "far bank in rain",
+    "the flooded river",
+    "the column on the near bank",
+    "front rocks"
+   ],
+   "life": [
+    "rain",
+    "white water",
+    "torch flames flicker"
+   ],
+   "figures": {
+    "count": 14,
+    "doing": "cling to the bank in the rain"
+   },
+   "camera": "truck with the flood",
+   "transition": {
+    "kind": "gust"
+   },
+   "texts": [
+    "उफनती नदी"
+   ],
+   "sfx": [
+    "stormBed",
+    "whoosh"
+   ],
+   "t0": 5.97,
+   "t1": 7.2
+  },
+  {
+   "id": "D",
+   "at": {
+    "w": "कई",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "men and shields in the current",
+   "shows": "Sikhs link arms to cross; some are carried off downstream, only a turban and a shield spinning in the white water",
+   "cast": [],
+   "blocks": [
+    "water",
+    "sky",
+    "weather",
+    "jawan",
+    "glints"
+   ],
+   "layers": [
+    "storm sky",
+    "the white current",
+    "the chain of crossing men",
+    "a spinning shield in front"
+   ],
+   "life": [
+    "white water",
+    "rain",
+    "glints on the waves"
+   ],
+   "figures": {
+    "count": 8,
+    "doing": "cross hand in hand; some are swept on"
+   },
+   "camera": "punch in on the current",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "कई सिख बह गए"
+   ],
+   "sfx": [
+    "whoosh",
+    "deep"
+   ],
+   "t0": 7.2,
+   "t1": 8.68
+  },
+  {
+   "id": "E",
+   "at": {
+    "w": "और",
+    "d": -0.1
+   },
+   "kind": "scene",
+   "setting": "a small party round a few lamps",
+   "shows": "on the dark bank a small party gathers round a few lamps: a covered lamp at the centre, two small lamps beside it, the Nishan Sahib held up next to them",
+   "cast": [],
+   "stands_for": {
+    "guru": "the Nishan Sahib held up beside the party",
+    "gujri": "the covered lamp at the centre of the party",
+    "sahibzade_small": "the two small lamps beside the covered one"
+   },
+   "blocks": [
+    "lamp",
+    "glow",
+    "nishanSahib",
+    "jawan",
+    "sky",
+    "water"
+   ],
+   "layers": [
+    "night sky",
+    "the dark river behind",
+    "the party and their lamps",
+    "the upright flag"
+   ],
+   "life": [
+    "lamp flames",
+    "river glints",
+    "the flag waves"
+   ],
+   "figures": {
+    "count": 6,
+    "doing": "shield the lamps from the rain"
+   },
+   "camera": "slow push in",
+   "transition": {
+    "kind": "fog"
+   },
+   "texts": [
+    "माता और दो छोटे साहिबज़ादे"
+   ],
+   "sfx": [
+    "bell",
+    "swell"
+   ],
+   "t0": 8.68,
+   "t1": 11.6
+  },
+  {
+   "id": "F",
+   "at": {
+    "w": "बिछड़",
+    "d": -0.15
+   },
+   "kind": "scene",
+   "setting": "the two paths at the fork",
+   "shows": "at a fork of the dark bank the small party's lamps turn one way and the main column's torches go the other; the gap widens across the water",
+   "cast": [],
+   "blocks": [
+    "lamp",
+    "flames",
+    "water",
+    "sky",
+    "stars",
+    "jawan",
+    "field"
+   ],
+   "layers": [
+    "night sky and stars",
+    "the far torch line",
+    "the river between",
+    "the lamps in front"
+   ],
+   "life": [
+    "torch and lamp flames",
+    "water glints",
+    "stars"
+   ],
+   "figures": {
+    "count": 12,
+    "doing": "walk away from each other along the bank"
+   },
+   "camera": "crane up to show the fork",
+   "transition": {
+    "kind": "whip"
+   },
+   "texts": [
+    "बिछड़ गए"
+   ],
+   "sfx": [
+    "deep",
+    "whoosh"
+   ],
+   "t0": 11.6,
+   "t1": 13.87
+  }
+ ],
+ "battles": [
+  {
+   "id": "sarsa",
+   "name": "the night attack at the Sarsa",
+   "date": "1704-12",
+   "mode": "map",
+   "outcome": "routed",
+   "present": [
+    "guru"
+   ]
+  }
+ ],
+ "people": {}
+}

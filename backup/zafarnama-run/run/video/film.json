@@ -1,0 +1,77 @@
+{
+  "id": "20261209-220500-guru-gobind-singh-ji",
+  "createdAt": "2026-12-10T00:00:00.000Z",
+  "fps": 30,
+  "order": [
+    "hook",
+    "guru",
+    "oath",
+    "sarsa",
+    "chamkaur",
+    "sirhind",
+    "zafarnama",
+    "end"
+  ],
+  "line": {
+    "hook": "n01_hook",
+    "guru": "n02_guru",
+    "oath": "n03_oath",
+    "sarsa": "n04_sarsa",
+    "chamkaur": "n05_chamkaur",
+    "sirhind": "n06_sirhind",
+    "zafarnama": "n07_zafarnama",
+    "end": "n08_end"
+  },
+  "lead": 0.3,
+  "endingHold": 1.5,
+  "tail": {
+    "hook": 0.27,
+    "guru": 0.27,
+    "oath": 0.316,
+    "sarsa": 0.274,
+    "chamkaur": 0.268,
+    "sirhind": 0.226,
+    "zafarnama": 0.0
+  },
+  "voice": "scratch",
+  "ratio": "9:16",
+  "total": 202,
+  "haze": {
+    "hook|guru": "#f6e6c8",
+    "guru|oath": "#e8d8c0",
+    "oath|sarsa": "#2b3a5c",
+    "sarsa|chamkaur": "#c9a98a",
+    "chamkaur|sirhind": "#2b3a5c",
+    "sirhind|zafarnama": "#9a8aa0",
+    "zafarnama|end": "#f4e4c8"
+  },
+  "kitChecks": {
+    "hardCuts": [],
+    "waive": [],
+    "march": []
+  },
+  "expectShots": {
+    "hook": "A B C D E",
+    "guru": "A B C D E F G H I J",
+    "oath": "A B C D E F G H I J",
+    "sarsa": "A B C D E F",
+    "chamkaur": "A B C D E F G H I J K L",
+    "sirhind": "A B C D E F G H I J",
+    "zafarnama": "A B C D E F G H I J K L M N O P Q R S",
+    "end": "A B C D E F G H I J K L M"
+  },
+  "pauses": {},
+  "fatehLines": [
+    "n06_sirhind",
+    "n08_end"
+  ],
+  "tailFit": [
+    "chamkaur",
+    "guru",
+    "hook",
+    "oath",
+    "sarsa",
+    "sirhind",
+    "zafarnama"
+  ]
+}
