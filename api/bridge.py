@@ -264,19 +264,23 @@ def agents_busy(run_id: str) -> bool:
 
 
 # What a run's live process is doing, most specific first: (a pattern on its command line, the step it belongs to, the label).
+CLAUDE = r"\bclaude\b"
 DOING = [
     (r"hyperframes.*\brender\b", "film", "Rendering the film"),
     (r"hyperframes.*\bcheck\b", "film", "Checking the built project"),
     (r"ffmpeg", "film", "Encoding video and levelling the sound"),
     (r"build\.mjs", "scenes", "Building the scenes and probing each one in a browser"),
     (r"whisper|verify_sync|time_words", "film", "Timing the words with Whisper"),
-    (r"\bclaude\b", "scenes", "Claude is writing or fixing"),
+    (CLAUDE, None, "Claude is writing or fixing"),
     (r"make_film", "film", "Finishing the film: build, check, render, sound"),
     (r"scene_agent", "scenes", "Scenes: writing, building and looking"),
     (r"storyboard", "storyboard", "Planning the shots"),
     (r"script_agent", "script", "Writing the script"),
     (r"research_agent", "research", "Researching"),
 ]
+
+OWNERS = [(r"make_film", "film"), (r"scene_agent|edit_agent", "scenes"), (r"storyboard", "storyboard"), (r"script_agent", "script"),
+          (r"research_agent", "research")]
 
 DOING_PS = """
 $rid = '%s'
@@ -293,10 +297,14 @@ def label_for(rows: list[tuple[int, str]]) -> dict | None:
     import re
 
     in_film = any(re.search(r"make_film", cmd) for _, cmd in rows)
+    # the agent that runs: a claude process belongs to its step (the script writer's Claude is the Script step, not Scenes)
+    owner = next((step for pattern, step in OWNERS if any(re.search(pattern, cmd) for _, cmd in rows)), None)
     for pattern, step, label in DOING:
         hit = [s for s, cmd in rows if re.search(pattern, cmd)]
         if hit:
             secs = max(hit)
+            if pattern == CLAUDE:
+                step = owner        # None: no agent says whose Claude it is, so the panel keeps the saved step
             return {"step": "film" if in_film else step, "label": label, "note": f"running for {secs // 60} min" if secs >= 60 else f"running for {secs} s"}
     return None
 
@@ -469,7 +477,7 @@ def sync(db, run_id: str) -> bool:
         if current == "voice" and not waiting and measure(folder, "voice") == 1.0:   # every line has its voice file (scratch or real): the pipeline stage lags behind
             current = "film"
         live = doing(run_id) if current and not waiting else None
-        if live and KEYS.index(live["step"]) > KEYS.index(current):   # a process is already past the saved stage (a render started by hand, say)
+        if live and live["step"] and KEYS.index(live["step"]) > KEYS.index(current):   # a process is already past the saved stage (a render started by hand, say)
             current = live["step"]
         items = {key: details(folder, key, local) for key in KEYS}
         if live:

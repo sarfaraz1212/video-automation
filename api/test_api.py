@@ -191,6 +191,10 @@ class BridgeTests(unittest.TestCase):
                          {"step": "scenes", "label": "Building the scenes and probing each one in a browser", "note": "running for 8 s"})
         self.assertEqual(self.bridge.label_for([mk, (8, "node kit/build.mjs E:/x/video --probe")])["step"], "film")   # a build under make_film is the Film step
         self.assertEqual(self.bridge.label_for([scene, (3, "claude.exe -p x")])["label"], "Claude is writing or fixing")
+        writer = (40, "python.exe scripts/script_agent.py 20261210-x")   # the 5 pyaare run: the script writer's Claude showed as Scenes
+        self.assertEqual(self.bridge.label_for([writer, (30, "claude.exe -p You are the script writer ... runs/20261210-x")])["step"], "script")
+        self.assertEqual(self.bridge.label_for([scene, (3, "claude.exe -p x")])["step"], "scenes")
+        self.assertIsNone(self.bridge.label_for([(30, "claude.exe -p x runs/20261210-x")])["step"])   # whose Claude is unknown: no step jump
         self.assertIsNone(self.bridge.label_for([]))
 
     def test_the_panel_shows_what_a_live_process_is_doing_and_moves_to_its_step(self):
