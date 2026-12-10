@@ -124,6 +124,26 @@ class LooseFacts(unittest.TestCase):
         self.assertEqual(d["open_questions"], ["Q?", "5"])
         json.dumps(d)
 
+    def test_facts_about_the_page_itself_are_dropped_and_history_stays(self):
+        """Taken from the Guru Gobind Singh run: a 9B model fills its quota of 12 with the details of a Scribd page."""
+        page = ["The source document has 225 pages.", "The source document has 1K views.", "The source document is written in English.",
+                "The source document is uploaded by Navnoor Singh.", "The item is a book containing 73 pages.", "The file size of the digital item is 77.8M.",
+                "The book is out of copyright.", "The content source is www.DiscoverSikhism.com.", "The text was uploaded on June 27, 2014.",
+                "The video topic is about Guru Gobind Singh Ji.", "The item is part of the 'Folkscanomy Religion' collection.",
+                "The video/book is titled 'Guru Gobind Singh - His Life And Teachings'."]
+        history = ["He founded the Sikh warrior community called Khalsa in 1699.", "The text states the children were taken back to a tower where their mother was waiting.",
+                   "The video claims reading the Dasam Granth causes blood to boil.", "Guru Gobind Singh wrote the Zafarnamah after Chamkaur.",
+                   "The Mughal source says the book of accounts was burned at Sirhind."]
+        d = ra.drop_page_facts({"facts": [ra.clean_fact(c) for c in page + history], "open_questions": []})
+        self.assertEqual([f["claim"] for f in d["facts"]], history)
+
+    def test_the_dossier_leaves_page_facts_out_even_from_an_old_digest(self):
+        m = {"topic": "t", "run_id": "r", "sources": [{"n": 1, "kind": "web", "url": "u", "title": "T", "credibility": "ok", "chars": 1,
+                                                       "digest": {"facts": [{"claim": "The source document has 1K views."}, {"claim": "Born in Patna."}]}}]}
+        md = ra.dossier_md(m)
+        self.assertIn("Born in Patna.", md)
+        self.assertNotIn("1K views", md)
+
     def test_open_questions_tolerates_loose_digest(self):
         self.assertEqual(ra.open_questions([{"open_questions": None}, {"open_questions": "Why?"}, None], 3), ["Why?"])
 

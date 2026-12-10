@@ -127,7 +127,7 @@ def dossier_md(m):
             L.append(f"- problem: {s['error']}")
         if s.get("user_reference"):
             L.append("- given by the user in the form")
-        d = clean_digest(s.get("digest"))   # safe even if the digest was never cleaned
+        d = drop_page_facts(clean_digest(s.get("digest")))   # safe even if the digest was never cleaned
         if d["facts"]:
             L.append("- facts:")
             for f in d["facts"]:
@@ -156,13 +156,25 @@ def fetch_any(url):
         return False, "", "", f"could not be opened ({type(e).__name__})"
 
 
+PAGE_SUBJECT = re.compile(r"^\s*(the|this)\s+(source|item|text|book|video|document|file|page|web\s?site|content|digital|uploaded)\b", re.I)
+PAGE_WORDS = re.compile(r"\b(titled?|language|copyright|classif\w*|scanned|digiti[sz]ed|upload\w*|collection|views?|reviews?|votes?|favou?rites?|pages?|file|size|formats?|licen[cs]e|source|mentions?|written in|available|part of|topic|content|digital|internet archive|scribd)\b", re.I)
+
+
+def drop_page_facts(d):
+    """The digest without facts about the page itself (its size, views, uploader, licence, language), which a small model lists to fill its quota."""
+    kept = [f for f in d["facts"] if not (PAGE_SUBJECT.search(f["claim"]) and PAGE_WORDS.search(f["claim"]))]
+    return {**d, "facts": kept}
+
+
 def digest(brief, text):
     p = ("Topic of a history video: " + brief["topic"] + "\n\nSource text:\n" + text[:12000] + "\n\n"
-         "List the facts in this text that matter for the video (at most 12) and what is still unclear. "
+         "List the facts in this text that matter for the video (at most 12; fewer, or none, when the text has little). "
+         "Facts about the history only: never about the page or file itself (its title, size, pages, views, uploader, licence or language). "
+         "Also say what is still unclear. "
          "Answer only JSON: {\"facts\": [{\"claim\": \"...\", \"date\": \"\", \"people\": [], \"place\": \"\"}], "
          "\"open_questions\": [\"at most 3 questions this text raises but does not answer\"]}")
     r = fs.ask_model(p)
-    return clean_digest(r)   # the model's types are loose: make them plain before they reach the dossier or the database
+    return drop_page_facts(clean_digest(r))   # the model's types are loose: make them plain before they reach the dossier or the database
 
 
 # ---------- YouTube ----------
