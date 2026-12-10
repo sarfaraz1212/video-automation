@@ -13,6 +13,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 import accounts
+import assets
 import auth
 import bridge
 import edits
@@ -303,6 +304,16 @@ def list_edits(run_id: str) -> dict[str, Any]:
 @protected.get("/videos/{run_id}/edits/{edit_id}/frames/{name}")
 def edit_frame(run_id: str, edit_id: str, name: str) -> FileResponse:
     return edits.frame(run_id, edit_id, name)
+
+
+@protected.get("/assets")
+def asset_list() -> dict[str, Any]:
+    return assets.listing()
+
+
+@protected.get("/assets/{block_id}/preview")
+def asset_preview(block_id: str) -> FileResponse:
+    return assets.preview(block_id)
 
 
 @protected.get("/platforms")

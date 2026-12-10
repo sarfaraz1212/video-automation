@@ -1,6 +1,7 @@
 """Tests for the FastAPI admin backend. Run: python -I -X utf8 api/test_api.py"""
 from __future__ import annotations
 
+import json
 import os
 import sys
 import unittest
@@ -457,6 +458,37 @@ class EditTests(unittest.TestCase):
                      "%2E%2E/frames/frame-1.jpg", "1/frames/frame-1.jpg", "999/frames/frame-1.jpg"):
             self.assertEqual(self.client.get(f"/videos/{self.rid}/edits/{path}").status_code, 404, path)
         self.assertEqual(self.client.get(f"/videos/%2E%2E/edits/001/frames/frame-1.jpg").status_code, 404)
+
+
+class AssetTests(unittest.TestCase):
+    """The Library page: the kit's drawings grouped by card, each with its sheet as the preview."""
+
+    def setUp(self):
+        api.set_db(SqliteDB())
+        auth.ensure_default_admin(api.get_db())
+        self.client = TestClient(api.app)
+        token = self.client.post("/auth/login", json={"email": auth.DEFAULT_EMAIL, "password": auth.DEFAULT_PASSWORD}).json()["token"]
+        self.client.headers["Authorization"] = f"Bearer {token}"
+
+    def tearDown(self):
+        api.set_db(None)
+
+    def test_the_library_lists_the_kit_by_group_with_previews(self):
+        got = self.client.get("/assets").json()["groups"]
+        by = {g["id"]: g for g in got}
+        self.assertIn("soldiers", by)
+        self.assertIn("characters", by)
+        ghazi = next(b for b in by["soldiers"]["blocks"] if b["id"] == "ghazi")
+        self.assertEqual((ghazi["where"], ghazi["preview"]), ("kit/soldiers/afghan/index.mjs", "/api/assets/ghazi/preview"))
+        self.assertEqual(sum(len(g["blocks"]) for g in got), len(json.loads((Path(__file__).resolve().parents[1] / "kit" / "blocks.json").read_text(encoding="utf-8"))["blocks"]))
+
+    def test_a_preview_is_served_and_nothing_else(self):
+        r = self.client.get("/assets/ghazi/preview")
+        self.assertEqual((r.status_code, r.headers["content-type"]), (200, "image/jpeg"))
+        for bad in ("nope", "..%2F..%2Fapi%2Fapp.py", "%2E%2E"):
+            self.assertEqual(self.client.get(f"/assets/{bad}/preview").status_code, 404, bad)
+        self.assertEqual(TestClient(api.app).get("/assets").status_code, 401)
+        self.assertEqual(TestClient(api.app).get("/assets/ghazi/preview").status_code, 401)
 
 
 class HttpTests(unittest.TestCase):

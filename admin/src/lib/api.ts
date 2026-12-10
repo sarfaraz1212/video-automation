@@ -220,6 +220,17 @@ export const getStats = () => api<Stats>("/stats");
 export const getVideos = () => api<VideoRun[]>("/videos");
 export const getVideo = (id: string) => api<VideoRun>(`/videos/${encodeURIComponent(id)}`);
 
+export type Asset = {
+  id: string;
+  draws: string;
+  where: string;
+  signature: string;
+  status: string;
+  preview: string | null;
+};
+export type AssetGroup = { id: string; title: string; blocks: Asset[] };
+export const getAssets = () => api<{ groups: AssetGroup[] }>("/assets");
+
 export type PostPlatform = "youtube" | "instagram";
 export type PostType = "video" | "short" | "reel" | "photo" | "carousel";
 export type PostSort = "newest" | "oldest" | "most_views" | "most_likes" | "most_comments";
