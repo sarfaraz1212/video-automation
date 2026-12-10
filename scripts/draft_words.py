@@ -25,6 +25,7 @@ ONSET, TRAIL = 0.25, 0.3
 LEAST = 0.16                                               # no word gets less speech than this on average
 LEAD, ENDING_HOLD, TAIL, HOOK_TAIL = 0.3, 1.5, 0.9, 0.6    # film.json defaults for a film that has none yet
 CLIP_QUIET, TAIL_RANGE = 0.35, (0.4, 1.6)                  # the silence a cut take keeps at its end; the kit's limits for a cut after the last word
+MIN_TAIL = 0.3                                              # kit/build.mjs rejects a clip that ends less than 0.25 s before its scene does ("does not fit"); a whole frame of margin
 
 
 def strip(w):
@@ -120,6 +121,12 @@ def fit_tails(film, words):
         low, high = ranges.get(sid) or ranges.get("default") or TAIL_RANGE
         if not low + 0.04 <= now + quiet <= high - 0.04:
             now = round(max(0.0, min(max(normal + CLIP_QUIET, low + 0.05), high - 0.05) - quiet), 3)
+        if now < MIN_TAIL:   # a clip that ends in a long silence would otherwise get a tail the build cannot fit; widen this scene's range for it instead
+            now = MIN_TAIL
+            if now + quiet > high - 0.04:
+                ranges = {"default": list(TAIL_RANGE), **ranges}
+                ranges[sid] = [low, math.ceil((now + quiet + 0.05) * 10) / 10]
+                film["tailRange"] = ranges
         tail[sid] = now
         if now == normal:
             fitted.discard(sid)

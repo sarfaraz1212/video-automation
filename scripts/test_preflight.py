@@ -1,6 +1,6 @@
 """Tests for env.json, envcfg.py and preflight.py. Run from E:\\video automation:
 python -I -X utf8 scripts\\test_preflight.py"""
-import json, os, sys, tempfile, unittest
+import json, os, re, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import envcfg
@@ -34,6 +34,8 @@ class EnvJson(unittest.TestCase):
     def test_no_path_in_the_real_env_json_is_on_c_except_installed_tools(self):
         cfg = json.loads(REAL.read_text(encoding="utf-8"))
         for k, v in cfg["env"].items():
+            if k.startswith("VP_") or not re.search(r"[:/\\]", v):   # a switch such as VP_VISION_OLLAMA=1 is not a path
+                continue
             self.assertTrue(v.upper().startswith("E:"), f"{k}={v}")
 
 

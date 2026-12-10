@@ -138,12 +138,22 @@ class Tails(unittest.TestCase):
         film = self.fit(self.quiet)
         for sid in ("a", "b"):
             self.assertTrue(0.45 <= self.cut(film, sid) <= 1.55, (sid, film["tail"]))
-        self.assertAlmostEqual(film["tail"]["b"], 0.25, places=3)
+        self.assertAlmostEqual(film["tail"]["b"], dw.MIN_TAIL, places=3)   # 0.9 - (1.0 - 0.35) = 0.25 would sit on the build's own limit
 
     def test_a_trimmed_real_take_later_gets_the_normal_tail_back(self):
         self.fit(1.0)
         film = self.fit(0.35)
         self.assertEqual((film["tail"]["a"], film["tail"]["b"]), (dw.HOOK_TAIL, dw.TAIL))
+
+    def test_no_tail_is_below_the_floor_the_build_needs_even_for_a_very_quiet_end(self):
+        """The zafarnama run: 1.5 s of silence gave a tail of 0, and the build said "does not fit" three times."""
+        film = self.fit(1.5)
+        for sid in ("a", "b"):
+            self.assertGreaterEqual(film["tail"][sid], dw.MIN_TAIL, (sid, film["tail"]))
+            lo, hi = film["tailRange"].get(sid) or film["tailRange"]["default"]
+            self.assertTrue(lo <= film["tail"][sid] + 1.5 <= hi, (sid, film["tailRange"]))   # the cut after the last word is still allowed
+        self.assertIn("default", film["tailRange"])   # film.mjs replaces its default range with this one
+        self.assertEqual(self.fit(1.5)["tail"], film["tail"])   # fitting again changes nothing
 
     def test_a_tail_set_by_hand_that_is_in_range_stays(self):
         (self.tmp / "film.json").write_text(json.dumps({**self.conf, "tail": {"a": 0.4, "b": 0.5}}), encoding="utf-8")
