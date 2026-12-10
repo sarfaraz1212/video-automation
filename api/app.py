@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FastAPI backend for the admin panel. Reads and writes Cloudflare D1. The pipeline is not connected: starting it answers 503."""
+"""FastAPI backend for the admin panel. Reads and writes the admin database (sqlite_db.admin_db: the local SQLite file; D1 only with VP_ADMIN_D1=1)."""
 from __future__ import annotations
 
 import os
@@ -46,15 +46,10 @@ _db = None
 def get_db():
     global _db
     if _db is None:
-        if os.environ.get("VP_ADMIN_SQLITE"):
-            from sqlite_db import SqliteDB
+        from sqlite_db import admin_db
 
-            _db = SqliteDB(os.environ["VP_ADMIN_SQLITE"])
-        else:
-            from d1 import D1
-
-            _db = D1()
-            ensure_schema(_db)  # tables added after the first seed (run_steps) appear on their own
+        _db = admin_db()   # the local SQLite file; D1 only with VP_ADMIN_D1=1
+        ensure_schema(_db)  # tables added after the first seed (run_steps) appear on their own
     return _db
 
 
@@ -275,7 +270,7 @@ def video_research(run_id: str) -> dict[str, Any]:
 
 @protected.get("/videos/{run_id}/pipeline")
 def video_pipeline(run_id: str) -> dict[str, Any]:
-    bridge.sync(get_db(), run_id)   # copy what the pipeline has done since the last look into D1
+    bridge.sync(get_db(), run_id)   # copy what the pipeline has done since the last look into the admin database
     snap = pipeline.snapshot(get_db(), run_id)
     if snap is None:
         raise HTTPException(status_code=404, detail=f"no video {run_id}")

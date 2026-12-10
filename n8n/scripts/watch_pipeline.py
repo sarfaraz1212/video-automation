@@ -5,7 +5,7 @@
   python n8n/scripts/watch_pipeline.py --look   only look, change nothing
 
 What it checks: n8n answers and the "Video pipeline (admin)" webhook is registered; the API answers; Ollama answers; the GPU is not
-sitting full with nothing to do. For every run D1 says is running: has anything in its folder changed in the last 20 minutes?
+sitting full with nothing to do. For every run the admin database says is running: has anything in its folder changed in the last 20 minutes?
 A run that has gone quiet is stalled: its agent processes are stopped and the run is resumed through n8n (each agent skips what
 it already finished). A run is resumed at most 3 times; after that it is left stopped and the report says so.
 """
@@ -87,9 +87,9 @@ def main():
     state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.is_file() else {}
     try:
         import bridge
-        from d1 import D1
+        from sqlite_db import admin_db
         from store import get_run
-        db = D1()
+        db = admin_db()   # the same database the API uses
         running = [r["id"] for r in db.query("SELECT id FROM runs WHERE status = 'running'")]
         report.append(f"runs running: {len(running)}")
         for rid in running:
@@ -138,7 +138,7 @@ def main():
         if not LOOK:
             STATE.write_text(json.dumps(state), encoding="utf-8")
     except Exception as e:
-        problems.append(f"D1/API check failed: {type(e).__name__}: {e}")
+        problems.append(f"admin database check failed: {type(e).__name__}: {e}")
     print(f"[{datetime.now():%Y-%m-%d %H:%M}] pipeline watchdog")
     print("\n".join(report))
     print("PROBLEMS: " + ("; ".join(problems) if problems else "none"))
