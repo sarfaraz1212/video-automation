@@ -4,12 +4,14 @@
 - `scripts/scene_agent.py` (all of it)
 - `scripts/shot_groups.py` (steps 7a and 7b)
 - `scripts/promote_blocks.py` `apply()` (step 3)
-- `agents/scene-writer.md` (after step 4)
+- `agents/scene-writer.md` (after step 4), and step 4's "Why a system file"
 - `n8n/scripts/video_agent.py` `Steps.scenes` and `_draft`
 
 ## 1. Create `agents/group-writer.md` with exactly this text
 
-To be cached across calls, everything above `# This call` is the same for every group of every film. Only the last section has `{{...}}` values.
+Everything above `# This call` is the same for every group of every film. `group_prompt()` sends it as the **system file**, with
+`kit/API.md` appended (step 4 explains why only the system prompt is read from cache across calls). Only the `# This call`
+section, with its `{{...}}` values, is the `-p` prompt.
 
 ````markdown
 # Role
@@ -18,13 +20,15 @@ groups of the scene, one after another; yours must join theirs without a seam, b
 
 # Inputs (read in this order)
 1. The slice (path below): your shots with their times, the words of your time span with their `nth`, the shot before and after
-   yours, the battles and people you draw, the blocks your shots name with their card sections, search results per shot, and the
-   drawings this film already made (`film_new`).
+   yours, the battles and people you draw, the blocks your shots name with their card sections, search results per shot, the
+   drawings this film already made (`film_new`), and finished shots like yours with their code (`nearest`).
 2. The handoff in the slice: how the previous group ended (last shot, camera, texts still on screen, sounds still running). Read its
    `last_still` image.
-3. The worked example for this kind of scene (path below). Read a topic file only when a shot needs it: battles, weapons, buildings,
-   animals (`prompts/INDEX.md` names them).
-Any other block: run the search command below with a few words. Reuse a drawing from `film_new` or the search before you draw anything new.
+3. The stills of the `nearest` shots you will start from.
+4. Only when `nearest` is empty: the worked example for this kind of scene (path below). Read a topic file only when a shot needs it:
+   battles, weapons, buildings, animals (`prompts/INDEX.md` names them).
+The kit's API is at the end of these instructions. Any block it does not name: run the search command below with a few words.
+Reuse a drawing from `film_new`, the API or the search before you draw anything new.
 
 # Output contract
 Write the part file (path below), one ES module:
@@ -44,6 +48,8 @@ export default function ({ S, w, sfx, prev, RIVERS }) {
   return E;                                               // your last shot: the next group starts at its t1
 }
 ```
+- Start each shot from the `nearest` entry found for it (`for`), when one fits: copy its code, then change the ids, times, words,
+  colours and blocks to fit your shot. Keep what fits.
 - Your shots, their names and their order are those of the slice. A time within 0.05 s of the slice's `t0`/`t1` is the same.
   - Your last shot ends at the slice's `group.t1`. Write it from the word that starts the next shot (`neighbours.after.at`), or as
     `S.dur` when there is no next shot.
@@ -65,7 +71,8 @@ export default function ({ S, w, sfx, prev, RIVERS }) {
 - Do not push to `scenes` and do not call `open`; the scene file does that.
 
 # Steps
-1. Read the inputs. Done when you can say, for each of your shots, which blocks draw it and which worked-example shot it is closest to.
+1. Read the inputs. Done when you can say, for each of your shots, which blocks draw it and which `nearest` shot (or worked-example
+   shot) it starts from.
 2. Write the part. Done when every one of your shots is drawn, with its texts, sounds, camera move and transition.
 3. Build until it prints `0 problems` for your shots. Shots of later groups are placeholders while you work, and their problems are
    not yours.
@@ -97,7 +104,11 @@ export default function ({ S, w, sfx, prev, RIVERS }) {
 
 ## 2. `scene_agent` changes
 
-**`group_prompt(film_dir, sid, g, data, cfg)`** fills the template:
+**`group_prompt(film_dir, sid, g, data, cfg)`** returns `(prompt, system_file)`.
+- **`system_file`** is `<film>/work/group-system.md`: the template above `# This call`, a blank line, then the text of `kit/API.md`.
+  - Write it only when its content differs, so its bytes stay the same for every group.
+  - Pass it to `_session(..., system_file=...)` (step 4 added the parameter). The one-call path keeps passing `kit/API.md`.
+- **`prompt`** is the `# This call` section, filled:
 - `shots`: the shot ids, comma-separated
 - `slice`: the `group.json` path
 - `example`: `prompts/scenes/<data kind>.md`, or `prompts/scenes/hook.md` when that file is missing (as `refs_for` does)
@@ -107,7 +118,8 @@ export default function ({ S, w, sfx, prev, RIVERS }) {
 - `search`, `build`, `stills`, `stills_dir`, `film`: as `write_prompt()` makes them
 
 **`group_fix_prompt(film_dir, sid, g, problems, fails, cfg)`**: the same shape as `fix_prompt()`, but it names the part file, the
-group's shots, only the problems and fails of those shots, and their stills.
+group's shots, only the problems and fails of those shots, and their stills. Its session gets the same `system_file`, which is
+already in the cache.
 
 **`one_scene_groups(film_dir, sid, env, rounds=2, keep=False, cfg, size=4, log, progress)`**:
 ```
@@ -116,7 +128,8 @@ for each group k of n, in order:
     seen = sha1(group.json without "handoff.look" + part bytes + cast.mjs bytes)
     if keep and the part exists and work/<sid>/<gid>/report.json is clean with the same seen: progress, continue
     write group.json (group_slice, with the previous handoff); write the assembler (groups written so far + this one)
-    one writer call: _session(group_prompt(...))          # LimitReached propagates (step 6)
+    prompt, system_file = group_prompt(...)
+    one writer call: _session(prompt, system_file=system_file)   # LimitReached propagates (step 6)
     problems = drop_stub_problems(build_scene(film_dir, sid), sid, stubs of later groups, off)
     fails = [] if problems else look_scene(film_dir, sid, data, env=env, cfg=cfg, only=set(group shots))
     up to `rounds` fix calls with group_fix_prompt while problems or fails; stop early when the part file did not change
@@ -145,6 +158,7 @@ after the last group: write the assembler with every group; problems = build_sce
 ## Tests (`scripts/test_scene_agent.py`, under the stand-in, with `VP_SHOT_GROUPS=1` set in the test env)
 - A scene in 3 groups:
   - 3 writer prompts, in order. Each names only its own shots and its own slice path.
+  - All 3 sessions get the same `system_file`, whose bytes do not change between calls (patch `claude_cli.run` and record its arguments).
   - Prompts 2 and 3 reference a handoff.
   - The final `scenes/<sid>.mjs` has no `stubShots`.
   - It builds; the stand-in writes simple valid parts from files the test prepares, like `STANDIN` does for scenes.
@@ -156,6 +170,8 @@ after the last group: write the assembler with every group; problems = build_sce
 
 ## Done when
 - The tests are OK, and the full suite is green.
-- A `group_prompt` printed for chamkaur `g1` from the working copy (no Claude call) is under 6 KB, and its part above `# This call`
-  is byte-identical to `g2`'s.
+- `group_prompt` for chamkaur `g1` and `g2` from the working copy (no Claude call):
+  - Each prompt is under 3 KB.
+  - Both system files are byte-identical and at most 36 KB.
+  - The system file is byte-identical to the one made for guru `g1`.
 - You committed, pushed, and added the PROGRESS row.

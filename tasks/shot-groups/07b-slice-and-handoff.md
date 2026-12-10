@@ -6,6 +6,7 @@ Both go in `scripts/shot_groups.py`, and both are written by scripts.
 - `kit/film.mjs` lines 40-47: how `W(line, word, nth)` finds a word, and how it counts `nth` (1-based, over the line's words)
 - `scripts/scene_agent.py` `scene_data()`
 - `scripts/block_search.py` (step 1)
+- `scripts/shot_library.py` `search()` and `query_for()` (step 3b)
 - `scripts/vision_review.py` `local_model()` and `_ollama()`
 
 ## `group_slice(film_dir, data, groups, gid, handoff=None)` writes `work/<sid>/<gid>/group.json`
@@ -22,11 +23,14 @@ Both go in `scripts/shot_groups.py`, and both are written by scripts.
 | `blocks` | for each id in the group's shots' `blocks`: `{id, signature, card}`. `card` is only that block's section, cut from its group card file (`kit/blocks.json` `groups[group].card`) from the line `## <id>` up to the next `## ` line |
 | `search` | for each shot: `block_search.search(shows + " " + setting + " " + " ".join(life) + " " + figures.doing + " " + new names, n=8)`, without the ids already in `blocks`; the top 5 as `{id, signature, draws}` |
 | `film_new` | every export of the film's `new/*.mjs` (not `*.test.mjs`): `{name, signature, import: "../../new/<file>"}` |
+| `nearest` | finished shots to start from (step 3b). For each group shot, `shot_library.search(shot_library.query_for(shot), n=2, exclude=(film id, sid))`. Take them round-robin (each shot's best first, then each shot's second), skipping repeats, up to 3 entries. Each entry is `{id, for, shows, still, code}`: `for` names the group shot it was found for, `still` is an absolute path or `null`, and `code` is the text of its `.js.txt` file. Stop adding when the codes reach 12 KB together |
 | `handoff` | the previous group's handoff dict, or the last handoff of the previous scene for `g1`, or `null` |
 
-**Size limit: 25 KB** (UTF-8 bytes of the JSON).
-- Over the limit, cut each `card` to its first 15 lines and `search` to 3 per shot.
-- Still over, set `"over": <bytes>` and keep the file; step 7c puts that in the group report.
+**Size limit: 36 KB** (UTF-8 bytes of the JSON). Over it, cut in this order until it fits:
+1. Each `card` to its first 15 lines.
+2. `search` to 3 per shot.
+3. `nearest` to 1 entry.
+4. Still over: set `"over": <bytes>` and keep the file. Step 7c puts that in the group report.
 
 ## `handoff(film_dir, sid, group, env=None)` writes `work/<sid>/<gid>/handoff.json`
 
@@ -52,8 +56,13 @@ Run it after the group's scene build and stills, from `work/<sid>/project/build-
 ## Tests (`scripts/test_shot_groups.py`)
 - **Slice:**
   - On the storyboard fixture used by `test_scene_agent` (`BOARD`), with a film made like `Base`: only the group's words, with `nth` right for a word that appears twice.
-  - `blocks` holds sections, not whole cards; the JSON is 25 KB or less.
+  - `blocks` holds sections, not whole cards; the JSON is 36 KB or less.
   - `film_new` lists a test `new/` file's exports.
+  - `nearest`, on a temp shot library:
+    - round-robin order, no repeats, at most 3
+    - the 12 KB cap
+    - no shot of the scene being written
+    - cut to 1 when the slice is over the limit
   - `neighbours` is right at the first and last group.
 - **Handoff:** on synthetic `build-data.json`, `timing.json`, `stills.json` and part source in a temp film:
   - every key, including a text that crosses `t1` and one that ends before it
