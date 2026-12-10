@@ -243,6 +243,15 @@ class Depth(unittest.TestCase):
         self.assertEqual(len(short), ra.research_profile(30)["max_kept"])
         self.assertEqual(len(full), ra.PER_ROUND)        # one round looks at PER_ROUND candidates
 
+    def test_every_link_the_user_gives_is_read_whatever_the_caps(self):
+        mine = [{"url": f"https://www.sikhiwiki.org/index.php/P{i}", "title": "", "snippet": "", "found_by": "form"} for i in range(8)]
+        found = [{"url": f"https://site{i}.org/a", "title": "", "snippet": "", "found_by": "search"} for i in range(30)]
+        got = []
+        prof = ra.research_profile(170, video=True)
+        ra.gather({"topic": "x"}, found + mine, set(), got, Path("."), True, prof)
+        self.assertEqual([s["url"] for s in got[:8]], [c["url"] for c in mine])   # the user's 8 first, though a round looks at 4
+        self.assertLessEqual(len(got) - 8, prof["per_round"])
+
     def test_short_research_skips_whisper_when_a_video_has_no_captions(self):
         import types
         with tempfile.TemporaryDirectory() as d:

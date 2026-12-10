@@ -395,8 +395,9 @@ def save_text(folder, sub, n, name, header, body, limit=MAX_RAW_CHARS):
 
 def gather(brief, cands, seen, sources, folder, dry, prof=None):
     prof = prof or research_profile(None)
-    for c in cands[:prof["per_round"]]:
-        if len(sources) >= prof["max_kept"] or c["url"].rstrip("/").lower() in seen:
+    mine = [c for c in cands if c["found_by"] == "form"]   # every link the user gave is read; the caps are for search results
+    for c in mine + [c for c in cands if c["found_by"] != "form"][:prof["per_round"]]:
+        if (len(sources) >= prof["max_kept"] and c["found_by"] != "form") or c["url"].rstrip("/").lower() in seen:
             continue
         seen.add(c["url"].rstrip("/").lower())
         kind = fs.kind_of(c["url"])
