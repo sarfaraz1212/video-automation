@@ -1,0 +1,18 @@
+{
+ "note": "Words that mean the same block. scripts/block_search.py expands a query with every group one of its words is in. Add a group when a search misses a block it should find.",
+ "groups": [
+  ["talwar", "sword", "blade", "kirpan"],
+  ["takht", "gaddi", "throne", "seat", "dais"],
+  ["diya", "lamp", "lantern"],
+  ["nishan", "flag", "banner", "pennant"],
+  ["qila", "fort", "garhi", "fortress"],
+  ["farman", "letter", "scroll", "zafarnama", "parchment"],
+  ["kalgi", "plume"],
+  ["jawan", "soldier", "warrior"],
+  ["walk", "jog", "march"],
+  ["raise", "up", "high"],
+  ["horse", "rider", "cavalry", "sawar"],
+  ["tent", "camp"],
+  ["hill", "peak", "mountain"]
+ ]
+}
