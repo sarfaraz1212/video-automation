@@ -328,7 +328,7 @@
     6,
     6
    ],
-   "signature": "const afghanMother = (id, X, Y, s = 1, o",
+   "signature": "const afghanMother = (id, X, Y, s = 1, o = {})",
    "draws": "an Afghan mother in a chadar",
    "status": "approved",
    "sheet": "kit/blocks/sheets/afghanMother.jpg",
@@ -375,7 +375,7 @@
     471,
     471
    ],
-   "signature": "const akaliArmy = (pfx, rows, o",
+   "signature": "const akaliArmy = (pfx, rows, o = {})",
    "draws": "rows of riders or foot soldiers, back to front: each row is [y, scale, count, x0, dx]; o.mounted draws horsemen",
    "status": "approved",
    "sheet": "kit/blocks/sheets/akaliArmy.jpg",
@@ -421,7 +421,7 @@
     481,
     481
    ],
-   "signature": "const akaliBungas = (y, o",
+   "signature": "const akaliBungas = (y, o = {})",
    "draws": "the buildings round the sarovar: white bungas with arcades, domes, trees",
    "status": "approved",
    "sheet": "kit/blocks/sheets/akaliBungas.jpg",
@@ -513,7 +513,7 @@
     483,
     483
    ],
-   "signature": "const akaliFort = (id, x, y, s, o",
+   "signature": "const akaliFort = (id, x, y, s, o = {})",
    "draws": "a brick fort with a gate tower and two round bastions; the wall can break (fortBreak): #<id>-ok intact, #<id>-br broken",
    "status": "approved",
    "sheet": "kit/blocks/sheets/akaliFort.jpg",
@@ -560,7 +560,7 @@
     5,
     5
    ],
-   "signature": "const akaliPhulaSingh = (id, o",
+   "signature": "const akaliPhulaSingh = (id, o = {})",
    "draws": "Akali Phula Singh ji, the Nihang jathedar: deep-blue robe, the three-tier steel and gold dumala, full white beard, saffron sash, regalia and a sheathed talwar",
    "status": "approved",
    "sheet": "kit/blocks/sheets/akaliPhulaSingh.jpg",
@@ -583,7 +583,7 @@
     467,
     467
    ],
-   "signature": "const akaliRider = (id, x, y, s, o",
+   "signature": "const akaliRider = (id, x, y, s, o = {})",
    "draws": "a mounted Nihang (or any palette): the rider sits on the saddle, the near leg hangs to a stirrup; o = { pal, pose, item, coat, flip }",
    "status": "approved",
    "sheet": "kit/blocks/sheets/akaliRider.jpg",
@@ -606,7 +606,7 @@
     469,
     469
    ],
-   "signature": "const akaliRiderRj = (id, x, y, s, o",
+   "signature": "const akaliRiderRj = (id, x, y, s, o = {})",
    "draws": "the Maharaja, Nalwa or Sher Singh on horseback (rjToon rig clipped at the saddle)",
    "status": "approved",
    "sheet": "kit/blocks/sheets/akaliRiderRj.jpg",
@@ -698,7 +698,7 @@
     5,
     5
    ],
-   "signature": "const akbarKhan = (id, X, Y, s = 1, o",
+   "signature": "const akbarKhan = (id, X, Y, s = 1, o = {})",
    "draws": "Sardar Akbar Khan: white turban over a maroon kulla, green chapan, trimmed black beard, amber eyes",
    "status": "approved",
    "sheet": "kit/blocks/sheets/akbarKhan.jpg",
@@ -745,7 +745,7 @@
     48,
     59
    ],
-   "signature": "function archer(id, x, y, k, flip, type, o",
+   "signature": "function archer(id, x, y, k, flip, type, o = {})",
    "draws": "---------------------------------------------------------------- the archer jawan() with no weapon: the arm hangs at 8 degrees, the hand is at about (33,-91) in the man's own units. The bow is drawn in the same frame, gripped at the hand and held upright; the string is slack and no arrow is on it (\"nothing flies\").",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/archer.jpg",
@@ -794,7 +794,7 @@
     5,
     5
    ],
-   "signature": "const azimKhan = (id, X, Y, s = 1, o",
+   "signature": "const azimKhan = (id, X, Y, s = 1, o = {})",
    "draws": "Sardar Azim Khan: grey-blue turban over a green kulla, slate chapan, greying beard",
    "status": "approved",
    "sheet": "kit/blocks/sheets/azimKhan.jpg",
@@ -842,7 +842,7 @@
     95,
     111
    ],
-   "signature": "function barrel(id, x, y, k, o",
+   "signature": "function barrel(id, x, y, k, o = {})",
    "draws": "---------------------------------------------------------------- an open, empty powder barrel base (the bottom hoop) at y, centred on x; the inside shows its pale bare bottom with a few scrape marks",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/barrel.jpg",
@@ -1061,7 +1061,7 @@
     187,
     224
    ],
-   "signature": "function campaignMap(id, box, rect, file, o",
+   "signature": "function campaignMap(id, box, rect, file, o = {})",
    "draws": "---------------- the campaign map (Natural Earth 10 m rivers, public domain) ---------------- box = [lon0, lon1, lat0, lat1]; rect = [x, y, width] (height follows from the projection x = lon*cos(mid), y = -lat)",
    "status": "approved",
    "sheet": "kit/blocks/sheets/campaignMap.jpg",
@@ -1185,7 +1185,7 @@
     59,
     71
    ],
-   "signature": "function clash(S, x, y, t, dur = 1.2, ids = [], o",
+   "signature": "function clash(S, x, y, t, dur = 1.2, ids = [], o = {})",
    "draws": "where blocks meet: dust, crossed swords, shaking blocks, a sound",
    "status": "approved",
    "sheet": "kit/blocks/sheets/clash.jpg",
@@ -1210,7 +1210,7 @@
     37,
     45
    ],
-   "signature": "function cloudBand(seed, y, n, o",
+   "signature": "function cloudBand(seed, y, n, o = {})",
    "draws": "---------------- night cloud: long soft ellipses with a lit rim on top (the kit's cloudBank is a row of round bubbles) ----------------",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/cloudBand.jpg",
@@ -1258,7 +1258,7 @@
     188,
     196
    ],
-   "signature": "function cloudStreaks(seed, y, n, o",
+   "signature": "function cloudStreaks(seed, y, n, o = {})",
    "draws": "---------------- long flat cloud streaks with a lit rim (the kit's cloudBank is a row of round bubbles) ----------------",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/cloudStreaks.jpg",
@@ -1282,7 +1282,7 @@
     208,
     210
    ],
-   "signature": "function contactShadow(x, y, w, o",
+   "signature": "function contactShadow(x, y, w, o = {})",
    "draws": "---------------- a plain building (house, shrine) sitting on level ground ---------------- contactShadow(x, y, w): the dark ellipse under anything that stands on the ground (a house, a stone, a tent)",
    "status": "approved",
    "sheet": "kit/blocks/sheets/contactShadow.jpg",
@@ -1307,7 +1307,7 @@
     299,
     307
    ],
-   "signature": "function counter(S, id, vals, t0, step, end, o",
+   "signature": "function counter(S, id, vals, t0, step, end, o = {})",
    "draws": "A number that counts up on screen. The reference frame shows `title`.",
    "status": "approved",
    "sheet": "kit/blocks/sheets/counter.jpg",
@@ -1527,7 +1527,7 @@
     11,
     27
    ],
-   "signature": "const diya = (id, x, y, k, o",
+   "signature": "const diya = (id, x, y, k, o = {})",
    "draws": "---- a clay lamp (diya), or with o.big a tall brass lamp on a stand: base on y; flame group <id>-fl (class fl inside), glow <id>-gl ---- unlit when o.lit is false: the scene lights it by fading <id>-fl and <id>-gl in",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/diya.jpg",
@@ -1551,7 +1551,7 @@
     96,
     150
    ],
-   "signature": "function dograFort(x, y, k, o",
+   "signature": "function dograFort(x, y, k, o = {})",
    "draws": "dograFort: see its source",
    "status": "approved",
    "sheet": "kit/blocks/sheets/dograFort.jpg",
@@ -1575,7 +1575,7 @@
     227,
     232
    ],
-   "signature": "function dograHill(x, y, k, o",
+   "signature": "function dograHill(x, y, k, o = {})",
    "draws": "the Dogra fort on its own wooded hill, for a far layer (Kishtwar): hill, trees on its flanks, then the fort standing in it",
    "status": "approved",
    "sheet": "kit/blocks/sheets/dograHill.jpg",
@@ -1600,7 +1600,7 @@
     105,
     110
    ],
-   "signature": "function drawArrow(S, id, t, d = 0.7, o",
+   "signature": "function drawArrow(S, id, t, d = 0.7, o = {})",
    "draws": "drawArrow: see its source",
    "status": "approved",
    "sheet": "kit/blocks/sheets/drawArrow.jpg",
@@ -1649,7 +1649,7 @@
     155,
     169
    ],
-   "signature": "function dzong(x, y, k, o",
+   "signature": "function dzong(x, y, k, o = {})",
    "draws": "A Tibetan dzong (hill fort). The reference frame shows `taklakot`, the same family.",
    "status": "approved",
    "sheet": "kit/blocks/sheets/dzong.jpg",
@@ -1745,7 +1745,7 @@
     52,
     58
    ],
-   "signature": "function field(seed, y, fill, o",
+   "signature": "function field(seed, y, fill, o = {})",
    "draws": "rolling snowfields (or grass / earth) from y down",
    "status": "approved",
    "sheet": "kit/blocks/sheets/field.jpg",
@@ -1868,7 +1868,7 @@
     41,
     55
    ],
-   "signature": "function footing(profile, x0, x1, yBase, o",
+   "signature": "function footing(profile, x0, x1, yBase, o = {})",
    "draws": "---------------- footing ---------------- footing(profile, x0, x1, yBase, o): SVG for the foundation of a wall whose base line is y = yBase between x0 and x1. - plinth: stone from yBase down to the ground wherever the ground is lower than the base (no gap, ever); - ledge: a terrace slab under the base, so a wall that stands in front of a slope still sits on a shelf; - shadow: a soft dark band along the foot, the contact shadow. Draw it AFTER the rock and BEFORE the wall. o: { wall, dark, sink, ledge (px), id }",
    "status": "approved",
    "sheet": "kit/blocks/sheets/footing.jpg",
@@ -1892,7 +1892,7 @@
     42,
     57
    ],
-   "signature": "function formation(n, shape, cx, cy, o",
+   "signature": "function formation(n, shape, cx, cy, o = {})",
    "draws": "slots for n blocks",
    "status": "approved",
    "sheet": "kit/blocks/sheets/formation.jpg",
@@ -2038,7 +2038,7 @@
     73,
     85
    ],
-   "signature": "function garhiHill(id, cx, base, k, o",
+   "signature": "function garhiHill(id, cx, base, k, o = {})",
    "draws": "---------------- the garhi on its low hill: earth mound, plinth, the Jamrud-family fort standing on it ---------------- returns { svg, roof } where roof gives the y of the wall top, the bastion roofs and the burj roof (world coordinates)",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/garhiHill.jpg",
@@ -2062,7 +2062,7 @@
     88,
     98
    ],
-   "signature": "function garhiTop(id, cx, cy, w, h, o",
+   "signature": "function garhiTop(id, cx, cy, w, h, o = {})",
    "draws": "---------------- the garhi from above, for the board: a mud compound with four corner bastions and a gate on its north side ----------------",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/garhiTop.jpg",
@@ -2086,7 +2086,7 @@
     5,
     5
    ],
-   "signature": "const ghazi = (id, X, Y, s = 1, o",
+   "signature": "const ghazi = (id, X, Y, s = 1, o = {})",
    "draws": "a ghazi, an Afghan swordsman of the rival army, in a brown chapan",
    "status": "approved",
    "sheet": "kit/blocks/sheets/ghazi.jpg",
@@ -2330,7 +2330,7 @@
     250,
     258
    ],
-   "signature": "function hall(pre, o",
+   "signature": "function hall(pre, o = {})",
    "draws": "---- a palace hall: carved wooden pillars, plain silk hangings, butter lamps (Leh tribute, treaty) ----",
    "status": "approved",
    "sheet": "kit/blocks/sheets/hall.jpg",
@@ -2355,7 +2355,7 @@
     7,
     7
    ],
-   "signature": "const hariSinghNalwa = (id, X, Y, s = 1, o",
+   "signature": "const hariSinghNalwa = (id, X, Y, s = 1, o = {})",
    "draws": "Sardar Hari Singh Nalwa: red-and-blue dastar with chakar and kalgi plumes, grey beard over a chainmail coif, gold char-aina plate, a painted dhal and a talwar",
    "status": "approved",
    "sheet": "kit/blocks/sheets/hariSinghNalwa.jpg",
@@ -2497,7 +2497,7 @@
     62,
     78
    ],
-   "signature": "function hillFort(x, y, k, o",
+   "signature": "function hillFort(x, y, k, o = {})",
    "draws": "hillFort: see its source",
    "status": "approved",
    "sheet": "kit/blocks/sheets/hillFort.jpg",
@@ -2644,7 +2644,7 @@
     436,
     495
    ],
-   "signature": "function jawan(id, x, y, k, flip, type, weapon = 'sword', o",
+   "signature": "function jawan(id, x, y, k, flip, type, weapon = 'sword', o = {})",
    "draws": "a foot soldier of any army on one body: type picks the look (dogra, dograW for winter, khalsa, ladakhi, balti, tibet, french; each in kit/soldiers/<type>/look.mjs), weapon sword, musket, spear, torch, horn or none; legs and weapon arm swing for marches and fights",
    "status": "approved",
    "sheet": "kit/blocks/sheets/jawan.jpg",
@@ -2790,7 +2790,7 @@
     279,
     285
    ],
-   "signature": "function kw(S, id, t, d, text, o",
+   "signature": "function kw(S, id, t, d, text, o = {})",
    "draws": "---------------- text ---------------- keywords in the Nalua v5 treatment: Mukta, one short word per beat, top centre, white (or dark on bright skies), blur-in",
    "status": "approved",
    "sheet": "kit/blocks/sheets/kw.jpg",
@@ -2815,7 +2815,7 @@
     113,
     115
    ],
-   "signature": "function label(id, x, y, text, size = 80, o",
+   "signature": "function label(id, x, y, text, size = 80, o = {})",
    "draws": "---------------- labels ----------------",
    "status": "approved",
    "sheet": "kit/blocks/sheets/label.jpg",
@@ -2938,7 +2938,7 @@
     30,
     42
    ],
-   "signature": "const ledge = (x0, x1, yTop, h, o",
+   "signature": "const ledge = (x0, x1, yTop, h, o = {})",
    "draws": "---- a long stone ledge: the top slab is at yTop, the front face stands on the ground y = yTop + h ----",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/ledge.jpg",
@@ -2962,7 +2962,7 @@
     110,
     138
    ],
-   "signature": "function leh(pre, o",
+   "signature": "function leh(pre, o = {})",
    "draws": "---- Leh: the nine-storey palace on the ridge, the Tsemo gompa above, flat-roofed town and chortens below ----",
    "status": "approved",
    "sheet": "kit/blocks/sheets/leh.jpg",
@@ -3037,7 +3037,7 @@
     5,
     5
    ],
-   "signature": "const mahanSingh = (id, X, Y, s = 1, o",
+   "signature": "const mahanSingh = (id, X, Y, s = 1, o = {})",
    "draws": "Mahan Singh, commander of the Jamrud garrison: blue jama, saffron dastar and sash, full black beard",
    "status": "approved",
    "sheet": "kit/blocks/sheets/mahanSingh.jpg",
@@ -3110,7 +3110,7 @@
     233,
     251
    ],
-   "signature": "function mapFrame(M, id, o",
+   "signature": "function mapFrame(M, id, o = {})",
    "draws": "mapFrame: see its source",
    "status": "approved",
    "sheet": "kit/blocks/sheets/mapFrame.jpg",
@@ -3232,7 +3232,7 @@
     6,
     6
    ],
-   "signature": "const mughal = (id, x, y, k, flip, weapon, i, o",
+   "signature": "const mughal = (id, x, y, k, flip, weapon, i, o = {})",
    "draws": "a Mughal soldier of the host at Chamkaur on the jawan body: muted green and brown coats, white caps, by i; for ranks of the Mughal army",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/mughal.jpg",
@@ -3256,7 +3256,7 @@
     5,
     5
    ],
-   "signature": "const nainaSingh = (id, o",
+   "signature": "const nainaSingh = (id, o = {})",
    "draws": "Naina Singh, his father: blue robe and a single-ring dumala, long white beard",
    "status": "approved",
    "sheet": "kit/blocks/sheets/nainaSingh.jpg",
@@ -3279,7 +3279,7 @@
     11,
     11
    ],
-   "signature": "const naluaInAkali = (id, o",
+   "signature": "const naluaInAkali = (id, o = {})",
    "draws": "Hari Singh Nalwa in the Nalwa rig as the Akali film draws him (rjToon): red jama, gold torso",
    "status": "approved",
    "sheet": "kit/blocks/sheets/naluaInAkali.jpg",
@@ -3371,7 +3371,7 @@
     264,
     264
    ],
-   "signature": "const nalwaKhyberBg = (pre, o",
+   "signature": "const nalwaKhyberBg = (pre, o = {})",
    "draws": "the Khyber Pass at dusk: violet-orange sky, steep ochre cliffs left and right, a road winding up into the gap",
    "status": "approved",
    "sheet": "kit/blocks/sheets/nalwaKhyberBg.jpg",
@@ -3509,7 +3509,7 @@
     8,
     8
    ],
-   "signature": "const nihangSikh = (id, o",
+   "signature": "const nihangSikh = (id, o = {})",
    "draws": "a nihang of the jatha: blue robe, a small dumala with one chakkar, black beard (every third one in a saffron turban)",
    "status": "approved",
    "sheet": "kit/blocks/sheets/nihangSikh.jpg",
@@ -3532,7 +3532,7 @@
     39,
     50
    ],
-   "signature": "function nishanSahib(id, x, y, k, o",
+   "signature": "function nishanSahib(id, x, y, k, o = {})",
    "draws": "---------------- flags ---------------- The Khalsa Raj's Nishan Sahib as research found it for 1841 (zorawar-singh/RESEARCH.md \"v4 additions\", C): a triangular saffron-yellow cloth on a tall pole, a tassel under a khanda-shaped finial. The Khanda emblem on the cloth is NOT established for 1841, so it is off unless o.emblem is set. It stands upright: there is no rotation option, and a Nishan Sahib is never drawn lying down, trampled or falling (CLAUDE.md rule 4). id-flag is the cloth group (wave('#id-flag')). o: { col, edge, h (pole height px at k=1), w (cloth width), emblem, flip }",
    "status": "approved",
    "sheet": "kit/blocks/sheets/nishanSahib.jpg",
@@ -3606,7 +3606,7 @@
     24,
     50
    ],
-   "signature": "function peaks(seed, base, o",
+   "signature": "function peaks(seed, base, o = {})",
    "draws": "a mountain range with faceted shadow sides and jagged snow caps",
    "status": "approved",
    "sheet": "kit/blocks/sheets/peaks.jpg",
@@ -3681,7 +3681,7 @@
     253,
     255
    ],
-   "signature": "function place_(id, x, y, text, o",
+   "signature": "function place_(id, x, y, text, o = {})",
    "draws": "a place dot with its name; the name pops in on its word with labelIn(S, `${id}-t`, t)",
    "status": "approved",
    "sheet": "kit/blocks/sheets/place_.jpg",
@@ -3855,7 +3855,7 @@
     293,
     312
    ],
-   "signature": "function pushBack(S, defenders, attackers, t, o",
+   "signature": "function pushBack(S, defenders, attackers, t, o = {})",
    "draws": "---------------- push-back (v4, Razz image 4; WAR-SCENES-GUIDE.md \"Push-back and close fights\") ---------------- Where one side advances into another, the other side is pushed BACK: on contact it recoils (a quick jolt), gives ground along the advance, twists a little, and may shrink; the attacker takes the ground behind it. An arrow must never just arrive at a marker that does not move. Call it in time order for each id (place() remembers each block's last spot). defenders, attackers: unit ids (attackers may be [])    t: contact time o: { dir: [dx, dy] (default attacker centre -> defender centre), dist: 120, d: 0.7, twist: 9, loss: 0.7 (shrink factor), follow: 0.55 (how far the attackers advance, as a fraction of dist), flee: true (they turn and run: 1.6x further) }",
    "status": "approved",
    "sheet": "kit/blocks/sheets/pushBack.jpg",
@@ -3880,7 +3880,7 @@
     5,
     5
    ],
-   "signature": "const ranjitSingh = (id, X, Y, s = 1, o",
+   "signature": "const ranjitSingh = (id, X, Y, s = 1, o = {})",
    "draws": "Maharaja Ranjit Singh: cream jama, jewelled royal turban with a white kalgi, white beard, his blind left eye drawn closed",
    "status": "approved",
    "sheet": "kit/blocks/sheets/ranjitSingh.jpg",
@@ -3977,7 +3977,7 @@
     315,
     320
    ],
-   "signature": "function recoil(S, sel, t, dx, o",
+   "signature": "function recoil(S, sel, t, dx, o = {})",
    "draws": "the same grammar on the ground: a rank (a group of puppets) is hit and rocks back, then stands upright again. sel: the group selector   dx: the way the knock goes (px, in the group's own frame)   o: { d: 0.5, dip: 12 (deg of lean-back during the hit) }",
    "status": "approved",
    "sheet": "kit/blocks/sheets/recoil.jpg",
@@ -4001,7 +4001,7 @@
     56,
     68
    ],
-   "signature": "function reeds(seed, y, x0, x1, k, col = '#0d1a18', o",
+   "signature": "function reeds(seed, y, x0, x1, k, col = '#0d1a18', o = {})",
    "draws": "---------------- reeds and tall grass: blades rooted on y ----------------",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/reeds.jpg",
@@ -4025,7 +4025,7 @@
     169,
     177
    ],
-   "signature": "function ridge(seed, pts, k = 1, o",
+   "signature": "function ridge(seed, pts, k = 1, o = {})",
    "draws": "a ridge: soft brown mounds with white caps along a polyline; size k",
    "status": "approved",
    "sheet": "kit/blocks/sheets/ridge.jpg",
@@ -4074,7 +4074,7 @@
     74,
     99
    ],
-   "signature": "function riverBand(id, y0, y1, o",
+   "signature": "function riverBand(id, y0, y1, o = {})",
    "draws": "---------------- the river as a band across the frame ---------------- y0 (far shore line) .. y1 (near bank). Ripples are long thin strokes that get longer and darker towards the viewer; the moon's reflection is a stack of short bars under o.moon; o.flood adds white foam, dark swirls and standing waves. Groups <id>-r (ripples) and <id>-f (foam) are there for the scene to slide with `move`.",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/riverBand.jpg",
@@ -4245,7 +4245,7 @@
     6,
     6
    ],
-   "signature": "const sherSingh = (id, o",
+   "signature": "const sherSingh = (id, o = {})",
    "draws": "Maharaja Sher Singh in the Nalwa rig (rjToon): blue jama, saffron sash and a jewelled turban",
    "status": "approved",
    "sheet": "kit/blocks/sheets/sherSingh.jpg",
@@ -4317,7 +4317,7 @@
     12,
     12
    ],
-   "signature": "const sikh = (id, x, y, k, flip, weapon, i, o",
+   "signature": "const sikh = (id, x, y, k, flip, weapon, i, o = {})",
    "draws": "a Sikh soldier of Chamkaur on the jawan body: blue, cream or saffron coat and pagri by i, sword, spear, musket or bow; for ranks of the Khalsa",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/sikh.jpg",
@@ -4341,7 +4341,7 @@
     10,
     10
    ],
-   "signature": "const sikhMan = (id, i, k, o",
+   "signature": "const sikhMan = (id, i, k, o = {})",
    "draws": "a Sikh of Chamkaur standing on the man() rig: one of three looks (blue, cream, saffron), full beard; for close shots and lines of Sikhs",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/sikhMan.jpg",
@@ -4365,7 +4365,7 @@
     142,
     151
    ],
-   "signature": "function skardu(pre, o",
+   "signature": "function skardu(pre, o = {})",
    "draws": "skardu: see its source",
    "status": "approved",
    "sheet": "kit/blocks/sheets/skardu.jpg",
@@ -4415,7 +4415,7 @@
     139,
     161
    ],
-   "signature": "function snow(S, o",
+   "signature": "function snow(S, o = {})",
    "draws": "---------------- screen effects ---------------- tiled snowfall: one tile of flakes repeated 2x2 (use), the tile group loops down (and sideways for wind) seamlessly",
    "status": "approved",
    "sheet": "kit/blocks/sheets/snow.jpg",
@@ -4488,7 +4488,7 @@
     198,
     204
    ],
-   "signature": "function spurFort(fx, k, profile, o",
+   "signature": "function spurFort(fx, k, profile, o = {})",
    "draws": "---------------- a spur with a fort on its flat top (Skardu / Kharpocho) ---------------- spur(profileWorld): the rock polygon and its highlight in world coordinates; fort(): the hill fort standing on its plateau. Returns { rock, fort(o), profile }. The plateau must be at least 480 * k wide.",
    "status": "approved",
    "sheet": "kit/blocks/sheets/spurFort.jpg",
@@ -4512,7 +4512,7 @@
     153,
     157
    ],
-   "signature": "function squeeze(S, id, t, d, k = 0.35, o",
+   "signature": "function squeeze(S, id, t, d, k = 0.35, o = {})",
    "draws": "Squeezes a formation together under pressure. The reference frame shows `formation`.",
    "status": "approved",
    "sheet": "kit/blocks/sheets/squeeze.jpg",
@@ -4561,7 +4561,7 @@
     263,
     266
    ],
-   "signature": "function stampIn(S, id, t, o",
+   "signature": "function stampIn(S, id, t, o = {})",
    "draws": "stampIn: see its source",
    "status": "approved",
    "sheet": "kit/blocks/sheets/stampIn.jpg",
@@ -4684,7 +4684,7 @@
     138,
     151
    ],
-   "signature": "function swarm(id, side, n, shape, seed = 5, o",
+   "signature": "function swarm(id, side, n, shape, seed = 5, o = {})",
    "draws": "Scatters a crowd of small figures over an area. The reference frame shows `formation`.",
    "status": "approved",
    "sheet": "kit/blocks/sheets/swarm.jpg",
@@ -4732,7 +4732,7 @@
     174,
     193
    ],
-   "signature": "function taklakot(x, y, k, o",
+   "signature": "function taklakot(x, y, k, o = {})",
    "draws": "taklakot: see its source",
    "status": "approved",
    "sheet": "kit/blocks/sheets/taklakot.jpg",
@@ -4832,7 +4832,7 @@
     287,
     297
    ],
-   "signature": "function title(S, id, t, d, text, o",
+   "signature": "function title(S, id, t, d, text, o = {})",
    "draws": "titles: big gold letters revealed by a sweeping light edge with ice glints; o.blow = the wind blows them away at that time",
    "status": "approved",
    "sheet": "kit/blocks/sheets/title.jpg",
@@ -4953,7 +4953,7 @@
     131,
     150
    ],
-   "signature": "const townHouses = (profile, x0, x1, seed, o",
+   "signature": "const townHouses = (profile, x0, x1, seed, o = {})",
    "draws": "---- whitewashed houses of a hill town on a ground profile [[x, y], ...] (world coordinates): each house stands on the lowest ground under it ----",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/townHouses.jpg",
@@ -4977,7 +4977,7 @@
     20,
     34
    ],
-   "signature": "function trees(seed, y, k, o",
+   "signature": "function trees(seed, y, k, o = {})",
    "draws": "---------------- far-bank trees (kikar / acacia): a trunk and a spread canopy of blobs, trunk foot on y ---------------- k is the jawan scale of the depth they stand at; x0..x1 the stretch; gap in men",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/trees.jpg",
@@ -5149,7 +5149,7 @@
     119,
     128
    ],
-   "signature": "function whip(S, t, from, to, axis = 'x', dir = 1, o",
+   "signature": "function whip(S, t, from, to, axis = 'x', dir = 1, o = {})",
    "draws": "whip pan: the old shot whips out (x or y), the new one whips in, with directional motion blur on the shots",
    "status": "approved",
    "sheet": "kit/blocks/sheets/whip.jpg",
@@ -5199,7 +5199,7 @@
     9,
     9
    ],
-   "signature": "const youngNalwa = (id, X, Y, s = 1, o",
+   "signature": "const youngNalwa = (id, X, Y, s = 1, o = {})",
    "draws": "the young Hari Singh: saffron jama, plain red dastar, his first beard",
    "status": "approved",
    "sheet": "kit/blocks/sheets/youngNalwa.jpg",
@@ -5222,7 +5222,7 @@
     7,
     7
    ],
-   "signature": "const youngPhula = (id, o",
+   "signature": "const youngPhula = (id, o = {})",
    "draws": "young Phula Singh, the boy of the birth scene: plain blue pagri, no beard",
    "status": "approved",
    "sheet": "kit/blocks/sheets/youngPhula.jpg",

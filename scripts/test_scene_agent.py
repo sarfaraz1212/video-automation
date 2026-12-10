@@ -178,6 +178,15 @@ class Loop(Base):
         self.assertNotIn("stills.mjs", text)
         self.assertNotIn("{{", text)
 
+    def test_writer_reads_the_kit_on_one_page(self):
+        text = sa.write_prompt(self.film, "wazir", sa.scene_data(self.film, "wazir"), sa.envcfg.load())
+        page = (sa.ROOT / "kit" / "REFERENCE.md").read_text(encoding="utf-8")
+        self.assertIn("kit/REFERENCE.md", text)
+        self.assertNotIn("blocks.json", text)
+        self.assertIn("`title(S, id, t, d, text, o = {})`", page)   # the options object is not cut off
+        self.assertIn("whoosh", page)
+        self.assertIn("**safe-zone**", page)
+
     def test_after_three_rounds_what_is_left_is_listed(self):
         hooks, _ = self.hooks([["[safe-zone] wazir: text too low"]], [[]])
         r = sa.one_scene(self.film, "wazir", env=self.env, rounds=3, **hooks)

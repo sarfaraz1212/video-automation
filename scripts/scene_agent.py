@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from blocks import reference as kit_page
 import claude_cli
 import draft_words as dw
 import envcfg
@@ -284,7 +285,7 @@ def write_prompt(film_dir, sid, data, cfg):
         "scene": sid, "out": (film_dir / "scenes" / f"{sid}.mjs").as_posix(), "film": film_dir.as_posix(), "root": ROOT.as_posix(),
         "scene_json": (film_dir / "work" / sid / "scene.json").as_posix(), "row": show(row["files"]), "cards": show(cards), "library": _library(data),
         "new_cast": f"7. `{cast.as_posix()}`: this film's own people and places, already drawn; import them from `../cast.mjs` and use them as they are." if cast.is_file() else "",
-        "build": build, "notes": notes_line(film_dir),
+        "build": build, "notes": notes_line(film_dir), "reference": kit_page(ROOT).as_posix(),
     }
     text = PROMPT.read_text(encoding="utf-8")
     for k, v in values.items():

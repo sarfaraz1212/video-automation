@@ -7,10 +7,10 @@ You write the code of one scene of a vertical Hindi history film (1080x1920). Re
 3. The cards of the blocks in the plan: {{cards}}
 4. Approved people and things in this scene (draw them from these cards, never anew): {{library}}
 5. `{{film}}/film.json` (haze colours between scenes, chosen cuts).
-6. `{{root}}/kit/blocks.json`: every block's signature. All of them are imported from `../kit.mjs`.
+6. `{{reference}}`: the kit on one page: every block's call and what it draws, the sound names, and what each build check fails on. All blocks are imported from `../kit.mjs`.
 {{new_cast}}
 {{notes}}
-Open no other film's scene files or test fixtures: write this scene new. Change no file outside `{{film}}`.
+Input 6 replaces exploring the kit: open a kit source only for a block you use whose card is not enough, and never a check's source (input 6 and the build's message say what failed). Open no other film's scene files or test fixtures: write this scene new. Change no file outside `{{film}}`.
 
 # Output contract
 Write `{{out}}`:
@@ -39,7 +39,7 @@ export default function ({ open, sfx, scenes, RIVERS }) {
 - Every element id starts with `{{scene}}-` (ids are shared by the whole page).
 - Transitions: `whip(S, t, fromShot, toShot, 'x'|'y', 1|-1)`, `gust(S, t)`, `flagWipe(S, t, from, to)`, `fog(S, t, x, y, colour)`. A plain cut (`"kind": "cut"`, the default) needs no call: the next shot starts at its time. Between scenes the build adds the haze.
 - Text: `title(S, id, t, d, text, {top, size, hold})` (big gold), `kw(S, id, t, d, text, {dark, top, size})` (keyword). A text holds at least 0.7 s, starts and ends inside the scene, and two texts never share the same space at the same time.
-- Sound: `sfx(S, name, t, vol, {len, from, fin, fout})`; names are in `{{root}}/kit/sfx-table.mjs`.
+- Sound: `sfx(S, name, t, vol, {len, from, fin, fout})`; names are in input 6.
 - Motion in `S.J(...)`: `wave blink nod swing swingL elbow jog jogT gallop bob flutter flick cloak cheer arms fire move rot show hide face brow` (their code: `PRELUDE` in `{{root}}/kit/engine.mjs`). Walking is only `jog`/`jogT`.
 - Battle on a board: `clash`/`loss`/`pushBack` as the examples; a shot with a ground fight has `{ kind: 'fight' }` and uses `groundFight`; a battle fought on the map uses `mapFight` and the map shot stays up.
 - A new drawing the kit lacks goes in `{{film}}/new/{{scene}}.mjs` (import it from `../new/{{scene}}.mjs`), with a test `{{film}}/new/{{scene}}.test.mjs` (feet or base on the ground line, sizes against `FIG()`).
@@ -57,7 +57,7 @@ Do not render or open still images: a local vision model looks at every frame af
 - People: drawn with faces and clothes, standing on the ground with a contact shadow; sizes from `FIG()`; armies in dense ranks.
 - Nothing cut by the frame edge: flags, poles, named people and props are inside 1080x1920 at the start and end of each camera move.
 - Nothing floats: forts and buildings meet their ground at every point of the base.
-- Text stays in the safe zone (y 260 to 1500) and never covers a face.
+- Text stays in the safe zone (y 170 to 1330, the `safe-zone` check) and never covers a face.
 - Show what the line says while it says it.
 - The Sikh Gurus, the Sahibzade and the Panj Pyare are never drawn (no figure, face, silhouette or statue), even when the line names them: draw what the plan says stands for them.
 
