@@ -130,7 +130,8 @@ LOOKS = 5   # the user's rule: the local model reviews every frame 5 times and t
 
 def vote(runs):
     """One result per (frame, item) from LOOKS answers: the verdict 3 or more of them gave; no majority is `unsure`, never a pass.
-    The note, region and fix come from the first answer that gave the winning verdict; `votes` keeps the count of each."""
+    The writer gets one finding per frame and item, not one per look: its note and fix hold every different note and fix the looks
+    that gave the winning verdict found (in look order), the region the first of them gave; `votes` keeps the count of each."""
     out = []
     for i, first in enumerate(runs[0]):
         same = [r[i] for r in runs]
@@ -139,7 +140,9 @@ def vote(runs):
         if win is None:
             out.append({**first, "verdict": "unsure", "note": f"no majority in {len(same)} looks: {counts}", "region": "", "fix": "", "votes": counts})
         else:
-            out.append({**next(x for x in same if x["verdict"] == win), "votes": counts})
+            agree = [x for x in same if x["verdict"] == win]
+            merged = {k: "; ".join(dict.fromkeys(x[k] for x in agree if x[k])) for k in ("note", "fix")}
+            out.append({**agree[0], **merged, "region": next((x["region"] for x in agree if x["region"]), ""), "votes": counts})
     return out
 
 

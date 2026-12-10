@@ -224,6 +224,14 @@ class Review(Base):
         self.assertEqual((got[0]["verdict"], got[0]["votes"]), ("fail", {"pass": 2, "fail": 3, "unsure": 0}))
         self.assertEqual((got[1]["verdict"], got[1]["votes"]["fail"]), ("unsure", 2), "2 pass, 2 fail, 1 unsure: no majority is not a pass")
 
+    def test_the_writer_gets_one_finding_with_what_every_failing_look_found(self):
+        looks = [("fail", "head clips the top", "move him down"), ("fail", "head clips the top", "move him down"), ("pass", "fine", ""),
+                 ("fail", "flag pole leaves the frame", "shorten the pole"), ("pass", "ok", "")]
+        got = vr.vote([[{"frame": "f01.png", "item": "edges", "verdict": v, "note": n, "region": "1,2,3,4" if v == "fail" else "", "fix": f}] for v, n, f in looks])
+        self.assertEqual(len(got), 1, "one finding for the frame and item, not one per look")
+        self.assertEqual((got[0]["verdict"], got[0]["note"], got[0]["fix"]),
+                         ("fail", "head clips the top; flag pole leaves the frame", "move him down; shorten the pole"))
+
     def test_ready_says_why_unless_the_model_can_see_images(self):
         caps = {"qwen3.5-9b:q4_k_m": ["completion", "tools"], "qwen3-vl:8b": ["completion", "vision"]}
 
