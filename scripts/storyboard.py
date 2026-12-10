@@ -1,6 +1,6 @@
 """The shot plan: a fresh Claude session writes <film dir>\\storyboard.json from the script, the research and the prompts folder.
 
-    python -I -X utf8 scripts\\storyboard.py <film dir> [--brief brief.json] [--script script.md] [--research file ...] [--rounds 2]
+    python -I -X utf8 scripts\\storyboard.py <film dir> [--brief brief.json] [--script script.md] [--research file ...] [--rounds 1]
 
 The film dir needs narration\\lines.json ({"lines": [{"id", "scene", "text"}]}); film.json and draft word times are made when missing.
 The writer may run the check itself. Whatever it still gets wrong goes back to a new session, up to `rounds` times; what is left is
@@ -156,7 +156,7 @@ def _judge(film_dir, out, research_text):
         return None, [f"the storyboard does not have the shape in agents/storyboard.md: {type(e).__name__} {e}"]
 
 
-def make(film_dir, brief=None, script=None, research=(), rounds=2, env=None, voice="elevenlabs", out=None, protect=None):
+def make(film_dir, brief=None, script=None, research=(), rounds=1, env=None, voice="elevenlabs", out=None, protect=None):
     """Writes and checks the plan. Returns {storyboard, problems, calls, cost, seconds}."""
     import os
     env = os.environ if env is None else env
@@ -202,7 +202,7 @@ def main(argv):
         print(__doc__)
         return 2
     r = make(argv[0], brief=(options(argv, "--brief") or [None])[0], script=(options(argv, "--script") or [None])[0],
-             research=options(argv, "--research"), rounds=int((options(argv, "--rounds") or [2])[0]))
+             research=options(argv, "--research"), rounds=int((options(argv, "--rounds") or [1])[0]))
     for p in r["problems"]:
         print("PROBLEM", p)
     print(f"storyboard: {r['calls']} Claude call(s), {r['cost']} USD, {r['seconds']} s, {len(r['problems'])} problems -> {r['storyboard']}")

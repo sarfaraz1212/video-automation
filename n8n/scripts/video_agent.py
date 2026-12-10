@@ -327,7 +327,10 @@ def _collect(done):
     return problems, video, open_count
 
 
-def _review_stage(stage, open_count):
+def _review_stage(stage, open_count, video):
+    if not video:                                # "built in" rules pass on paper; with no film nothing was looked at, so nothing passed
+        stage("self-review: no film to check", False, "the film was not built or rendered: nothing was reviewed")
+        return
     stage("self-review passed" if not open_count else f"self-review: {open_count} open", not open_count, "video/review/SELF-REVIEW.md")
 
 
@@ -353,7 +356,7 @@ def _draft(run_dir, film, lines, steps, stage, eleven):
     stage("scenes built", not made["problems"], "; ".join(made["problems"][:5]) or "every scene built and looked at")
     problems, video, open_count = _collect(steps.finish(film, final=False))
     problems = list(dict.fromkeys(made["problems"] + problems))
-    _review_stage(stage, open_count)
+    _review_stage(stage, open_count, video)
     _write(film / "draft-done.json", {"video": video, "problems": problems})
     return problems, video, False
 
@@ -377,7 +380,7 @@ def _final(film, lines, take, steps, stage):
         steps.scenes(film)
         done = steps.finish(film, final=True)
     problems, video, open_count = _collect(done)
-    _review_stage(stage, open_count)
+    _review_stage(stage, open_count, video)
     if video:
         stage("film ready", not problems, f"video/renders/{Path(video).name}; check by ear every फ़तेह and the names")
     return ("film ready" if video and not problems else "needs review"), problems, video

@@ -52,6 +52,9 @@ class Steps(va.Steps):
         self.note("finish final" if final else "finish draft")
         if os.environ.get("VA_CRASH"):
             1 / 0
+        if os.environ.get("VA_NOFILM"):
+            return {"problems": ["the build crashed: missing scene file s01.mjs"], "fails": [], "film": "", "failed_step": None,
+                    "self_review": {"file": "", "fails": 0}}
         conf = json.loads((film / "film.json").read_text(encoding="utf-8"))
         name = conf["id"] + ("" if final else "-draft") + ("-scratch" if conf.get("voice") == "scratch" else "")
         (film / "renders").mkdir(exist_ok=True)
@@ -201,6 +204,20 @@ class Scratch(Whole):
         self.assertEqual(out["status"], "needs review")
         self.assertTrue(any("self-review: 2 open" in p for p in out["problems"]))
         self.assertIn("self-review: 2 open", self.stages())
+
+    def test_no_film_means_no_self_review_pass_and_the_run_is_stopped_with_why(self):
+        self.stage("script approved")
+        out = self.out(self.go(VA_NOFILM="1"))
+        self.assertEqual((out["status"], out["video"]), ("needs review", ""))
+        self.assertIn("self-review: no film to check", self.stages())
+        self.assertNotIn("self-review passed", self.stages())
+        import db
+        con = db.connect(self.d / "runs.db")
+        row = db.get_run(con, self.run_id)
+        last = con.execute("SELECT message FROM events WHERE run_id=? ORDER BY id DESC LIMIT 1", (self.run_id,)).fetchone()[0]
+        con.close()
+        self.assertEqual(row["status"], "stopped")
+        self.assertIn("missing scene file", last)
 
     def test_pages_of_earlier_runs_the_script_cites_are_research_for_the_plan(self):
         other = self.d / "runs" / "20261209-220500-guru" / "research" / "raw"
