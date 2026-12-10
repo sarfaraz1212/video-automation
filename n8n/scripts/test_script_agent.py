@@ -11,7 +11,7 @@ BRIEF = {"run_id": "r1", "topic": "Zorawar Singh", "references": ["https://a"], 
 FAKE = "\n".join([
     "import pathlib",
     "p = pathlib.Path('script'); p.mkdir(exist_ok=True)",
-    "para = ' '.join([chr(0x936) + chr(0x92c) + chr(0x94d) + chr(0x926)] * 98)",
+    "para = ' '.join([chr(0x936) + chr(0x92c) + chr(0x94d) + chr(0x926)] * 84)   # 252 words: 120 s at the scratch voice's 2.1 words a second",
     "br = chr(60) + 'break time=' + chr(34) + '1.5s' + chr(34) + ' /' + chr(62)",
     "nl = chr(10)",
     "(p / 'narration.txt').write_text(para + ' ' + br + nl + nl + para + ' ' + br + nl + nl + para, encoding='utf-8')",
@@ -122,12 +122,50 @@ class WithFakeClaude(unittest.TestCase):
             r = subprocess.run([sys.executable, "-X", "utf8", str(here / "script_agent.py"), run_id], capture_output=True, env=env2, encoding="utf-8")
             self.assertEqual(r.returncode, 0, r.stderr)
             out = json.loads(r.stdout)
-            self.assertEqual(out["status"], "draft ready"); self.assertEqual(out["words"], 294)
+            self.assertEqual(out["status"], "draft ready"); self.assertEqual(out["words"], 252)
             import db
             con = db.connect(Path(d) / "runs.db")
             self.assertEqual(db.get_run(con, run_id)["stage"], "script drafted")
             self.assertEqual(sorted(a["kind"] for a in db.get_artifacts(con, run_id)), ["narration", "script"])
             con.close()
+
+
+class ShortsRules(unittest.TestCase):
+    def test_the_target_depends_on_the_voice(self):
+        self.assertEqual(sa.target_words(120, "elevenlabs"), 294)
+        self.assertEqual(sa.target_words(120, "scratch"), 252)
+        self.assertIn("2.1 words a second", sa.build_prompt({**BRIEF, "voice": "scratch"}, Path("E:/x/run"), Path("E:/prompts")))
+
+    def test_a_script_may_be_a_little_short_but_hardly_long(self):
+        text = lambda n: " ".join(["शब्द"] * n)
+        self.assertTrue(sa.validate_narration(text(250), 120)[0])          # 15% under 294 is fine
+        self.assertTrue(sa.validate_narration(text(308), 120)[0])          # 5% over
+        ok, problems, _ = sa.validate_narration(text(310), 120)
+        self.assertFalse(ok); self.assertIn("at most 308", problems[0])
+        self.assertFalse(sa.validate_narration(text(294), 120, "scratch")[0])   # the draft that ran 202 s instead of 179
+
+    def test_warnings_from_the_tension_rules(self):
+        hook = "जिसका क़िला छूट गया, उसने बादशाह को कैसा ख़त लिखा?"
+        body = ["आनंदपुर साहिब गुरु जी का गढ़ था।", "सरसा नदी के किनारे हमला हो गया।"]
+        good = "\n\n".join([hook] + body + ["वो ख़त आज भी पढ़ा जाता है।"])
+        self.assertEqual(sa.script_warnings(good, "## 7. Promise and payoff\n..."), [])
+        flat = "\n\n".join(["आनंदपुर साहिब गुरु जी का गढ़ था।"] + body)
+        self.assertTrue(any("question" in w for w in sa.script_warnings(flat)))
+        recap = "\n\n".join([hook] + body + ["आनंदपुर साहिब गुरु जी का गढ़ था और सरसा नदी के किनारे हमला हो गया।"])
+        self.assertTrue(any("recap" in w for w in sa.script_warnings(recap)))
+        self.assertTrue(any("Promise" in w for w in sa.script_warnings(good, "# script")))
+
+    def test_the_users_video_is_the_backbone_of_the_prompt(self):
+        with tempfile.TemporaryDirectory() as d:
+            run = Path(d)
+            self.assertNotIn("BACKBONE", sa.build_prompt(BRIEF, run, Path("E:/prompts")))
+            (run / "research").mkdir()
+            (run / "research" / "dossier.json").write_text(json.dumps({"video": {"files": ["transcripts/01-abc.md"], "claims": [
+                {"claim": "a", "status": "confirmed"}, {"claim": "b", "status": "only in the video"}]}}), encoding="utf-8")
+            p = sa.build_prompt(BRIEF, run, Path("E:/prompts"))
+            self.assertIn("THE USER'S VIDEO IS THE BACKBONE", p)
+            self.assertIn("research/transcripts/01-abc.md", p)
+            self.assertIn("only in the video (1 of them)", p)
 
 
 if __name__ == "__main__":

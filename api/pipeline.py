@@ -24,7 +24,8 @@ from brief import make_summary, videos_for
 from store import get_facts, get_run, get_sources
 
 TERMINAL = ("done", "failed", "killed", "interrupted")
-WORDS_PER_SECOND = 2.45   # the figure the real script writer aims for (n8n/scripts/script_agent.py)
+WORDS_PER_SECOND = 2.45   # the figure the real script writer aims for (n8n/scripts/script_agent.py VOICE_WPS)
+VOICE_WPS = {"elevenlabs": 2.45, "scratch": 2.1}
 
 # name shown, id the Claude CLI is given (VP_CLAUDE_MODEL)
 MODELS = {
@@ -93,7 +94,7 @@ def get_script(db, run_id: str, video: str | None = None) -> dict | None:
         "status": rows[0]["status"],
         "length_s": meta["length_s"],
         "platforms": meta["platforms"],
-        "target_words": round(meta["length_s"] * WORDS_PER_SECOND) or None,
+        "target_words": round(meta["length_s"] * VOICE_WPS.get(run.get("voice") or "elevenlabs", WORDS_PER_SECOND)) or None,
         "words": words(script),
     }
 

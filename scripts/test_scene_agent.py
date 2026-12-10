@@ -284,5 +284,16 @@ class SelfReview(Base):
         self.assertIn("the fort floats", text.split("## Waiting on Razz")[1])
 
 
+class Notes(unittest.TestCase):
+    def test_the_users_notes_reach_the_scene_writer(self):
+        with tempfile.TemporaryDirectory() as d:
+            film = Path(d) / "video"
+            film.mkdir()
+            self.assertEqual(sa.notes_line(film), "")
+            (Path(d) / "brief.json").write_text(json.dumps({"topic": "The Zafarnama, told as in the video"}), encoding="utf-8")
+            self.assertIn("The Zafarnama, told as in the video", sa.notes_line(film))
+        self.assertIn("{{notes}}", sa.PROMPT.read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

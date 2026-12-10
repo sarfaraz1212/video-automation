@@ -16,6 +16,9 @@ For every new film. Voice and cutting are in `audio\voice.md`; respect and death
 - Check that the recorded take **sounds like a question** (Akali v4: "it is not sounding like a question").
 - A hook plus its intro can sound doubled ("मिलिए… ज़ोरावर सिंह जी से" then "ये थे, ज़ोरावर सिंह कहलूरिया"). Flag it for Razz with one suggested rewording.
 - The hook's pictures carry the question: a strong image from frame 1, the title strip says the question, the name lands on the beat where it is spoken.
+- **A hook has three layers** (content-skills, viral-hooks): the first frame, the spoken line and 3 to 7 words on screen, and it works with the sound off.
+- **Specific beats clever:** a concrete noun, a number, named stakes ("इक्कीस कोड़े"), never "you won't believe".
+- **The hook promises what the film pays off.** A hook that oversells loses the viewers it won. Write the promise and the beat that pays it off in script.md (7).
 
 ## 3. Story shape
 - **Hook** (greatness plus a paradox or a question) then **backstory** (power, feats with exact numbers, conditions, name origins, how titles were earned) then **setup**, **main conflict**, **hero moment**, **fall**, **grounded ending** (dignity, a ritual phrase).
@@ -29,10 +32,23 @@ For every new film. Voice and cutting are in `audio\voice.md`; respect and death
 - **Length:** the story decides; stay at 2:59 or less for an upload copy. Zorawar v3 is exactly 178.000 s. When trimming, **drop whole sections** and keep the strongest night or council scene (Razz kept the Nowshera night council and dropped Multan).
 - A passage of many days gets a sun-and-moon visual (`buildings\places-and-props.md`).
 
+## 3b. Tension in a Short
+From shorts-kit (`docs/soul/01-voice-and-structure.md` §3c): a script that passes every check can still be flat. These are what it must **have**.
+- **The hook asks; it does not give the answer.** The question of the whole film is held until the evidence is in.
+- **Every paragraph ends with a pull:** a question, an unexplained detail, or a consequence not told yet. Test: read only the last sentence of each paragraph; if the viewer swiped away there, would they lose anything?
+- **Evidence first, name after.** Show what happened, then name it (the oath, the betrayal, the letter).
+- **The payoff never recaps.** The last paragraph adds one thing not said yet: a consequence, a reversal, or the answer to the hook. `script_agent.py` warns when it repeats the body.
+- **One moment told slowly:** a person, a place, a time, an action (the night at Chamkaur, the letter being written). It may be the longest paragraph. A moment is a fact too: no source, no moment.
+- **Two turns of fortune** at least: things look won, then lost, or the reverse.
+- **Rhythm:** at the important point, one long sentence, then a short one. A run of equal sentences is flat.
+- **Sources go in script.md, not in the mouth.** A line that only says who said it turns the narrator into a librarian; the exception is when the document is the story (the Zafarnama).
+
 ## 4. Facts and tradition
 - **Primary sources first.** Valmiki, Wikipedia pages with citations, Encyclopaedia of Sikhism (eos.learnpunjabi.org), museum collections, Cunningham, *A History of the Sikhs* (1849). Read full pages; no logins.
 - **Mark folk tradition with "कहते हैं"**, and never present a tradition as a fact.
 - **Claims from a YouTube source** enter the script only after a **written source confirms them** (Zorawar v3 "only six dead", cutting Skardu's water, "700 left" were left out as unchecked).
+  - **Except the video Razz gives in the form:** he wants most of the script from it. Tell its story in its order. Its claims that no written source confirms may stay when they are its story, told as its telling ("कहते हैं"), marked ⚠ and listed for Razz. A written source that says otherwise wins.
+- **Read the dossier's marks:** [verified] is said as fact, [one encyclopedia] is softened or attributed, [lead only] is never said as fact.
 - **Exact numbers with the source**, or "about" with a source. Do not invent numbers.
 - Where sources disagree, use the safest wording (no year, no number).
 - **Nicknames** ("India's Napoleon") are presented as a nickname: "कई लोग उन्हें कहते हैं".
@@ -57,6 +73,7 @@ For every new film. Voice and cutting are in `audio\voice.md`; respect and death
 
 ## 8. Checks
 - [ ] The first sentence asks the whole question and works alone.
+- [ ] Every paragraph ends with a pull; the payoff adds something new; one moment is told slowly.
 - [ ] Cause before effect in both narration and pictures.
 - [ ] Every title is explained before it is given.
 - [ ] Every number has a source; every tradition says "कहते हैं".

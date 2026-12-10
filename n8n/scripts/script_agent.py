@@ -31,12 +31,17 @@ import db
 import vp_common as vp
 
 WORDS_PER_SECOND = 2.45          # measured on the ElevenLabs Maahir read of the Zorawar script (261 words in 106 s)
-TOLERANCE = 0.20
+VOICE_WPS = {"elevenlabs": 2.45, "scratch": 2.1}   # scratch: the Guru Gobind Singh draft read 409 words in 195.7 s
+OVER, UNDER = 0.05, 0.15         # a Short may not run long (YouTube makes a video over 3 min a regular one); short is fine
 BREAK = '<break time="1.5s" />'
 
 
-def target_words(length_s):
-    return round(length_s * WORDS_PER_SECOND) if length_s else 0
+def words_per_second(voice=None):
+    return VOICE_WPS.get(voice or "elevenlabs", WORDS_PER_SECOND)
+
+
+def target_words(length_s, voice=None):
+    return round(length_s * words_per_second(voice)) if length_s else 0
 
 
 def prompts_dir():
@@ -81,16 +86,39 @@ def examples_block(films):
               "\n  SCRIPT-akali-v8-approved.md is the tone: short spoken sentences, a question in the hook, \"सोचिए…\" asides, \"कहते हैं\" for tradition.\n\n")
 
 
+def backbone_block(run_dir):
+    """The part of the prompt for a run whose user gave a video: the script follows it."""
+    f = Path(run_dir) / "research" / "dossier.json"
+    try:
+        video = json.loads(f.read_text(encoding="utf-8")).get("video")
+    except (OSError, ValueError):
+        video = None
+    if not video:
+        return ""
+    files = ", ".join(f"research/{x}" for x in video.get("files", [])) or "the transcript named in the dossier"
+    only = sum(c.get("status") == "only in the video" for c in video.get("claims", []))
+    return f"""THE USER'S VIDEO IS THE BACKBONE
+He gave a video and wants most of the script from it. research/DOSSIER.md opens with its story and its claims, each marked
+confirmed (a written source says it) or only in the video ({only} of them). Read the transcript itself: {files}.
+- Tell the video's story, in its order, with its key moments and its strongest beats, in your own words (never copy its sentences).
+- A confirmed claim is stated. A claim only in the video may stay when it is part of the video's story: say it as the telling
+  ("कहते हैं", "इस ख़त के बारे में कहा जाता है"), mark the line ⚠ and list it under (5) Open doubts. A written source that says otherwise wins.
+- The other sources fill gaps and correct errors; they do not replace the video's story.
+
+"""
+
+
 def build_prompt(brief, run_dir, prompts):
-    words = target_words(brief.get("length_s"))
+    words = target_words(brief.get("length_s"), brief.get("voice"))
     refs = "\n".join(f"  - {r}" for r in brief.get("references", [])) or "  (none given)"
     p = prompts.as_posix()
     listing = "\n".join(f"   - {p}/{f}" for f in prompt_files(prompts)) or "   (the folder could not be listed)"
     return f"""You are the script writer for a short Hindi history video. Write a DRAFT narration script. Razz approves it before anything is built.
 
 THE BRIEF (from his form)
-- Topic: {brief['topic']}
-- Length: {brief.get('length_s')} seconds, so about {words} words of narration (Maahir reads about 2.45 words a second)
+- Topic and his notes about the video: {brief['topic']}
+- Length: {brief.get('length_s')} seconds, so about {words} words of narration and never more than {int(words * (1 + OVER))}
+  (the {brief.get('voice') or 'ElevenLabs'} voice reads about {words_per_second(brief.get('voice'))} words a second)
 - Platform: {brief.get('platform')} ({brief.get('ratio')}); the voice will be {brief.get('voice') or 'not chosen yet'}
 - Links he gave:
 {refs}
@@ -111,9 +139,10 @@ READ FIRST (all paths are readable; you are working in the run folder)
    to see what the sources leave open, and (search without --run) to see what earlier videos already found about the same people or places.
    It only holds a digest: open the file it names before you rely on a fact.
 
-{examples_block(film_notes_dir())}RULES THAT MATTER MOST
+{examples_block(film_notes_dir())}{backbone_block(run_dir)}RULES THAT MATTER MOST
 - Hindi in Devanagari. Numbers and years as words (अठारह सौ चौंतीस). Hook first: one sentence that asks the whole question before naming the hero.
-- Use only facts a WRITTEN source in the dossier supports. A claim that only a YouTube transcript makes stays out unless a written source confirms it.
+- Use only facts a WRITTEN source in the dossier supports ([verified] facts as facts; [one encyclopedia] softened; [lead only] never as fact).
+  A claim that only a YouTube transcript makes stays out unless a written source confirms it, except the user's own video (see above).
   Where sources disagree use the safest wording (no year, no number). Folk tradition starts with "कहते हैं". A nickname is a nickname ("कई लोग उन्हें कहते हैं").
 - Never invent a number, a quote or a date. Do not put in what the sources do not support.
 - Cause before effect. Show struggle before triumph. End grounded (dignity, the place or the flag, then the Fateh/Jai if it fits).
@@ -121,7 +150,9 @@ READ FIRST (all paths are readable; you are working in the run folder)
   at the Khyber Pass, never write that he "conquered Afghanistan". Find the equivalent safe, defensible wording for this hero. The hook must still hit hard.
 - Draft three hook options (fear or mystery, a question, a paradox) in script.md and recommend one; narration.txt uses the recommended one.
 - Mark every line that needs a fact-check with ⚠ in script.md and list those at the top with what to check.
-- Stay within 15% of {words} words. If you must cut, drop whole sections and keep the strongest scene.
+- Stay between {int(words * (1 - UNDER) + 0.999)} and {int(words * (1 + OVER))} words. If you must cut, drop whole sections and keep the strongest scene.
+- Tension (prompts/story/script.md, "Tension in a Short"): the hook asks and does not answer; every paragraph ends with a pull;
+  one moment is told slowly; the payoff adds something new and never recaps.
 
 WRITE EXACTLY TWO FILES (create the folder script/ if needed)
 - script/narration.txt : ONLY the narration. Devanagari. Paragraphs separated by one blank line; each paragraph except the last ends with {BREAK}
@@ -131,6 +162,7 @@ WRITE EXACTLY TWO FILES (create the folder script/ if needed)
   then the same line in Devanagari under it; also the paragraph's word count. One Hindi keyword per beat.
   (3) "Rests on": for each paragraph, which source numbers from the dossier support it. (4) "Left out on purpose" and why. (5) "Open doubts": conflicts between sources,
   anything unconfirmed, names whose pronunciation needs checking. (6) One suggested rewording if the hook and the intro sound doubled.
+  (7) "Promise and payoff": the promise the hook makes, the beat that pays it off, the one moment told slowly, the two turns of fortune.
 
 When both files are written, reply with the single word DONE."""
 
@@ -141,17 +173,39 @@ def plain_text(text):
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
 
-def validate_narration(text, length_s):
+def validate_narration(text, length_s, voice=None):
     problems = []
     words = len(plain_text(text).split())
     if not re.search(r"[ऀ-ॿ]", text):
         problems.append("no Devanagari text found")
-    want = target_words(length_s)
-    if want and not (want * (1 - TOLERANCE) <= words <= want * (1 + TOLERANCE)):
-        problems.append(f"{words} words; the length asked needs about {want} (within {int(TOLERANCE * 100)}%)")
+    want = target_words(length_s, voice)
+    if want and not (want * (1 - UNDER) <= words <= want * (1 + OVER)):
+        problems.append(f"{words} words; {length_s} s at {words_per_second(voice)} words a second needs about {want} "
+                        f"(at most {int(want * (1 + OVER))}, at least {int(want * (1 - UNDER) + 0.999)}): cut a whole section rather than squeezing lines")
     if not text.strip():
         problems.append("narration.txt is empty")
     return not problems, problems, words
+
+
+def _shingles(text, n=4):
+    w = re.findall(r"[ऀ-ॿ\w]+", text)
+    return {" ".join(w[i:i + n]) for i in range(len(w) - n + 1)}
+
+
+def script_warnings(narration, script_md=""):
+    """Checks from shorts-kit's tension rules that are reported but do not send the script back (a second paid call)."""
+    out = []
+    paras = [p for p in re.split(r"\n\s*\n", plain_text(narration)) if p.strip()]
+    if paras and "?" not in re.split(r"(?<=[।?!])\s", paras[0].strip())[0] and "?" not in paras[0][:200]:
+        out.append("the hook's first sentence asks no question")
+    if len(paras) >= 3:
+        last = _shingles(paras[-1])
+        echoed = [i + 1 for i, p in enumerate(paras[:-1]) if last & _shingles(p)]
+        if len(echoed) >= 2:
+            out.append(f"the payoff repeats words of paragraphs {', '.join(map(str, echoed))}: it should add something new, not recap")
+    if script_md and not re.search(r"(?im)^#+.*promise", script_md):
+        out.append("script.md has no Promise and payoff section")
+    return out
 
 
 def claude_cmd():
@@ -179,7 +233,7 @@ def run(run_id):
     prompts = prompts_dir()
     narration_done = run_dir / "script" / "narration.txt"
     if narration_done.exists() and os.environ.get("VP_FORCE") != "1":   # a resumed run keeps a script that already passes its checks
-        ok_done, _, words_done = validate_narration(narration_done.read_text(encoding="utf-8"), brief.get("length_s"))
+        ok_done, _, words_done = validate_narration(narration_done.read_text(encoding="utf-8"), brief.get("length_s"), brief.get("voice"))
         if ok_done:
             return {"run_id": run_id, "status": "already written", "words": words_done, "script": str(run_dir / "script" / "script.md")}
     prompt = build_prompt(brief, run_dir, prompts)
@@ -191,12 +245,15 @@ def run(run_id):
         call_claude(prompt if attempt == 1 else prompt + "\n\nYOUR LAST ATTEMPT FAILED THESE CHECKS, FIX THEM: " + "; ".join(problems),
                     run_dir, prompts, MODEL_IDS.get(brief.get("model")))   # VP_CLAUDE_MODEL in the environment still wins
         if narration.exists():
-            ok, problems, words = validate_narration(narration.read_text(encoding="utf-8"), brief.get("length_s"))
+            ok, problems, words = validate_narration(narration.read_text(encoding="utf-8"), brief.get("length_s"), brief.get("voice"))
             if ok:
                 break
         else:
             problems = ["script/narration.txt was not written"]
     status = "draft ready" if not problems else "needs review"
+    script_md = run_dir / "script" / "script.md"
+    warnings = script_warnings(narration.read_text(encoding="utf-8"), script_md.read_text(encoding="utf-8") if script_md.exists() else "") \
+        if narration.exists() else []
     con = db.connect()
     try:
         if narration.exists():
@@ -204,11 +261,11 @@ def run(run_id):
         if (run_dir / "script" / "script.md").exists():
             db.add_artifact(con, run_id, "script", "script/script.md")
         db.set_stage(con, run_id, "script drafted", "ok" if not problems else "check",
-                     f"{words} words" + ("" if not problems else "; " + "; ".join(problems)))
+                     f"{words} words" + ("" if not problems else "; " + "; ".join(problems)) + "".join(f"; warning: {w}" for w in warnings))
     finally:
         con.close()
-    return {"run_id": run_id, "status": status, "words": words, "target_words": target_words(brief.get("length_s")),
-            "problems": problems, "script": str(run_dir / "script" / "script.md")}
+    return {"run_id": run_id, "status": status, "words": words, "target_words": target_words(brief.get("length_s"), brief.get("voice")),
+            "problems": problems, "warnings": warnings, "script": str(run_dir / "script" / "script.md")}
 
 
 if __name__ == "__main__":

@@ -262,6 +262,15 @@ def commands(film_dir, sid, cfg):
             (shoot, f'{shoot} "{film}/work/{sid}/project" --scene {sid} --out "{film}/work/{sid}/stills"'))
 
 
+def notes_line(film_dir):
+    """What the user wrote about the video in the form (the run's brief), as context for the scene writer; "" without a brief."""
+    try:
+        topic = json.loads((Path(film_dir).parent / "brief.json").read_text(encoding="utf-8")).get("topic", "").strip()
+    except (OSError, ValueError):
+        return ""
+    return f"8. What the user wrote about this video (context for the mood and what matters; the rules above still hold): {topic}" if topic else ""
+
+
 def write_prompt(film_dir, sid, data, cfg):
     film_dir = Path(film_dir).resolve()
     row = row_for(data["kind"])
@@ -275,7 +284,7 @@ def write_prompt(film_dir, sid, data, cfg):
         "scene": sid, "out": (film_dir / "scenes" / f"{sid}.mjs").as_posix(), "film": film_dir.as_posix(), "root": ROOT.as_posix(),
         "scene_json": (film_dir / "work" / sid / "scene.json").as_posix(), "row": show(row["files"]), "cards": show(cards), "library": _library(data),
         "new_cast": f"7. `{cast.as_posix()}`: this film's own people and places, already drawn; import them from `../cast.mjs` and use them as they are." if cast.is_file() else "",
-        "build": build, "stills": shoot, "stills_dir": (film_dir / "work" / sid / "stills").as_posix(),
+        "build": build, "stills": shoot, "stills_dir": (film_dir / "work" / sid / "stills").as_posix(), "notes": notes_line(film_dir),
     }
     text = PROMPT.read_text(encoding="utf-8")
     for k, v in values.items():

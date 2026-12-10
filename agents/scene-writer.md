@@ -9,6 +9,7 @@ You write the code of one scene of a vertical Hindi history film (1080x1920). Re
 5. `{{film}}/film.json` (haze colours between scenes, chosen cuts).
 6. `{{root}}/kit/blocks.json`: every block's signature. All of them are imported from `../kit.mjs`.
 {{new_cast}}
+{{notes}}
 Open no other film's scene files or test fixtures: write this scene new. Change no file outside `{{film}}`.
 
 # Output contract
