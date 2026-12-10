@@ -326,6 +326,32 @@ class BridgeTests(unittest.TestCase):
             self.assertEqual(self.client.post(f"/videos/{self.rid}/continue").status_code, 202)
         self.assertTrue(fire.call_args[0][0]["resume"])
 
+    def test_a_plan_that_stopped_for_review_says_so_and_continue_keeps_it(self):
+        import sqlite3
+
+        with mock.patch.object(self.bridge, "fire"):
+            self.client.post(f"/videos/{self.rid}/start")
+        root = Path(self.tmp.name)
+        video = root / "runs" / self.rid / "video"
+        video.mkdir(parents=True)
+        (video / "storyboard-report.json").write_text(json.dumps({"problems": ["source: s02 A: a quote is not in the research"]}), encoding="utf-8")
+        con = sqlite3.connect(root / "runs.db")
+        con.executescript("""CREATE TABLE runs (id TEXT PRIMARY KEY, stage TEXT, status TEXT);
+            CREATE TABLE sources (run_id TEXT, n INTEGER); CREATE TABLE facts (run_id TEXT, source_n INTEGER);""")
+        con.execute("INSERT INTO runs VALUES (?,?,?)", [self.rid, "storyboard ready", "check"])
+        con.commit(); con.close()
+        with mock.patch.object(self.bridge, "doing", return_value=None), mock.patch.object(self.bridge, "agents_busy", return_value=False):
+            snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
+        self.assertEqual((snap["status"], snap["can_continue"], snap["resume_from"]), ("failed", True, "storyboard"))
+        board = next(s for s in snap["steps"] if s["key"] == "storyboard")
+        self.assertEqual(board["status"], "failed")
+        self.assertIn("a quote is not in the research", " ".join(i["label"] for i in board["items"]))
+        self.assertEqual(next(s for s in snap["steps"] if s["key"] == "scenes")["status"], "pending")
+        with mock.patch.object(self.bridge, "fire") as fire:
+            self.assertEqual(self.client.post(f"/videos/{self.rid}/continue").status_code, 202)
+        self.assertTrue(fire.call_args[0][0]["resume"])
+        self.assertTrue(json.loads((video / "storyboard-report.json").read_text(encoding="utf-8"))["accepted"])
+
 
 class EditTests(unittest.TestCase):
     """Watching a render in the panel, pointing at frames and asking for changes: the edits routes."""

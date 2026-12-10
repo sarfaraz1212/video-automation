@@ -208,6 +208,12 @@ class Scratch(Whole):
         out = self.out(r)
         self.assertEqual(out["status"], "needs review")
         self.assertNotIn("scenes", self.calls())
+        # the user pressed Continue: the plan they accepted is kept, not paid for again
+        report = self.run_dir / "video" / "storyboard-report.json"
+        report.write_text(json.dumps({**json.loads(report.read_text(encoding="utf-8")), "accepted": True}), encoding="utf-8")
+        self.go(VA_PLAN_BAD="1")
+        self.assertEqual(sum(c.startswith("plan") for c in self.calls()), 1)
+        self.assertIn("scenes", self.calls())
 
     def test_a_flaky_voice_service_is_retried(self):
         self.stage("script approved")

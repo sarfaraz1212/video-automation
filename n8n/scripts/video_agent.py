@@ -281,7 +281,8 @@ def _needs_timing(film):
 
 
 def _planned(film):
-    return (film / "storyboard.json").is_file() and (_json(film / "storyboard-report.json", {}) or {}).get("problems") == []
+    report = _json(film / "storyboard-report.json", {}) or {}
+    return (film / "storyboard.json").is_file() and (report.get("problems") == [] or report.get("accepted") is True)   # accepted: the user pressed Continue on a plan that stopped for review
 
 
 class Log:

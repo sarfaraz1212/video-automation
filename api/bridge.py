@@ -115,6 +115,9 @@ def resume(db, run: dict) -> None:
     """Start a stopped or stuck run again from where it left off: n8n re-enters the same run folder and each agent skips what it already did."""
     if run["status"] == "running" and not run.get("stalled"):
         raise NotStarted("this video is already running")
+    report = pipeline_dir() / "runs" / run["id"] / "video" / "storyboard-report.json"
+    if _plan_stopped(run["id"]):   # Continue on a plan that stopped for review keeps that plan: the video agent goes on to the scenes
+        report.write_text(json.dumps({**_json(report), "accepted": True}, ensure_ascii=False, indent=1), encoding="utf-8")
     fire({**payload_for(run), "resume": True})
     try:   # the stall clock starts again now, not at the last file the stopped run wrote
         (pipeline_dir() / "runs" / run["id"] / "resumed.at").write_text(_now(), encoding="utf-8")
@@ -157,6 +160,18 @@ def _local_runs(run_id: str) -> dict | None:
         }
     finally:
         con.close()
+
+
+def _plan_stopped(run_id: str) -> list[str]:
+    """The problems a shot plan stopped on (the video agent waits for review then), or [] when it did not stop there or was accepted."""
+    try:
+        local = _local_runs(run_id)
+        report = json.loads((pipeline_dir() / "runs" / run_id / "video" / "storyboard-report.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError, sqlite3.Error):
+        return []
+    if not local or (local["stage"], local["status"]) != ("storyboard ready", "check") or report.get("accepted") is True:
+        return []
+    return [str(p) for p in report.get("problems") or []]
 
 
 def _copy_rows(db, table: str, run_id: str, rows: list[dict]) -> None:
@@ -472,6 +487,16 @@ def sync(db, run_id: str) -> bool:
                     [run_id, key, vids[0]["length_s"] if vids else 0, "master", json.dumps(vids[0]["platforms"] if vids else []),
                      json.dumps(script, ensure_ascii=False), 1, "drafted", _now()],
                 )
+        held = _plan_stopped(run_id)
+        if held and not doing(run_id) and not agents_busy(run_id):   # the video agent stopped at the plan for review: say so, do not show the scenes running
+            items = {key: details(folder, key, local) for key in KEYS}
+            items["storyboard"] = items.get("storyboard", []) + [{"label": p, "status": "failed"} for p in held]
+            note = f"Stopped for review: {len(held)} problem{'s' * (len(held) != 1)}. Continue keeps this plan; Start over makes a new one."
+            _apply_steps(db, run_id, "storyboard", False, items, {"storyboard": note})
+            db.query("UPDATE run_steps SET status = 'failed' WHERE run_id = ? AND key = 'storyboard'", [run_id])
+            db.query("UPDATE runs SET status = 'failed', stage = ? WHERE id = ?", [stage, run_id])
+            db.query("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", [run_id, _now(), stage, "The shot plan stopped for review"])
+            return True
         current = STAGE_STEP.get(stage, "research")
         waiting = stage == "waiting for voice"
         if current == "voice" and not waiting and measure(folder, "voice") == 1.0:   # every line has its voice file (scratch or real): the pipeline stage lags behind
