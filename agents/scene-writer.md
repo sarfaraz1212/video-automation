@@ -27,7 +27,7 @@ export default function ({ open, sfx, scenes, RIVERS }) {
   cam(A, 0, tB, [1.34, 540, 1490], 'none');            // every shot has a camera move
   const B = shot(S, 'B', tB, S.dur, { layers: [[1, '…']] });
   truck(B, tB, r2(S.dur - tB), 60, 0);
-  whip(S, tB, A, B, 'x', 1);                            // every cut inside the scene has a transition at that same time
+  whip(S, tB, A, B, 'x', 1);                            // only where scene.json asks for an effect; a plain cut needs no call
   title(S, 't1', 0.04, 1.8, 'शीर्षक', { top: 300, size: 100 });
   sfx(S, 'impact', tB, 0.4);
   S.J(`blink('#{{scene}}-z', 1.2);`);                   // GSAP lines; t is the scene time
@@ -36,7 +36,7 @@ export default function ({ open, sfx, scenes, RIVERS }) {
 ```
 - Shot names, order and times are those of `scene.json`; a time within 0.05 s is the same.
 - Every element id starts with `{{scene}}-` (ids are shared by the whole page).
-- Transitions: `whip(S, t, fromShot, toShot, 'x'|'y', 1|-1)`, `gust(S, t)`, `flagWipe(S, t, from, to)`, `fog(S, t, x, y, colour)`. A planned hard cut needs none. Between scenes the build adds the haze.
+- Transitions: `whip(S, t, fromShot, toShot, 'x'|'y', 1|-1)`, `gust(S, t)`, `flagWipe(S, t, from, to)`, `fog(S, t, x, y, colour)`. A plain cut (`"kind": "cut"`, the default) needs no call: the next shot starts at its time. Between scenes the build adds the haze.
 - Text: `title(S, id, t, d, text, {top, size, hold})` (big gold), `kw(S, id, t, d, text, {dark, top, size})` (keyword). A text holds at least 0.7 s, starts and ends inside the scene, and two texts never share the same space at the same time.
 - Sound: `sfx(S, name, t, vol, {len, from, fin, fout})`; names are in `{{root}}/kit/sfx-table.mjs`.
 - Motion in `S.J(...)`: `wave blink nod swing swingL elbow jog jogT gallop bob flutter flick cloak cheer arms fire move rot show hide face brow` (their code: `PRELUDE` in `{{root}}/kit/engine.mjs`). Walking is only `jog`/`jogT`.

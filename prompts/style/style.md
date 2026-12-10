@@ -42,7 +42,7 @@ For a new film: choose 3-4 motifs from its own world (its place, its weather, it
 
 ## 5. Camera and transitions
 - **Hook:** the first frame is already a strong image (a face, eyes, the hero), **never black**. It is also the thumbnail.
-- **Every transition has a cause:** colour flood (day/night), fade through dark, iris or drum cut, a whip, a time-lapse. No hard cuts without a beat.
+- **A plain cut is the default inside a scene.** An effect (whip, gust, flag wipe, fog) marks a change of place or time, or a hit, and comes at most once per 6 s: the Guru Gobind Singh draft put a whip or fog on 77 of its 85 cuts and it read as too busy. Between scenes, a colour haze.
 - **Keep full-frame crossfades short (0.3 s or less).** Long ones made blotchy blocks in Akali v7 at the seams. Prefer iris, wipe or cut.
 - **Slow pushes and pull-outs** on beats; close-ups for emotion; depth of field (blurred background) in close-ups when the film uses it.
 - **Every battle gets the full treatment:** establishing charge or board, cross-cut close-ups of each fighter, one slow-motion hero clash (fast launch, crawl, shockwave, snap back with a shake), a quick montage, one decisive follow-cam shot. Not only the main duel (see `battles\maps-and-battles.md`).

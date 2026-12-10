@@ -62,8 +62,8 @@ def apply_plan(film_dir, sb, voice="elevenlabs"):
                     haze[f"{previous}|{scene['id']}"] = tr["color"]
                 elif tr.get("kind") == "cut" and tr.get("reason"):
                     waive.append({"check": "seam-transition", "match": f"{previous} to {scene['id']}", "reason": tr["reason"]})
-            elif i and tr.get("kind") == "cut" and tr.get("reason"):
-                cuts.append({"scene": scene["id"], "from": scene["shots"][i - 1]["id"], "to": s["id"], "reason": tr["reason"]})
+            elif i and tr.get("kind") == "cut":   # a plain cut inside a scene is the default; the kit's seam check reads this list
+                cuts.append({"scene": scene["id"], "from": scene["shots"][i - 1]["id"], "to": s["id"], "reason": tr.get("reason") or "a plain cut"})
         previous = scene["id"]
     kit = dict(conf.get("kitChecks", {}))
     kit["hardCuts"] = cuts

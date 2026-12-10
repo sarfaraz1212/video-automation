@@ -52,7 +52,7 @@ Write `{{out}}`. UTF-8 JSON, this shape (a cut-down example):
    Done when the check exits 0. Never weaken a fact, drop a battle or delete a number to get green.
 
 # The bar (each is checked or reviewed)
-- Pace as Zorawar v6: 3 shots, 2.5 texts and 5 sounds per 10 s; shots 1.2–5 s (a battle board or map as long as its lines need, up to 13 s); a camera move in every shot; people in at least 7 of 10 shots. Viewers leave a still, empty picture.
+- Pace as Zorawar v6: 3 shots (3.5 at most, checked), 2.5 texts and 5 sounds per 10 s; shots 1.2–5 s (a battle board or map as long as its lines need, up to 13 s); a camera move in every shot; people in at least 7 of 10 shots. Viewers leave a still, empty picture.
 - Every ground shot has 3 or more depth layers and something alive (birds, smoke, glints, flags, people). Flat pictures were rejected.
 - Show what the line says while it says it; each shot adds something new; adjacent shots differ in setting or cast.
 - A battle is seen: a map battle is fought on the map with 10+ soldiers a side and never cuts away; a ground battle's board holds 1 s after the contact, then a fight of 1.5 s or more.
@@ -64,7 +64,7 @@ Write `{{out}}`. UTF-8 JSON, this shape (a cut-down example):
 - Only symbols that existed that year (no Khanda on 1841 flags, no modern flags). "Victory" on screen is written फ़तेह.
 - Every number has a source quote from the research; a tradition is said with कहते हैं.
 - The first frame of the film is a face or a strong figure, already the picture.
-- Use transitions from `transitions.md`: whip, gust, flagWipe, fog inside a scene; a haze colour between scenes.
+- Inside a scene a plain cut `{"kind": "cut"}` is the default. An effect (whip, gust, flagWipe, fog from `transitions.md`) marks a change of place or time, or a hit: at most one per 6 s of film (checked). A haze colour between scenes.
 - Name blocks exactly as in `kit/blocks.json`. Something the kit lacks goes in `new` with a reason, and should be rare.
 
 # Self-check before replying

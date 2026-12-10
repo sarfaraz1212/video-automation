@@ -104,6 +104,15 @@ class Write(Base):
         self.assertEqual([p for p in r["problems"] if p.startswith("battle:")], [], "the pauses the battles need were fitted")
 
 
+class Plan(Base):
+    def test_every_plain_cut_inside_a_scene_is_listed_for_the_kit(self):
+        st.apply_plan(self.film, copy.deepcopy(BOARD))
+        cuts = json.loads((self.film / "film.json").read_text(encoding="utf-8"))["kitChecks"]["hardCuts"]
+        planned = [(sc["id"], s["id"]) for sc in BOARD["scenes"] for s in sc["shots"][1:] if s["transition"]["kind"] == "cut"]
+        self.assertEqual([(c["scene"], c["to"]) for c in cuts], planned)
+        self.assertTrue(all(c["reason"] for c in cuts))
+
+
 class Guard(Base):
     def test_a_writer_that_changes_shared_files_is_reported(self):
         shared = self.tmp / "shared"

@@ -1,11 +1,12 @@
 # transitions
 
-Every seam in a film is one of the kinds below. The kit has no other. A transition is a call in the scene file at the second of the cut `t`; its motion starts before `t` (the lead) so the new shot is in place at `t`.
+Every seam in a film is one of the kinds below. Inside a scene the plain cut is the default; the effects come at most once per 6 s of film (`storyboard_check.py` pace). The kit has no other. A transition is a call in the scene file at the second of the cut `t`; its motion starts before `t` (the lead) so the new shot is in place at `t`.
 
 ## The kinds the kit has
 
 | kind | call | what it does | timing around the cut `t` | used in Zorawar v6 |
 |---|---|---|---|---|
+| plain cut (the default) | none: `{"kind": "cut"}` in the storyboard | the next shot starts at `t` | instant | the storyboard examples now use it for every cut that is not a change of place, time or a hit |
 | whip pan | `whip(S, t, from, to, axis, dir, { strong })` | the old shot whips out, the new one whips in, with directional motion blur | out 0.17 s (power2.in) ending at `t`, in 0.22 s (power2.out) from `t`; blur on from `t - 0.16` to `t + 0.2` (strong: `t + 0.26`, blur std 96, not 46) | 18 (5 strong, on every cut from a board to the ground fight: 38.22, 49.29, 68.12, 87.36, 118.99 s) |
 | snow gust | `gust(S, t, dir)` | a wall of wind-blown snow sweeps across, the shots change behind it | sweep 0.9 s, starts 0.448 s before `t` | 12 |
 | prayer-flag wipe | `flagWipe(S, t, from, to)` | a string of prayer flags whips diagonally across the lens while the shots cross-fade | flags run 0.8 s from `t - 0.4`; the shots cross-fade 0.3 s from `t - 0.15` | 3 (74.43, 90.32, 160.2 s) |

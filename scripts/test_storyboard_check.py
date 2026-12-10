@@ -211,10 +211,28 @@ class Refusals(unittest.TestCase):
         del shot(sb, "wazir", "D")["transition"]
         self.assert_fails(sb, "transition", "wazir D")
 
-    def test_a_cut_with_no_reason(self):
+    def test_a_plain_cut_inside_a_scene_needs_no_reason(self):
         sb = board()
         shot(sb, "wazir", "D")["transition"] = {"kind": "cut"}
-        self.assert_fails(sb, "transition", "wazir D", "reason")
+        self.assertFalse([p for p in run(sb) if "wazir D" in p])
+
+    def test_a_cut_between_scenes_with_no_reason(self):
+        sb = board()
+        shot(sb, "wazir", "B")["transition"] = {"kind": "cut"}
+        self.assert_fails(sb, "transition", "wazir B", "reason")
+
+    def test_too_many_effect_transitions(self):
+        sb = board()
+        for sc_ in sb["scenes"]:
+            for s in sc_["shots"][1:]:
+                s["transition"] = {"kind": "whip"}
+        self.assert_fails(sb, "pace", "effect transitions", "plain cuts")
+
+    def test_pace_caps_on_their_own(self):
+        rows = lambda kinds: [{"name": f"s {i}", "shot": {"transition": {"kind": k}}} for i, k in enumerate(kinds)]
+        self.assertEqual(sc._check_pace(rows(["haze", "cut", "fog", "cut"]), {"s": 10.0}), [])     # 4 shots and 1 effect in 10 s
+        self.assertIn("effect transitions", sc._check_pace(rows(["haze", "fog", "whip", "cut"]), {"s": 10.0})[0])
+        self.assertIn("per 10 s", sc._check_pace(rows(["haze", "cut", "cut", "cut", "cut"]), {"s": 10.0})[0])
 
     def test_a_scene_seam_needs_a_haze_colour(self):
         sb = board()

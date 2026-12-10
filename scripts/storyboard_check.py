@@ -10,7 +10,7 @@ and lasts until the next shot. A battle is listed once ("battles": id, date, mod
 and the shots that show it point at it; a map or board shot also gives the "contact" anchor.
 
 Checks (the names the notes ledger cites): outcome (L06), layers (L19), breaks (L20), adjacent (L27), named entity (L28), ending (L29),
-source (L32), symbols (L34); and anchor, length, depth, battle, transition, library (P8), fateh (L31), blocks, cast, sfx.
+source (L32), symbols (L34); and anchor, length, depth, battle, transition, pace, library (P8), fateh (L31), blocks, cast, sfx.
 """
 import json
 import math
@@ -26,7 +26,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 KINDS = ("scene", "map", "board", "fight")
 GROUND = ("scene", "fight")                                 # shots that stand on ground and need depth
-IN_SCENE = ("whip", "gust", "flagWipe", "fog", "cut")      # prompts\style\transitions.md; a cut needs a reason
+IN_SCENE = ("whip", "gust", "flagWipe", "fog", "cut")      # prompts\style\transitions.md; a plain cut is the default
+EFFECTS = ("whip", "gust", "flagWipe", "fog")
+EFFECT_EVERY = 6.0      # at most one effect transition per 6 s of film: every cut a whip or fog read as too busy (Guru Gobind Singh draft, 77 in 202 s)
+SHOTS_PER_10S = 3.5     # the three approved films run 3.0-3.2 shots per 10 s; that draft ran 4.2
 MODES = ("map", "ground", "both")
 OUTCOMES = ("stormed", "surrendered", "routed")
 SHOT_MIN, SHOT_MAX, BATTLE_MAP_MAX = 1.2, 5.0, 13.0         # v6's longest board holds 12.9 s (L05)
@@ -316,6 +319,7 @@ def check(sb, film, research=None, root=ROOT):
     out += _check_named(sb, rows, people, things, library, film)
     out += _check_source(sb, rows, film, research)
     out += _check_transitions(rows)
+    out += _check_pace(rows, durs)
     out += _check_ending(sb, rows)
     return out
 
@@ -601,13 +605,30 @@ def _check_transitions(rows):
         if not kind:
             out.append(f"transition: {r['name']}: no transition into this shot")
         elif kind == "cut":
-            if not tr.get("reason"):
-                out.append(f"transition: {r['name']}: a cut needs a written reason")
+            if first_of_scene and not tr.get("reason"):
+                out.append(f"transition: {r['name']}: a cut between scenes needs a written reason (inside a scene a plain cut is the default)")
         elif first_of_scene:
             if kind != "haze" or not re.fullmatch(r"#[0-9a-fA-F]{6}", str(tr.get("color", ""))):
                 out.append(f"transition: {r['name']}: the first shot of a scene comes in through a haze: {{\"kind\": \"haze\", \"color\": \"#rrggbb\"}}")
         elif kind not in IN_SCENE:
             out.append(f"transition: {r['name']}: {kind} is not a transition the kit has ({', '.join(IN_SCENE)})")
+    return out
+
+
+def _check_pace(rows, durs):
+    """Not too many shots, and few effect transitions: a plain cut is the default, an effect marks a change of place, time or a hit."""
+    total = sum(durs.values())
+    if not total:
+        return []
+    out = []
+    effects = [r["name"] for r in rows if (r["shot"].get("transition") or {}).get("kind") in EFFECTS]
+    allowed = max(1, int(total / EFFECT_EVERY))
+    if len(effects) > allowed:
+        out.append(f"pace: {len(effects)} effect transitions in {total:.0f} s; at most {allowed} (one per {EFFECT_EVERY:.0f} s): "
+                   f"make the others plain cuts {{\"kind\": \"cut\"}}, keep an effect where the place or time changes or on a hit")
+    if len(rows) > total / 10 * SHOTS_PER_10S + 0.5:
+        out.append(f"pace: {len(rows)} shots in {total:.0f} s is {len(rows) / total * 10:.1f} per 10 s; at most {SHOTS_PER_10S} "
+                   f"(at most {int(total / 10 * SHOTS_PER_10S + 0.5)} shots): merge shots that show the same thing")
     return out
 
 
