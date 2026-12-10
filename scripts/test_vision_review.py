@@ -215,6 +215,19 @@ class Review(Base):
         self.assertEqual(len(re.findall(r"^FRAME ", prompt, re.M)), 1)
         self.assertEqual(len(rv["results"]), 1)
 
+    def test_ready_says_why_unless_the_model_can_see_images(self):
+        caps = {"qwen3.5-9b:q4_k_m": ["completion", "tools"], "qwen3-vl:8b": ["completion", "vision"]}
+
+        def show(req, timeout=None):
+            model = json.loads(req.data)["model"]
+            if model not in caps:
+                raise OSError("HTTP Error 404: Not Found")
+            return _Resp(json.dumps({"capabilities": caps[model]}).encode())
+        vr.urllib.request.urlopen = show
+        self.assertIsNone(vr.ready(env={"VP_VISION_OLLAMA": "qwen3-vl:8b"}, cfg=CFG))
+        self.assertIn("cannot see images", vr.ready(env={}, cfg=CFG))
+        self.assertIn("ollama pull nope:1b", vr.ready(env={"VP_VISION_OLLAMA": "nope:1b"}, cfg=CFG))
+
     def test_ollama_down_is_an_error_not_a_pass_and_not_claude(self):
         def down(req, timeout=None):
             raise OSError("connection refused")

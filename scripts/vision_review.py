@@ -174,6 +174,21 @@ def local_model(env=None):
     return v if v and v.lower() not in ("0", "1", "no", "yes", "false", "true") else env.get("OLLAMA_MODEL") or OLLAMA_MODEL
 
 
+def ready(env=None, cfg=None):
+    """None when the Ollama vision model answers and can see images, else why not. Asked before a run spends anything on Claude."""
+    env = {**((cfg or envcfg.load()).get("env") or {}), **(os.environ if env is None else env)}
+    model, url = local_model(env), env.get("OLLAMA_URL", "http://localhost:11435").rstrip("/")
+    req = urllib.request.Request(url + "/api/show", json.dumps({"model": model}).encode("utf-8"), {"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            caps = json.loads(resp.read().decode("utf-8")).get("capabilities") or []
+    except (OSError, ValueError) as e:
+        return f"vision: Ollama has no answer for {model} at {url} ({e}); is Docker running and the model pulled (ollama pull {model})?"
+    if "vision" not in caps:
+        return f"vision: the Ollama model {model} cannot see images (it can: {', '.join(caps) or 'nothing'}); set VP_VISION_OLLAMA in env.json to a vision model"
+    return None
+
+
 def _ollama(prompt, images, model, env, timeout):
     """The same question put to the local Ollama model (see local_model): no cost, no tools, so the pictures are attached in the order the prompt
     names them (references first). Returns {text, cost 0, seconds}. The model must take images (a vision projector in Ollama)."""

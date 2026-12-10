@@ -206,6 +206,11 @@ class Steps:
         _write(film / "storyboard.json", sb)
         st.apply_plan(film, sb, "elevenlabs")
 
+    def vision_ready(self):
+        """None when the Ollama vision model can see images, else why not (vision is Ollama only, no Claude fallback)."""
+        import vision_review
+        return vision_review.ready(cfg=CFG)
+
     def scenes(self, film):
         import scene_agent
         return scene_agent.scenes(film, keep=True, log=lambda m: print(m, file=sys.stderr))
@@ -387,6 +392,10 @@ def _final(film, lines, take, steps, stage):
 
 
 def _make(run_id, run_dir, brief, narration, steps):
+    check = getattr(steps, "vision_ready", None)
+    why = check() if check else None
+    if why:                                      # every scene is checked by it: stop before Claude is paid for anything
+        raise RuntimeError(why)
     stage = Log(run_id, getattr(steps, "sync", None))
     film = prepare(run_dir, run_id, narration)
     _set_ratio(film, brief.get("ratio") or "9:16")
