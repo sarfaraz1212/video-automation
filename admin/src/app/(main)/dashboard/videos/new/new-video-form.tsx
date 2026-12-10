@@ -230,7 +230,7 @@ export function NewVideoForm({
                           </button>
                           {on && group.hms ? (
                             <div className="flex items-center gap-2 pl-6">
-                              <span className="text-muted-foreground text-xs">Length</span>
+                              <span className="text-muted-foreground text-xs">Max length</span>
                               {HMS.map(({ key, label, max, size }) => {
                                 const secs = parseLen(lengths[p.name] ?? "") ?? 0;
                                 const parts = {
@@ -263,7 +263,7 @@ export function NewVideoForm({
                           ) : null}
                           {on && !group.hms ? (
                             <div className="flex items-center gap-2 pl-6">
-                              <span className="text-muted-foreground text-xs">Length</span>
+                              <span className="text-muted-foreground text-xs">Max length</span>
                               <Input
                                 inputMode="numeric"
                                 placeholder="0:58"

@@ -136,12 +136,14 @@ class ShortsRules(unittest.TestCase):
         self.assertEqual(sa.target_words(120, "scratch"), 252)
         self.assertIn("2.1 words a second", sa.build_prompt({**BRIEF, "voice": "scratch"}, Path("E:/x/run"), Path("E:/prompts")))
 
-    def test_a_script_may_be_a_little_short_but_hardly_long(self):
+    def test_the_length_is_a_ceiling_shorter_is_fine(self):
         text = lambda n: " ".join(["शब्द"] * n)
-        self.assertTrue(sa.validate_narration(text(250), 120)[0])          # 15% under 294 is fine
-        self.assertTrue(sa.validate_narration(text(308), 120)[0])          # 5% over
-        ok, problems, _ = sa.validate_narration(text(310), 120)
-        self.assertFalse(ok); self.assertIn("at most 308", problems[0])
+        self.assertTrue(sa.validate_narration(text(294), 120)[0])          # exactly the ceiling
+        self.assertTrue(sa.validate_narration(text(150), 120)[0])          # half of it is still fine
+        self.assertFalse(sa.validate_narration(text(146), 120)[0])         # under half is too thin
+        ok, problems, _ = sa.validate_narration(text(295), 120)
+        self.assertFalse(ok); self.assertIn("at most 294", problems[0])     # one word over the ceiling is refused
+        self.assertIn("at most 120 seconds", sa.build_prompt(BRIEF, Path("E:/x/run"), Path("E:/prompts")))
         self.assertFalse(sa.validate_narration(text(294), 120, "scratch")[0])   # the draft that ran 202 s instead of 179
 
     def test_warnings_from_the_tension_rules(self):

@@ -32,7 +32,8 @@ import vp_common as vp
 
 WORDS_PER_SECOND = 2.45          # measured on the ElevenLabs Maahir read of the Zorawar script (261 words in 106 s)
 VOICE_WPS = {"elevenlabs": 2.45, "scratch": 2.1}   # scratch: the Guru Gobind Singh draft read 409 words in 195.7 s
-OVER, UNDER = 0.05, 0.15         # a Short may not run long (YouTube makes a video over 3 min a regular one); short is fine
+OVER, UNDER = 0.0, 0.5           # the length the user picks is the most it may run (the user's rule): never over, shorter is fine down to half
+AIM = 0.9                        # aim under the ceiling: the voice's real pace and the pauses vary
 BREAK = '<break time="1.5s" />'
 
 
@@ -117,7 +118,7 @@ def build_prompt(brief, run_dir, prompts):
 
 THE BRIEF (from his form)
 - Topic and his notes about the video: {brief['topic']}
-- Length: {brief.get('length_s')} seconds, so about {words} words of narration and never more than {int(words * (1 + OVER))}
+- Length: at most {brief.get('length_s')} seconds (shorter is fine, longer is not), so never more than {words} words of narration; aim for about {int(words * AIM)}
   (the {brief.get('voice') or 'ElevenLabs'} voice reads about {words_per_second(brief.get('voice'))} words a second)
 - Platform: {brief.get('platform')} ({brief.get('ratio')}); the voice will be {brief.get('voice') or 'not chosen yet'}
 - Links he gave:
@@ -150,7 +151,7 @@ READ FIRST (all paths are readable; you are working in the run folder)
   at the Khyber Pass, never write that he "conquered Afghanistan". Find the equivalent safe, defensible wording for this hero. The hook must still hit hard.
 - Draft three hook options (fear or mystery, a question, a paradox) in script.md and recommend one; narration.txt uses the recommended one.
 - Mark every line that needs a fact-check with ⚠ in script.md and list those at the top with what to check.
-- Stay between {int(words * (1 - UNDER) + 0.999)} and {int(words * (1 + OVER))} words. If you must cut, drop whole sections and keep the strongest scene.
+- Stay between {int(words * (1 - UNDER) + 0.999)} and {int(words * (1 + OVER))} words, best near {int(words * AIM)}. If you must cut, drop whole sections and keep the strongest scene.
 - Tension (prompts/story/script.md, "Tension in a Short"): the hook asks and does not answer; every paragraph ends with a pull;
   one moment is told slowly; the payoff adds something new and never recaps.
 
@@ -180,7 +181,7 @@ def validate_narration(text, length_s, voice=None):
         problems.append("no Devanagari text found")
     want = target_words(length_s, voice)
     if want and not (want * (1 - UNDER) <= words <= want * (1 + OVER)):
-        problems.append(f"{words} words; {length_s} s at {words_per_second(voice)} words a second needs about {want} "
+        problems.append(f"{words} words; {length_s} s is the most the video may run, and at {words_per_second(voice)} words a second that is {want} words "
                         f"(at most {int(want * (1 + OVER))}, at least {int(want * (1 - UNDER) + 0.999)}): cut a whole section rather than squeezing lines")
     if not text.strip():
         problems.append("narration.txt is empty")
