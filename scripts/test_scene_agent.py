@@ -156,6 +156,34 @@ class Loop(Base):
         with self.assertRaises(sa.claude_cli.LimitReached):
             sa.one_scene(self.film, "wazir", env=self.env, build=lambda *a, **kw: [], look=look)
 
+    def test_after_the_usage_limit_no_later_scene_starts(self):
+        started = []
+
+        def one(film, sid, **kw):
+            started.append(sid)
+            raise sa.claude_cli.LimitReached("Claude usage limit reached: resets 4:20am")
+        class Ahead:  # the worker takes the next scene before the main thread cancels it (the s07 call after s06 hit the limit)
+            def __init__(self, **kw): pass
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def map(self, fn, items):
+                out = []
+                for i in items:
+                    try:
+                        out.append(fn(i))
+                    except Exception as e:
+                        out.append(e)
+                raise next(o for o in out if isinstance(o, Exception))
+        old = (sa.setup, sa.draw_cast, sa.one_scene, sa.ThreadPoolExecutor)
+        sa.setup, sa.one_scene, sa.ThreadPoolExecutor = lambda *a, **k: None, one, Ahead
+        sa.draw_cast = lambda *a, **k: {"calls": 0, "cost": 0.0, "need": [], "problems": []}
+        try:
+            with self.assertRaises(sa.claude_cli.LimitReached):
+                sa.scenes(self.film, log=lambda m: None)
+        finally:
+            sa.setup, sa.draw_cast, sa.one_scene, sa.ThreadPoolExecutor = old
+        self.assertEqual(len(started), 1, started)
+
     def test_build_problems_go_back_before_anyone_looks(self):
         hooks, calls = self.hooks([["[edges] wazir: flag x is 40 % outside"], []], [[]])
         r = sa.one_scene(self.film, "wazir", env=self.env, **hooks)

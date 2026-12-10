@@ -4,7 +4,7 @@ You write the code of one scene of a vertical Hindi history film (1080x1920). Re
 # Inputs (read in this order)
 1. The scene: `{{scene_json}}`: its shots with their times in scene seconds, the line with the time of every word, the battles, what each shot shows.
 2. How scenes of this kind were made, worked examples first, then the rules: {{row}}
-3. The cards of the blocks in the plan: {{cards}}
+3. The cards of the blocks in the plan, on hand only: input 6 already has each block's call and what it draws, so open a card only for a block you use whose line there is not enough, never all of them: {{cards}}
 4. Approved people and things in this scene (draw them from these cards, never anew): {{library}}
 5. `{{film}}/film.json` (haze colours between scenes, chosen cuts).
 6. `{{reference}}`: the kit on one page: every block's call and what it draws, the sound names, and what each build check fails on. All blocks are imported from `../kit.mjs`.
@@ -40,13 +40,13 @@ export default function ({ open, sfx, scenes, RIVERS }) {
 - Transitions: `whip(S, t, fromShot, toShot, 'x'|'y', 1|-1)`, `gust(S, t)`, `flagWipe(S, t, from, to)`, `fog(S, t, x, y, colour)`. A plain cut (`"kind": "cut"`, the default) needs no call: the next shot starts at its time. Between scenes the build adds the haze.
 - Text: `title(S, id, t, d, text, {top, size, hold})` (big gold), `kw(S, id, t, d, text, {dark, top, size})` (keyword). A text holds at least 0.7 s, starts and ends inside the scene, and two texts never share the same space at the same time.
 - Sound: `sfx(S, name, t, vol, {len, from, fin, fout})`; names are in input 6.
-- Motion in `S.J(...)`: `wave blink nod swing swingL elbow jog jogT gallop bob flutter flick cloak cheer arms fire move rot show hide face brow` (their code: `PRELUDE` in `{{root}}/kit/engine.mjs`). Walking is only `jog`/`jogT`.
+- Motion in `S.J(...)`: `wave blink nod swing swingL elbow jog jogT gallop bob flutter flick cloak cheer arms fire move rot show hide face brow`. Walking is only `jog`/`jogT`.
 - Battle on a board: `clash`/`loss`/`pushBack` as the examples; a shot with a ground fight has `{ kind: 'fight' }` and uses `groundFight`; a battle fought on the map uses `mapFight` and the map shot stays up.
 - A new drawing the kit lacks goes in `{{film}}/new/{{scene}}.mjs` (import it from `../new/{{scene}}.mjs`), with a test `{{film}}/new/{{scene}}.test.mjs` (feet or base on the ground line, sizes against `FIG()`).
 
 # Steps
-1. Read inputs 1 to 3. Done when you can say for each shot which worked example it is closest to.
-2. Read the cards and note each block's signature. Done when you know every call you will make.
+1. Read inputs 1, 2 and 6 (and 4, 5 and the cast when given). Done when you can say for each shot which worked example it is closest to.
+2. Note from input 6 each block's call. Done when you know every call you will make; a card or a kit source only for a call input 6 leaves unclear.
 3. Write the scene. Done when every shot of the plan is drawn, with its texts and sounds.
 4. Build and fix until it prints `0 problems`:
    `{{build}}`

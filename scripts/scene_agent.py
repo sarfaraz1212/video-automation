@@ -425,8 +425,16 @@ def scenes(film_dir, only=None, rounds=1, jobs=1, keep=False, env=None, cfg=None
     if cast["calls"]:
         log(f"cast: {len(cast['need'])} drawn for {film_conf(film_dir).get('id')}, {cast['cost']} USD")
 
+    limit = []                                           # the LimitReached of the first scene that hit it
+
     def go(sid):
-        r = one_scene(film_dir, sid, env=env, rounds=rounds, keep=keep, cfg=cfg)
+        if limit:                                        # a queued scene would only be refused too: start no call
+            raise limit[0]
+        try:
+            r = one_scene(film_dir, sid, env=env, rounds=rounds, keep=keep, cfg=cfg)
+        except claude_cli.LimitReached as e:
+            limit.append(e)
+            raise
         log(f"scene {sid}: {r['calls']} call(s), {r['rounds']} fix round(s), {len(r['problems'])} left, {r['cost']} USD, {r['seconds']:.0f} s")
         return r
 
