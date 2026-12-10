@@ -45,6 +45,7 @@ export function FilmEditor({ runId }: { runId: string }) {
   const [text, setText] = useState("");
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [sending, setSending] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const running = useRef<string[]>([]);
@@ -62,6 +63,8 @@ export function FilmEditor({ runId }: { runId: string }) {
       setCurrent((c) => finished?.render ?? (got.renders.some((r) => r.name === c) ? c : (got.renders[0]?.name ?? "")));
     } catch {
       // the next poll tries again
+    } finally {
+      setLoaded(true);
     }
   }, [api]);
 
@@ -125,7 +128,16 @@ export function FilmEditor({ runId }: { runId: string }) {
   };
 
   const src = renders.find((r) => r.name === current)?.url;
-  if (!src) return null;
+  if (!src) {
+    return loaded ? (
+      <Card>
+        <CardHeader>
+          <CardTitle>No render yet</CardTitle>
+          <CardDescription>The film appears here once the pipeline has rendered it.</CardDescription>
+        </CardHeader>
+      </Card>
+    ) : null;
+  }
 
   return (
     <Card>
@@ -136,102 +148,111 @@ export function FilmEditor({ runId }: { runId: string }) {
           rendered again.
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-4">
-        <NativeSelect size="sm" value={current} onChange={(e) => setCurrent(e.target.value)} aria-label="Render">
-          {renders.map((r) => (
-            <NativeSelectOption key={r.name} value={r.name}>
-              {r.name}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-        {/* biome-ignore lint/a11y/useMediaCaption: a draft film with a voice-over; there is no caption file */}
-        <video
-          key={src}
-          ref={video}
-          src={src}
-          controls
-          playsInline
-          className="mx-auto max-h-[70vh] max-w-full rounded-lg bg-black"
-          onKeyDown={(e) => {
-            if (e.key === "c" && !e.ctrlKey && !e.metaKey && !e.altKey) capture();
-          }}
-        />
+      <CardContent className="grid items-start gap-6 lg:grid-cols-[minmax(0,auto)_minmax(0,1fr)]">
         <div className="grid gap-2">
-          <Textarea
-            ref={box}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="What should change? Capture a frame to point at it as [1], [2]…, or write a time like 0:42."
-            rows={3}
-            maxLength={4000}
-          />
-          {drafts.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {drafts.map((d) => (
-                <div key={d.n} className="relative">
-                  <button type="button" onClick={() => seek(d.t)} className="block text-left" title="Go to this moment">
-                    {/* biome-ignore lint/performance/noImgElement: a data: URL captured in the browser */}
-                    <img src={d.image} alt={`Frame ${d.n}`} className="h-20 rounded-md border" />
-                    <span className="text-muted-foreground text-xs">
-                      [{d.n}] {mmss(d.t)}
-                    </span>
-                  </button>
-                  <Button
-                    type="button"
-                    size="icon-xs"
-                    variant="secondary"
-                    className="absolute top-1 right-1"
-                    aria-label={`Remove frame ${d.n}`}
-                    onClick={() => setDrafts(drafts.filter((x) => x.n !== d.n))}
-                  >
-                    <X />
-                  </Button>
-                </div>
-              ))}
-            </div>
-          )}
-          <div className="flex gap-2">
-            <Button type="button" variant="outline" onClick={capture} disabled={drafts.length >= 12}>
-              <Camera /> Capture frame
-            </Button>
-            <Button type="button" onClick={() => void send()} disabled={!text.trim() || busy || sending}>
-              <Send /> Send edit
-            </Button>
-          </div>
-        </div>
-        {edits.length > 0 && (
-          <ul className="grid gap-3 border-t pt-4 text-sm">
-            {edits.map((e) => (
-              <li key={e.id} className="grid gap-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium">Edit {e.id}</span>
-                  <Badge variant={BADGE[e.status]}>{e.status}</Badge>
-                  {(e.status === "queued" || e.status === "running") && (
-                    <span className="text-muted-foreground">{e.step}</span>
-                  )}
-                  {e.status === "done" && e.render && (
-                    <Button type="button" size="xs" variant="outline" onClick={() => setCurrent(e.render ?? "")}>
-                      Watch
-                    </Button>
-                  )}
-                </div>
-                <p className="whitespace-pre-wrap">{e.text}</p>
-                {e.message && <p className="text-muted-foreground whitespace-pre-wrap">{e.message}</p>}
-                {e.refs.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {e.refs.map((r) => (
-                      <div key={r.n} className="text-muted-foreground text-xs">
-                        {/* biome-ignore lint/performance/noImgElement: a frame served by the panel's proxy route */}
-                        <img src={r.url} alt={`Frame ${r.n}`} className="h-14 rounded-md border" />[{r.n}] {mmss(r.t)} ·{" "}
-                        {r.scene}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </li>
+          <NativeSelect size="sm" value={current} onChange={(e) => setCurrent(e.target.value)} aria-label="Render">
+            {renders.map((r) => (
+              <NativeSelectOption key={r.name} value={r.name}>
+                {r.name}
+              </NativeSelectOption>
             ))}
-          </ul>
-        )}
+          </NativeSelect>
+          {/* biome-ignore lint/a11y/useMediaCaption: a draft film with a voice-over; there is no caption file */}
+          <video
+            key={src}
+            ref={video}
+            src={src}
+            controls
+            playsInline
+            className="mx-auto max-h-[80vh] max-w-full rounded-lg bg-black"
+            onKeyDown={(e) => {
+              if (e.key === "c" && !e.ctrlKey && !e.metaKey && !e.altKey) capture();
+            }}
+          />
+        </div>
+        <div className="grid gap-4">
+          <div className="grid gap-2">
+            <Textarea
+              ref={box}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="What should change? Capture a frame to point at it as [1], [2]…, or write a time like 0:42."
+              rows={3}
+              maxLength={4000}
+            />
+            {drafts.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {drafts.map((d) => (
+                  <div key={d.n} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => seek(d.t)}
+                      className="block text-left"
+                      title="Go to this moment"
+                    >
+                      {/* biome-ignore lint/performance/noImgElement: a data: URL captured in the browser */}
+                      <img src={d.image} alt={`Frame ${d.n}`} className="h-20 rounded-md border" />
+                      <span className="text-muted-foreground text-xs">
+                        [{d.n}] {mmss(d.t)}
+                      </span>
+                    </button>
+                    <Button
+                      type="button"
+                      size="icon-xs"
+                      variant="secondary"
+                      className="absolute top-1 right-1"
+                      aria-label={`Remove frame ${d.n}`}
+                      onClick={() => setDrafts(drafts.filter((x) => x.n !== d.n))}
+                    >
+                      <X />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="flex gap-2">
+              <Button type="button" variant="outline" onClick={capture} disabled={drafts.length >= 12}>
+                <Camera /> Capture frame
+              </Button>
+              <Button type="button" onClick={() => void send()} disabled={!text.trim() || busy || sending}>
+                <Send /> Send edit
+              </Button>
+            </div>
+          </div>
+          {edits.length > 0 && (
+            <ul className="grid gap-3 border-t pt-4 text-sm">
+              {edits.map((e) => (
+                <li key={e.id} className="grid gap-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium">Edit {e.id}</span>
+                    <Badge variant={BADGE[e.status]}>{e.status}</Badge>
+                    {(e.status === "queued" || e.status === "running") && (
+                      <span className="text-muted-foreground">{e.step}</span>
+                    )}
+                    {e.status === "done" && e.render && (
+                      <Button type="button" size="xs" variant="outline" onClick={() => setCurrent(e.render ?? "")}>
+                        Watch
+                      </Button>
+                    )}
+                  </div>
+                  <p className="whitespace-pre-wrap">{e.text}</p>
+                  {e.message && <p className="text-muted-foreground whitespace-pre-wrap">{e.message}</p>}
+                  {e.refs.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {e.refs.map((r) => (
+                        <div key={r.n} className="text-muted-foreground text-xs">
+                          {/* biome-ignore lint/performance/noImgElement: a frame served by the panel's proxy route */}
+                          <img src={r.url} alt={`Frame ${r.n}`} className="h-14 rounded-md border" />[{r.n}] {mmss(r.t)}{" "}
+                          · {r.scene}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </CardContent>
     </Card>
   );

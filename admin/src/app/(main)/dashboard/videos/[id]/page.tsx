@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { Clapperboard } from "lucide-react";
 import type { Metadata } from "next";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ApiError, getVideo } from "@/lib/api";
 
-import { FilmEditor } from "../_components/film-editor";
 import { PipelinePanel } from "../_components/pipeline-panel";
 
 export const metadata: Metadata = {
@@ -39,13 +40,20 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           ← Videos
         </Link>
       </p>
-      <div>
-        <h1 className="text-xl font-medium tracking-tight">{video.topic || video.id}</h1>
-        <p className="text-muted-foreground text-sm">
-          voice: {video.voice ?? "—"} · <Badge variant="outline">{video.stage}</Badge>
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h1 className="text-xl font-medium tracking-tight">{video.topic || video.id}</h1>
+          <p className="text-muted-foreground text-sm">
+            voice: {video.voice ?? "—"} · <Badge variant="outline">{video.stage}</Badge>
+          </p>
+        </div>
+        <Button asChild variant="outline">
+          <Link href={`/dashboard/videos/${encodeURIComponent(video.id)}/edit`}>
+            <Clapperboard className="size-4" />
+            Watch and edit
+          </Link>
+        </Button>
       </div>
-      <FilmEditor runId={video.id} />
       <PipelinePanel runId={video.id} />
       {video.warnings.map((w) => (
         <div key={w} className="bg-destructive/10 text-destructive rounded-lg px-3 py-2 text-sm">
