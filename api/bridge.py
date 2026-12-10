@@ -363,12 +363,13 @@ def details(folder: Path, key: str, local: dict | None) -> list[dict]:
     items: list[dict] = []
     now = datetime.now().timestamp()
     if key == "research":
-        raw = sorted((folder / "research" / "raw").glob("*.md")) if (folder / "research" / "raw").is_dir() else []
-        for f in raw:
-            title, url = _head(f)
-            items.append({"label": f"Read: {title}", "status": "done", "note": f"{url}  ·  {f.stat().st_size // 1024} KB".strip(" ·")})
-        for f in sorted((folder / "research" / "transcripts").glob("*.md")) if (folder / "research" / "transcripts").is_dir() else []:
-            items.append({"label": f"Transcript saved: {_head(f)[0]}", "status": "done", "note": f"{f.stat().st_size // 1024} KB"})
+        saved = [f for d in ("raw", "transcripts") if (folder / "research" / d).is_dir() for f in (folder / "research" / d).glob("*.md")]
+        for f in sorted(saved, key=lambda f: (f.stat().st_mtime, f.name)):   # in the order they were saved: the user's video comes first
+            if f.parent.name == "raw":
+                title, url = _head(f)
+                items.append({"label": f"Read: {title}", "status": "done", "note": f"{url}  ·  {f.stat().st_size // 1024} KB".strip(" ·")})
+            else:
+                items.append({"label": f"Transcript saved: {_head(f)[0]}", "status": "done", "note": f"{f.stat().st_size // 1024} KB"})
         work = folder / "research" / "work"
         for f in sorted(work.glob("*")) if work.is_dir() else []:
             if f.suffix.lower() in (".webm", ".m4a", ".mp3", ".mp4", ".opus"):
