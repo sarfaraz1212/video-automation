@@ -14,7 +14,5 @@ export const akbarKhan = (id, X, Y, s = 1, o = {}) => toon(id, PAL.akbar, { X, Y
 export const azimKhan = (id, X, Y, s = 1, o = {}) => toon(id, PAL.azim, { X, Y, s, arms: P.swordUp(), ...o });
 // Mahan Singh, commander of the Jamrud garrison: blue jama, saffron dastar and sash, full black beard
 export const mahanSingh = (id, X, Y, s = 1, o = {}) => toon(id, PAL.mahan, { X, Y, s, ...o });
-// a ghazi, an Afghan swordsman of the rival army, in a brown chapan
-export const ghazi = (id, X, Y, s = 1, o = {}) => toon(id, PAL.ghazi, { X, Y, s, arms: P.swordUp(), ...o });
 // an Afghan mother in a chadar
 export const afghanMother = (id, X, Y, s = 1, o = {}) => toon(id, PAL.mother, { X, Y, s, ...o });

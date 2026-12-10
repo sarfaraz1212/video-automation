@@ -150,6 +150,8 @@ def run(film_dir, edit_id, render=True, env=None, cfg=None, log=print):
         if not groups:
             raise RuntimeError("say which moment: capture a frame or write a time")
         put(scenes=list(groups))
+        if sa._node(cfg, [sa.ROOT / "kit" / "tools" / "shim.mjs", film_dir]).returncode:   # the kit may have moved since the film was made
+            raise RuntimeError("the kit shim (kit.mjs) could not be written")
         notes = {}
         for sid, mine in groups.items():
             put(step=f"editing {sid}")

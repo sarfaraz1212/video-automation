@@ -2,6 +2,8 @@
 // tools/akali-assets.mjs (assets.mjs here). Copied, not imported, so the Akali project is untouched. The only changes: the
 // generator's module state (seed, current scene id) sits behind setScope()/reseed(), and the blocks are exported at the bottom.
 import { makeAssets, FIG } from './assets.mjs';
+import { NIHANG } from '../soldiers/khalsa/look.mjs';
+import { AFGHAN } from '../soldiers/afghan/look.mjs';
 
 const OL = '#2b1a14';
 const r1 = (n) => Math.round(n * 10) / 10, r2 = (n) => Math.round(n * 100) / 100;
@@ -16,10 +18,9 @@ const PAL = {
   phula: { skin: '#8a5636', robe: '#17276c', robeD: '#0b1544', sash: '#f0902a', turban: '#182a7a', turbanD: '#0c1850', beard: '#ece8e0', browC: '#e4dfd4', bt: 'hero', hw: 'akali', hero: true, legs: '#0f1a4a', brow: 20, gatra: '#e8b04a', farla: '#f0902a' },
   young: { skin: '#7d5236', robe: '#2346a6', robeD: '#152c6e', sash: '#f0902a', turban: '#1d3a8f', turbanD: '#12286a', beard: null, hw: 'dumalaS', chakkar: 0, legs: '#1a2b5e', brow: 6, gatra: '#e8b04a', farla: '#1d3a8f' },
   naina: { skin: '#8e5e40', robe: '#23409a', robeD: '#152c6e', sash: '#f0b04a', turban: '#1a3480', turbanD: '#102460', beard: '#efebe4', bt: 'long', browC: '#d8d4cc', hw: 'dumala', chakkar: 1, legs: '#1a2b5e', brow: 4, gatra: '#e8b04a', farla: '#f0902a' },
-  nihang: { skin: '#8a5c3e', robe: '#2f5cba', robeD: '#1f3f8c', sash: '#f0902a', turban: '#24489e', turbanD: '#173274', beard: '#1c1410', bt: 'full', hw: 'dumalaS', chakkar: 1, legs: '#22325e', brow: 12, gatra: '#e8b04a', farla: '#f0902a' },
+  nihang: NIHANG,
   ranjit: { skin: '#c99a70', robe: '#efe2c2', robeD: '#cdb88c', sash: '#c9962a', turban: '#f3e6c4', turbanD: '#cdb07a', beard: '#f2efe8', bt: 'long', browC: '#e8e4dc', hw: 'royal', legs: '#e6dbc0', brow: 2, oneEye: true, pearls: true },
-  afghan: { skin: '#b88660', robe: '#2f5a3a', robeD: '#1f3f28', sash: '#7a5a3a', turban: '#3a3a42', turbanD: '#24242a', kulla: '#5a2a2a', beard: '#2a1e18', bt: 'full', hw: 'afghan', legs: '#4a4038', brow: 10 },
-  // v5: the Maharaja's chobdars (royal mace-bearers) in the takht scene: maroon jama, saffron dastar, gold staff
+  afghan: AFGHAN,
   sardar: { skin: '#b98258', robe: '#7a1f2e', robeD: '#5a1420', sash: '#e0b040', turban: '#f0902a', turbanD: '#c86a10', beard: '#1c1410', bt: 'full', hw: 'dumalaS', chakkar: 0, legs: '#efe2c2', brow: 6, farla: '#f0902a' },
 };
 // arm poses [shoulder, elbow] in degrees (0 = hanging down); A = viewer-left arm, B = viewer-right arm
@@ -467,8 +468,8 @@ export const akaliPhulaSingh = (id, o = {}) => person(id, { pal: 'phula', ...o }
 export const youngPhula = (id, o = {}) => person(id, { pal: 'young', ...o });
 // Naina Singh, his father: blue robe and a single-ring dumala, long white beard
 export const nainaSingh = (id, o = {}) => person(id, { pal: 'naina', ...o });
-// a nihang of the jatha: blue robe, a small dumala with one chakkar, black beard (every third one in a saffron turban)
-export const nihangSikh = (id, o = {}) => person(id, { pal: 'nihang', ...o });
+// nihangSikh is in kit/soldiers/khalsa/index.mjs; person() draws every Akali-film figure
+export { person as akaliPerson };
 // Akali ji's own headgear alone, in the person rig's head space: pass his palette
 export const akaliDumala = (P = PAL.phula) => ART.akaliDumala(P);
 // a talwar drawn in forearm space: disc pommel, knuckle guard, curved blade with a bright edge; the fist is at (0,76)

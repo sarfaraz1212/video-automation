@@ -5,6 +5,13 @@
 // walking legs (<p>-lgL / <p>-lgR), a nodding head (<p>-nod), a kneeling pose, the Dogra pagri, a chainmail coif, a fur
 // cloak (<p>-cloak), and new soldiers (jawan: Dogra, Ladakhi, Balti, Tibetan, French 1812) whose legs and weapon arms are
 // classed for walk cycles and fights, plus yaks, Himalayan forts, chortens and prayer flags.
+import { DOGRA, DOGRA_WINTER } from './soldiers/dogra/look.mjs';
+import { LADAKHI } from './soldiers/ladakhi/look.mjs';
+import { BALTI } from './soldiers/balti/look.mjs';
+import { TIBETAN } from './soldiers/tibetan/look.mjs';
+import { KHALSA_REGULAR } from './soldiers/khalsa/look.mjs';
+import { FRENCH } from './soldiers/french/look.mjs';
+import { GHAZI } from './soldiers/afghan/look.mjs';
 export const OL = '#2b1a14';
 export function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 export const r1 = (n) => Math.round(n * 10) / 10;
@@ -431,7 +438,7 @@ Object.assign(PAL, {
     hair: '#1d1410', beard: '#2a1e18', beardType: 'full', stache: 'plain', glow: '#fff3b0', eg: 'lak', lid: 5, browW: 8 },
 });
 // a generic Afghan horseman / swordsman (unnamed; the rival army, drawn with respect)
-PAL.ghazi = { ...PAL.akbar, robe: '#5a4a3a', sleeve: '#5a4a3a', cloth: '#5a4a3a', clothSh: '#3e3226', robeStripe: '#2e5a3a', kulla: '#2e5a3a', crown: '#e0d8c8', beard: '#2a1e18' };
+PAL.ghazi = { ...PAL.akbar, ...GHAZI };
 
 // ---------------- the height table (LESSONS-FROM-AKALI §3) ----------------
 // Measured at k = 1 with gen-v3/measure.mjs (feet bottom +4): skull top toon -616 (620 tall), jawan -250 (254 tall);
@@ -454,15 +461,7 @@ export const man = (p, pal, kind, k, o) => toon(p, pal, { ...o, s: FIG(kind, k) 
 // ---------------- soldiers: legs (classes la / lb) swing for walk cycles, the weapon arm (class wa) swings ----------------
 // type: dogra | dograW (winter fur collar) | ladakhi | balti | tibet | french;  weapon: sword | musket | spear | none | torch | horn
 // o.phase flips the leg classes so neighbours step out of phase; o.pose: arm angle in degrees (0 = hanging); o.id for the root
-const JT = {
-  dogra: { coat: ['#7a3a2c', '#5a4a2a', '#8a5a2a'], cap: 'pagri', capCol: ['#f0962a', '#b8243a', '#e8c040'], trou: '#e8dcc4', skin: '#c48a62', face: 'stache', wrap: '#8a7a5a' },   // v4: no uniform (Datta scroll): muted layers + a blanket wrap
-  dograW: { coat: ['#6a3a30', '#4a3a2a', '#5a4030'], cap: 'pagri', capCol: ['#f0962a', '#b8243a', '#d8a030'], trou: '#5a4a3a', skin: '#c48a62', face: 'stache', fur: '#a8865a', wrap: '#9a8a6a' },   // v4: wool wrap + sheepskin collar
-  ladakhi: { coat: ['#8a2a30', '#6a2a3a', '#7a3a2a'], cap: 'ladakh', capCol: ['#3a2a22', '#2a2a3a', '#4a2a22'], trou: '#4a3a30', skin: '#c08860', face: 'none', sash: '#d8a030' },
-  balti: { coat: ['#8a7058', '#6a5a48', '#9a8068'], cap: 'balti', capCol: ['#e8e0d0', '#c8b8a0', '#d8ccb8'], trou: '#6a5a48', skin: '#c89468', face: 'beard' },
-  tibet: { coat: ['#5a2a2a', '#3a3040', '#6a3a24'], cap: 'tibFur', capCol: ['#a82a2a', '#a82a2a', '#2a4a7a'], trou: '#3a2a22', skin: '#bf8660', face: 'none', fur: '#8a6a44', sash: '#c89a3a' },
-  khalsa: { coat: ['#c42a22', '#b8241e', '#c42a22'], cap: 'pagri', capCol: ['#d83030', '#f0c030', '#b8243a'], trou: '#f4f0e8', skin: '#c48a62', face: 'stache', xbelt: '#1a1412' },   // v4: Khalsa regular, 1838-44 (RESEARCH.md v4 additions D)
-  french: { coat: ['#2a3a6a', '#3a4a6a', '#4a4a5a'], cap: 'shako', capCol: ['#1a1a1e', '#1a1a1e', '#2a2a30'], trou: '#a8a8b0', skin: '#e0b898', face: 'stacheS', scarf: '#8a2a2a' },
-};
+const JT = { dogra: DOGRA, dograW: DOGRA_WINTER, ladakhi: LADAKHI, balti: BALTI, tibet: TIBETAN, khalsa: KHALSA_REGULAR, french: FRENCH };   // the looks live in kit/soldiers/<type>/look.mjs
 export function jawan(id, x, y, k, flip, type, weapon = 'sword', o = {}) {
   const T = JT[type];
   const v = Math.abs(Math.round(x * 3 + y)) % 3;

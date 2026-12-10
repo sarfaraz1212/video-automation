@@ -33,7 +33,10 @@
   "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-guru.mjs",
   "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-oath.mjs",
   "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-sarsa.mjs",
-  "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs"
+  "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
+  "kit/soldiers/khalsa/index.mjs",
+  "kit/soldiers/afghan/index.mjs",
+  "kit/soldiers/mughal/index.mjs"
  ],
  "groups": {
   "armies": {
@@ -68,6 +71,10 @@
    "title": "Skies and land",
    "card": "kit/blocks/skies-and-land.md"
   },
+  "soldiers": {
+   "title": "Soldiers",
+   "card": "kit/blocks/soldiers.md"
+  },
   "text": {
    "title": "Text",
    "card": "kit/blocks/text.md"
@@ -88,7 +95,6 @@
   "RIG",
   "SEAL_AT",
   "SH",
-  "SIKH",
   "SIZES",
   "SKARDU_SPUR",
   "Scene",
@@ -115,8 +121,8 @@
    "module": "kit/rig.mjs",
    "export": "FIG",
    "lines": [
-    442,
-    448
+    449,
+    455
    ],
    "signature": "function FIG(kind, k = 1)",
    "draws": "FIG: see its source",
@@ -212,8 +218,8 @@
    "module": "kit/rig.mjs",
    "export": "P",
    "lines": [
-    49,
-    62
+    56,
+    69
    ],
    "signature": "const P",
    "draws": "The pose table (arm and leg angles: stand, walk, aim, thrust, fall). Data; the reference frame shows `jawan`, which poses from it.",
@@ -236,8 +242,8 @@
    "module": "kit/rig.mjs",
    "export": "PAL",
    "lines": [
-    362,
-    399
+    369,
+    406
    ],
    "signature": "const PAL",
    "draws": "The cast: one palette per person or kind (zorawar, soldiers, envoy, tibet, ...). Data; the reference frame shows `toon`, which draws from a palette.",
@@ -307,8 +313,8 @@
    "module": "kit/cast.mjs",
    "export": "afghanMother",
    "lines": [
-    20,
-    20
+    18,
+    18
    ],
    "signature": "const afghanMother = (id, X, Y, s = 1, o",
    "draws": "an Afghan mother in a chadar",
@@ -331,8 +337,8 @@
    "module": "kit/akali/index.mjs",
    "export": "akalTakht",
    "lines": [
-    491,
-    491
+    492,
+    492
    ],
    "signature": "const akalTakht = (x, y, s)",
    "draws": "the Akal Takht in white marble and gold, ground line at y",
@@ -354,8 +360,8 @@
    "module": "kit/akali/index.mjs",
    "export": "akaliArmy",
    "lines": [
-    485,
-    485
+    486,
+    486
    ],
    "signature": "const akaliArmy = (pfx, rows, o",
    "draws": "rows of riders or foot soldiers, back to front: each row is [y, scale, count, x0, dx]; o.mounted draws horsemen",
@@ -377,8 +383,8 @@
    "module": "kit/akali/index.mjs",
    "export": "akaliBoat",
    "lines": [
-    503,
-    503
+    504,
+    504
    ],
    "signature": "const akaliBoat = (x, y, s = 1)",
    "draws": "a river boat of the bridge of boats",
@@ -400,8 +406,8 @@
    "module": "kit/akali/index.mjs",
    "export": "akaliBungas",
    "lines": [
-    495,
-    495
+    496,
+    496
    ],
    "signature": "const akaliBungas = (y, o",
    "draws": "the buildings round the sarovar: white bungas with arcades, domes, trees",
@@ -423,8 +429,8 @@
    "module": "kit/akali/index.mjs",
    "export": "akaliCannon",
    "lines": [
-    501,
-    501
+    502,
+    502
    ],
    "signature": "const akaliCannon = (id, x, y, s, flip, bronze)",
    "draws": "a field cannon facing right on spoked wheels; barrel group #<id>-br slides for recoil; bronze = true for a gold gun",
@@ -446,8 +452,8 @@
    "module": "kit/akali/index.mjs",
    "export": "akaliDumala",
    "lines": [
-    473,
-    473
+    474,
+    474
    ],
    "signature": "const akaliDumala = (P = PAL.phula)",
    "draws": "Akali ji's own headgear alone, in the person rig's head space: pass his palette",
@@ -469,8 +475,8 @@
    "module": "kit/akali/index.mjs",
    "export": "akaliElephant",
    "lines": [
-    489,
-    489
+    490,
+    490
    ],
    "signature": "const akaliElephant = (o)",
    "draws": "an elephant in side view facing right with a howdah; o = { x, y, s, rider }",
@@ -492,8 +498,8 @@
    "module": "kit/akali/index.mjs",
    "export": "akaliFort",
    "lines": [
-    497,
-    497
+    498,
+    498
    ],
    "signature": "const akaliFort = (id, x, y, s, o",
    "draws": "a brick fort with a gate tower and two round bastions; the wall can break (fortBreak): #<id>-ok intact, #<id>-br broken",
@@ -515,8 +521,8 @@
    "module": "kit/akali/index.mjs",
    "export": "akaliHillFort",
    "lines": [
-    499,
-    499
+    500,
+    500
    ],
    "signature": "const akaliHillFort = (id, x, y, s)",
    "draws": "a stone hill fort drawn in depth: back wall, side walls, keep with a chhatri, front wall and an arched iron gate; front base at y",
@@ -539,8 +545,8 @@
    "module": "kit/akali/index.mjs",
    "export": "akaliPhulaSingh",
    "lines": [
-    465,
-    465
+    466,
+    466
    ],
    "signature": "const akaliPhulaSingh = (id, o",
    "draws": "Akali Phula Singh ji, the Nihang jathedar: deep-blue robe, the three-tier steel and gold dumala, full white beard, saffron sash, regalia and a sheathed talwar",
@@ -562,8 +568,8 @@
    "module": "kit/akali/index.mjs",
    "export": "akaliRider",
    "lines": [
-    481,
-    481
+    482,
+    482
    ],
    "signature": "const akaliRider = (id, x, y, s, o",
    "draws": "a mounted Nihang (or any palette): the rider sits on the saddle, the near leg hangs to a stirrup; o = { pal, pose, item, coat, flip }",
@@ -585,8 +591,8 @@
    "module": "kit/akali/index.mjs",
    "export": "akaliRiderRj",
    "lines": [
-    483,
-    483
+    484,
+    484
    ],
    "signature": "const akaliRiderRj = (id, x, y, s, o",
    "draws": "the Maharaja, Nalwa or Sher Singh on horseback (rjToon rig clipped at the saddle)",
@@ -608,8 +614,8 @@
    "module": "kit/akali/index.mjs",
    "export": "akaliTalwar",
    "lines": [
-    475,
-    475
+    476,
+    476
    ],
    "signature": "const akaliTalwar = ()",
    "draws": "a talwar drawn in forearm space: disc pommel, knuckle guard, curved blade with a bright edge; the fist is at (0,76)",
@@ -631,8 +637,8 @@
    "module": "kit/akali/index.mjs",
    "export": "akaliThrong",
    "lines": [
-    487,
-    487
+    488,
+    488
    ],
    "signature": "const akaliThrong = (x0, x1, y, rows, step, col, tip)",
    "draws": "a far host as small silhouettes: dozens of heads and spear tips",
@@ -654,8 +660,8 @@
    "module": "kit/akali/index.mjs",
    "export": "akaliWater",
    "lines": [
-    505,
-    505
+    506,
+    506
    ],
    "signature": "const akaliWater = (id, wl, bottom, col, foam)",
    "draws": "a band of river drawn in front of a rank of riders; the wavy top is the waterline over the horses' legs",
@@ -796,8 +802,8 @@
    "module": "kit/rig.mjs",
    "export": "banner",
    "lines": [
-    631,
-    637
+    630,
+    636
    ],
    "signature": "function banner(id, x, y, k, flip, col = '#2a4a7a', edge = '#e8e0d0', h = 520)",
    "draws": "banner: see its source",
@@ -967,8 +973,8 @@
    "module": "kit/rig.mjs",
    "export": "cairn",
    "lines": [
-    603,
-    609
+    602,
+    608
    ],
    "signature": "function cairn(id, x, y, k)",
    "draws": "A stack of stones with a flag. Not on screen in v6; the reference frame shows `chorten`, the other Tibetan stone landmark.",
@@ -1065,8 +1071,8 @@
    "module": "kit/rig.mjs",
    "export": "campfire",
    "lines": [
-    645,
-    652
+    644,
+    651
    ],
    "signature": "function campfire(id, x, y, k)",
    "draws": "campfire: see its source",
@@ -1115,8 +1121,8 @@
    "module": "kit/rig.mjs",
    "export": "chorten",
    "lines": [
-    611,
-    623
+    610,
+    622
    ],
    "signature": "function chorten(id, x, y, k)",
    "draws": "a white chorten: stepped base, dome, thirteen-ringed spire, gold finial",
@@ -1237,8 +1243,8 @@
    "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
    "export": "cloudStreaks",
    "lines": [
-    200,
-    208
+    188,
+    196
    ],
    "signature": "function cloudStreaks(seed, y, n, o",
    "draws": "---------------- long flat cloud streaks with a lit rim (the kit's cloudBank is a row of round bubbles) ----------------",
@@ -1359,8 +1365,8 @@
    "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
    "export": "crow",
    "lines": [
-    186,
-    188
+    174,
+    176
    ],
    "signature": "function crow(id, x, y, k)",
    "draws": "---------------- crows: group <id> is moved by the scene, the wings <id>-wl / <id>-wr flap ----------------",
@@ -1458,8 +1464,8 @@
    "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
    "export": "deskScroll",
    "lines": [
-    160,
-    171
+    148,
+    159
    ],
    "signature": "function deskScroll(id, x, y, k)",
    "draws": "---------------- the low desk, the open scroll, and the gold line of script that rises from it ---------------- the desk top is y; the scroll lies on it, centred on x; k scales both (a scroll about two thirds of a man across at k = 1)",
@@ -1676,8 +1682,8 @@
    "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
    "export": "farVillage",
    "lines": [
-    211,
-    219
+    199,
+    207
    ],
    "signature": "function farVillage(seed, y, x0, x1, col, k = 1)",
    "draws": "---------------- far land: a village and kikar trees as flat silhouettes, rooted on y ----------------",
@@ -1749,8 +1755,8 @@
    "module": "kit/rig.mjs",
    "export": "fk",
    "lines": [
-    44,
-    47
+    51,
+    54
    ],
    "signature": "function fk(side, a1, a2)",
    "draws": "Forward kinematics for a limb (angles to points). Rig internal; the reference frame shows `toon`.",
@@ -1798,8 +1804,8 @@
    "module": "kit/rig.mjs",
    "export": "flames",
    "lines": [
-    638,
-    644
+    637,
+    643
    ],
    "signature": "function flames(id, x, y, k)",
    "draws": "flames: see its source",
@@ -2017,8 +2023,8 @@
    "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
    "export": "garhiHill",
    "lines": [
-    85,
-    97
+    73,
+    85
    ],
    "signature": "function garhiHill(id, cx, base, k, o",
    "draws": "---------------- the garhi on its low hill: earth mound, plinth, the Jamrud-family fort standing on it ---------------- returns { svg, roof } where roof gives the y of the wall top, the bastion roofs and the burj roof (world coordinates)",
@@ -2041,8 +2047,8 @@
    "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
    "export": "garhiTop",
    "lines": [
-    100,
-    110
+    88,
+    98
    ],
    "signature": "function garhiTop(id, cx, cy, w, h, o",
    "draws": "---------------- the garhi from above, for the board: a mud compound with four corner bastions and a gate on its north side ----------------",
@@ -2061,12 +2067,12 @@
    }
   },
   "ghazi": {
-   "group": "people-and-rig",
-   "module": "kit/cast.mjs",
+   "group": "soldiers",
+   "module": "kit/soldiers/afghan/index.mjs",
    "export": "ghazi",
    "lines": [
-    18,
-    18
+    5,
+    5
    ],
    "signature": "const ghazi = (id, X, Y, s = 1, o",
    "draws": "a ghazi, an Afghan swordsman of the rival army, in a brown chapan",
@@ -2162,8 +2168,8 @@
    "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
    "export": "goldScript",
    "lines": [
-    173,
-    181
+    161,
+    169
    ],
    "signature": "function goldScript(id, cx, cy, n = 8, seed = 9)",
    "draws": "a line of calligraphic marks rising in an arc above (cx, cy): not any real text, only the look of a line of Persian script in gold",
@@ -2260,8 +2266,8 @@
    "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
    "export": "groundLight",
    "lines": [
-    223,
-    226
+    211,
+    214
    ],
    "signature": "function groundLight(id, x, y, k)",
    "draws": "---------------- a small light going through the dark fields: a flame, a glow and the pool of light it throws on the ground ---------------- the group's origin is the ground under the flame; its own transform is translate(x,y) scale(k) so it moves with an attr tween",
@@ -2380,8 +2386,8 @@
    "module": "kit/akali/index.mjs",
    "export": "harmandirSahib",
    "lines": [
-    493,
-    493
+    494,
+    494
    ],
    "signature": "const harmandirSahib = (pfx, x, y, s)",
    "draws": "Harmandir Sahib on the sarovar: white marble below, a gilded upper storey (revealed by rect #<pfx>-gc), a fluted dome; base at y, about 720 wide",
@@ -2451,8 +2457,8 @@
    "module": "kit/rig.mjs",
    "export": "heroRide",
    "lines": [
-    557,
-    567
+    556,
+    566
    ],
    "signature": "function heroRide(p, pal, o)",
    "draws": "the hero on horseback (scales from the RIDER table): o = { X, Y, k, flip, arms, ex }",
@@ -2526,8 +2532,8 @@
    "module": "kit/rig.mjs",
    "export": "horn",
    "lines": [
-    731,
-    734
+    730,
+    733
    ],
    "signature": "function horn(x, y, k, flip)",
    "draws": "A horn at a blower's mouth. The reference frame shows `jawan`.",
@@ -2550,8 +2556,8 @@
    "module": "kit/rig.mjs",
    "export": "horse",
    "lines": [
-    529,
-    545
+    528,
+    544
    ],
    "signature": "function horse(id, x, y, k, coat = '#2a1a14', mane = '#0f0a08', tack = '#b8243a')",
    "draws": "---------------- animals ---------------- a horse facing +x, hooves near 0,0; leg groups <id>-lf / <id>-lb (after nalwa-generator.mjs)",
@@ -2574,8 +2580,8 @@
    "module": "kit/rig.mjs",
    "export": "ik",
    "lines": [
-    33,
-    43
+    40,
+    50
    ],
    "signature": "function ik(S, T, pick)",
    "draws": "ik: see its source",
@@ -2623,8 +2629,8 @@
    "module": "kit/rig.mjs",
    "export": "jawan",
    "lines": [
-    466,
-    525
+    465,
+    524
    ],
    "signature": "function jawan(id, x, y, k, flip, type, weapon = 'sword', o",
    "draws": "jawan: see its source",
@@ -2698,8 +2704,8 @@
    "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
    "export": "kalgiStaff",
    "lines": [
-    114,
-    126
+    102,
+    114
    ],
    "signature": "function kalgiStaff(id, x, y, k)",
    "draws": "---------------- a kalgi on its staff: a gold plume on a jewelled cap, a soft light round it (it stands for a Sahibzada; no figure) ---------------- the group's origin is where the staff meets the ground; its own transform is translate(x,y) scale(k) so it can be moved with an attr tween",
@@ -2722,8 +2728,8 @@
    "module": "kit/rig.mjs",
    "export": "khanda",
    "lines": [
-    20,
-    28
+    27,
+    35
    ],
    "signature": "function khanda(k, col = '#1f3a8a')",
    "draws": "the Sikh khanda (two swords, a circle and a double-edged blade), scale k: on the dastar, shield and flags of the Nalwa and Akali films",
@@ -2844,8 +2850,8 @@
    "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
    "export": "ladder",
    "lines": [
-    151,
-    156
+    139,
+    144
    ],
    "signature": "function ladder(id, x, yTop, len, lean = 12)",
    "draws": "a ladder leaning on the wall face, its top at (x, yTop), leaning out to the left by lean px per 100 down",
@@ -2892,8 +2898,8 @@
    "module": "kit/rig.mjs",
    "export": "lamp",
    "lines": [
-    728,
-    730
+    727,
+    729
    ],
    "signature": "function lamp(x, y, k = 1)",
    "draws": "lamp: see its source",
@@ -3039,8 +3045,8 @@
    "module": "kit/rig.mjs",
    "export": "man",
    "lines": [
-    452,
-    452
+    459,
+    459
    ],
    "signature": "const man = (p, pal, kind, k, o)",
    "draws": "a toon placed by depth: close-ups pass a large k",
@@ -3163,8 +3169,8 @@
    "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
    "export": "moth",
    "lines": [
-    183,
-    183
+    171,
+    171
    ],
    "signature": "const moth = (id, x, y)",
    "draws": "a moth: two wings and a body, group <id> is what the scene moves",
@@ -3187,8 +3193,8 @@
    "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
    "export": "mudWall",
    "lines": [
-    50,
-    81
+    38,
+    69
    ],
    "signature": "function mudWall(id, o)",
    "draws": "---------------- the mud wall seen from the roof: a deck with a back parapet, a plastered face down to the ground, gates ---------------- yTop = front edge of the deck (where the men's feet are, plus a little), base = where the wall meets the ground, gates [{ x, w, h }]",
@@ -3207,12 +3213,12 @@
    }
   },
   "mughal": {
-   "group": "people-and-rig",
-   "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
+   "group": "soldiers",
+   "module": "kit/soldiers/mughal/index.mjs",
    "export": "mughal",
    "lines": [
-    41,
-    41
+    6,
+    6
    ],
    "signature": "const mughal = (id, x, y, k, flip, weapon, i, o",
    "draws": "mughal: drawn for 20261209-220500-guru-gobind-singh-ji chamkaur",
@@ -3235,8 +3241,8 @@
    "module": "kit/akali/index.mjs",
    "export": "nainaSingh",
    "lines": [
-    469,
-    469
+    470,
+    470
    ],
    "signature": "const nainaSingh = (id, o",
    "draws": "Naina Singh, his father: blue robe and a single-ring dumala, long white beard",
@@ -3258,8 +3264,8 @@
    "module": "kit/akali/index.mjs",
    "export": "naluaInAkali",
    "lines": [
-    479,
-    479
+    480,
+    480
    ],
    "signature": "const naluaInAkali = (id, o",
    "draws": "Hari Singh Nalwa in the Nalwa rig as the Akali film draws him (rjToon): red jama, gold torso",
@@ -3484,12 +3490,12 @@
    }
   },
   "nihangSikh": {
-   "group": "people-and-rig",
-   "module": "kit/akali/index.mjs",
+   "group": "soldiers",
+   "module": "kit/soldiers/khalsa/index.mjs",
    "export": "nihangSikh",
    "lines": [
-    471,
-    471
+    8,
+    8
    ],
    "signature": "const nihangSikh = (id, o",
    "draws": "a nihang of the jatha: blue robe, a small dumala with one chakkar, black beard (every third one in a saffron turban)",
@@ -3610,8 +3616,8 @@
    "module": "kit/rig.mjs",
    "export": "pennant",
    "lines": [
-    625,
-    630
+    624,
+    629
    ],
    "signature": "function pennant(id, x, y, k, flip, col = '#f0962a', col2 = '#b8243a', h = 520)",
    "draws": "a pennant on a pole: Dogra saffron/crimson swallow-tail (no text, no emblem), or a plain Tibetan banner",
@@ -3760,8 +3766,8 @@
    "module": "kit/rig.mjs",
    "export": "prayerFlags",
    "lines": [
-    593,
-    601
+    592,
+    600
    ],
    "signature": "function prayerFlags(id, a, b, n, size = 36, sag = 40)",
    "draws": "a string of prayer flags from a to b (sagging), each flag in group class \"pf\" for fluttering",
@@ -3882,8 +3888,8 @@
    "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
    "export": "ranksOf",
    "lines": [
-    44,
-    46
+    32,
+    34
    ],
    "signature": "function ranksOf(pre, rows, make)",
    "draws": "ranks: rows [[y, k, x0, n, dx], ...] (from denseRanks), one group per rank, make(id, row, i, x, y, k) draws a man",
@@ -4102,8 +4108,8 @@
    "module": "kit/rig.mjs",
    "export": "sack",
    "lines": [
-    663,
-    669
+    662,
+    668
    ],
    "signature": "function sack(x, y, k, bad = false, id = '')",
    "draws": "grain sacks; `bad` sacks are split, with dark spoiled grain spilling out",
@@ -4127,8 +4133,8 @@
    "module": "kit/rig.mjs",
    "export": "sawar",
    "lines": [
-    547,
-    555
+    546,
+    554
    ],
    "signature": "function sawar(id, x, y, k, flip, type, weapon = 'sword', coat)",
    "draws": "A rider seated on a horse. The reference frame shows `horse`.",
@@ -4151,8 +4157,8 @@
    "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
    "export": "shaft",
    "lines": [
-    148,
-    148
+    136,
+    136
    ],
    "signature": "const shaft = (id, x, y, a, len = 96)",
    "draws": "an arrow in flight along angle a (degrees, 0 = right), invisible until its tween starts; move it with the id",
@@ -4224,8 +4230,8 @@
    "module": "kit/akali/index.mjs",
    "export": "sherSingh",
    "lines": [
-    477,
-    477
+    478,
+    478
    ],
    "signature": "const sherSingh = (id, o",
    "draws": "Maharaja Sher Singh in the Nalwa rig (rjToon): blue jama, saffron sash and a jewelled turban",
@@ -4292,12 +4298,12 @@
    }
   },
   "sikh": {
-   "group": "people-and-rig",
-   "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
+   "group": "soldiers",
+   "module": "kit/soldiers/khalsa/index.mjs",
    "export": "sikh",
    "lines": [
-    39,
-    39
+    12,
+    12
    ],
    "signature": "const sikh = (id, x, y, k, flip, weapon, i, o",
    "draws": "sikh: drawn for 20261209-220500-guru-gobind-singh-ji chamkaur",
@@ -4316,12 +4322,12 @@
    }
   },
   "sikhMan": {
-   "group": "people-and-rig",
-   "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
+   "group": "soldiers",
+   "module": "kit/soldiers/khalsa/index.mjs",
    "export": "sikhMan",
    "lines": [
-    37,
-    37
+    10,
+    10
    ],
    "signature": "const sikhMan = (id, i, k, o",
    "draws": "sikhMan: drawn for 20261209-220500-guru-gobind-singh-ji chamkaur",
@@ -4590,8 +4596,8 @@
    "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
    "export": "steelSpear",
    "lines": [
-    128,
-    134
+    116,
+    122
    ],
    "signature": "function steelSpear(id, x, y, k)",
    "draws": "a steel spear standing upright beside the first kalgi, a glint on its head",
@@ -4736,8 +4742,8 @@
    "module": "kit/rig.mjs",
    "export": "tank",
    "lines": [
-    686,
-    727
+    685,
+    726
    ],
    "signature": "function tank(id, x, y, k)",
    "draws": "a modern light tank, side view facing +x (a generic design, not the real vehicle): low sloped hull with side skirts, a faceted turret with a bustle, a thick gun with thermal sleeve and muzzle brake, commander's MG, road wheels, drive sprocket and idler. Wheels carry class \"tw\" (spin them), the track run <id>-trk (animate stroke-dashoffset), the tricolour is painted on the turret.",
@@ -4761,8 +4767,8 @@
    "module": "kit/rig.mjs",
    "export": "tent",
    "lines": [
-    653,
-    661
+    652,
+    660
    ],
    "signature": "function tent(x, y, k, col = '#d8ccb0', col2 = '#b8243a', flip = false, id = '')",
    "draws": "tent: see its source",
@@ -4786,8 +4792,8 @@
    "module": "kit/rig.mjs",
    "export": "tiranga",
    "lines": [
-    671,
-    682
+    670,
+    681
    ],
    "signature": "function tiranga(id, x, y, k, h = 620)",
    "draws": "the Indian national flag (saffron, white with the 24-spoke navy Ashoka Chakra, green) on a pole",
@@ -4884,8 +4890,8 @@
    "module": "kit/rig.mjs",
    "export": "toon",
    "lines": [
-    280,
-    359
+    287,
+    366
    ],
    "signature": "function toon(p, pal, o)",
    "draws": "the character: o = { X, Y, s, flip, pose: 'stand'|'seated'|'kneel', arms: { R, L }, ex: { e, m } }",
@@ -4908,8 +4914,8 @@
    "module": "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
    "export": "torchPost",
    "lines": [
-    191,
-    197
+    179,
+    185
    ],
    "signature": "function torchPost(id, x, y, k)",
    "draws": "---------------- a torch post: a pole planted in the ground with a cresset and a flame (the scene flickers #<id> .fl) ----------------",
@@ -5153,8 +5159,8 @@
    "module": "kit/rig.mjs",
    "export": "yak",
    "lines": [
-    569,
-    588
+    568,
+    587
    ],
    "signature": "function yak(id, x, y, k, flip, load = true, coat = '#2e2420')",
    "draws": "a yak facing +x, hooves at 0,0; shaggy skirt, horns; legs <id>-lf / <id>-lb; optional pack load",
@@ -5201,8 +5207,8 @@
    "module": "kit/akali/index.mjs",
    "export": "youngPhula",
    "lines": [
-    467,
-    467
+    468,
+    468
    ],
    "signature": "const youngPhula = (id, o",
    "draws": "young Phula Singh, the boy of the birth scene: plain blue pagri, no beard",

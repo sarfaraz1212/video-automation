@@ -26,19 +26,7 @@ export function sides() {
   LEGEND.mughal = { fill: '#3a8a52', name: 'मुग़ल फ़ौज' };                    // one cool colour for the host
 }
 
-// ---------------- the Sikh palettes and the two soldier wrappers ----------------
-const BASE = { skin: '#c98e64', skinSh: '#a8704a', armband: false, band: '#c9ccd6', shoe: '#3a2418', hw: 'pagriPlain', hair: '#1a1410', beard: '#1a1410', beardHi: '#3a3030',
-  beardType: 'full', stache: 'plain', stacheCol: '#1a1410', lid: 5, browW: 8, neck: false };
-export const SIKH = [
-  { ...BASE, cloth: '#2a4a8a', clothSh: '#1f3a6a', border: '#e0b040', torso: '#2a4a8a', sleeve: '#2a4a8a', legs: '#e8e0cc', belt: '#e8902a', sash: '#e8902a', crown: '#1f3a8a', crownSh: '#142a66' },
-  { ...BASE, cloth: '#efe6d0', clothSh: '#d6c8a8', border: '#2a4a8a', torso: '#efe6d0', sleeve: '#efe6d0', legs: '#efe6d0', belt: '#2a4a8a', sash: '#2a4a8a', crown: '#f0902a', crownSh: '#c8701a' },
-  { ...BASE, cloth: '#e8902a', clothSh: '#c8701a', border: '#1f3a8a', torso: '#e8902a', sleeve: '#e8902a', legs: '#efe6d0', belt: '#1f3a8a', sash: '#1f3a8a', crown: '#1f3a8a', crownSh: '#142a66' },
-];
-export const sikhMan = (id, i, k, o = {}) => man(id, SIKH[i % 3], 'man', k, o);
-const COAT = ['#2a4a8a', '#ece4d0', '#e8902a', '#33569a', '#d8d0bc'], CAP = ['#1f3a8a', '#f0902a', '#1f3a8a', '#f0902a', '#1f3a8a'];
-export const sikh = (id, x, y, k, flip, weapon, i, o = {}) => jawan(id, x, y, k, flip, 'dogra', weapon, { coat: COAT[i % 5], capCol: CAP[(i + 2) % 5], phase: i % 2 === 1, ...o });
-const MG_COAT = ['#3a5a3e', '#4a4a38', '#2f4a4a', '#5a4a3a', '#44603e'], MG_CAP = ['#e8e0d0', '#c8b8a0', '#d8ccb8', '#bcae94'];
-export const mughal = (id, x, y, k, flip, weapon, i, o = {}) => jawan(id, x, y, k, flip, 'balti', weapon, { coat: MG_COAT[i % 5], capCol: MG_CAP[(i + 1) % 4], phase: i % 2 === 1, ...o });
+// the Sikh and Mughal soldiers (SIKH, sikhMan, sikh, mughal) are in kit/soldiers/khalsa and kit/soldiers/mughal
 
 // ranks: rows [[y, k, x0, n, dx], ...] (from denseRanks), one group per rank, make(id, row, i, x, y, k) draws a man
 export function ranksOf(pre, rows, make) {
