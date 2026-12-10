@@ -106,6 +106,14 @@ class Parse(unittest.TestCase):
             cc.parse(json.dumps({"type": "result", "is_error": True, "result": "rate limited"}))
         self.assertIn("rate limited", str(e.exception))
 
+    def test_the_usage_limit_is_its_own_error_and_says_when_it_resets(self):
+        out = '{"api_error_status":429,"api_error":"usage_limit_reached","result":"You\'ve hit your 5-hour limit · resets 6:20pm (Asia/Kolkata)","type":"result"}'
+        e = cc._limit(out)
+        self.assertIsInstance(e, cc.LimitReached)
+        self.assertIsInstance(e, RuntimeError)
+        self.assertIn("usage limit reached: You've hit your 5-hour limit · resets 6:20pm (Asia/Kolkata)", str(e))
+        self.assertIsNone(cc._limit("claude exited 1: something else broke"))
+
 
 class Run(unittest.TestCase):
     def setUp(self):

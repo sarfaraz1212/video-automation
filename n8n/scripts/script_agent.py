@@ -237,6 +237,11 @@ def run(run_id):
     run_dir = vp.PIPE / "runs" / run_id
     brief = json.loads((run_dir / "brief.json").read_text(encoding="utf-8"))
     prompts = prompts_dir()
+    con = db.connect()
+    try:
+        db.clear_stopped(con, run_id)
+    finally:
+        con.close()
     narration_done = run_dir / "script" / "narration.txt"
     if narration_done.exists() and os.environ.get("VP_FORCE") != "1":   # a resumed run keeps a script that already passes its checks
         ok_done, _, words_done = validate_narration(narration_done.read_text(encoding="utf-8"), brief.get("length_s"), brief.get("voice"))
@@ -285,3 +290,6 @@ if __name__ == "__main__":
     except WaitingForPicks as e:
         print(json.dumps({"run_id": sys.argv[1], "status": "waiting for fact picks", "problems": [str(e)]}, ensure_ascii=False))
         sys.exit(3)
+    except Exception as e:                       # the panel shows why it stopped instead of a step that looks busy
+        db.mark_stopped(sys.argv[1], f"script: {e}")
+        raise

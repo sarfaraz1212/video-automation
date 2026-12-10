@@ -105,8 +105,8 @@ export type PipelineStep = {
   seconds: number | null;
   /** seconds left of a usage-limit pause */
   wait_s: number;
-  /** 0..100; 100 only when the step is done */
-  progress: number;
+  /** 0..100, counted from the run folder; 100 only when the step is done; null when nothing can be counted yet */
+  progress: number | null;
   /** seconds left, or null when there is no honest guess */
   eta_s: number | null;
   items: PipelineItem[];

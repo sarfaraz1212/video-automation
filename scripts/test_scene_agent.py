@@ -150,6 +150,12 @@ class Loop(Base):
         self.assertIn("scene.json", p)
         self.assertIn("scenes/wazir.mjs", p)
 
+    def test_the_usage_limit_stops_the_run_instead_of_being_one_more_problem(self):
+        def look(*a, **kw):
+            raise sa.claude_cli.LimitReached("Claude usage limit reached: resets 6:20pm")
+        with self.assertRaises(sa.claude_cli.LimitReached):
+            sa.one_scene(self.film, "wazir", env=self.env, build=lambda *a, **kw: [], look=look)
+
     def test_build_problems_go_back_before_anyone_looks(self):
         hooks, calls = self.hooks([["[edges] wazir: flag x is 40 % outside"], []], [[]])
         r = sa.one_scene(self.film, "wazir", env=self.env, **hooks)

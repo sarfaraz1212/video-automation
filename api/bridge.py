@@ -34,6 +34,7 @@ def _load(name: str, path: Path):
 
 
 fact_picks = _load("fact_picks", ROOT / "n8n" / "scripts" / "fact_picks.py")
+watchdog = _load("watch_pipeline", ROOT / "n8n" / "scripts" / "watch_pipeline.py")
 WEBHOOK_PATH = "/webhook/make-video"
 
 # the platform names n8n/scripts/save_brief.py knows; the rest of the panel's list is sent as the one with the same ratio
@@ -166,8 +167,12 @@ def _local_runs(run_id: str) -> dict | None:
         row = con.execute("SELECT stage, status FROM runs WHERE id = ?", [run_id]).fetchone()
         if row is None:
             return None
+        try:
+            last = con.execute("SELECT message FROM events WHERE run_id = ? ORDER BY id DESC LIMIT 1", [run_id]).fetchone()
+        except sqlite3.Error:   # an older runs.db without events
+            last = None
         return {
-            "stage": row["stage"], "status": row["status"],
+            "stage": row["stage"], "status": row["status"], "message": (last["message"] if last else "") or "",
             "sources": [dict(r) for r in con.execute("SELECT * FROM sources WHERE run_id = ? ORDER BY n", [run_id])],
             "facts": [dict(r) for r in con.execute("SELECT * FROM facts WHERE run_id = ?", [run_id])],
         }
@@ -208,23 +213,24 @@ def _script_from_disk(folder: Path) -> dict | None:
     return {"hooks": [{"kind": "Opening", "text": paras[0]}], "pick": 0, "paragraphs": paras[1:], "beats": [], "doubts": []}
 
 
-def _apply_steps(db, run_id: str, current: str | None, waiting: bool, items: dict, notes: dict) -> None:
-    """Steps before `current` are done, `current` is running (or waiting), the rest pending. Everything done when `current` is None."""
+def _apply_steps(db, run_id: str, current: str | None, waiting: bool, items: dict, notes: dict, state: str = "", until: str | None = None) -> None:
+    """Steps before `current` are done, `current` is running (or waiting, or `state`: paused / failed), the rest pending. Everything done when `current` is None."""
     now = _now()
     reached = KEYS.index(current) if current else len(KEYS)
     for i, key in enumerate(KEYS):
-        status = "done" if i < reached else ("waiting" if waiting else "running") if i == reached else "pending"
-        rows = db.query("SELECT started, finished, status, note, items_json FROM run_steps WHERE run_id = ? AND key = ?", [run_id, key])
+        status = "done" if i < reached else (state or ("waiting" if waiting else "running")) if i == reached else "pending"
+        rows = db.query("SELECT started, finished, status, note, items_json, until FROM run_steps WHERE run_id = ? AND key = ?", [run_id, key])
         if not rows:
             continue
         started = rows[0]["started"] or (now if status != "pending" else None)
         finished = (rows[0]["finished"] or now) if status == "done" else None
         note, items_json = notes.get(key, ""), json.dumps(items.get(key, []), ensure_ascii=False)
-        if (rows[0]["status"], rows[0]["note"], rows[0]["items_json"], rows[0]["started"], rows[0]["finished"]) == (status, note, items_json, started, finished):
+        wait = until if i == reached else None
+        if (rows[0]["status"], rows[0]["note"], rows[0]["items_json"], rows[0]["started"], rows[0]["finished"], rows[0].get("until")) == (status, note, items_json, started, finished, wait):
             continue   # unchanged: write only what moved (see _copy_rows)
         db.query(
-            "UPDATE run_steps SET status = ?, note = ?, items_json = ?, started = ?, finished = ? WHERE run_id = ? AND key = ?",
-            [status, note, items_json, started, finished, run_id, key],
+            "UPDATE run_steps SET status = ?, note = ?, items_json = ?, started = ?, finished = ?, until = ? WHERE run_id = ? AND key = ?",
+            [status, note, items_json, started, finished, wait, run_id, key],
         )
 
 
@@ -490,8 +496,9 @@ def measure(folder: Path, key: str) -> float | None:
     return None
 
 
-def progress(folder: Path, key: str, status: str, elapsed_s: int, wait_s: int = 0) -> tuple[int, int | None]:
-    """(percent 0..100, seconds left or None) of one step. A step that is not done never shows 100."""
+def progress(folder: Path, key: str, status: str, elapsed_s: int, wait_s: int = 0) -> tuple[int | None, int | None]:
+    """(percent 0..100, seconds left or None) of one step. A step that is not done never shows 100.
+    The percent is only what the run folder counts (files made, phases passed); None when it cannot say, never a guess from the clock."""
     typical = research_typical(folder) if key == "research" else TYPICAL_S.get(key, 600)
     if status == "done":
         return 100, 0
@@ -499,7 +506,6 @@ def progress(folder: Path, key: str, status: str, elapsed_s: int, wait_s: int = 
         return 0, typical
     share = measure(folder, key)
     if share is None:
-        share = min(1.0, elapsed_s / typical) if typical else 0.0
         left = max(0, typical - elapsed_s) or None   # past the usual time: no honest guess
     else:
         left = round(typical * (1 - min(share, 0.95)))
@@ -507,7 +513,7 @@ def progress(folder: Path, key: str, status: str, elapsed_s: int, wait_s: int = 
         left = wait_s
     elif status != "running":
         left = None
-    return round(min(share, 0.95) * 100), left
+    return (None if share is None else round(min(share, 0.95) * 100)), left
 
 
 def sync(db, run_id: str) -> bool:
@@ -553,6 +559,9 @@ def sync(db, run_id: str) -> bool:
             db.query("UPDATE runs SET status = 'failed', stage = ? WHERE id = ?", [stage, run_id])
             db.query("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", [run_id, _now(), stage, "The shot plan stopped for review"])
             return True
+        why = local["message"] if local and local["status"] == "stopped" else ""
+        if why and not doing(run_id) and not agents_busy(run_id):   # an agent stopped with an error (db.mark_stopped): show it on its step
+            return _show_stop(db, run_id, folder, local, stage, why)
         current = STAGE_STEP.get(stage, "research")
         picking = len(fact_picks.unpicked(folder)) if stage == "research done" else 0   # the script waits for the user's picks
         waiting = stage == "waiting for voice" or bool(picking)
@@ -595,11 +604,32 @@ def sync(db, run_id: str) -> bool:
         return False
 
 
+def _show_stop(db, run_id: str, folder: Path, local: dict, stage: str, why: str) -> bool:
+    """The step that stopped is the first whose output is not all there (not the stage's next step, which may lie past it)."""
+    key = STAGE_STEP.get(stage, "research") or "film"
+    for k in KEYS[:KEYS.index(key)]:
+        if k in ("scenes", "voice") and measure(folder, k) not in (None, 1.0):
+            key = k
+            break
+    items = {k: details(folder, k, local) for k in KEYS}
+    items[key] = items.get(key, []) + [{"label": why[:300], "status": "failed", "note": "why it stopped"}]
+    if "usage limit" in why:   # the run stays running so the watchdog resumes it after the reset; the step waits for it
+        until = watchdog.usage_limit_until()
+        _apply_steps(db, run_id, key, False, items, {key: "Claude usage limit"}, "paused", until.isoformat(timespec="seconds") if until else None)
+        return True
+    _apply_steps(db, run_id, key, False, items, {key: f"Stopped: {why[:120]}"}, "failed")
+    db.query("UPDATE runs SET status = 'failed', stage = ? WHERE id = ?", [stage, run_id])
+    db.query("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", [run_id, _now(), stage, f"Stopped: {why[:300]}"])
+    return True
+
+
 def is_stalled(db, run_id: str) -> bool:
     """A running run whose folder has not changed for STALL_MIN minutes."""
     rows = db.query("SELECT status, stage FROM runs WHERE id = ?", [run_id])
     if not rows or rows[0]["status"] != "running":
         return False
+    if any(r["until"] and r["until"] > _now() for r in db.query("SELECT until FROM run_steps WHERE run_id = ? AND status = 'paused'", [run_id])):
+        return False   # waiting for Claude's usage limit to reset, not stuck
     folder = pipeline_dir() / "runs" / run_id
     return folder.is_dir() and _idle_s(folder) > STALL_MIN * 60 and not agents_busy(run_id)
 

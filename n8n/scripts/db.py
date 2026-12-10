@@ -121,6 +121,27 @@ def set_stage(con, run_id, stage, status="ok", message=""):
         con.execute("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", (run_id, _now(), stage, message))
 
 
+def clear_stopped(con, run_id):
+    """A stopped run that is started again: back to 'ok', so the panel stops showing the old error."""
+    row = con.execute("SELECT stage, status FROM runs WHERE id=?", (run_id,)).fetchone()
+    if row and row[1] == "stopped":
+        set_stage(con, run_id, row[0], "ok", "resumed")
+
+
+def mark_stopped(run_id, why):
+    """An agent stopped with an error: keep the stage it reached, status 'stopped', the reason as the last event (the panel shows it). Never raises."""
+    try:
+        con = connect()
+        try:
+            row = con.execute("SELECT stage FROM runs WHERE id=?", (run_id,)).fetchone()
+            if row:
+                set_stage(con, run_id, row[0], "stopped", str(why)[:600])
+        finally:
+            con.close()
+    except Exception:
+        pass
+
+
 def _run(row):
     d = dict(row)
     d["references"] = json.loads(d.pop("refs_json") or "[]")

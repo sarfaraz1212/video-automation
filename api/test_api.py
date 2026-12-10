@@ -175,7 +175,7 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(self.bridge.progress(folder, "voice", "running", 5), (50, 60))   # one of two voice files: counted, not guessed
         (run / "voice" / "b.mp3").write_bytes(b"x")
         self.assertEqual(self.bridge.progress(folder, "voice", "running", 5)[0], 95)      # all there but the step is not done: never 100
-        self.assertEqual(self.bridge.progress(folder, "script", "running", 180), (50, 180))   # no folder evidence: time against the usual
+        self.assertEqual(self.bridge.progress(folder, "script", "running", 180), (None, 180))   # no folder evidence: no percent, only the usual time left
         self.assertIsNone(self.bridge.progress(folder, "script", "running", 99999)[1])          # past the usual time: no guess
         (run / "make-film.json").write_text(_j.dumps({"failed": "check", "steps": [{"name": "build", "ok": True}, {"name": "check", "ok": False}]}), encoding="utf-8")
         pct, left = self.bridge.progress(folder, "film", "running", 10)
@@ -310,6 +310,32 @@ class BridgeTests(unittest.TestCase):
         con = sqlite3.connect(root / "runs.db"); con.execute("UPDATE runs SET stage='film ready'"); con.commit(); con.close()
         snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
         self.assertEqual((snap["status"], {s["status"] for s in snap["steps"]}), ("done", {"done"}))
+
+    def test_an_agent_that_stopped_shows_why_on_the_step_that_stopped(self):
+        import sqlite3
+
+        with mock.patch.object(self.bridge, "fire"):
+            self.client.post(f"/videos/{self.rid}/start")
+        root = Path(self.tmp.name)
+        (root / "runs" / self.rid).mkdir(parents=True)
+        con = sqlite3.connect(root / "runs.db")
+        con.executescript("""CREATE TABLE runs (id TEXT PRIMARY KEY, stage TEXT, status TEXT);
+            CREATE TABLE events (id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, ts TEXT, stage TEXT, message TEXT);
+            CREATE TABLE sources (run_id TEXT, n INTEGER); CREATE TABLE facts (run_id TEXT);""")
+        con.execute("INSERT INTO runs VALUES (?,?,?)", [self.rid, "storyboard ready", "stopped"])
+        con.execute("INSERT INTO events (run_id, stage, message) VALUES (?,?,?)", [self.rid, "storyboard ready", "Claude usage limit reached: resets 6:20pm"])
+        con.commit(); con.close()
+        with mock.patch.object(self.bridge, "agents_busy", return_value=False), mock.patch.object(self.bridge, "doing", return_value=None):
+            snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
+            self.assertEqual([(s["key"], s["status"]) for s in snap["steps"]][3:], [("storyboard", "done"), ("scenes", "paused"), ("voice", "pending"), ("film", "pending")])
+            self.assertIn("usage limit", snap["steps"][4]["items"][-1]["label"])
+            self.assertEqual(snap["status"], "running", "a usage-limit stop stays running: the watchdog resumes it after the reset")
+            con = sqlite3.connect(root / "runs.db")
+            con.execute("INSERT INTO events (run_id, stage, message) VALUES (?,?,?)", [self.rid, "storyboard ready", "script: the model said no"])
+            con.commit(); con.close()
+            snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
+        self.assertEqual((snap["status"], snap["steps"][4]["status"], snap["can_continue"]), ("failed", "failed", True))
+        self.assertIn("the model said no", snap["steps"][4]["note"])
 
     def test_a_run_nothing_has_touched_for_a_while_can_be_continued(self):
         with mock.patch.object(self.bridge, "fire"):

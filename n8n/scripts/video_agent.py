@@ -409,6 +409,8 @@ def _make(run_id, run_dir, brief, narration, steps):
         text.write_text(one_take(lines), encoding="utf-8")
         stage("waiting for voice", True, "paste voice/ELEVENLABS-one-take.txt into ElevenLabs (Maahir), save the take as voice/take.mp3, run again")
         status = "needs review" if problems else "waiting for voice"
+    if status == "needs review" and not video and not stopped and problems:   # nothing was made: say why on the panel, never leave the film looking busy
+        db.mark_stopped(run_id, "no film was made: " + "; ".join(p.splitlines()[0] for p in problems[:3]))
     conf = _json(film / "film.json", {})
     if video:
         con = db.connect()
@@ -433,6 +435,7 @@ def run(run_id, approve=False, steps=None):
             db.set_stage(con, run_id, "script approved", "ok", "approved by video_agent --approve")
         elif not row or not is_approved(row["stage"]):
             raise PermissionError(f"the script is not approved yet (stage: {row['stage'] if row else 'unknown'}); approve it on the findings page first")
+        db.clear_stopped(con, run_id)
     finally:
         con.close()
     narration = run_dir / "script" / "narration.txt"
@@ -465,5 +468,7 @@ if __name__ == "__main__":
         print(json.dumps({"run_id": args[0], "status": "stopped", "problems": [why]}, ensure_ascii=False))
         if not plain:
             traceback.print_exc()
+        if "already working" not in why:         # a second copy refused by the lock must not mark the working one stopped
+            db.mark_stopped(args[0], why)
         print(f"video agent stopped: {why}", file=sys.stderr)
         sys.exit(1)

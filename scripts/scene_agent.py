@@ -362,6 +362,8 @@ def one_scene(film_dir, sid, env=None, rounds=3, keep=False, build=None, look=No
             used, calls, cost = used + 1, calls + 1, cost + (r.get("cost") or 0.0)
             if _seen(film_dir, target, data) == mark:      # the writer changed nothing: the same prompt would get the same answer, so stop paying
                 break
+    except claude_cli.LimitReached:
+        raise                                            # no scene can be written until the limit resets: stop the run here
     except RuntimeError as e:
         problems = problems + [f"stopped: {e}"]
     left = list(problems) + [f"vision: {sid} shot {f.get('shot')}: {f['item']}: {f.get('note', '')}" for f in fails]

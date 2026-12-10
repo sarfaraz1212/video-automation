@@ -27,6 +27,19 @@ DEFAULT_VISION_MODEL = "claude-sonnet-5-5"
 DEFAULT_EFFORT = "high"
 
 
+class LimitReached(RuntimeError):
+    """Claude said the plan's usage limit is reached. Every later call fails the same way, so the run must stop here, not carry on."""
+
+
+def _limit(text):
+    """LimitReached for a Claude answer that says the usage limit is reached, else None."""
+    text = text or ""
+    if "usage_limit_reached" not in text and "You've hit your" not in text:
+        return None
+    said = re.search(r"You've hit your[^\"\\]*", text)
+    return LimitReached(f"Claude usage limit reached: {said.group(0) if said else 'wait for it to reset, then continue'}")
+
+
 def model_for(role, env=None, cfg=None, model=None):
     """The model of one call. `model` is what the caller asks for this call (an item that needs a stronger model): it beats env.json, but not the environment."""
     env = os.environ if env is None else env
@@ -129,8 +142,11 @@ def run(prompt, *, role="writer", cwd=None, tools=("Read",), add_dirs=(), permis
         except subprocess.TimeoutExpired:
             raise RuntimeError(f"claude timed out after {timeout} s ({label or role})") from None
         if r.returncode != 0:
-            raise RuntimeError(f"claude exited {r.returncode}: {(r.stderr or r.stdout)[-400:]}")
-        p = parse(r.stdout)
+            raise _limit(r.stdout + r.stderr) or RuntimeError(f"claude exited {r.returncode}: {(r.stderr or r.stdout)[-400:]}")
+        try:
+            p = parse(r.stdout)
+        except RuntimeError as e:
+            raise _limit(str(e)) or e
         entry.update(ok=True, total_cost_usd=p["cost"], usage=p["usage"])
         return {**p, "raw": r.stdout, "seconds": round(time.time() - t0, 1)}
     except RuntimeError as e:

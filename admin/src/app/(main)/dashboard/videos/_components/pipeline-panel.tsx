@@ -328,8 +328,13 @@ export function PipelinePanel({
                     {step.status === "pending" && step.eta_s ? ` · usually ${left(step.eta_s)}` : ""}
                   </span>
                   <span className="flex w-28 shrink-0 items-center gap-2">
-                    <Progress value={step.progress} className="h-1.5" />
-                    <span className="text-muted-foreground w-9 text-right text-xs tabular-nums">{step.progress}%</span>
+                    <Progress value={step.progress ?? 0} className="h-1.5" />
+                    <span
+                      className="text-muted-foreground w-9 text-right text-xs tabular-nums"
+                      title={step.progress == null ? "Nothing to count yet: no made-up percent" : undefined}
+                    >
+                      {step.progress == null ? "–" : `${step.progress}%`}
+                    </span>
                   </span>
                   {canOpen ? (
                     <ChevronDown
