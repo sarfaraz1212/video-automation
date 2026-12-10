@@ -3,14 +3,13 @@
     python -I -X utf8 scripts\\vision_review.py --frames a.png b.png --items level,on-the-map --context shot.json \\
         [--refs r1.jpg r2.jpg] [--out review.json] [--film-dir <film dir> --film-id <id>] [--strict]
 
-A fresh read-only Claude session (the Read tool only, started in a temporary folder so it sees no project files) is shown the frames (540x960, the time burned
+The local Ollama vision model (never Claude: no fallback) is shown the frames (540x960, the time burned
 in), the line in Hindi and English, the shot's plan, the items with what pass and fail look like, and 2-3 reference frames of the same kind. It never sees code.
 For a seam item (scope "seam") the six frames across the cut are tiled into one picture. It answers with pass | fail | unsure per frame and item, a one-line note,
 the region and a suggested fix, which this script writes to review.json.
 
-VP_VISION_OLLAMA=1 asks the local Ollama model the research step uses (OLLAMA_MODEL, default qwen3.5-9b:q4_k_m, at OLLAMA_URL, default http://localhost:11435)
-instead of Claude; VP_VISION_OLLAMA=<model> asks that model. Off by default: score it with the same bars first, twice:
-    set VP_VISION_OLLAMA=1 && python -I -X utf8 scripts\\calibration.py run
+The model is the one the research step uses (OLLAMA_MODEL, default qwen3.5-9b:q4_k_m, at OLLAMA_URL, default http://localhost:11435);
+VP_VISION_OLLAMA=<model> (here or in env.json "env") asks that model instead.
 
 --context is a json file: { film, scene, shot, year, kind, mode, line_hi, line_en, plan, frames: { "<frame file name>": { t, scene, shot } } }.
 With --film-dir the findings go into <film dir>\\review\\FIXES-<film id>.md (see update_fixes): a list for that film only; the notes ledger stays for rules for every film.
@@ -31,7 +30,6 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import claude_cli
 import envcfg
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -165,29 +163,20 @@ def seam_strip(frames, out, labels, tile=(360, 640)):
 
 
 # ---------------------------------------------------------------- the review
-def _model_groups(items):
-    """[(model or None, [items])]: the items that use the default vision model share one call (first), then one call for each model an item asks for."""
-    groups = {}
-    for it in items:
-        groups.setdefault(it.get("model"), []).append(it)
-    return sorted(groups.items(), key=lambda kv: kv[0] is not None)
-
-
 OLLAMA_MODEL = "qwen3.5-9b:q4_k_m"           # the research step's model (n8n/scripts/find_sources.py)
 
 
 def local_model(env=None):
-    """The local vision model asked instead of Claude, or None: VP_VISION_OLLAMA=1 means the research step's model."""
+    """The Ollama model that judges every frame. Vision is Ollama only, never Claude (it spent the usage limit): VP_VISION_OLLAMA names
+    the model; unset or a yes/no switch means the research step's model."""
     env = os.environ if env is None else env
     v = (env.get("VP_VISION_OLLAMA") or "").strip()
-    if v.lower() in ("", "0", "no", "false"):
-        return None
-    return env.get("OLLAMA_MODEL") or OLLAMA_MODEL if v.lower() in ("1", "yes", "true") else v
+    return v if v and v.lower() not in ("0", "1", "no", "yes", "false", "true") else env.get("OLLAMA_MODEL") or OLLAMA_MODEL
 
 
 def _ollama(prompt, images, model, env, timeout):
     """The same question put to the local Ollama model (see local_model): no cost, no tools, so the pictures are attached in the order the prompt
-    names them (references first). Returns what claude_cli.run returns, with cost 0. The model must take images (a vision projector in Ollama)."""
+    names them (references first). Returns {text, cost 0, seconds}. The model must take images (a vision projector in Ollama)."""
     env = os.environ if env is None else env
     note = ("The pictures are attached to this message in this order: " + ", ".join(p.name for p in images)
             + ". Where this brief says to read a file, look at that attached picture. Answer in the format asked.\n\n")
@@ -204,8 +193,8 @@ def _ollama(prompt, images, model, env, timeout):
     return {"text": text, "cost": 0.0, "seconds": round(time.time() - t0, 1)}
 
 
-def _ask(frames, items, ctx, refs, scopes, env, cfg, strip_labels, timeout, model):
-    """One fresh read-only Claude session about `items`; returns (results with the caller's frame names, the claude_cli result, the model used)."""
+def _ask(frames, items, ctx, refs, scopes, env, cfg, strip_labels, timeout):
+    """One Ollama call about `items`; returns (results with the caller's frame names, the call's result, the model used)."""
     session = session_root() / f"vision-{uuid.uuid4().hex[:8]}"
     session.mkdir(parents=True, exist_ok=True)
     try:
@@ -232,12 +221,8 @@ def _ask(frames, items, ctx, refs, scopes, env, cfg, strip_labels, timeout, mode
             Image.open(r).convert("RGB").resize(FRAME_SIZE, Image.LANCZOS).save(session / n)
             ref_names.append(n)
         prompt = build_prompt(items, list(names), ref_names, sent_ctx)
-        label = f"vision {ctx.get('film', '')} {ctx.get('scene', '')} {','.join(it['id'] for it in items)}"[:120]
         local = local_model(env)
-        if local:
-            r = _ollama(prompt, [session / n for n in ref_names + list(names)], local, env, timeout)
-        else:
-            r = claude_cli.run(prompt, role="vision", cwd=session, tools=["Read"], timeout=timeout, env=env, cfg=cfg, model=model, label=label)
+        r = _ollama(prompt, [session / n for n in ref_names + list(names)], local, env, timeout)   # no Claude fallback: a failure stops the run
         results = parse_review(r["text"], list(names), [it["id"] for it in items])
     finally:
         shutil.rmtree(session, ignore_errors=True)
@@ -250,32 +235,27 @@ def _ask(frames, items, ctx, refs, scopes, env, cfg, strip_labels, timeout, mode
         x["scene"] = m.get("scene", ctx.get("scene"))
         x["shot"] = m.get("shot", ctx.get("shot"))
         x["ledger"] = ledger[x["item"]]
-    return results, r, (f"ollama:{local}" if local else claude_cli.model_for("vision", env, cfg, model))
+    return results, r, f"ollama:{local}"
 
 
 def review(frames, item_ids, ctx, refs=(), env=None, cfg=None, out=None, strip_labels=None, timeout=900):
-    """Shows the frames to a fresh read-only Claude session and returns { film, items, frames, results, cost, seconds, model, models }.
-    results: one per (frame, item) with verdict, note, region, fix, and t, scene, shot and ledger filled in for the fixes file.
-    An item with its own `model` in vision-items.json is asked in its own call on that model; the others share one call (the whole review is more than one call only then)."""
+    """Shows the frames to the local Ollama model (local_model) in one call and returns { film, items, frames, results, cost, seconds, model, models }.
+    results: one per (frame, item) with verdict, note, region, fix, and t, scene, shot and ledger filled in for the fixes file."""
     all_items = load_items()
     items = select_items(all_items, item_ids)
     scopes = {it["scope"] for it in items}
     if "seam" in scopes and len(scopes) > 1:
         raise ValueError("a seam item is judged on a strip of 6 frames: ask for it in its own review")
     frames = [Path(f) for f in frames]
-    got, cost, seconds, models = {}, 0.0, 0.0, []
-    for model, group in _model_groups(items):
-        results, r, used = _ask(frames, group, ctx, refs, scopes, env, cfg, strip_labels, timeout, model)
-        for x in results:
-            got[(x["frame"], x["item"])] = x
-        cost += r.get("cost") or 0
-        seconds += r.get("seconds") or 0
-        models.append(used)
+    env = {**((cfg or envcfg.load()).get("env") or {}), **(os.environ if env is None else env)}   # env.json's settings reach this process too, not only its children
+    results, r, used = _ask(frames, items, ctx, refs, scopes, env, cfg, strip_labels, timeout)
+    got = {(x["frame"], x["item"]): x for x in results}
+    cost, seconds, models = r.get("cost") or 0, r.get("seconds") or 0, [used]
     order = [it["id"] for it in items]
     frame_order = list(dict.fromkeys(f for f, _ in got))
     results = [got[(f, i)] for f in frame_order for i in order if (f, i) in got]
     rv = {"film": ctx.get("film"), "items": order, "frames": [p.name for p in frames], "results": results,
-          "cost": round(cost, 6) if cost else None, "seconds": round(seconds, 1), "model": claude_cli.model_for("vision", env, cfg), "models": models}
+          "cost": round(cost, 6) if cost else None, "seconds": round(seconds, 1), "model": used, "models": models}
     if out:
         Path(out).parent.mkdir(parents=True, exist_ok=True)
         Path(out).write_text(json.dumps(rv, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

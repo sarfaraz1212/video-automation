@@ -1,7 +1,7 @@
 """Scenes: a fresh Claude session writes each scene from the storyboard, the kit builds and checks it, a vision session looks at it,
 and the writer fixes it, up to 3 rounds. Then the whole film is looked at, rendered as a draft and self-reviewed.
 
-    python -I -X utf8 scripts\\scene_agent.py <film dir> [--only id,id] [--rounds 3] [--jobs 3] [--keep] [--no-render]
+    python -I -X utf8 scripts\\scene_agent.py <film dir> [--only id,id] [--rounds 3] [--jobs 1] [--keep] [--no-render]
 
 <film dir> holds storyboard.json, film.json, narration/. Writes scenes/<id>.mjs, work/<id>/, review/ and scene-report.json.
 --keep: a scene file that is already there is not rewritten, only checked and fixed.
@@ -415,7 +415,7 @@ def draw_cast(film_dir, env=None, cfg=None):
     return {"calls": 1, "cost": r.get("cost") or 0.0, "need": need, "problems": problems}
 
 
-def scenes(film_dir, only=None, rounds=3, jobs=3, keep=False, env=None, cfg=None, log=print):
+def scenes(film_dir, only=None, rounds=3, jobs=1, keep=False, env=None, cfg=None, log=print):
     cfg = cfg or envcfg.load()
     film_dir = Path(film_dir).resolve()
     setup(film_dir, cfg)
@@ -558,7 +558,7 @@ def main(argv):
     only = val("--only", None)
     film_dir = Path(argv[0]).resolve()
     t0 = time.time()
-    report = {"scenes": scenes(film_dir, only=only and only.split(","), rounds=int(val("--rounds", 3)), jobs=int(val("--jobs", 3)), keep="--keep" in argv)}
+    report = {"scenes": scenes(film_dir, only=only and only.split(","), rounds=int(val("--rounds", 3)), jobs=int(val("--jobs", 1)), keep="--keep" in argv)}
     if not only:
         report["whole"] = whole(film_dir, render="--no-render" not in argv)
     report["seconds"] = round(time.time() - t0)

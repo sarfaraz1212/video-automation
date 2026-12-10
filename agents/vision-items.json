@@ -69,7 +69,7 @@
       "fail": "A European-looking castle with pointed conical roofs and a drawbridge, or two different places drawn identically."
     },
     {
-      "id": "prop-reads-real", "ledger": ["L17", "L18"], "scope": "frame", "model": "claude-opus-5-5",
+      "id": "prop-reads-real", "ledger": ["L17", "L18"], "scope": "frame",
       "question": "Does every prop read as the real thing with its real parts: a blade widest under the guard and tapering to the point (talwars curved, a planted sword point down), a tank with sloped hull, skirts, turret, gun with muzzle brake and road wheels?",
       "pass": "The prop has its recognisable parts in the right places and the right shape.",
       "fail": "A blade flipped (narrow under the guard and wider or blunt at the tip), a straight talwar, a planted sword pointing up, a tank that is a box with a stick. Compare the blade's width just under the guard with its width at the end: the end must be the narrowest part and end in a point."
