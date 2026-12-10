@@ -521,10 +521,10 @@ def run(run_id):
             for s in sources[before:]:
                 if s.get("_text"):
                     s["digest"] = digest(brief, s["_text"])
-        free_gpu()
 
     for s in sources:
         if s["kind"] == "youtube" and not dry and not s.get("file") and not s.get("error"):
+            free_gpu()   # only when Whisper needs the GPU: reloading Qwen afterwards costs minutes
             try:
                 save_transcript(folder, s, *transcribe_video(s["url"], folder / "research" / "work", whisper=prof["whisper"]))
             except Exception as e:
@@ -541,6 +541,8 @@ def run(run_id):
         manifest["video"] = backbone
         if not dry:
             manifest["conflicts"] = conflicts(backbone["claims"], sources)
+    if not dry:
+        free_gpu()   # the model's last call is done: the GPU is free for the next steps' Whisper
     (res / "dossier.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     (res / "DOSSIER.md").write_text(dossier_md(manifest), encoding="utf-8")
     st = {"run_id": run_id, "stage": "research done", "updated": manifest["created"]}

@@ -345,6 +345,9 @@ class BridgeTests(unittest.TestCase):
         self.assertAlmostEqual(self.bridge.research_typical(now), 750, delta=2)   # median of the two video runs, not the long film's
         self.assertEqual(self.bridge.research_typical(make("e", [], 60)), self.bridge.RESEARCH_S["short"])   # no short run yet
         self.assertEqual(self.bridge.progress(now, "research", "pending", 0), (0, self.bridge.research_typical(now)))
+        (now / "research" / "transcripts").mkdir()
+        (now / "research" / "transcripts" / "01-z.md").write_text("t", encoding="utf-8")
+        self.assertEqual(self.bridge.progress(now, "research", "running", 700)[0], 50)   # 1 of the 2 links read, whatever the clock says
 
     def test_facts_that_disagree_wait_for_the_users_ticks_then_the_run_carries_on(self):
         import sqlite3

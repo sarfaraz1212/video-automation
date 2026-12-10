@@ -472,6 +472,10 @@ def measure(folder: Path, key: str) -> float | None:
     """The share (0..1) of a step already done, counted from what is in the run folder; None when the folder cannot say."""
     video = folder / "video"
     try:
+        if key == "research" and _research_mode(folder) == "video":   # only the user's links are read: count them
+            given = len(_json(folder / "brief.json").get("references") or [])
+            read = sum(len(list((folder / "research" / d).glob("*.md"))) for d in ("raw", "transcripts") if (folder / "research" / d).is_dir())
+            return min(read / given, 0.9) if given else None   # then digests and checks are left: never full before the dossier
         if key == "scenes":
             n = len(_json(video / "storyboard.json")["scenes"])
             return len(list((video / "scenes").glob("*.mjs"))) / n if n else None
