@@ -55,6 +55,20 @@ def get_run(db: QueryDB, run_id: str) -> dict | None:
     return decode_run(rows[0]) if rows else None
 
 
+# every table that holds rows for one run; usage_log is left alone, it is the record of what the plan was charged
+RUN_TABLES = ("sources", "facts", "artifacts", "events", "run_steps", "run_scripts", "run_research", "run_cuts", "run_videos")
+
+
+def delete_run(db: QueryDB, run_id: str) -> bool:
+    """Remove a run and everything saved for it. False when there is no such run."""
+    if not db.query("SELECT 1 AS ok FROM runs WHERE id = ?", [run_id]):
+        return False
+    for table in RUN_TABLES:
+        db.query(f"DELETE FROM {table} WHERE run_id = ?", [run_id])
+    db.query("DELETE FROM runs WHERE id = ?", [run_id])
+    return True
+
+
 def get_sources(db: QueryDB, run_id: str) -> list[dict]:
     return [decode_source(r) for r in db.query("SELECT * FROM sources WHERE run_id = ? ORDER BY n", [run_id])]
 

@@ -67,6 +67,38 @@ class Mapping(unittest.TestCase):
         self.assertEqual(sb.slug("जोरावर सिंह"), "video")
 
 
+class AdminFields(unittest.TestCase):
+    def test_model_defaults_to_sonnet_and_takes_opus(self):
+        self.assertEqual(sb.build_brief({"about": "x"})["model"], "sonnet")
+        self.assertEqual(sb.build_brief({"about": "x", "model": "opus"})["model"], "opus")
+        self.assertEqual(sb.build_brief({"about": "x", "model": "gpt"})["model"], "sonnet")
+
+    def test_a_call_with_no_topic_starts_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            old = sb.vp.PIPE
+            sb.vp.PIPE = Path(d)
+            try:
+                with self.assertRaises(ValueError):
+                    sb.save({})
+                self.assertFalse((Path(d) / "runs").exists() and any((Path(d) / "runs").iterdir()))
+            finally:
+                sb.vp.PIPE = old
+
+    def test_admin_run_id_is_kept_and_bad_ones_are_not(self):
+        with tempfile.TemporaryDirectory() as d:
+            old = sb.vp.PIPE
+            sb.vp.PIPE = Path(d)
+            try:
+                good = sb.save({"about": "x", "run_id": "20261209-215422-40-vs-10-lakh"})
+                self.assertEqual(good["run_id"], "20261209-215422-40-vs-10-lakh")
+                bad = sb.save({"about": "x", "run_id": "../evil"})
+                self.assertNotIn("..", bad["run_id"])
+                with self.assertRaises(FileExistsError):   # starting the same run twice is refused
+                    sb.save({"about": "x", "run_id": "20261209-215422-40-vs-10-lakh"})
+            finally:
+                sb.vp.PIPE = old
+
+
 class EndToEnd(unittest.TestCase):
     def test_cli_writes_files(self):
         with tempfile.TemporaryDirectory() as d:

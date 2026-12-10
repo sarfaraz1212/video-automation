@@ -112,6 +112,11 @@ export function NewVideoForm({
             voice,
             model,
           });
+          if (!created.started) {
+            setError("The brief is saved under Videos, but the pipeline did not start. Is n8n running, with the workflow Video pipeline (admin) active? Open the video and press Start to try again.");
+            setPending(false);
+            return;
+          }
           onStarted({
             id: created.id,
             topic,

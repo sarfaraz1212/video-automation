@@ -163,10 +163,13 @@ def claude_cmd():
     return [exe]
 
 
-def call_claude(prompt, run_dir, prompts):
+MODEL_IDS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}   # the brief's "model" (the admin panel's choice)
+
+
+def call_claude(prompt, run_dir, prompts, model=None):
     """The script writer: a Claude session in the run folder that may read the prompts and write its files (see scripts/claude_cli.py)."""
     r = claude_cli.run(prompt, role="writer", cwd=run_dir, tools=[allowed_tools()], add_dirs=read_dirs(prompts), permission_mode="acceptEdits",
-                       timeout=1800, label=f"script {Path(run_dir).name}")
+                       timeout=1800, label=f"script {Path(run_dir).name}", model=model)
     return r["raw"]
 
 
@@ -174,6 +177,11 @@ def run(run_id):
     run_dir = vp.PIPE / "runs" / run_id
     brief = json.loads((run_dir / "brief.json").read_text(encoding="utf-8"))
     prompts = prompts_dir()
+    narration_done = run_dir / "script" / "narration.txt"
+    if narration_done.exists() and os.environ.get("VP_FORCE") != "1":   # a resumed run keeps a script that already passes its checks
+        ok_done, _, words_done = validate_narration(narration_done.read_text(encoding="utf-8"), brief.get("length_s"))
+        if ok_done:
+            return {"run_id": run_id, "status": "already written", "words": words_done, "script": str(run_dir / "script" / "script.md")}
     prompt = build_prompt(brief, run_dir, prompts)
     if os.environ.get("DRY_RUN") == "1":
         return {"run_id": run_id, "status": "dry run", "prompt_chars": len(prompt)}
@@ -181,7 +189,7 @@ def run(run_id):
     problems, words = [], 0
     for attempt in (1, 2):
         call_claude(prompt if attempt == 1 else prompt + "\n\nYOUR LAST ATTEMPT FAILED THESE CHECKS, FIX THEM: " + "; ".join(problems),
-                    run_dir, prompts)
+                    run_dir, prompts, MODEL_IDS.get(brief.get("model")))   # VP_CLAUDE_MODEL in the environment still wins
         if narration.exists():
             ok, problems, words = validate_narration(narration.read_text(encoding="utf-8"), brief.get("length_s"))
             if ok:

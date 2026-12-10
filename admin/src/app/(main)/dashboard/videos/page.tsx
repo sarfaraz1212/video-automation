@@ -9,6 +9,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getVideos } from "@/lib/api";
 
+import { DeleteVideoButton } from "./_components/delete-video-button";
+
 const fmtLen = (s: number | null | undefined) => {
   if (s == null) return "?";
   const h = Math.floor(s / 3600),
@@ -77,6 +79,7 @@ export default async function Page() {
                   <TableHead>Platforms (length)</TableHead>
                   <TableHead>Voice</TableHead>
                   <TableHead>Stage</TableHead>
+                  <TableHead className="w-12" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -96,6 +99,9 @@ export default async function Page() {
                     <TableCell>{v.voice ?? "—"}</TableCell>
                     <TableCell>
                       <Badge variant="outline">{v.stage}</Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <DeleteVideoButton id={v.id} topic={v.topic || v.id} />
                     </TableCell>
                   </TableRow>
                 ))}

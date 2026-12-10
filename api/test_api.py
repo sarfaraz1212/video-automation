@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+os.environ["VP_PIPELINE_BRIDGE"] = "0"   # the tests never reach for the real n8n; the bridge tests switch it on
 
 from fastapi.testclient import TestClient
 
@@ -111,6 +112,118 @@ class MigrationTests(unittest.TestCase):
 
 
 
+class BridgeTests(unittest.TestCase):
+    """Make video fires n8n, and the run page copies the pipeline's progress back into D1."""
+
+    def setUp(self):
+        import tempfile
+
+        import bridge
+
+        self.bridge = bridge
+        self.tmp = tempfile.TemporaryDirectory()
+        self.env = mock.patch.dict(os.environ, {"VP_PIPELINE_BRIDGE": "1", "VP_PIPELINE_DIR": self.tmp.name})
+        self.env.start()
+        api.set_db(SqliteDB())
+        auth.ensure_default_admin(api.get_db())
+        self.client = TestClient(api.app)
+        token = self.client.post("/auth/login", json={"email": auth.DEFAULT_EMAIL, "password": auth.DEFAULT_PASSWORD}).json()["token"]
+        self.client.headers["Authorization"] = f"Bearer {token}"
+        self.rid = self.client.post("/videos", json={
+            "topic": "Chamkaur", "references": ["https://a.example"], "platforms": ["YouTube Shorts", "Instagram Story"],
+            "platform_lengths": {"YouTube Shorts": 150, "Instagram Story": 150}, "voice": "scratch", "model": "opus"}).json()["id"]
+
+    def tearDown(self):
+        self.env.stop()
+        api.set_db(None)
+        self.tmp.cleanup()
+
+    def test_payload_is_what_save_brief_reads(self):
+        p = self.bridge.payload_for(get_run(api.get_db(), self.rid))
+        self.assertEqual((p["run_id"], p["about"], p["length"], p["platform"], p["voice"], p["model"]),
+                         (self.rid, "Chamkaur", 150, "YouTube Shorts", "Scratch voice", "opus"))
+        self.assertEqual(p["references"], "https://a.example")
+        story = self.client.post("/videos", json={"topic": "y", "platforms": ["Instagram Story"], "voice": "elevenlabs"}).json()["id"]
+        q = self.bridge.payload_for(get_run(api.get_db(), story))
+        self.assertEqual((q["platform"], q["voice"]), ("TikTok", "ElevenLabs"))   # a 9:16 platform save_brief does not know
+
+    def test_start_fires_n8n_and_marks_the_run_running(self):
+        with mock.patch.object(self.bridge, "fire") as fire:
+            self.assertEqual(self.client.post(f"/videos/{self.rid}/start").status_code, 202)
+        self.assertEqual(fire.call_args[0][0]["run_id"], self.rid)
+        run = self.client.get(f"/videos/{self.rid}").json()
+        self.assertEqual((run["status"], run["stage"]), ("running", "research"))
+        snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
+        self.assertTrue(snap["connected"])
+        self.assertEqual([(s["key"], s["status"]) for s in snap["steps"]], [("research", "running"), ("script", "pending"), ("approval", "pending"), ("storyboard", "pending"), ("scenes", "pending"), ("voice", "pending"), ("film", "pending")])
+        with mock.patch.object(self.bridge, "fire") as again:   # a second click does not fire it twice
+            self.assertEqual(self.client.post(f"/videos/{self.rid}/start").status_code, 503)
+        again.assert_not_called()
+
+    def test_if_n8n_does_not_answer_nothing_changes(self):
+        with mock.patch.object(self.bridge, "fire", side_effect=self.bridge.NotStarted("n8n is not answering")):
+            r = self.client.post(f"/videos/{self.rid}/start")
+        self.assertEqual((r.status_code, r.json()["detail"]), (503, "n8n is not answering"))
+        run = self.client.get(f"/videos/{self.rid}").json()
+        self.assertEqual((run["status"], run["stage"]), ("ok", "brief saved"))
+        self.assertEqual(self.client.get(f"/videos/{self.rid}/pipeline").json()["steps"], [])
+
+    def test_progress_comes_back_from_the_run_folder_and_runs_db(self):
+        import json
+        import sqlite3
+
+        with mock.patch.object(self.bridge, "fire"):
+            self.client.post(f"/videos/{self.rid}/start")
+        root = Path(self.tmp.name)
+        folder = root / "runs" / self.rid
+        (folder / "research").mkdir(parents=True)
+        (folder / "script").mkdir()
+        con = sqlite3.connect(root / "runs.db")
+        con.executescript("""CREATE TABLE runs (id TEXT PRIMARY KEY, stage TEXT, status TEXT);
+            CREATE TABLE sources (run_id TEXT, n INTEGER, kind TEXT, url TEXT, title TEXT, credibility TEXT, reason TEXT, file TEXT, chars INTEGER,
+              user_reference INTEGER, error TEXT, method TEXT, open_questions_json TEXT);
+            CREATE TABLE facts (id INTEGER PRIMARY KEY, run_id TEXT, source_n INTEGER, claim TEXT, date TEXT, people TEXT, place TEXT);""")
+        con.execute("INSERT INTO runs VALUES (?,?,?)", [self.rid, "research done", "ok"])
+        con.execute("INSERT INTO sources (run_id, n, kind, url, title, user_reference, open_questions_json) VALUES (?,?,?,?,?,?,?)", [self.rid, 1, "web", "https://a.example", "A", 1, "[]"])
+        con.execute("INSERT INTO facts (run_id, source_n, claim) VALUES (?,?,?)", [self.rid, 1, "They fought at Chamkaur."])
+        con.commit(); con.close()
+        (folder / "research" / "DOSSIER.md").write_text("The dossier.", encoding="utf-8")
+        snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
+        self.assertEqual((snap["stage"], snap["status"]), ("research done", "running"))
+        self.assertEqual([(s["key"], s["status"]) for s in snap["steps"]], [("research", "done"), ("script", "running"), ("approval", "pending"), ("storyboard", "pending"), ("scenes", "pending"), ("voice", "pending"), ("film", "pending")])
+        self.assertEqual(self.client.get(f"/videos/{self.rid}/research").json()["dossier"], "The dossier.")
+        self.assertEqual(len(self.client.get(f"/videos/{self.rid}").json()["facts"]), 1)
+        (folder / "script" / "narration.txt").write_text("पहला।{BREAK}\n\nदूसरा।", encoding="utf-8")
+        con = sqlite3.connect(root / "runs.db"); con.execute("UPDATE runs SET stage='script drafted'"); con.commit(); con.close()
+        snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
+        self.assertEqual(snap["stage"], "script drafted")
+        self.assertEqual([(s["key"], s["status"]) for s in snap["steps"]], [("research", "done"), ("script", "done"), ("approval", "running"), ("storyboard", "pending"), ("scenes", "pending"), ("voice", "pending"), ("film", "pending")])
+        script = self.client.get(f"/videos/{self.rid}/script").json()
+        self.assertEqual((script["script"]["hooks"][0]["text"], script["script"]["paragraphs"], script["approved"]), ("पहला।", ["दूसरा।"], True))
+        # the video agent takes over: the script is approved by itself and the shot plan starts, then the film is made
+        con = sqlite3.connect(root / "runs.db"); con.execute("UPDATE runs SET stage='script approved'"); con.commit(); con.close()
+        snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
+        self.assertEqual([(s["key"], s["status"]) for s in snap["steps"]][2:5], [("approval", "done"), ("storyboard", "running"), ("scenes", "pending")])
+        con = sqlite3.connect(root / "runs.db"); con.execute("UPDATE runs SET stage='film ready'"); con.commit(); con.close()
+        snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
+        self.assertEqual((snap["status"], {s["status"] for s in snap["steps"]}), ("done", {"done"}))
+
+    def test_a_run_nothing_has_touched_for_a_while_can_be_continued(self):
+        with mock.patch.object(self.bridge, "fire"):
+            self.client.post(f"/videos/{self.rid}/start")
+        folder = Path(self.tmp.name) / "runs" / self.rid
+        (folder / "research").mkdir(parents=True)
+        old = __import__("time").time() - 3600
+        os.utime(folder / "research", (old, old))
+        (folder / "status.json").write_text('{"stage": "brief saved"}'); os.utime(folder / "status.json", (old, old))
+        snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
+        self.assertEqual((snap["status"], snap["can_continue"], snap["resume_from"]), ("interrupted", True, "research"))
+        self.assertIn("No progress", " ".join(i["label"] for i in snap["steps"][0]["items"]))
+        with mock.patch.object(self.bridge, "fire") as fire:
+            self.assertEqual(self.client.post(f"/videos/{self.rid}/continue").status_code, 202)
+        self.assertTrue(fire.call_args[0][0]["resume"])
+
+
 class HttpTests(unittest.TestCase):
     def setUp(self):
         api.set_db(SqliteDB())
@@ -126,6 +239,22 @@ class HttpTests(unittest.TestCase):
         r = self.client.get("/health")
         self.assertEqual(r.status_code, 200)
         self.assertTrue(r.json()["ok"])
+
+    def test_delete_video(self):
+        brief = build_brief(topic="Gone", references=[], platform="YouTube Shorts", voice="scratch", length_s=60, run_id="del1")
+        upsert_run(api.get_db(), brief)
+        self.assertEqual(self.client.get("/videos/del1").status_code, 200)
+        self.assertEqual(self.client.delete("/videos/del1").status_code, 200)
+        self.assertEqual(self.client.get("/videos/del1").status_code, 404)
+        self.assertEqual(api.get_db().query("SELECT COUNT(*) AS n FROM events WHERE run_id = 'del1'")[0]["n"], 0)
+        self.assertEqual(self.client.delete("/videos/del1").status_code, 404)
+
+    def test_cannot_delete_a_running_video(self):
+        brief = build_brief(topic="Busy", references=[], platform="YouTube Shorts", voice="scratch", length_s=60, run_id="del2")
+        upsert_run(api.get_db(), brief)
+        api.get_db().query("UPDATE runs SET status = 'running' WHERE id = 'del2'")
+        self.assertEqual(self.client.delete("/videos/del2").status_code, 409)
+        self.assertEqual(self.client.get("/videos/del2").status_code, 200)
 
     def test_create_and_fetch_video(self):
         r = self.client.post(

@@ -13,12 +13,13 @@ from pydantic import BaseModel, Field
 
 import accounts
 import auth
+import bridge
 import models
 import n8n
 import pipeline
 import posts
 from brief import DEFAULT_LENGTH_S, FALLBACK_LENGTH_S, PLATFORMS, build_brief
-from store import ensure_schema, get_events, get_facts, get_library, get_run, get_sources, list_library, list_runs, stats, upsert_run
+from store import delete_run, ensure_schema, get_events, get_facts, get_library, get_run, get_sources, list_library, list_runs, stats, upsert_run
 
 app = FastAPI(title="video-automation admin", version="0.1.0")
 app.add_middleware(
@@ -179,6 +180,18 @@ def create_video(body: BriefIn) -> dict[str, Any]:
     return upsert_run(get_db(), brief)
 
 
+@protected.delete("/videos/{run_id}")
+def delete_video(run_id: str) -> dict[str, Any]:
+    db = get_db()
+    run = get_run(db, run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail=f"no video {run_id}")
+    if run["status"] == "running":
+        raise HTTPException(status_code=409, detail="This video is running. Stop it first.")
+    delete_run(db, run_id)
+    return {"ok": True}
+
+
 @protected.post("/videos/{run_id}/start", status_code=202)
 def start_pipeline(run_id: str) -> dict[str, Any]:
     if get_run(get_db(), run_id) is None:
@@ -257,6 +270,7 @@ def video_research(run_id: str) -> dict[str, Any]:
 
 @protected.get("/videos/{run_id}/pipeline")
 def video_pipeline(run_id: str) -> dict[str, Any]:
+    bridge.sync(get_db(), run_id)   # copy what the pipeline has done since the last look into D1
     snap = pipeline.snapshot(get_db(), run_id)
     if snap is None:
         raise HTTPException(status_code=404, detail=f"no video {run_id}")

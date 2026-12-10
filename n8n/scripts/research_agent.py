@@ -166,6 +166,41 @@ def digest(brief, text):
 
 
 # ---------- YouTube ----------
+WHISPER_CODE = """
+import sys, json
+from faster_whisper import WhisperModel
+audio, model, device = sys.argv[1:4]
+m = WhisperModel(model, device=device, compute_type="float16" if device == "cuda" else "int8")
+segs, det = m.transcribe(audio, vad_filter=True)
+print(json.dumps({"segs": [{"start": x.start, "text": x.text} for x in segs], "lang": det.language}))
+"""
+
+
+def cuda_libs():
+    """The folder with the CUDA 12 and cuDNN 9 DLLs Whisper's GPU engine needs (pip install --target <HF_HOME>/cuda-libs nvidia-cublas-cu12 nvidia-cudnn-cu12)."""
+    root = Path(os.environ.get("VP_CUDA_LIBS") or Path(os.environ.get("HF_HOME") or Path(__file__).resolve().anchor + "hf-cache") / "cuda-libs")
+    return [str(root / "nvidia" / "cublas" / "bin"), str(root / "nvidia" / "cudnn" / "bin")]
+
+
+def whisper_cmd(audio, device):
+    return [sys.executable, "-X", "utf8", "-c", WHISPER_CODE, str(audio), WHISPER_MODEL, device]
+
+
+def run_whisper(audio, device="cuda", timeout_s=None):
+    """Whisper large-v3 on the GPU, in its own process so it finds the CUDA libraries. No CPU fallback: it is far too slow."""
+    import subprocess
+    env = {**os.environ, "PATH": os.pathsep.join(cuda_libs() + [os.environ.get("PATH", "")])}
+    try:
+        r = subprocess.run(whisper_cmd(audio, device), capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=timeout_s, stdin=subprocess.DEVNULL, env=env)
+    except subprocess.TimeoutExpired:
+        raise TimeoutError(f"Whisper on the {device} did not finish in {int(timeout_s)} s")
+    if r.returncode != 0:
+        raise RuntimeError("Whisper on the GPU failed: " + (r.stderr or "no message").strip()[-300:])
+    out = json.loads(r.stdout.strip().splitlines()[-1])
+    return out["segs"], out["lang"]
+
+
 def transcribe_video(url, work, whisper=True):
     """(title, info, text, method) for a YouTube link: captions first, Whisper when there are none (not in short research)."""
     import yt_dlp
@@ -196,19 +231,10 @@ def transcribe_video(url, work, whisper=True):
         raise RuntimeError("no usable captions, and short research does not run Whisper")
     with yt_dlp.YoutubeDL({**base, "format": "bestaudio"}) as y:
         audio = Path(y.prepare_filename(y.extract_info(url, download=True)))
-    from faster_whisper import WhisperModel
-    try:
-        model = WhisperModel(WHISPER_MODEL, device="cuda", compute_type="float16")
-        segs, det = model.transcribe(str(audio), vad_filter=True)
-        segs = [{"start": s.start, "text": s.text} for s in segs]
-        where = "GPU"
-    except Exception:
-        model = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8")
-        segs, det = model.transcribe(str(audio), vad_filter=True)
-        segs = [{"start": s.start, "text": s.text} for s in segs]
-        where = "CPU"
+    segs, lang = run_whisper(audio, "cuda")
+    where = "GPU"
     audio.unlink(missing_ok=True)
-    return info.get("title", ""), meta, segments_to_text(segs), f"Whisper {WHISPER_MODEL} on {where} ({det.language})"
+    return info.get("title", ""), meta, segments_to_text(segs), f"Whisper {WHISPER_MODEL} on {where} ({lang})"
 
 
 # ---------- the agent ----------
@@ -262,8 +288,19 @@ def gather(brief, cands, seen, sources, folder, dry, prof=None):
             sources.append(src)
 
 
+def research_is_done(folder):
+    """A run that already has its dossier is not researched again (it is resumed after a stop); VP_FORCE=1 researches anyway."""
+    try:
+        stage = json.loads((folder / "status.json").read_text(encoding="utf-8")).get("stage")
+    except (OSError, ValueError):
+        return False
+    return stage not in (None, "brief saved") and (folder / "research" / "dossier.json").exists() and os.environ.get("VP_FORCE") != "1"
+
+
 def run(run_id):
     folder, brief = fs.load_run(run_id)
+    if research_is_done(folder):
+        return {"run_id": run_id, "status": "already researched", "dossier": str(folder / "research" / "DOSSIER.md")}
     res = folder / "research"
     res.mkdir(exist_ok=True)
     dry = os.environ.get("DRY_RUN") == "1"

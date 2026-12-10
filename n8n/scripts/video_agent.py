@@ -419,7 +419,7 @@ def run(run_id, approve=False, steps=None):
     con = db.connect()
     try:
         row = db.get_run(con, run_id)
-        if approve:
+        if approve and not (row and is_approved(row["stage"])):   # a resumed run keeps the stage it had reached
             db.set_stage(con, run_id, "script approved", "ok", "approved by video_agent --approve")
         elif not row or not is_approved(row["stage"]):
             raise PermissionError(f"the script is not approved yet (stage: {row['stage'] if row else 'unknown'}); approve it on the findings page first")

@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 from datetime import datetime
 
+import bridge
 from brief import make_summary, videos_for
 from store import get_facts, get_run, get_sources
 
@@ -37,11 +38,25 @@ class NotConnected(RuntimeError):
 
 
 def start(db, run_id: str) -> None:
-    raise NotConnected("the pipeline is not connected yet")
+    """Fire the real pipeline through n8n (see bridge.py)."""
+    if not bridge.enabled():
+        raise NotConnected("the pipeline is not connected yet")
+    try:
+        bridge.start(db, get_run(db, run_id))
+    except bridge.NotStarted as e:
+        raise NotConnected(str(e))
 
 
 def continue_run(db, run_id: str) -> None:
-    raise NotConnected("the pipeline is not connected yet")
+    """Carry a stopped or stuck run on from where it left off (see bridge.resume)."""
+    if not bridge.enabled():
+        raise NotConnected("the pipeline is not connected yet")
+    run = get_run(db, run_id)
+    run["stalled"] = bridge.is_stalled(db, run_id)
+    try:
+        bridge.resume(db, run)
+    except bridge.NotStarted as e:
+        raise NotConnected(str(e))
 
 
 def kill(db, run_id: str) -> bool:
@@ -132,11 +147,15 @@ def snapshot(db, run_id: str) -> dict | None:
     model = run.get("model") or "sonnet"
     saved = {r["key"]: r["status"] for r in db.query("SELECT key, status FROM run_videos WHERE run_id = ?", [run_id])}
     videos = [{**v, "status": saved.get(v["key"], "pending")} for v in videos_for(run)]
+    unfinished = next((x for x in steps if x["status"] != "done"), None)
+    stopped = run["status"] in ("failed", "killed", "interrupted") or (run["status"] == "running" and bridge.is_stalled(db, run_id))
+    can_continue = bool(bridge.enabled() and steps and unfinished and (stopped or run["status"] == "ok") and unfinished["status"] != "waiting")
+    resume_from = unfinished["key"] if can_continue and unfinished else None
     return {
-        "connected": False,
-        "can_continue": False,
-        "resume_from": None,
-        "run_id": run_id, "topic": run.get("topic"), "status": run["status"], "stage": run["stage"],
+        "connected": bridge.enabled(),
+        "can_continue": can_continue,
+        "resume_from": resume_from,
+        "run_id": run_id, "topic": run.get("topic"), "status": "interrupted" if stopped and run["status"] == "running" else run["status"], "stage": run["stage"],
         "videos": videos, "summary": make_summary(videos),
         "model": model, "model_name": MODELS.get(model, MODELS["sonnet"])[0],
         "platforms": run.get("platforms") or [], "platform_lengths": run.get("platform_lengths") or {},

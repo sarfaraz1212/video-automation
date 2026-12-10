@@ -1,0 +1,389 @@
+"""Fires the real pipeline from the admin panel, and copies what it has done back into D1.
+
+start:  POST the brief to the n8n workflow "Video pipeline (admin)" (webhook /webhook/make-video). n8n saves the brief in the run
+        folder (pipeline/runs/<run id>, the same id the panel gave it), then runs the research agent and the script agent.
+sync:   reads that run folder and the pipeline's own runs.db and writes the stage, steps, sources, facts, dossier and script
+        into D1, which is all the panel reads. The panel calls it every time it asks for the run's pipeline.
+
+Off switch: VP_PIPELINE_BRIDGE=0 (the tests). Settings: N8N_URL (default http://127.0.0.1:5678), VP_PIPELINE_DIR.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+import urllib.error
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+from brief import videos_for
+
+ROOT = Path(__file__).resolve().parents[1]
+WEBHOOK_PATH = "/webhook/make-video"
+
+# the platform names n8n/scripts/save_brief.py knows; the rest of the panel's list is sent as the one with the same ratio
+KNOWN = ("YouTube Shorts", "Instagram Reel", "TikTok", "Instagram post", "Square", "YouTube landscape")
+BY_RATIO = {"9:16": "TikTok", "16:9": "YouTube landscape", "4:5": "Instagram post", "1:1": "Square"}
+
+# the steps the panel shows, in order: key, label, what it is
+STEPS = [
+    ("research", "Research", "Finds and reads sources with the local model, writes the dossier"),
+    ("script", "Script", "Claude writes the hooks and the narration from the dossier"),
+    ("approval", "Script approval", "Approved automatically: the film carries on without waiting for you"),
+    ("storyboard", "Shot plan", "Claude plans every shot and checks the plan against the rules"),
+    ("scenes", "Scenes", "Claude draws each scene; the vision model checks every frame; problems are fixed in rounds"),
+    ("voice", "Voice", "The narration is read aloud (scratch voice) or waits for your ElevenLabs take"),
+    ("film", "Film", "Renders the video, checks loudness and word timing"),
+]
+KEYS = [k for k, _, _ in STEPS]
+# the step each pipeline stage is in the middle of (None: everything is done)
+STAGE_STEP = {
+    "brief saved": "research", "research": "research", "research done": "script", "script drafted": "approval",
+    "script approved": "storyboard", "storyboard ready": "scenes", "scenes built": "voice", "waiting for voice": "voice",
+    "film ready": None, "video drafted": None,
+}
+STALL_MIN = 40   # a running step whose folder has not changed for this long (and whose processes are idle) is called stalled; Claude calls can be quiet for 10-20 min
+
+
+class NotStarted(RuntimeError):
+    """n8n could not be asked to start the run."""
+
+
+def enabled() -> bool:
+    return os.environ.get("VP_PIPELINE_BRIDGE", "1") != "0"
+
+
+def n8n_url() -> str:
+    return (os.environ.get("N8N_URL") or "http://127.0.0.1:5678").rstrip("/")
+
+
+def pipeline_dir() -> Path:
+    return Path(os.environ.get("VP_PIPELINE_DIR") or ROOT / "pipeline")
+
+
+def _now() -> str:
+    return datetime.now().isoformat(timespec="seconds")
+
+
+def payload_for(run: dict) -> dict:
+    """The form fields save_brief.py reads, from a saved run. Several videos make one film for now: the longest, on the first platform."""
+    vids = videos_for(run)
+    master = vids[0] if vids else {"length_s": run.get("length_s"), "platforms": run.get("platforms") or []}
+    names = master.get("platforms") or run.get("platforms") or []
+    first = names[0] if names else (run.get("platform") or "")
+    platform = first if first in KNOWN else BY_RATIO.get(run.get("ratio") or "", "YouTube Shorts")
+    return {
+        "run_id": run["id"],
+        "about": run.get("topic") or "",
+        "references": "\n".join(run.get("references") or []),
+        "length": master.get("length_s") or run.get("length_s"),
+        "platform": platform,
+        "voice": "ElevenLabs" if run.get("voice") == "elevenlabs" else "Scratch voice",
+        "model": run.get("model") or "sonnet",
+    }
+
+
+def fire(payload: dict, timeout: float = 20.0) -> None:
+    req = urllib.request.Request(
+        n8n_url() + WEBHOOK_PATH, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), method="POST",
+        headers={"Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if resp.status >= 300:
+                raise NotStarted(f"n8n answered HTTP {resp.status}")
+    except urllib.error.HTTPError as e:
+        hint = " The workflow 'Video pipeline (admin)' is not active in n8n." if e.code == 404 else ""
+        raise NotStarted(f"n8n answered HTTP {e.code}.{hint}") from e
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        raise NotStarted(f"n8n is not answering at {n8n_url()}: {getattr(e, 'reason', e)}") from e
+
+
+def _make_steps(db, run_id: str, current: str = "research") -> None:
+    db.query("DELETE FROM run_steps WHERE run_id = ?", [run_id])
+    now = _now()
+    for n, (key, label, blurb) in enumerate(STEPS, 1):
+        db.query(
+            "INSERT INTO run_steps (run_id, n, key, label, blurb, status, note, items_json, started, finished) VALUES (?,?,?,?,?,?,?,?,?,?)",
+            [run_id, n, key, label, blurb, "running" if key == current else "pending", "", "[]", now if key == current else None, None],
+        )
+
+
+def resume(db, run: dict) -> None:
+    """Start a stopped or stuck run again from where it left off: n8n re-enters the same run folder and each agent skips what it already did."""
+    if run["status"] == "running" and not run.get("stalled"):
+        raise NotStarted("this video is already running")
+    fire({**payload_for(run), "resume": True})
+    try:   # the stall clock starts again now, not at the last file the stopped run wrote
+        (pipeline_dir() / "runs" / run["id"] / "resumed.at").write_text(_now(), encoding="utf-8")
+    except OSError:
+        pass
+    db.query("UPDATE runs SET status = 'running' WHERE id = ?", [run["id"]])
+    have = [r["key"] for r in db.query("SELECT key FROM run_steps WHERE run_id = ? ORDER BY n", [run["id"]])]
+    if have != KEYS:   # a run started before the step list grew gets the full list; the next look sets each step from the stage
+        _make_steps(db, run["id"])
+    db.query("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", [run["id"], _now(), run["stage"], "Resumed: carrying on from where it stopped"])
+
+
+def start(db, run: dict) -> None:
+    """Ask n8n to run the pipeline for this saved run, then mark it running. Raises NotStarted when n8n cannot be reached."""
+    if run["status"] == "running" or db.query("SELECT 1 AS ok FROM run_steps WHERE run_id = ?", [run["id"]]):
+        raise NotStarted("this video was already started")
+    fire(payload_for(run))
+    db.query("UPDATE runs SET status = 'running', stage = 'research' WHERE id = ?", [run["id"]])
+    _make_steps(db, run["id"])
+    now = _now()
+    db.query("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", [run["id"], now, "research", "Started from the admin panel"])
+
+
+# ------------------------------------------------------------------ coming back
+
+def _local_runs(run_id: str) -> dict | None:
+    path = pipeline_dir() / "runs.db"
+    if not path.is_file():
+        return None
+    con = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
+    con.row_factory = sqlite3.Row
+    try:
+        row = con.execute("SELECT stage, status FROM runs WHERE id = ?", [run_id]).fetchone()
+        if row is None:
+            return None
+        return {
+            "stage": row["stage"], "status": row["status"],
+            "sources": [dict(r) for r in con.execute("SELECT * FROM sources WHERE run_id = ? ORDER BY n", [run_id])],
+            "facts": [dict(r) for r in con.execute("SELECT * FROM facts WHERE run_id = ?", [run_id])],
+        }
+    finally:
+        con.close()
+
+
+def _copy_rows(db, table: str, run_id: str, rows: list[dict]) -> None:
+    have = {r["name"] for r in db.query(f"PRAGMA table_info({table})")}
+    db.query(f"DELETE FROM {table} WHERE run_id = ?", [run_id])
+    for row in rows:
+        cols = [c for c in row if c in have and c != "id"]
+        db.query(f"INSERT INTO {table} ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})", [row[c] for c in cols])
+
+
+def _script_from_disk(folder: Path) -> dict | None:
+    f = folder / "script" / "narration.txt"
+    if not f.is_file():
+        return None
+    paras = [p.replace("{BREAK}", "").replace('<break time="1.5s" />', "").strip() for p in f.read_text(encoding="utf-8").split("\n\n")]
+    paras = [p for p in paras if p]
+    if not paras:
+        return None
+    return {"hooks": [{"kind": "Opening", "text": paras[0]}], "pick": 0, "paragraphs": paras[1:], "beats": [], "doubts": []}
+
+
+def _apply_steps(db, run_id: str, current: str | None, waiting: bool, items: dict, notes: dict) -> None:
+    """Steps before `current` are done, `current` is running (or waiting), the rest pending. Everything done when `current` is None."""
+    now = _now()
+    reached = KEYS.index(current) if current else len(KEYS)
+    for i, key in enumerate(KEYS):
+        status = "done" if i < reached else ("waiting" if waiting else "running") if i == reached else "pending"
+        rows = db.query("SELECT started, finished, status FROM run_steps WHERE run_id = ? AND key = ?", [run_id, key])
+        if not rows:
+            continue
+        started = rows[0]["started"] or (now if status != "pending" else None)
+        finished = (rows[0]["finished"] or now) if status == "done" else None
+        db.query(
+            "UPDATE run_steps SET status = ?, note = ?, items_json = ?, started = ?, finished = ? WHERE run_id = ? AND key = ?",
+            [status, notes.get(key, ""), json.dumps(items.get(key, []), ensure_ascii=False), started, finished, run_id, key],
+        )
+
+
+def _head(path: Path) -> tuple[str, str]:
+    """Title and link of a saved source page: its first heading and the first line that holds a link."""
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()[:12]
+    except OSError:
+        return path.stem, ""
+    title = next((ln.lstrip("# ").strip() for ln in lines if ln.strip()), path.stem)
+    url = next((ln.split(":", 1)[1].strip() if ln.lower().startswith(("url:", "source:")) else ln.strip() for ln in lines if "http" in ln), "")
+    return title[:100], url[:140]
+
+
+def _ago(seconds: float) -> str:
+    m = int(seconds // 60)
+    return "just now" if m < 1 else f"{m} min ago"
+
+
+def _idle_s(folder: Path) -> float:
+    """Seconds since anything in the run folder last changed."""
+    latest = 0.0
+    for p in folder.rglob("*"):
+        try:
+            if p.is_file() and p.name != "video-agent.lock":
+                latest = max(latest, p.stat().st_mtime)
+        except OSError:
+            continue
+    return max(0.0, datetime.now().timestamp() - latest) if latest else 0.0
+
+
+_busy_cache: dict[str, tuple[float, bool]] = {}
+
+BUSY_PS = """
+$rid = '%s'
+$all = @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'research_agent|script_agent|video_agent|scene_agent|storyboard' -and $_.CommandLine -match $rid }).ProcessId
+if (-not $all) { 'none'; exit }
+$procs = Get-CimInstance Win32_Process
+do { $before = $all.Count; $all = @($all + ($procs | Where-Object { $_.ParentProcessId -in $all }).ProcessId | Select-Object -Unique) } while ($all.Count -gt $before)
+$a = (Get-Process -Id $all -ErrorAction SilentlyContinue | Measure-Object CPU -Sum).Sum
+Start-Sleep -Seconds 4
+$b = (Get-Process -Id $all -ErrorAction SilentlyContinue | Measure-Object CPU -Sum).Sum
+[math]::Round($b - $a, 2)
+"""
+
+
+def agents_busy(run_id: str) -> bool:
+    """True when the run's agent processes (and what they started, Whisper for one) used CPU in the last few seconds. Cached for a minute."""
+    import re
+    import subprocess
+    import time
+
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", run_id):
+        return False
+    hit = _busy_cache.get(run_id)
+    if hit and time.time() - hit[0] < 60:
+        return hit[1]
+    try:
+        out = subprocess.run(["powershell", "-NoProfile", "-Command", BUSY_PS % run_id], capture_output=True, text=True, timeout=60).stdout.strip()
+        busy = out != "none" and float(out.splitlines()[-1]) > 1.0
+    except Exception:
+        busy = False
+    _busy_cache[run_id] = (time.time(), busy)
+    return busy
+
+
+def details(folder: Path, key: str, local: dict | None) -> list[dict]:
+    """What a step has done so far, read from the run folder. Each item: label, status, note."""
+    items: list[dict] = []
+    now = datetime.now().timestamp()
+    if key == "research":
+        raw = sorted((folder / "research" / "raw").glob("*.md")) if (folder / "research" / "raw").is_dir() else []
+        for f in raw:
+            title, url = _head(f)
+            items.append({"label": f"Read: {title}", "status": "done", "note": f"{url}  ·  {f.stat().st_size // 1024} KB".strip(" ·")})
+        for f in sorted((folder / "research" / "transcripts").glob("*.md")) if (folder / "research" / "transcripts").is_dir() else []:
+            items.append({"label": f"Transcript saved: {_head(f)[0]}", "status": "done", "note": f"{f.stat().st_size // 1024} KB"})
+        work = folder / "research" / "work"
+        for f in sorted(work.glob("*")) if work.is_dir() else []:
+            if f.suffix.lower() in (".webm", ".m4a", ".mp3", ".mp4", ".opus"):
+                saved = datetime.fromtimestamp(f.stat().st_mtime).strftime("%H:%M")
+                items.append({"label": f"Turning a video's speech into text with Whisper ({f.stem})", "status": "running",
+                              "note": f"{f.stat().st_size // 1024 // 1024} MB of audio (saved {saved}). Works silently: about 15-30 min on the CPU, 1-3 min on the GPU"})
+        if local and local.get("facts"):
+            items.append({"label": f"{len(local['facts'])} facts read out of the sources by the local model", "status": "done", "note": ""})
+    elif key == "script":
+        n = folder / "script" / "narration.txt"
+        if n.is_file():
+            words = len(n.read_text(encoding="utf-8").split())
+            items.append({"label": "Narration written", "status": "done", "note": f"{words} words (script/narration.txt)"})
+        if (folder / "script" / "script.md").is_file():
+            items.append({"label": "Hook options and beat list written", "status": "done", "note": "script/script.md"})
+    elif key == "storyboard":
+        report = folder / "video" / "storyboard-report.json"
+        if (folder / "video" / "storyboard.json").is_file():
+            try:
+                data = json.loads((folder / "video" / "storyboard.json").read_text(encoding="utf-8"))
+                shots = sum(len(s.get("shots", [])) for s in data.get("scenes", [])) if isinstance(data, dict) else 0
+                items.append({"label": "Shot plan written", "status": "done", "note": f"{shots} shots" if shots else "video/storyboard.json"})
+            except (OSError, ValueError):
+                items.append({"label": "Shot plan written", "status": "done", "note": "video/storyboard.json"})
+        if report.is_file():
+            items.append({"label": "Shot plan checked against the rules", "status": "done", "note": "storyboard-report.json"})
+    elif key == "scenes":
+        scenes = folder / "video" / "scenes"
+        for f in sorted(scenes.glob("*")) if scenes.is_dir() else []:
+            items.append({"label": f"Scene file: {f.name}", "status": "done", "note": f"{f.stat().st_size // 1024} KB"})
+        review = folder / "video" / "review"
+        if review.is_dir():
+            items.append({"label": "Review notes and stills saved", "status": "done", "note": f"{len(list(review.glob('*')))} files in video/review"})
+    elif key == "voice":
+        voice = folder / "video" / "voice"
+        for f in sorted(voice.glob("*")) if voice.is_dir() else []:
+            items.append({"label": f"Voice file: {f.name}", "status": "done", "note": f"{f.stat().st_size // 1024} KB"})
+    elif key == "film":
+        renders = folder / "video" / "renders"
+        for f in sorted(renders.glob("*")) if renders.is_dir() else []:
+            items.append({"label": f"Rendered: {f.name}", "status": "done", "note": f"{f.stat().st_size // 1024 // 1024} MB"})
+    log = folder / "video" / "video-agent.log"
+    if key in ("storyboard", "scenes", "voice", "film") and log.is_file():
+        for ln in log.read_text(encoding="utf-8", errors="replace").splitlines()[-4:]:
+            if ln.strip() and not ln.lstrip().startswith("{"):
+                items.append({"label": ln.strip()[:140], "status": "done", "note": "video agent log"})
+    return items[-40:]
+
+
+def sync(db, run_id: str) -> bool:
+    """Copy what the pipeline has done for a started run into D1. True when something changed. Never raises: the page must still load."""
+    try:
+        rows = db.query("SELECT id, status, stage, length_s FROM runs WHERE id = ?", [run_id])
+        if not rows or rows[0]["status"] != "running":
+            return False
+        run = rows[0]
+        folder = pipeline_dir() / "runs" / run_id
+        local = _local_runs(run_id)
+        stage = local["stage"] if local else None
+        if not stage and (folder / "status.json").is_file():
+            stage = json.loads((folder / "status.json").read_text(encoding="utf-8")).get("stage")
+        if not stage:
+            return False
+        if stage.startswith("self-review"):
+            stage = "scenes built"
+        if local and (local["sources"] or local["facts"]):
+            _copy_rows(db, "sources", run_id, local["sources"])
+            _copy_rows(db, "facts", run_id, local["facts"])
+        dossier = folder / "research" / "DOSSIER.md"
+        if stage not in ("brief saved", "research") and dossier.is_file() and not db.query("SELECT 1 AS ok FROM run_research WHERE run_id = ?", [run_id]):
+            db.query("INSERT INTO run_research (run_id, dossier, length_s, open_questions_json, created) VALUES (?,?,?,?,?)",
+                     [run_id, dossier.read_text(encoding="utf-8"), run["length_s"], "[]", _now()])
+        if stage not in ("brief saved", "research", "research done"):
+            script = _script_from_disk(folder)
+            if script and not db.query("SELECT 1 AS ok FROM run_videos WHERE run_id = ?", [run_id]):
+                vids = videos_for(db_run(db, run_id))
+                key = vids[0]["key"] if vids else "0"
+                db.query(
+                    "INSERT INTO run_videos (run_id, key, length_s, role, platforms_json, script_json, approved, status, updated) VALUES (?,?,?,?,?,?,?,?,?)",
+                    [run_id, key, vids[0]["length_s"] if vids else 0, "master", json.dumps(vids[0]["platforms"] if vids else []),
+                     json.dumps(script, ensure_ascii=False), 1, "drafted", _now()],
+                )
+        current = STAGE_STEP.get(stage, "research")
+        waiting = stage == "waiting for voice"
+        items = {key: details(folder, key, local) for key in KEYS}
+        notes: dict[str, str] = {}
+        idle = _idle_s(folder) if folder.is_dir() else 0
+        if current and not waiting and idle > STALL_MIN * 60 and not agents_busy(run_id):
+            items.setdefault(current, []).append({"label": f"No progress for {int(idle // 60)} min", "status": "failed",
+                                                  "note": "It may be stuck. The watchdog restarts it from where it stopped."})
+            notes[current] = f"No change for {int(idle // 60)} min"
+        if waiting:
+            notes["voice"] = "Save your ElevenLabs take as voice/take.mp3, then continue"
+        _apply_steps(db, run_id, current, waiting, items, notes)
+        if stage != run["stage"]:
+            db.query("UPDATE runs SET stage = ? WHERE id = ?", [stage, run_id])
+            db.query("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", [run_id, _now(), stage, "From the pipeline"])
+        if current is None:
+            db.query("UPDATE runs SET status = 'done' WHERE id = ?", [run_id])
+        elif waiting:
+            db.query("UPDATE runs SET status = 'ok' WHERE id = ?", [run_id])
+        return True
+    except Exception:
+        return False
+
+
+def is_stalled(db, run_id: str) -> bool:
+    """A running run whose folder has not changed for STALL_MIN minutes."""
+    rows = db.query("SELECT status, stage FROM runs WHERE id = ?", [run_id])
+    if not rows or rows[0]["status"] != "running":
+        return False
+    folder = pipeline_dir() / "runs" / run_id
+    return folder.is_dir() and _idle_s(folder) > STALL_MIN * 60 and not agents_busy(run_id)
+
+
+def db_run(db, run_id: str) -> dict:
+    from store import get_run
+
+    return get_run(db, run_id) or {}

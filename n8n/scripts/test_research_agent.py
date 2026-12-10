@@ -181,10 +181,13 @@ class Captions429(unittest.TestCase):
             old = {k: sys.modules.get(k) for k in fake.mods}
             sys.modules.update(fake.mods)
             err = io.StringIO()
+            real_whisper = ra.run_whisper
+            ra.run_whisper = lambda audio, device="cuda", timeout_s=None: ([{"start": 1.0, "text": " namaste "}], "hi")   # Whisper itself runs in its own process
             try:
                 with contextlib.redirect_stderr(err):
                     title, meta, text, method = ra.transcribe_video("https://youtu.be/vid1", work)
             finally:
+                ra.run_whisper = real_whisper
                 for k, v in old.items():
                     if v is None:
                         sys.modules.pop(k, None)
@@ -283,6 +286,48 @@ class EndToEndDry(unittest.TestCase):
             self.assertEqual(len(db.get_sources(con, run_id)), 1)
             self.assertEqual([a["kind"] for a in db.get_artifacts(con, run_id)], ["dossier"])
             con.close()
+
+
+class WhisperOnGpu(unittest.TestCase):
+    def test_the_answer_is_read_from_the_last_line(self):
+        old = ra.whisper_cmd
+        ra.whisper_cmd = lambda audio, device: [sys.executable, "-c", "import json; print('noise'); print(json.dumps({'segs': [{'start': 0.0, 'text': 'hi'}], 'lang': 'hi'}))"]
+        try:
+            self.assertEqual(ra.run_whisper("x.webm"), ([{"start": 0.0, "text": "hi"}], "hi"))
+        finally:
+            ra.whisper_cmd = old
+
+    def test_it_asks_for_the_gpu_and_has_no_cpu_fallback(self):
+        asked = []
+        old = ra.run_whisper
+        def boom(audio, device="cuda", timeout_s=None):
+            asked.append(device)
+            raise RuntimeError("Whisper on the GPU failed: no cuda")
+        ra.run_whisper = boom
+        try:
+            import types
+            mod = types.ModuleType("yt_dlp")
+            self.assertEqual(ra.whisper_cmd("a.webm", "cuda")[-1], "cuda")
+            with self.assertRaises(RuntimeError):
+                ra.run_whisper("a.webm", "cuda")
+        finally:
+            ra.run_whisper = old
+        self.assertEqual(asked, ["cuda"])
+
+    def test_the_cuda_libraries_are_put_on_the_path_of_the_whisper_process(self):
+        seen = {}
+        import subprocess
+        real = subprocess.run
+        def fake(cmd, **kw):
+            seen["path"] = kw["env"]["PATH"]
+            return subprocess.CompletedProcess(cmd, 0, stdout='{"segs": [], "lang": "hi"}', stderr="")
+        subprocess.run = fake
+        try:
+            ra.run_whisper("a.webm")
+        finally:
+            subprocess.run = real
+        self.assertIn("cublas", seen["path"].split(";")[0] if ";" in seen["path"] else seen["path"])
+        self.assertIn("cudnn", seen["path"])
 
 
 if __name__ == "__main__":

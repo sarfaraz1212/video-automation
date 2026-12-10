@@ -49,6 +49,10 @@ def parse_length(v):
         return None
 
 
+MODELS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}   # the admin panel's names -> Claude model ids
+RUN_ID_OK = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")
+
+
 def slug(text, n=40):
     s = re.sub(r"[^a-z0-9]+", "-", str(text).lower()).strip("-")[:n].strip("-")
     return s or "video"
@@ -102,15 +106,22 @@ def build_brief(fields):
         warnings.append("length missing or unreadable")
     if platform == "YouTube Shorts" and length_s and length_s > SHORTS_MAX_S:
         warnings.append(f"YouTube Shorts must be {SHORTS_MAX_S} s (2:59) or less; this is {length_s} s")
+    model = str(fields.get("model") or "").lower()
+    model = model if model in MODELS else "sonnet"   # which Claude writes the script (the admin panel's choice)
     return {"topic": topic, "references": references, "length_s": length_s, "platform": platform,
-            "ratio": ratio, "width": width, "height": height, "voice": voice, "warnings": warnings}
+            "ratio": ratio, "width": width, "height": height, "voice": voice, "model": model, "warnings": warnings}
 
 
 def save(fields):
     brief = build_brief(fields)
+    if not brief["topic"]:
+        raise ValueError("no topic given: nothing to make a video about")   # a stray call must not start a run
     now = datetime.datetime.now()
-    run_id = f"{now:%Y%m%d-%H%M%S}-{slug(brief['topic'])}"
+    given = str(fields.get("run_id") or "")   # the admin panel names the run itself, so both sides use one id
+    run_id = given if RUN_ID_OK.match(given) else f"{now:%Y%m%d-%H%M%S}-{slug(brief['topic'])}"
     folder = vp.PIPE / "runs" / run_id
+    if given == run_id and fields.get("resume") and (folder / "brief.json").is_file():   # carry on a stopped run: same folder, same brief
+        return json.loads((folder / "brief.json").read_text(encoding="utf-8"))
     folder.mkdir(parents=True, exist_ok=False)
     brief = {"run_id": run_id, "created": now.isoformat(timespec="seconds"), **brief, "folder": str(folder)}
     (folder / "brief.json").write_text(json.dumps(brief, ensure_ascii=False, indent=2), encoding="utf-8")
