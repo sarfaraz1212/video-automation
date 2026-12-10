@@ -421,13 +421,51 @@ def details(folder: Path, key: str, local: dict | None) -> list[dict]:
 
 
 # Typical seconds of each step on this PC, for an ETA when the folder cannot say how far a step is. Measured on the Zafarnama run.
-# shortcut: fixed numbers, not learned from past runs; learn them from run_steps once several runs are done.
+# shortcut: fixed numbers except research (learned below); learn the others from past runs too once several are done.
 TYPICAL_S = {"research": 4200, "script": 360, "approval": 0, "storyboard": 1100, "scenes": 2100, "voice": 120, "film": 2400}
 FILM_PHASES = (("build", 100), ("check", 1500), ("render", 600), ("loudness", 60), ("sync", 120), ("sheets", 60))   # make_film's phases, in order
 
 
 def _json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+# research takes minutes from a video or for a short, hours for a long film with web search (research_agent.research_profile)
+RESEARCH_S = {"video": 720, "short": 420, "full": 9000}   # until this PC has finished runs of that kind
+SHORT_MAX_S = 120                                         # research_agent.SHORT_MAX_S
+_research_cache: dict = {}
+
+
+def _research_mode(folder: Path) -> str:
+    try:
+        b = _json(folder / "brief.json")
+    except (OSError, ValueError):
+        return "full"
+    if any("youtu" in str(u) for u in b.get("references") or []):
+        return "video"
+    return "short" if 0 < (b.get("length_s") or 0) <= SHORT_MAX_S else "full"
+
+
+def research_typical(folder: Path) -> int:
+    """Seconds research takes for a run like this one: the median of past runs of the same kind on this PC."""
+    import statistics
+    import time
+
+    mode = _research_mode(folder)
+    key = (str(folder.parent), folder.name, mode, int(time.time() // 300))
+    if key not in _research_cache:
+        took = []
+        for d in folder.parent.iterdir() if folder.parent.is_dir() else []:
+            try:
+                m = _json(d / "research" / "dossier.json")
+                t = datetime.fromisoformat(m["created"]).timestamp() - (d / "brief.json").stat().st_mtime
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+            if d != folder and m.get("research_mode", "full") == mode and 0 < t < 8 * 3600:
+                took.append(t)
+        _research_cache.clear()
+        _research_cache[key] = int(statistics.median(took)) if took else RESEARCH_S[mode]
+    return _research_cache[key]
 
 
 def measure(folder: Path, key: str) -> float | None:
@@ -450,7 +488,7 @@ def measure(folder: Path, key: str) -> float | None:
 
 def progress(folder: Path, key: str, status: str, elapsed_s: int, wait_s: int = 0) -> tuple[int, int | None]:
     """(percent 0..100, seconds left or None) of one step. A step that is not done never shows 100."""
-    typical = TYPICAL_S.get(key, 600)
+    typical = research_typical(folder) if key == "research" else TYPICAL_S.get(key, 600)
     if status == "done":
         return 100, 0
     if status == "pending":

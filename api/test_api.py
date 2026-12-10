@@ -175,8 +175,8 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(self.bridge.progress(folder, "voice", "running", 5), (50, 60))   # one of two voice files: counted, not guessed
         (run / "voice" / "b.mp3").write_bytes(b"x")
         self.assertEqual(self.bridge.progress(folder, "voice", "running", 5)[0], 95)      # all there but the step is not done: never 100
-        self.assertEqual(self.bridge.progress(folder, "research", "running", 2100), (50, 2100))   # no folder evidence: time against the usual
-        self.assertIsNone(self.bridge.progress(folder, "research", "running", 99999)[1])          # past the usual time: no guess
+        self.assertEqual(self.bridge.progress(folder, "script", "running", 180), (50, 180))   # no folder evidence: time against the usual
+        self.assertIsNone(self.bridge.progress(folder, "script", "running", 99999)[1])          # past the usual time: no guess
         (run / "make-film.json").write_text(_j.dumps({"failed": "check", "steps": [{"name": "build", "ok": True}, {"name": "check", "ok": False}]}), encoding="utf-8")
         pct, left = self.bridge.progress(folder, "film", "running", 10)
         self.assertEqual((pct, left > 0), (4, True))
@@ -325,6 +325,26 @@ class BridgeTests(unittest.TestCase):
         with mock.patch.object(self.bridge, "fire") as fire:
             self.assertEqual(self.client.post(f"/videos/{self.rid}/continue").status_code, 202)
         self.assertTrue(fire.call_args[0][0]["resume"])
+
+    def test_the_research_estimate_comes_from_past_runs_of_the_same_kind(self):
+        import time as t
+
+        runs = Path(self.tmp.name) / "estimate"
+        def make(name, refs, length, mode=None, took=None):
+            d = runs / name
+            (d / "research").mkdir(parents=True)
+            (d / "brief.json").write_text(json.dumps({"references": refs, "length_s": length}), encoding="utf-8")
+            if mode:
+                done = datetime.fromtimestamp((d / "brief.json").stat().st_mtime + took).isoformat(timespec="seconds")
+                (d / "research" / "dossier.json").write_text(json.dumps({"research_mode": mode, "created": done}), encoding="utf-8")
+            return d
+        make("a", ["https://youtu.be/x"], 170, "video", 600)
+        make("b", ["https://youtu.be/y"], 60, "video", 900)
+        make("c", [], 300, "full", 7200)
+        now = make("d", ["https://youtube.com/shorts/z", "https://www.sikhiwiki.org/index.php/P"], 170)
+        self.assertAlmostEqual(self.bridge.research_typical(now), 750, delta=2)   # median of the two video runs, not the long film's
+        self.assertEqual(self.bridge.research_typical(make("e", [], 60)), self.bridge.RESEARCH_S["short"])   # no short run yet
+        self.assertEqual(self.bridge.progress(now, "research", "pending", 0), (0, self.bridge.research_typical(now)))
 
     def test_facts_that_disagree_wait_for_the_users_ticks_then_the_run_carries_on(self):
         import sqlite3
