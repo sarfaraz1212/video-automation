@@ -209,6 +209,13 @@ class Flow(unittest.TestCase):
         self.assertEqual(res["loudness"], {"before": [-13.1, -0.4], "gain_db": -1.4, "after": [-14.5, -1.8]})
         self.assertTrue((self.film / "RESULT-draft.md").exists())
 
+    def test_a_suffix_goes_on_the_render_name_so_an_edit_does_not_overwrite_the_film_that_was_watched(self):
+        runner, _ = self.make()
+        res = mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, measure=lambda p: (-14.5, -1.8), log=lambda s: None, suffix="-edit-001")
+        self.assertEqual(res["failed"], None, res)
+        self.assertTrue(res["film"].endswith("t-draft-edit-001.mp4"), res["film"])
+        self.assertTrue((self.film / "renders" / "t-draft-edit-001.mp4").exists())
+
     def test_the_build_looks_at_the_scenes_in_the_browser_and_runs_every_kit_check(self):
         runner, calls = self.make()
         mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, measure=lambda p: (-14.5, -1.8), log=lambda s: None)

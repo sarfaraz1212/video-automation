@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 import accounts
 import auth
 import bridge
+import edits
 import models
 import n8n
 import pipeline
@@ -287,6 +288,21 @@ def video_render(run_id: str, name: str) -> FileResponse:
     if folder.parents[2] != runs or path.parent != folder or not path.is_file():
         raise HTTPException(status_code=404, detail="no such render")
     return FileResponse(path)
+
+
+@protected.post("/videos/{run_id}/edits", status_code=202)
+def create_edit(run_id: str, body: edits.EditIn) -> dict[str, Any]:
+    return edits.create(get_db(), run_id, body)
+
+
+@protected.get("/videos/{run_id}/edits")
+def list_edits(run_id: str) -> dict[str, Any]:
+    return edits.listing(run_id)
+
+
+@protected.get("/videos/{run_id}/edits/{edit_id}/frames/{name}")
+def edit_frame(run_id: str, edit_id: str, name: str) -> FileResponse:
+    return edits.frame(run_id, edit_id, name)
 
 
 @protected.get("/platforms")

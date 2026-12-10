@@ -140,7 +140,7 @@ def measure_loudness(path, cfg=None):
     return parse_ebur128(r.stderr)
 
 
-def make_film(film_dir, draft=False, runner=run_cmd, cfg=None, measure=None, skip_sync=False, log=print, clock=time.monotonic, ratio=None):
+def make_film(film_dir, draft=False, runner=run_cmd, cfg=None, measure=None, skip_sync=False, log=print, clock=time.monotonic, ratio=None, suffix=""):
     cfg = cfg or envcfg.load()
     film = Path(film_dir).resolve()
     meta = json.loads((film / "film.json").read_text(encoding="utf-8"))
@@ -151,7 +151,7 @@ def make_film(film_dir, draft=False, runner=run_cmd, cfg=None, measure=None, ski
     landscape = ratio == "16:9"
     portrait = film / "project"                               # always built: for 16:9 its probe is where each shot looks
     project = film / "project-landscape" if landscape else portrait
-    name = meta["id"] + ("-draft" if draft else "") + ("-scratch" if meta.get("voice") == "scratch" else "") + ("-landscape" if landscape else "")
+    name = meta["id"] + ("-draft" if draft else "") + ("-scratch" if meta.get("voice") == "scratch" else "") + ("-landscape" if landscape else "") + suffix   # suffix: an edit render, which must not overwrite the one that was watched
     raw, final = film / "work" / f"{name}-raw.mp4", film / "renders" / f"{name}.mp4"
     measure = measure or (lambda p: measure_loudness(p, cfg))
     res = {"film": str(final), "raw": str(raw), "project": str(project), "failed": None, "steps": []}

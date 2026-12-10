@@ -322,6 +322,135 @@ class BridgeTests(unittest.TestCase):
         self.assertTrue(fire.call_args[0][0]["resume"])
 
 
+class EditTests(unittest.TestCase):
+    """Watching a render in the panel, pointing at frames and asking for changes: the edits routes."""
+    JPEG = b"\xff\xd8\xff\xe0" + b"0" * 20
+    PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 20
+
+    def setUp(self):
+        import base64
+        import json
+        import tempfile
+
+        import edits
+
+        self.edits, self.b64, self.json = edits, base64.b64encode, json
+        self.tmp = tempfile.TemporaryDirectory()
+        self.env = mock.patch.dict(os.environ, {"VP_PIPELINE_DIR": self.tmp.name})
+        self.env.start()
+        api.set_db(SqliteDB())
+        auth.ensure_default_admin(api.get_db())
+        self.client = TestClient(api.app)
+        token = self.client.post("/auth/login", json={"email": auth.DEFAULT_EMAIL, "password": auth.DEFAULT_PASSWORD}).json()["token"]
+        self.client.headers["Authorization"] = f"Bearer {token}"
+        self.rid = self.client.post("/videos", json={"topic": "Chamkaur", "references": [], "platforms": ["YouTube Shorts"], "platform_lengths": {"YouTube Shorts": 60},
+                                                     "voice": "scratch", "model": "opus"}).json()["id"]
+        self.video = Path(self.tmp.name) / "runs" / self.rid / "video"
+        (self.video / "project").mkdir(parents=True)
+        (self.video / "renders").mkdir()
+        (self.video / "renders" / "a-draft.mp4").write_bytes(b"0123")
+        (self.video / "project" / "timing.json").write_text(json.dumps({"ORDER": ["hook", "mid"], "OFF": {"hook": 0, "mid": 10}, "DUR": {"hook": 10, "mid": 20}, "TOTAL": 30}), encoding="utf-8")
+        (self.video / "project" / "build-data.json").write_text(json.dumps({"scenes": [
+            {"id": "hook", "shots": [{"name": "A", "t0": 0, "t1": 10}]},
+            {"id": "mid", "shots": [{"name": "A", "t0": 0, "t1": 8}, {"name": "B", "t0": 8, "t1": 20}]}]}), encoding="utf-8")
+
+    def tearDown(self):
+        self.env.stop()
+        api.set_db(None)
+        self.tmp.cleanup()
+
+    def url(self, raw=None, kind="jpeg"):
+        return f"data:image/{kind};base64," + self.b64(raw or self.JPEG).decode()
+
+    def post(self, refs=None, text="darker sky [1]", rid=None):
+        refs = [{"n": 1, "t": 19.5, "image": self.url()}] if refs is None else refs
+        with mock.patch.object(self.edits, "launch") as launch:
+            r = self.client.post(f"/videos/{rid or self.rid}/edits", json={"text": text, "render": "a-draft.mp4", "refs": refs})
+        return r, launch
+
+    def test_an_edit_is_written_to_its_folder_and_launched(self):
+        r, launch = self.post([{"n": 1, "t": 19.5, "image": self.url()}, {"n": 2, "t": 3, "image": self.url(self.PNG, "png")}])
+        self.assertEqual(r.status_code, 202, r.text)
+        body = r.json()
+        folder = self.video / "edits" / "001"
+        launch.assert_called_once_with(self.video.resolve(), "001")
+        self.assertEqual(self.json.loads((folder / "status.json").read_text(encoding="utf-8"))["status"], "queued")
+        saved = self.json.loads((folder / "request.json").read_text(encoding="utf-8"))
+        self.assertEqual([(x["n"], x["scene"], x["scene_t"], x["shot"], x["image"]) for x in saved["refs"]], [(1, "mid", 9.5, "B", "frame-1.jpg"), (2, "hook", 3.0, "A", "frame-2.png")])
+        self.assertEqual((folder / "frame-1.jpg").read_bytes(), self.JPEG)
+        self.assertEqual((folder / "frame-2.png").read_bytes(), self.PNG)
+        self.assertNotIn("data:", r.text)
+        self.assertEqual(body["refs"][0]["url"], f"/api/videos/{self.rid}/edits/001/frames/frame-1.jpg")
+        self.assertEqual(body["watched"], "a-draft.mp4")
+
+    def test_bad_input_is_refused(self):
+        too_big = self.url(self.JPEG + b"0" * (3 * 1024 * 1024))
+        for refs in ([{"n": 1, "t": 1, "image": "data:image/jpeg;base64,!!!not base64"}],
+                     [{"n": 1, "t": 1, "image": self.url(b"just some text, not a picture")}],
+                     [{"n": 1, "t": 1, "image": "https://example.com/a.jpg"}],
+                     [{"n": 1, "t": 1, "image": too_big}],
+                     [{"n": i + 1, "t": 1, "image": self.url()} for i in range(13)],
+                     [{"n": 1, "t": 1, "image": self.url()}, {"n": 1, "t": 2, "image": self.url()}],
+                     [{"n": 0, "t": 1, "image": self.url()}], [{"n": 1, "t": -1, "image": self.url()}]):
+            r, launch = self.post(refs)
+            self.assertIn(r.status_code, (400, 422), refs[0]["image"][:40])
+            launch.assert_not_called()
+        self.assertEqual(self.post(text="")[0].status_code, 422)
+        self.assertEqual(self.post(text="x" * 4001)[0].status_code, 422)
+        self.assertFalse((self.video / "edits").exists())
+
+    def test_unknown_run_no_film_running_run_and_busy_edit(self):
+        self.assertEqual(self.post(rid="nope")[0].status_code, 404)
+        self.assertEqual(self.post(rid="%2E%2E")[0].status_code, 404)
+        (self.video / "project" / "timing.json").rename(self.video / "project" / "t.json")
+        self.assertEqual(self.post()[0].status_code, 404)
+        (self.video / "project" / "t.json").rename(self.video / "project" / "timing.json")
+        self.assertEqual(self.post()[0].status_code, 202)
+        self.assertEqual(self.post()[0].status_code, 409)          # the first is still queued
+        (self.video / "edits" / "001" / "status.json").write_text(self.json.dumps({"status": "done"}), encoding="utf-8")
+        self.assertEqual(self.post()[0].status_code, 202)          # and the next one is 002
+        self.assertTrue((self.video / "edits" / "002").is_dir())
+        (self.video / "edits" / "002" / "status.json").write_text(self.json.dumps({"status": "failed"}), encoding="utf-8")
+        api.get_db().query("UPDATE runs SET status = 'running' WHERE id = ?", [self.rid])
+        self.assertEqual(self.post()[0].status_code, 409)
+
+    def test_a_launch_that_fails_leaves_a_failed_edit_not_a_queued_one(self):
+        with mock.patch.object(self.edits, "launch", side_effect=OSError("no python")):
+            r = self.client.post(f"/videos/{self.rid}/edits", json={"text": "x", "refs": []})
+        self.assertEqual((r.status_code, r.json()["status"]), (202, "failed"))
+        self.assertEqual(self.post()[0].status_code, 202)
+
+    def test_needs_sign_in(self):
+        bare = TestClient(api.app)
+        self.assertEqual(bare.post(f"/videos/{self.rid}/edits", json={"text": "x"}).status_code, 401)
+        self.assertEqual(bare.get(f"/videos/{self.rid}/edits").status_code, 401)
+        self.assertEqual(bare.get(f"/videos/{self.rid}/edits/001/frames/frame-1.jpg").status_code, 401)
+
+    def test_listing_has_the_renders_and_the_edits_newest_first(self):
+        self.assertEqual(self.client.get(f"/videos/{self.rid}/edits").json()["edits"], [])
+        self.post()
+        (self.video / "edits" / "001" / "status.json").write_text(self.json.dumps({"status": "done", "render": "a-draft-edit-001.mp4"}), encoding="utf-8")
+        (self.video / "renders" / "a-draft-edit-001.mp4").write_bytes(b"01234567")
+        self.post(refs=[])
+        got = self.client.get(f"/videos/{self.rid}/edits").json()
+        self.assertEqual({r["name"] for r in got["renders"]}, {"a-draft.mp4", "a-draft-edit-001.mp4"})
+        self.assertEqual(got["renders"][0]["url"].split("/")[1:4], ["api", "videos", self.rid])
+        self.assertEqual([e["id"] for e in got["edits"]], ["002", "001"])
+        self.assertEqual(got["edits"][1]["render_url"], f"/api/videos/{self.rid}/renders/a-draft-edit-001.mp4")
+        self.assertEqual((got["edits"][0]["status"], got["edits"][0]["render_url"]), ("queued", None))
+        self.assertNotIn("data:", self.client.get(f"/videos/{self.rid}/edits").text)
+
+    def test_a_frame_is_served_and_nothing_else(self):
+        self.post()
+        got = self.client.get(f"/videos/{self.rid}/edits/001/frames/frame-1.jpg")
+        self.assertEqual((got.status_code, got.content), (200, self.JPEG))
+        (self.video / "edits" / "001" / "request.json.bak").write_text("{}", encoding="utf-8")
+        for path in ("001/frames/request.json", "001/frames/frame-1.png", "001/frames/frame-x.jpg", "001/frames/%2E%2E%2Frequest.json", "001/frames/..%5Crequest.json",
+                     "%2E%2E/frames/frame-1.jpg", "1/frames/frame-1.jpg", "999/frames/frame-1.jpg"):
+            self.assertEqual(self.client.get(f"/videos/{self.rid}/edits/{path}").status_code, 404, path)
+        self.assertEqual(self.client.get(f"/videos/%2E%2E/edits/001/frames/frame-1.jpg").status_code, 404)
+
+
 class HttpTests(unittest.TestCase):
     def setUp(self):
         api.set_db(SqliteDB())
