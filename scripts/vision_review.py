@@ -125,6 +125,24 @@ def parse_review(raw, frame_names, item_ids):
     return out
 
 
+LOOKS = 5   # the user's rule: the local model reviews every frame 5 times and the majority decides
+
+
+def vote(runs):
+    """One result per (frame, item) from LOOKS answers: the verdict 3 or more of them gave; no majority is `unsure`, never a pass.
+    The note, region and fix come from the first answer that gave the winning verdict; `votes` keeps the count of each."""
+    out = []
+    for i, first in enumerate(runs[0]):
+        same = [r[i] for r in runs]
+        counts = {v: sum(x["verdict"] == v for x in same) for v in VERDICTS}
+        win = next((v for v, n in counts.items() if n * 2 > len(same)), None)
+        if win is None:
+            out.append({**first, "verdict": "unsure", "note": f"no majority in {len(same)} looks: {counts}", "region": "", "fix": "", "votes": counts})
+        else:
+            out.append({**next(x for x in same if x["verdict"] == win), "votes": counts})
+    return out
+
+
 # ---------------------------------------------------------------- the pictures
 def _font(size):
     try:
@@ -189,13 +207,13 @@ def ready(env=None, cfg=None):
     return None
 
 
-def _ollama(prompt, images, model, env, timeout):
+def _ollama(prompt, images, model, env, timeout, seed=0):
     """The same question put to the local Ollama model (see local_model): no cost, no tools, so the pictures are attached in the order the prompt
     names them (references first). Returns {text, cost 0, seconds}. The model must take images (a vision projector in Ollama)."""
     env = os.environ if env is None else env
     note = ("The pictures are attached to this message in this order: " + ", ".join(p.name for p in images)
             + ". Where this brief says to read a file, look at that attached picture. Answer in the format asked.\n\n")
-    body = {"model": model, "stream": False, "think": False, "options": {"temperature": 0},
+    body = {"model": model, "stream": False, "think": False, "options": {"temperature": 0.6, "seed": seed},   # 5 independent looks: at temperature 0 they would all be the same
             "messages": [{"role": "user", "content": note + prompt, "images": [base64.b64encode(p.read_bytes()).decode("ascii") for p in images]}]}
     req = urllib.request.Request(env.get("OLLAMA_URL", "http://localhost:11435").rstrip("/") + "/api/chat", json.dumps(body).encode("utf-8"),
                                  {"Content-Type": "application/json"})
@@ -237,8 +255,12 @@ def _ask(frames, items, ctx, refs, scopes, env, cfg, strip_labels, timeout):
             ref_names.append(n)
         prompt = build_prompt(items, list(names), ref_names, sent_ctx)
         local = local_model(env)
-        r = _ollama(prompt, [session / n for n in ref_names + list(names)], local, env, timeout)   # no Claude fallback: a failure stops the run
-        results = parse_review(r["text"], list(names), [it["id"] for it in items])
+        pics, ids, runs, r = [session / n for n in ref_names + list(names)], [it["id"] for it in items], [], {"cost": 0.0, "seconds": 0.0}
+        for look in range(LOOKS):   # no Claude fallback: a failure stops the run
+            one = _ollama(prompt, pics, local, env, timeout, seed=look + 1)
+            runs.append(parse_review(one["text"], list(names), ids))
+            r["seconds"] += one["seconds"]
+        results = vote(runs)
     finally:
         shutil.rmtree(session, ignore_errors=True)
     ledger = {it["id"]: it["ledger"] for it in items}

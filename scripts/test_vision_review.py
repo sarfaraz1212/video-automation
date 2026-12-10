@@ -177,7 +177,8 @@ class Review(Base):
     def test_every_item_is_asked_of_ollama_in_one_call_never_claude(self):
         self.verdicts = "prop-reads-real=fail"
         rv = vr.review(self.frames, ["level", "prop-reads-real"], self.ctx, [self.ref], env=self.env, cfg=CFG)
-        self.assertEqual(len(self.sent), 1)
+        self.assertEqual(len(self.sent), vr.LOOKS, "every frame is looked at 5 times, all on Ollama")
+        self.assertEqual([x["options"]["seed"] for x in self.sent], [1, 2, 3, 4, 5], "each look is its own, not the same answer 5 times")
         self.assertEqual((self.sent[0]["model"], self.sent[0]["url"]), ("qwen3.5-9b:q4_k_m", "http://localhost:11435/api/chat"))
         self.assertEqual(len(self.sent[0]["messages"][0]["images"]), 3)          # the reference first, then the two frames
         self.assertEqual((rv["models"], rv["model"]), (["ollama:qwen3.5-9b:q4_k_m"], "ollama:qwen3.5-9b:q4_k_m"))
@@ -187,7 +188,7 @@ class Review(Base):
         vr.review(self.frames, ["level"], self.ctx, [], env={}, cfg={**CFG, "env": {"VP_VISION_OLLAMA": "qwen3-vl:8b"}})
         self.assertEqual(self.sent[0]["model"], "qwen3-vl:8b")
         vr.review(self.frames, ["level"], self.ctx, [], env={"VP_VISION_OLLAMA": "gemma4:e2b"}, cfg={**CFG, "env": {"VP_VISION_OLLAMA": "qwen3-vl:8b"}})
-        self.assertEqual(self.sent[1]["model"], "gemma4:e2b", "the process's own setting wins")
+        self.assertEqual(self.sent[-1]["model"], "gemma4:e2b", "the process's own setting wins")
 
     def test_the_switch_names_a_model_or_means_the_research_model(self):
         for v in (None, "0", "1"):
@@ -214,6 +215,14 @@ class Review(Base):
         prompt = (self.d / "prompt.txt").read_text(encoding="utf-8")
         self.assertEqual(len(re.findall(r"^FRAME ", prompt, re.M)), 1)
         self.assertEqual(len(rv["results"]), 1)
+
+    def test_the_majority_of_the_five_looks_decides_and_no_majority_is_unsure(self):
+        def look(*verdicts):
+            return [{"frame": "f01.png", "item": "level", "verdict": v, "note": v + " note", "region": "", "fix": ""} for v in verdicts]
+        runs = [look(v1, v2) for v1, v2 in [("fail", "pass"), ("fail", "fail"), ("pass", "unsure"), ("fail", "pass"), ("pass", "fail")]]
+        got = vr.vote(runs)
+        self.assertEqual((got[0]["verdict"], got[0]["votes"]), ("fail", {"pass": 2, "fail": 3, "unsure": 0}))
+        self.assertEqual((got[1]["verdict"], got[1]["votes"]["fail"]), ("unsure", 2), "2 pass, 2 fail, 1 unsure: no majority is not a pass")
 
     def test_ready_says_why_unless_the_model_can_see_images(self):
         caps = {"qwen3.5-9b:q4_k_m": ["completion", "tools"], "qwen3-vl:8b": ["completion", "vision"]}
