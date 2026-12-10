@@ -311,6 +311,18 @@ class BridgeTests(unittest.TestCase):
         snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
         self.assertEqual((snap["status"], {s["status"] for s in snap["steps"]}), ("done", {"done"}))
 
+    def test_stop_ends_the_agents_and_the_run_can_be_continued(self):
+        import subprocess
+
+        with mock.patch.object(self.bridge, "fire"):
+            self.client.post(f"/videos/{self.rid}/start")
+        with mock.patch.object(self.bridge.watchdog, "agent_processes", return_value=[111]), mock.patch.object(subprocess, "run") as run:
+            r = self.client.post(f"/videos/{self.rid}/kill")
+        self.assertEqual(r.json(), {"ok": True, "killed": True})
+        self.assertEqual(run.call_args[0][0], ["taskkill", "/F", "/T", "/PID", "111"])
+        snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
+        self.assertEqual((snap["status"], snap["steps"][0]["status"], snap["can_continue"]), ("killed", "killed", True))
+
     def test_a_resumed_run_shows_the_step_its_files_are_at_not_its_old_stage(self):
         import json
         import sqlite3

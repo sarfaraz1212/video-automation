@@ -61,7 +61,10 @@ def continue_run(db, run_id: str) -> None:
 
 
 def kill(db, run_id: str) -> bool:
-    raise NotConnected("the pipeline is not connected yet")
+    """Stop the run's agents now (see bridge.kill). Continue carries on from what they had saved."""
+    if not bridge.enabled():
+        raise NotConnected("the pipeline is not connected yet")
+    return bridge.kill(db, get_run(db, run_id))
 
 
 def approve(db, run_id: str, edited: dict | None = None, video: str | None = None) -> None:

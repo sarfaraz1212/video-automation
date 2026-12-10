@@ -144,6 +144,20 @@ def resume(db, run: dict) -> None:
     db.query("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", [run["id"], _now(), run["stage"], "Resumed: carrying on from where it stopped"])
 
 
+def kill(db, run: dict) -> bool:
+    """Stop a run now: end its agent processes and everything they started (Claude sessions, Whisper, renders), then mark it killed.
+    n8n stops its workflow when an agent exits with an error, so nothing starts the next step. True when a process was ended."""
+    import subprocess
+
+    pids = watchdog.agent_processes(run["id"])
+    for pid in pids:
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True)
+    db.query("UPDATE runs SET status = 'killed' WHERE id = ?", [run["id"]])
+    db.query("UPDATE run_steps SET status = 'killed', until = NULL WHERE run_id = ? AND status IN ('running', 'paused', 'waiting')", [run["id"]])
+    db.query("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", [run["id"], _now(), run["stage"], "Stopped by you"])
+    return bool(pids)
+
+
 def start(db, run: dict) -> None:
     """Ask n8n to run the pipeline for this saved run, then mark it running. Raises NotStarted when n8n cannot be reached."""
     if run["status"] == "running" or db.query("SELECT 1 AS ok FROM run_steps WHERE run_id = ?", [run["id"]]):
