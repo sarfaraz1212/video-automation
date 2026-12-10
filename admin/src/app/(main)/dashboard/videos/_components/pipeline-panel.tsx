@@ -200,6 +200,8 @@ export function PipelinePanel({
     setBusy(true);
     try {
       await killPipelineAction(runId);
+    } catch {
+      setError("Could not stop the pipeline. Is the API running?");
     } finally {
       await load();
       setBusy(false);
