@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from typing import Literal
@@ -20,6 +20,7 @@ import edits
 import models
 import n8n
 import pipeline
+import voice
 import posts
 from brief import DEFAULT_LENGTH_S, FALLBACK_LENGTH_S, PLATFORMS, build_brief
 from store import delete_run, ensure_schema, get_events, get_facts, get_library, get_run, get_sources, list_library, list_runs, stats, upsert_run
@@ -314,6 +315,27 @@ def asset_list() -> dict[str, Any]:
 @protected.get("/assets/{block_id}/preview")
 def asset_preview(block_id: str) -> FileResponse:
     return assets.preview(block_id)
+
+
+@protected.get("/videos/{run_id}/voice")
+def voice_script(run_id: str) -> dict[str, Any]:
+    return voice.script(run_id)
+
+
+@protected.post("/videos/{run_id}/voice", status_code=202)
+async def voice_take(run_id: str, request: Request) -> dict[str, Any]:
+    """The ElevenLabs take (the MP3 as the body): saved as voice/take.mp3, then the run carries on and renders on it."""
+    run = get_run(get_db(), run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail=f"no video {run_id}")
+    if run["status"] == "running":
+        raise HTTPException(status_code=409, detail="This video is running. Upload the take when it has stopped.")
+    voice.save_take(run_id, await request.body())
+    try:
+        pipeline.continue_run(get_db(), run_id)
+    except pipeline.NotConnected as e:
+        raise HTTPException(status_code=503, detail=f"The take is saved, but the run did not start: {e}. Press Continue when n8n is up.")
+    return {"ok": True}
 
 
 @protected.get("/platforms")

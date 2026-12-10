@@ -257,6 +257,18 @@ class Scratch(Whole):
         self.assertEqual(self.go().returncode, 0)
 
 
+    def test_a_take_uploaded_after_a_scratch_film_makes_the_real_voice_film(self):
+        self.stage("script approved")
+        self.assertEqual(self.out(self.go())["status"], "draft ready")
+        (self.run_dir / "voice").mkdir(exist_ok=True)
+        (self.run_dir / "voice" / "take.mp3").write_bytes(b"take")
+        (self.run_dir / "calls.txt").unlink()
+        r = self.go()
+        out = self.out(r)
+        self.assertEqual((out["status"], out["voice"]), ("film ready", "eleven"), r.stderr)
+        self.assertEqual(self.calls(), ["cut take.mp3", "words", "splice n03_ending", "refit", "pauses", "finish final"])   # the draft is not made again
+
+
 class R2(Whole):
     """The run is copied to R2 after every stage; a bucket that cannot be reached never stops a film."""
 

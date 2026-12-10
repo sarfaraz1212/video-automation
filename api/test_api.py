@@ -460,6 +460,65 @@ class EditTests(unittest.TestCase):
         self.assertEqual(self.client.get(f"/videos/%2E%2E/edits/001/frames/frame-1.jpg").status_code, 404)
 
 
+class VoiceTests(unittest.TestCase):
+    """The ElevenLabs step: the text with each line's time, and the take uploaded back."""
+
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        self.env = mock.patch.dict(os.environ, {"VP_PIPELINE_DIR": self.tmp.name})
+        self.env.start()
+        api.set_db(SqliteDB())
+        auth.ensure_default_admin(api.get_db())
+        self.client = TestClient(api.app)
+        token = self.client.post("/auth/login", json={"email": auth.DEFAULT_EMAIL, "password": auth.DEFAULT_PASSWORD}).json()["token"]
+        self.client.headers["Authorization"] = f"Bearer {token}"
+        self.rid = self.client.post("/videos", json={"topic": "Panj Pyare", "references": [], "platforms": ["YouTube Shorts"], "platform_lengths": {"YouTube Shorts": 58},
+                                                     "voice": "scratch", "model": "sonnet"}).json()["id"]
+        self.run = Path(self.tmp.name) / "runs" / self.rid
+        (self.run / "video" / "narration").mkdir(parents=True)
+        (self.run / "video" / "project").mkdir()
+        (self.run / "video" / "narration" / "lines.json").write_text(json.dumps({"lines": [{"id": "n01_hook", "text": "पहला"}, {"id": "n02_a", "text": "दूसरा।"}]}), encoding="utf-8")
+        (self.run / "video" / "project" / "timing.json").write_text(json.dumps({"VOICE": [{"id": "n01_hook", "start": 0.3, "len": 4.04}, {"id": "n02_a", "start": 5.0, "len": 6.0}]}), encoding="utf-8")
+
+    def tearDown(self):
+        self.env.stop()
+        api.set_db(None)
+        self.tmp.cleanup()
+
+    def test_the_text_to_paste_and_each_lines_time(self):
+        got = self.client.get(f"/videos/{self.rid}/voice").json()
+        self.assertEqual(got["text"], "पहला\n\nदूसरा।\n")
+        self.assertEqual([(l["id"], l["start"], l["end"]) for l in got["lines"]], [("n01_hook", 0.3, 4.3), ("n02_a", 5.0, 11.0)])
+        self.assertFalse(got["take"])
+        self.assertEqual(self.client.get("/videos/nope/voice").status_code, 404)
+
+    def test_a_take_is_saved_and_the_run_carries_on(self):
+        with mock.patch.object(api.pipeline, "continue_run") as go:
+            r = self.client.post(f"/videos/{self.rid}/voice", content=b"ID3" + b"0" * 100, headers={"content-type": "audio/mpeg"})
+        self.assertEqual(r.status_code, 202, r.text)
+        go.assert_called_once()
+        self.assertEqual((self.run / "voice" / "take.mp3").read_bytes(), b"ID3" + b"0" * 100)
+        self.assertTrue(self.client.get(f"/videos/{self.rid}/voice").json()["take"])
+
+    def test_bad_takes_and_busy_runs_are_refused(self):
+        with mock.patch.object(api.pipeline, "continue_run") as go:
+            for body in (b"", b"not an mp3 at all"):
+                self.assertEqual(self.client.post(f"/videos/{self.rid}/voice", content=body).status_code, 422)
+            api.get_db().query("UPDATE runs SET status = 'running' WHERE id = ?", [self.rid])
+            self.assertEqual(self.client.post(f"/videos/{self.rid}/voice", content=b"ID3xx").status_code, 409)
+        go.assert_not_called()
+        self.assertFalse((self.run / "voice" / "take.mp3").exists())
+        self.assertEqual(TestClient(api.app).post(f"/videos/{self.rid}/voice", content=b"ID3xx").status_code, 401)
+
+    def test_a_take_saved_while_n8n_is_down_says_so(self):
+        with mock.patch.object(api.pipeline, "continue_run", side_effect=api.pipeline.NotConnected("n8n is not answering")):
+            r = self.client.post(f"/videos/{self.rid}/voice", content=b"ID3" + b"0" * 10)
+        self.assertEqual(r.status_code, 503)
+        self.assertIn("saved", r.json()["detail"])
+        self.assertTrue((self.run / "voice" / "take.mp3").is_file())
+
+
 class AssetTests(unittest.TestCase):
     """The Library page: the kit's drawings grouped by card, each with its sheet as the preview."""
 

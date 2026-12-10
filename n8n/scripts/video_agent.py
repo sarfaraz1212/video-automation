@@ -378,13 +378,13 @@ def _make(run_id, run_dir, brief, narration, steps):
     film = prepare(run_dir, run_id, narration)
     _set_ratio(film, brief.get("ratio") or "9:16")
     lines = _json(film / "narration" / "lines.json")["lines"]
-    eleven = brief.get("voice") == "elevenlabs"
+    take = run_dir / "voice" / "take.mp3"
+    eleven = brief.get("voice") == "elevenlabs" or take.is_file()   # a take the user uploaded turns a scratch-voice film into the real one
     done = _json(film / "draft-done.json")
     if eleven and done:                          # the draft is there and only the take is missing: nothing is paid for again
         problems, video, stopped = done["problems"], done["video"], False
     else:
         problems, video, stopped = _draft(run_dir, film, lines, steps, stage, eleven)
-    take = run_dir / "voice" / "take.mp3"
     if stopped:
         status = "needs review"
     elif not eleven:
