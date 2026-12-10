@@ -257,6 +257,65 @@ def agents_busy(run_id: str) -> bool:
     return busy
 
 
+# What a run's live process is doing, most specific first: (a pattern on its command line, the step it belongs to, the label).
+DOING = [
+    (r"hyperframes.*\brender\b", "film", "Rendering the film"),
+    (r"hyperframes.*\bcheck\b", "film", "Checking the built project"),
+    (r"ffmpeg", "film", "Encoding video and levelling the sound"),
+    (r"build\.mjs", "scenes", "Building the scenes and probing each one in a browser"),
+    (r"whisper|verify_sync|time_words", "film", "Timing the words with Whisper"),
+    (r"\bclaude\b", "scenes", "Claude is writing or fixing"),
+    (r"make_film", "film", "Finishing the film: build, check, render, sound"),
+    (r"scene_agent", "scenes", "Scenes: writing, building and looking"),
+    (r"storyboard", "storyboard", "Planning the shots"),
+    (r"script_agent", "script", "Writing the script"),
+    (r"research_agent", "research", "Researching"),
+]
+
+DOING_PS = """
+$rid = '%s'
+Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -and $_.Name -match '^(python|node|ffmpeg|claude)' -and $_.CommandLine.Contains($rid) } |
+  ForEach-Object { '{0}|{1}' -f [int]((Get-Date) - $_.CreationDate).TotalSeconds, $_.CommandLine }
+"""
+
+_doing_cache: dict[str, tuple[float, dict | None]] = {}
+
+
+def label_for(rows: list[tuple[int, str]]) -> dict | None:
+    """{step, label, note} for the most specific task among (seconds running, command line) rows; None when none is known.
+    Anything under a make_film process belongs to the Film step, even a build."""
+    import re
+
+    in_film = any(re.search(r"make_film", cmd) for _, cmd in rows)
+    for pattern, step, label in DOING:
+        hit = [s for s, cmd in rows if re.search(pattern, cmd)]
+        if hit:
+            secs = max(hit)
+            return {"step": "film" if in_film else step, "label": label, "note": f"running for {secs // 60} min" if secs >= 60 else f"running for {secs} s"}
+    return None
+
+
+def doing(run_id: str) -> dict | None:
+    """What the run's processes are doing right now, read from their command lines. Cached for 5 s: the panel asks every second."""
+    import re
+    import subprocess
+    import time
+
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", run_id):
+        return None
+    hit = _doing_cache.get(run_id)
+    if hit and time.time() - hit[0] < 5:
+        return hit[1]
+    try:
+        out = subprocess.run(["powershell", "-NoProfile", "-Command", DOING_PS % run_id], capture_output=True, text=True, timeout=20).stdout
+        rows = [(int(a), b) for a, _, b in (ln.partition("|") for ln in out.splitlines()) if a.strip().isdigit()]
+        got = label_for(rows)
+    except Exception:
+        got = None
+    _doing_cache[run_id] = (time.time(), got)
+    return got
+
+
 def details(folder: Path, key: str, local: dict | None) -> list[dict]:
     """What a step has done so far, read from the run folder. Each item: label, status, note."""
     items: list[dict] = []
@@ -352,10 +411,15 @@ def sync(db, run_id: str) -> bool:
                 )
         current = STAGE_STEP.get(stage, "research")
         waiting = stage == "waiting for voice"
+        live = doing(run_id) if current and not waiting else None
+        if live and KEYS.index(live["step"]) > KEYS.index(current):   # a process is already past the saved stage (a render started by hand, say)
+            current = live["step"]
         items = {key: details(folder, key, local) for key in KEYS}
+        if live:
+            items.setdefault(current, []).append({"label": live["label"], "status": "running", "note": live["note"]})
         notes: dict[str, str] = {}
         idle = _idle_s(folder) if folder.is_dir() else 0
-        if current and not waiting and idle > STALL_MIN * 60 and not agents_busy(run_id):
+        if current and not waiting and not live and idle > STALL_MIN * 60 and not agents_busy(run_id):
             items.setdefault(current, []).append({"label": f"No progress for {int(idle // 60)} min", "status": "failed",
                                                   "note": "It may be stuck. The watchdog restarts it from where it stopped."})
             notes[current] = f"No change for {int(idle // 60)} min"

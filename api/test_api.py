@@ -147,6 +147,36 @@ class BridgeTests(unittest.TestCase):
         q = self.bridge.payload_for(get_run(api.get_db(), story))
         self.assertEqual((q["platform"], q["voice"]), ("TikTok", "ElevenLabs"))   # a 9:16 platform save_brief does not know
 
+    def test_the_label_names_the_most_specific_task_of_the_run(self):
+        mk = (130, "python.exe -I -X utf8 scripts/make_film.py pipeline/runs/x/video --draft")
+        self.assertEqual(self.bridge.label_for([mk, (95, "node cli.js check E:/x/hyperframes/dist/cli.js check E:\\p")]),
+                         {"step": "film", "label": "Checking the built project", "note": "running for 1 min"})
+        self.assertEqual(self.bridge.label_for([mk, (7, "node hyperframes/dist/cli.js render E:/p -q draft")])["label"], "Rendering the film")
+        scene = (50, "python.exe scripts/scene_agent.py E:/x/video")
+        self.assertEqual(self.bridge.label_for([scene, (8, "node kit/build.mjs E:/x/video --probe")]),
+                         {"step": "scenes", "label": "Building the scenes and probing each one in a browser", "note": "running for 8 s"})
+        self.assertEqual(self.bridge.label_for([mk, (8, "node kit/build.mjs E:/x/video --probe")])["step"], "film")   # a build under make_film is the Film step
+        self.assertEqual(self.bridge.label_for([scene, (3, "claude.exe -p x")])["label"], "Claude is writing or fixing")
+        self.assertIsNone(self.bridge.label_for([]))
+
+    def test_the_panel_shows_what_a_live_process_is_doing_and_moves_to_its_step(self):
+        from pathlib import Path
+
+        with mock.patch.object(self.bridge, "fire"):
+            self.client.post(f"/videos/{self.rid}/start")
+        folder = Path(self.tmp.name) / "runs" / self.rid
+        folder.mkdir(parents=True)
+        (folder / "status.json").write_text('{"stage": "scenes built"}', encoding="utf-8")   # the saved stage says Voice
+        live = {"step": "film", "label": "Rendering the film", "note": "running for 2 min"}
+        with mock.patch.object(self.bridge, "doing", return_value=live), mock.patch.object(self.bridge, "agents_busy", return_value=False):
+            snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
+        by = {s["key"]: s for s in snap["steps"]}
+        self.assertEqual((by["voice"]["status"], by["film"]["status"]), ("done", "running"))
+        self.assertEqual(by["film"]["items"][-1], {"label": "Rendering the film", "status": "running", "note": "running for 2 min"})
+        with mock.patch.object(self.bridge, "doing", return_value=None), mock.patch.object(self.bridge, "agents_busy", return_value=False):
+            snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
+        self.assertEqual({s["key"]: s["status"] for s in snap["steps"]}["voice"], "running")   # no process: the saved stage rules, as before
+
     def test_start_fires_n8n_and_marks_the_run_running(self):
         with mock.patch.object(self.bridge, "fire") as fire:
             self.assertEqual(self.client.post(f"/videos/{self.rid}/start").status_code, 202)

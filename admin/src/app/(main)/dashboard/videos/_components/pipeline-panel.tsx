@@ -359,6 +359,8 @@ export function PipelinePanel({
                       <li key={item.label} className="flex items-baseline gap-2 text-sm">
                         {item.status === "failed" ? (
                           <X className="text-destructive size-3.5 shrink-0 translate-y-0.5" />
+                        ) : item.status === "running" ? (
+                          <Loader2 className="size-3.5 shrink-0 translate-y-0.5 animate-spin" />
                         ) : (
                           <Check className="size-3.5 shrink-0 translate-y-0.5 text-green-600" />
                         )}
@@ -366,7 +368,7 @@ export function PipelinePanel({
                         {item.note ? <span className="text-muted-foreground text-xs">{item.note}</span> : null}
                       </li>
                     ))}
-                    {step.status === "running" ? (
+                    {step.status === "running" && !step.items.some((item) => item.status === "running") ? (
                       <li className="text-muted-foreground flex items-center gap-2 text-sm">
                         <Loader2 className="size-3.5 animate-spin" /> Working…
                       </li>
