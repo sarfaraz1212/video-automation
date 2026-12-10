@@ -177,6 +177,41 @@ class BridgeTests(unittest.TestCase):
             snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
         self.assertEqual({s["key"]: s["status"] for s in snap["steps"]}["voice"], "running")   # no process: the saved stage rules, as before
 
+    def test_a_second_look_at_an_unchanged_run_writes_nothing(self):
+        """The panel asks every second; D1's free tier allows 100,000 row writes a day and then refuses every write."""
+        from pathlib import Path
+
+        with mock.patch.object(self.bridge, "fire"):
+            self.client.post(f"/videos/{self.rid}/start")
+        folder = Path(self.tmp.name) / "runs" / self.rid
+        folder.mkdir(parents=True)
+        (folder / "status.json").write_text('{"stage": "storyboard ready"}', encoding="utf-8")
+        db, writes = api.get_db(), []
+        real = db.query
+
+        def spy(sql, params=None):
+            if sql.lstrip().upper().startswith(("INSERT", "UPDATE", "DELETE")):
+                writes.append(sql[:40])
+            return real(sql, params)
+
+        with mock.patch.object(db, "query", spy), mock.patch.object(self.bridge, "doing", return_value=None):
+            self.client.get(f"/videos/{self.rid}/pipeline")
+            self.assertTrue(writes)   # the first look records the stage
+            writes.clear()
+            self.client.get(f"/videos/{self.rid}/pipeline")
+        self.assertEqual(writes, [])
+
+    def test_local_copy_replaces_each_table_with_the_sources_rows(self):
+        import local_copy
+        from sqlite_db import SqliteDB
+
+        src, dst = SqliteDB(), SqliteDB()
+        src.query("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", ["r1", "t", "research", "m"])
+        dst.query("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", ["old", "t", "old", "m"])
+        counts = local_copy.copy(src, dst)
+        self.assertEqual(counts["events"], 1)
+        self.assertEqual([r["run_id"] for r in dst.query("SELECT run_id FROM events")], ["r1"])
+
     def test_start_fires_n8n_and_marks_the_run_running(self):
         with mock.patch.object(self.bridge, "fire") as fire:
             self.assertEqual(self.client.post(f"/videos/{self.rid}/start").status_code, 202)

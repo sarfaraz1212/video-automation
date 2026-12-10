@@ -159,6 +159,8 @@ def _local_runs(run_id: str) -> dict | None:
 
 
 def _copy_rows(db, table: str, run_id: str, rows: list[dict]) -> None:
+    if db.query(f"SELECT count(*) AS n FROM {table} WHERE run_id = ?", [run_id])[0]["n"] == len(rows):
+        return   # nothing new: the panel asks every second, and D1's free tier allows 100,000 row writes a day
     have = {r["name"] for r in db.query(f"PRAGMA table_info({table})")}
     db.query(f"DELETE FROM {table} WHERE run_id = ?", [run_id])
     for row in rows:
@@ -183,14 +185,17 @@ def _apply_steps(db, run_id: str, current: str | None, waiting: bool, items: dic
     reached = KEYS.index(current) if current else len(KEYS)
     for i, key in enumerate(KEYS):
         status = "done" if i < reached else ("waiting" if waiting else "running") if i == reached else "pending"
-        rows = db.query("SELECT started, finished, status FROM run_steps WHERE run_id = ? AND key = ?", [run_id, key])
+        rows = db.query("SELECT started, finished, status, note, items_json FROM run_steps WHERE run_id = ? AND key = ?", [run_id, key])
         if not rows:
             continue
         started = rows[0]["started"] or (now if status != "pending" else None)
         finished = (rows[0]["finished"] or now) if status == "done" else None
+        note, items_json = notes.get(key, ""), json.dumps(items.get(key, []), ensure_ascii=False)
+        if (rows[0]["status"], rows[0]["note"], rows[0]["items_json"], rows[0]["started"], rows[0]["finished"]) == (status, note, items_json, started, finished):
+            continue   # unchanged: write only what moved (see _copy_rows)
         db.query(
             "UPDATE run_steps SET status = ?, note = ?, items_json = ?, started = ?, finished = ? WHERE run_id = ? AND key = ?",
-            [status, notes.get(key, ""), json.dumps(items.get(key, []), ensure_ascii=False), started, finished, run_id, key],
+            [status, note, items_json, started, finished, run_id, key],
         )
 
 
