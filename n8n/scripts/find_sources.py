@@ -170,6 +170,9 @@ def fetch_text(url):
 def judge(brief, c, text):
     p = ("Topic of a history video: " + brief["topic"] + "\n\nCandidate source:\n"
          f"URL: {c['url']}\nTitle: {c['title']}\nText start: {(text or c['snippet'])[:2500]}\n\n"
+         "Relevant means the page is mainly about the topic's own subject (the people or event the topic names); a page mainly "
+         "about another person, festival or teaching that only shares a word with the topic is NOT relevant: few on-topic "
+         "sources beat many loose ones. "
          "Is this source about the topic (relevant) and trustworthy for facts (credibility: high = encyclopedia, "
          "academic, museum, archive, established publisher; medium = decent history site or documentary; low = "
          "blog, forum, content farm, fiction)? Answer only JSON: "
