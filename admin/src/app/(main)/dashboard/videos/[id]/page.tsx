@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ApiError, getVideo } from "@/lib/api";
 
+import { FilmEditor } from "../_components/film-editor";
 import { PipelinePanel } from "../_components/pipeline-panel";
 
 export const metadata: Metadata = {
@@ -44,6 +45,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           voice: {video.voice ?? "—"} · <Badge variant="outline">{video.stage}</Badge>
         </p>
       </div>
+      <FilmEditor runId={video.id} />
       <PipelinePanel runId={video.id} />
       {video.warnings.map((w) => (
         <div key={w} className="bg-destructive/10 text-destructive rounded-lg px-3 py-2 text-sm">
