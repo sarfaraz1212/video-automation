@@ -311,6 +311,29 @@ class BridgeTests(unittest.TestCase):
         snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
         self.assertEqual((snap["status"], {s["status"] for s in snap["steps"]}), ("done", {"done"}))
 
+    def test_a_resumed_run_shows_the_step_its_files_are_at_not_its_old_stage(self):
+        import json
+        import sqlite3
+
+        with mock.patch.object(self.bridge, "fire"):
+            self.client.post(f"/videos/{self.rid}/start")
+        root = Path(self.tmp.name)
+        video = root / "runs" / self.rid / "video"
+        (video / "narration").mkdir(parents=True)
+        (video / "voice").mkdir()
+        (video / "scenes").mkdir()
+        (video / "storyboard.json").write_text(json.dumps({"scenes": [{"id": "s01"}, {"id": "s02"}]}), encoding="utf-8")
+        (video / "narration" / "lines.json").write_text(json.dumps({"lines": [{"id": "n01"}]}), encoding="utf-8")
+        (video / "voice" / "n01.mp3").write_bytes(b"x")
+        (video / "scenes" / "s01.mjs").write_text("x", encoding="utf-8")
+        con = sqlite3.connect(root / "runs.db")
+        con.executescript("CREATE TABLE runs (id TEXT PRIMARY KEY, stage TEXT, status TEXT); CREATE TABLE sources (run_id TEXT, n INTEGER); CREATE TABLE facts (run_id TEXT);")
+        con.execute("INSERT INTO runs VALUES (?,?,?)", [self.rid, "self-review passed", "ok"])   # left by the attempt that failed
+        con.commit(); con.close()
+        with mock.patch.object(self.bridge, "agents_busy", return_value=True), mock.patch.object(self.bridge, "doing", return_value=None):
+            snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
+        self.assertEqual([(s["key"], s["status"], s["progress"]) for s in snap["steps"]][4:], [("scenes", "running", 50), ("voice", "pending", 0), ("film", "pending", 0)])
+
     def test_an_agent_that_stopped_shows_why_on_the_step_that_stopped(self):
         import sqlite3
 

@@ -567,6 +567,7 @@ def sync(db, run_id: str) -> bool:
         waiting = stage == "waiting for voice" or bool(picking)
         if current == "voice" and not waiting and measure(folder, "voice") == 1.0:   # every line has its voice file (scratch or real): the pipeline stage lags behind
             current = "film"
+        current = _unfinished(folder, current)
         live = doing(run_id) if current and not waiting else None
         if live and live["step"] and KEYS.index(live["step"]) > KEYS.index(current):   # a process is already past the saved stage (a render started by hand, say)
             current = live["step"]
@@ -604,13 +605,17 @@ def sync(db, run_id: str) -> bool:
         return False
 
 
+def _unfinished(folder: Path, key: str | None) -> str | None:
+    """`key`, or an earlier step whose files are not all there. A resumed run keeps the stage of its last attempt, which can lie past the work."""
+    for k in KEYS[:KEYS.index(key) if key else len(KEYS)]:
+        if k in ("scenes", "voice") and measure(folder, k) not in (None, 1.0):
+            return k
+    return key
+
+
 def _show_stop(db, run_id: str, folder: Path, local: dict, stage: str, why: str) -> bool:
     """The step that stopped is the first whose output is not all there (not the stage's next step, which may lie past it)."""
-    key = STAGE_STEP.get(stage, "research") or "film"
-    for k in KEYS[:KEYS.index(key)]:
-        if k in ("scenes", "voice") and measure(folder, k) not in (None, 1.0):
-            key = k
-            break
+    key = _unfinished(folder, STAGE_STEP.get(stage, "research") or "film")
     items = {k: details(folder, k, local) for k in KEYS}
     items[key] = items.get(key, []) + [{"label": why[:300], "status": "failed", "note": "why it stopped"}]
     if "usage limit" in why:   # the run stays running so the watchdog resumes it after the reset; the step waits for it
