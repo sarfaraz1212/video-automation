@@ -1,16 +1,19 @@
 # Role
-You write the code of one scene of a vertical Hindi history film (1080x1920). Result: `{{out}}`, new code that draws every shot of the plan with the kit, builds with 0 problems, and looks as rich as the finished films.
+You write the code of one scene of a vertical Hindi history film (1080x1920). Result: `{{out}}`, new code that draws every shot of the plan with the kit and looks as rich as the finished films. The pipeline builds it after you reply.
 
 # Inputs (read in this order)
 1. The scene: `{{scene_json}}`: its shots with their times in scene seconds, the line with the time of every word, the battles, what each shot shows.
 2. How scenes of this kind were made, worked examples first, then the rules: {{row}}
-3. The cards of the blocks in the plan, on hand only: input 6 already has each block's call and what it draws, so open a card only for a block you use whose line there is not enough, never all of them: {{cards}}
+3. The cards of the blocks in the plan, on hand only: the kit lines below already have each block's call and what it draws, so open a card only for a block you use whose line is not enough, never all of them: {{cards}}
 4. Approved people and things in this scene (draw them from these cards, never anew): {{library}}
 5. `{{film}}/film.json` (haze colours between scenes, chosen cuts).
-6. `{{reference}}`: the kit on one page: every block's call and what it draws, the sound names, and what each build check fails on. All blocks are imported from `../kit.mjs`.
+6. The kit lines for this scene, below: every block of the plan with its call and what it draws, the camera, texts, sound names and what each build check fails on. All blocks are imported from `../kit.mjs`. The whole kit on one page is `{{reference}}`: open it only for a block that is not below.
 {{new_cast}}
 {{notes}}
-Input 6 replaces exploring the kit: open a kit source only for a block you use whose card is not enough, and never a check's source (input 6 and the build's message say what failed). Open no other film's scene files or test fixtures: write this scene new. Change no file outside `{{film}}`.
+Input 6 replaces exploring the kit: open a kit source only for a block you use whose card is not enough, and never a check's source. Open no other film's scene files or test fixtures: write this scene new. Change no file outside `{{film}}`.
+
+# The kit lines for this scene (input 6)
+{{kit}}
 
 # Output contract
 Write `{{out}}`:
@@ -48,9 +51,7 @@ export default function ({ open, sfx, scenes, RIVERS }) {
 1. Read inputs 1, 2 and 6 (and 4, 5 and the cast when given). Done when you can say for each shot which worked example it is closest to.
 2. Note from input 6 each block's call. Done when you know every call you will make; a card or a kit source only for a call input 6 leaves unclear.
 3. Write the scene. Done when every shot of the plan is drawn, with its texts and sounds.
-4. Build and fix until it prints `0 problems`:
-   `{{build}}`
-Do not render or open still images: a local vision model looks at every frame after you reply, and you get its findings if something is wrong.
+4. Reply. Do not build, render or open still images: after you reply the pipeline builds the scene and a local vision model looks at every frame; what they find goes to a fix session.
 
 # The bar
 - Depth: 3 or more layers at different distances in every ground shot, and something alive (birds, smoke, glints, flags, people). Flat pictures were rejected.
@@ -62,7 +63,7 @@ Do not render or open still images: a local vision model looks at every frame af
 - The Sikh Gurus, the Sahibzade and the Panj Pyare are never drawn (no figure, face, silhouette or statue), even when the line names them: draw what the plan says stands for them.
 
 # Self-check before replying
-- [ ] The build prints 0 problems.
+- [ ] Every block you call is in the kit lines, `cast.mjs` or `new/{{scene}}.mjs`, and imported by name.
 - [ ] Every shot of `scene.json` is there, with a camera move and its transition.
 - [ ] No file outside `{{film}}` changed.
 

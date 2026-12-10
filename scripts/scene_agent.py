@@ -1,7 +1,7 @@
 """Scenes: a fresh Claude session writes each scene from the storyboard, the kit builds and checks it, a vision session looks at it,
 and the writer fixes it, 1 round (the usage limit: one fix, then what is left is listed). Then the whole film is looked at, rendered as a draft and self-reviewed.
 
-    python -I -X utf8 scripts\\scene_agent.py <film dir> [--only id,id] [--rounds 1] [--jobs 1] [--keep] [--no-render]
+    python -I -X utf8 scripts\\scene_agent.py <film dir> [--only id,id] [--rounds 2] [--jobs 1] [--keep] [--no-render]
 
 <film dir> holds storyboard.json, film.json, narration/. Writes scenes/<id>.mjs, work/<id>/, review/ and scene-report.json.
 --keep: a scene file that is already there is not rewritten, only checked and fixed.
@@ -27,6 +27,7 @@ import vision_review as vr
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPT = ROOT / "agents" / "scene-writer.md"
+ROUNDS = 2   # fix sessions per scene; the writer no longer builds and fixes in its own big session
 INDEX = ROOT / "prompts" / "INDEX.md"
 SHARED = [ROOT / "kit", ROOT / "prompts", ROOT / "agents", ROOT / "scripts"]
 
@@ -272,6 +273,21 @@ def notes_line(film_dir):
     return f"8. What the user wrote about this video (context for the mood and what matters; the rules above still hold): {topic}" if topic else ""
 
 
+EVERY_SCENE = ("Camera and transitions", "Text", "Sounds", "What the build checks")   # sections of kit/REFERENCE.md every scene uses
+
+
+def kit_lines(blocks, root=ROOT):
+    """The part of kit/REFERENCE.md one scene needs: its plan's blocks and the sections every scene uses (about 3k tokens, not the 35 KB page and its cards)."""
+    out = []
+    for sec in re.split(r"\n(?=## )", kit_page(root).read_text(encoding="utf-8"))[1:]:
+        head, *rest = sec.strip().splitlines()
+        if head[3:].startswith(EVERY_SCENE):
+            out.append(sec.strip())
+        elif keep := [line for line in rest if (m := re.match(r"- `(?:const )?(\w+)", line)) and m.group(1) in blocks]:
+            out.append("\n".join([head, ""] + keep))
+    return "\n\n".join(out)
+
+
 def write_prompt(film_dir, sid, data, cfg):
     film_dir = Path(film_dir).resolve()
     row = row_for(data["kind"])
@@ -285,7 +301,7 @@ def write_prompt(film_dir, sid, data, cfg):
         "scene": sid, "out": (film_dir / "scenes" / f"{sid}.mjs").as_posix(), "film": film_dir.as_posix(), "root": ROOT.as_posix(),
         "scene_json": (film_dir / "work" / sid / "scene.json").as_posix(), "row": show(row["files"]), "cards": show(cards), "library": _library(data),
         "new_cast": f"7. `{cast.as_posix()}`: this film's own people and places, already drawn; import them from `../cast.mjs` and use them as they are." if cast.is_file() else "",
-        "build": build, "notes": notes_line(film_dir), "reference": kit_page(ROOT).as_posix(),
+        "build": build, "notes": notes_line(film_dir), "reference": (ROOT / "kit" / "REFERENCE.md").as_posix(), "kit": kit_lines(blocks),
     }
     text = PROMPT.read_text(encoding="utf-8")
     for k, v in values.items():
@@ -308,9 +324,10 @@ Do not render or open still images; the vision model looks again after you reply
 Change no file outside `{film_dir.as_posix()}`. Reply DONE and one line."""
 
 
-def _session(prompt, film_dir, sid, env, cfg):
-    (build, _), _ = commands(film_dir, sid, cfg)
-    tools = ["Read", "Write", "Edit", "Glob", "Grep", f"Bash({build}:*)"]
+def _session(prompt, film_dir, sid, env, cfg, build=True):
+    """build=False for the writer: it writes and replies; building and fixing happen in fresh, small fix sessions, not at the writer's 250k context."""
+    (cmd, _), _ = commands(film_dir, sid, cfg)
+    tools = ["Read", "Write", "Edit", "Glob", "Grep"] + ([f"Bash({cmd}:*)"] if build else [])
     return claude_cli.run(prompt, role="writer", cwd=film_dir, tools=tools, add_dirs=[ROOT / "kit", ROOT / "prompts", ROOT / "agents"],
                           permission_mode="acceptEdits", timeout=3600, label=f"scene {film_conf(film_dir).get('id', '')} {sid}",
                           env=envcfg.child_env(cfg, base=env), cfg=cfg)
@@ -324,7 +341,7 @@ def _seen(film_dir, target, data):
     return h.hexdigest()
 
 
-def one_scene(film_dir, sid, env=None, rounds=1, keep=False, build=None, look=None, cfg=None):
+def one_scene(film_dir, sid, env=None, rounds=ROUNDS, keep=False, build=None, look=None, cfg=None):
     """Write, build, look, fix. Returns {scene, calls, rounds, problems, fails, cost, seconds}; `problems` is what is left."""
     env = os.environ if env is None else env
     cfg = cfg or envcfg.load()
@@ -343,10 +360,12 @@ def one_scene(film_dir, sid, env=None, rounds=1, keep=False, build=None, look=No
         before = json.loads(last.read_text(encoding="utf-8"))
         if before.get("problems") == [] and before.get("seen") == _seen(film_dir, target, data):
             return {**before, "calls": 0, "rounds": 0, "cost": 0.0, "seconds": round(time.time() - t0, 1)}
+        if before.get("seen") == _seen(film_dir, target, data):
+            used = before.get("rounds", 0)               # a resume does not pay again for the fix rounds this same scene file already had
     problems, fails, only = [], [], None
     try:
         if not (keep and target.is_file()):
-            r = _session(write_prompt(film_dir, sid, data, cfg), film_dir, sid, env, cfg)
+            r = _session(write_prompt(film_dir, sid, data, cfg), film_dir, sid, env, cfg, build=False)
             calls, cost = 1, r.get("cost") or 0.0
         while True:
             problems = build(film_dir, sid) if target.is_file() else ["the writer wrote no scene file"]
@@ -414,7 +433,7 @@ def draw_cast(film_dir, env=None, cfg=None):
     return {"calls": 1, "cost": r.get("cost") or 0.0, "need": need, "problems": problems}
 
 
-def scenes(film_dir, only=None, rounds=1, jobs=1, keep=False, env=None, cfg=None, log=print):
+def scenes(film_dir, only=None, rounds=ROUNDS, jobs=1, keep=False, env=None, cfg=None, log=print):
     cfg = cfg or envcfg.load()
     film_dir = Path(film_dir).resolve()
     setup(film_dir, cfg)
@@ -565,7 +584,7 @@ def main(argv):
     only = val("--only", None)
     film_dir = Path(argv[0]).resolve()
     t0 = time.time()
-    report = {"scenes": scenes(film_dir, only=only and only.split(","), rounds=int(val("--rounds", 1)), jobs=int(val("--jobs", 1)), keep="--keep" in argv)}
+    report = {"scenes": scenes(film_dir, only=only and only.split(","), rounds=int(val("--rounds", ROUNDS)), jobs=int(val("--jobs", 1)), keep="--keep" in argv)}
     if not only:
         report["whole"] = whole(film_dir, render="--no-render" not in argv)
     report["seconds"] = round(time.time() - t0)

@@ -215,6 +215,35 @@ class Loop(Base):
         self.assertIn("whoosh", page)
         self.assertIn("**safe-zone**", page)
 
+    def test_the_writer_gets_its_kit_lines_in_the_prompt_and_does_not_build(self):
+        text = sa.write_prompt(self.film, "wazir", sa.scene_data(self.film, "wazir"), sa.envcfg.load())
+        self.assertIn("- `dograFort(", text)                   # a block of the plan
+        self.assertNotIn("- `akaliBoat(", text)                # not in the plan
+        self.assertIn("## Sounds", text)
+        self.assertIn("**safe-zone**", text)
+        self.assertNotIn("kit/build.mjs", text)                # the pipeline builds; the writer does not
+        tools = []
+        old = sa.claude_cli.run
+        sa.claude_cli.run = lambda prompt, **kw: tools.append(kw["tools"]) or {"cost": 0.0}
+        try:
+            sa._session("w", self.film, "wazir", self.env, sa.envcfg.load(), build=False)
+            sa._session("f", self.film, "wazir", self.env, sa.envcfg.load())
+        finally:
+            sa.claude_cli.run = old
+        self.assertFalse(any(t.startswith("Bash") for t in tools[0]), tools[0])
+        self.assertTrue(any(t.startswith("Bash") for t in tools[1]), tools[1])
+
+    def test_a_resume_does_not_pay_again_for_fix_rounds_the_same_file_had(self):
+        (self.film / "scenes").mkdir()
+        (self.film / "scenes" / "wazir.mjs").write_text("// fixed once", encoding="utf-8")
+        hooks, _ = self.hooks([["[safe-zone] wazir: text too low"]], [[]])
+        r = sa.one_scene(self.film, "wazir", env=self.env, keep=True, rounds=1, **hooks)
+        self.assertEqual((r["calls"], r["rounds"]), (1, 1))
+        r = sa.one_scene(self.film, "wazir", env=self.env, keep=True, rounds=2, **hooks)   # resumed: one round left
+        self.assertEqual((r["calls"], r["rounds"]), (1, 2))
+        r = sa.one_scene(self.film, "wazir", env=self.env, keep=True, rounds=2, **hooks)   # resumed again: none left
+        self.assertEqual((r["calls"], r["rounds"]), (0, 2))
+
     def test_after_three_rounds_what_is_left_is_listed(self):
         hooks, _ = self.hooks([["[safe-zone] wazir: text too low"]], [[]])
         r = sa.one_scene(self.film, "wazir", env=self.env, rounds=3, **hooks)
