@@ -426,7 +426,7 @@ class VideoMode(unittest.TestCase):
 
     def test_profile(self):
         p = ra.research_profile(179, video=True)
-        self.assertEqual((p["mode"], p["follow_up"], p["whisper"]), ("video", False, True))
+        self.assertEqual((p["mode"], p["follow_up"], p["whisper"], p["queries"]), ("video", False, True, 0))
 
     def test_the_backbone_is_transcribed_first_and_its_claims_listed(self):
         with tempfile.TemporaryDirectory() as d, self.mock.patch.object(ra.fs, "ask_model", self.ask), \
@@ -441,12 +441,12 @@ class VideoMode(unittest.TestCase):
             self.assertIn("the transcript text", self.prompts[0])
             self.assertIn("Zafarnama, from this video", self.prompts[0])     # the user's notes go to the model
 
-    def test_a_run_with_a_video_checks_its_claims_and_writes_them_in_the_dossier(self):
+    def test_a_run_with_a_video_does_no_web_search_and_writes_its_claims_in_the_dossier(self):
         import db
         with tempfile.TemporaryDirectory() as d:
             folder = Path(d) / "runs" / "r1"
             folder.mkdir(parents=True)
-            brief = {"topic": "Zafarnama", "references": ["https://www.youtube.com/watch?v=abc"], "length_s": 179}
+            brief = {"topic": "Zafarnama", "references": ["https://www.youtube.com/watch?v=abc", "https://en.wikipedia.org/wiki/Zafarnama"], "length_s": 179}
             searched = []
             search = lambda q: searched.append(q) or [{"url": f"https://en.wikipedia.org/wiki/{len(searched)}", "title": "", "snippet": "", "found_by": q}]
             page = lambda url: (True, "Zafarnama - Wikipedia", "Guru Gobind Singh wrote the Zafarnama to Aurangzeb in Persian.", "")
@@ -460,12 +460,12 @@ class VideoMode(unittest.TestCase):
                     p(ra.fs, "_post_json", lambda *a, **k: {}), p(ra.db, "connect", lambda path=None, real=db.connect: real(con_path)):
                 out = ra.run("r1")
             self.assertEqual(out["mode"], "video")
-            self.assertEqual(searched, ["Anandpur siege broken oath", "Zafarnama letter Aurangzeb"])
+            self.assertEqual(searched, [])                                    # the user's rule: a video means no web search
             m = json.loads((folder / "research" / "dossier.json").read_text(encoding="utf-8"))
-            self.assertEqual([c["status"] for c in m["video"]["claims"]], ["only in the video", "confirmed"])
+            self.assertEqual(m["queries"], [])
+            self.assertEqual([c["status"] for c in m["video"]["claims"]], ["only in the video", "confirmed"])   # the link they gave still counts
             md = (folder / "research" / "DOSSIER.md").read_text(encoding="utf-8")
             self.assertIn("The user's video: the script follows it", md)
-            self.assertIn("[confirmed: sources 2, 3] The Guru wrote the Zafarnama to Aurangzeb", md)
             self.assertIn("[one encyclopedia] Guru Gobind Singh wrote the Zafarnama", md)
             self.assertIn("tier 2 (encyclopedia", md)
 

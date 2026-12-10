@@ -4,8 +4,8 @@
 Usage: research_agent.py <run id>      (the run folder pipeline/runs/<run id>/ made by save_brief.py)
 
 What it does (everything lands in pipeline/runs/<id>/research/):
- 0. A YouTube link in the form makes it "video" research: that video is transcribed first, Qwen lists its story and claims, and
-    the search looks only for those claims (one query each, no second round). The script follows the video.
+ 0. A YouTube link in the form makes it "video" research: that video is transcribed first and Qwen lists its story and claims.
+    There is no web search: the video is the source, and only the other links the user gave are read. The script follows the video.
  1. Sources: the links given in the form, plus web search (SearXNG) with queries written by the local Qwen model
     (English + Hindi, plus book and journal queries). Qwen judges every page: relevant? credible? Social media,
     forums and Shorts are never accepted. Links the user gave are always kept if they open.
@@ -44,10 +44,10 @@ SHORT_MAX_S = 120   # a video of up to 2 minutes gets short research; anything l
 
 
 def research_profile(length_s, video=False):
-    """How deep to dig. A video the user gave is the script's backbone: research only checks its claims (one query each, no
-    second round). Otherwise up to 2 min = short research, longer (or unknown) = full research."""
+    """How deep to dig. A video the user gave is the script's backbone and the only source: no web search, only the other links
+    the user gave are read (the user's rule). Otherwise up to 2 min = short research, longer (or unknown) = full research."""
     if video:
-        return {"mode": "video", "max_kept": 10, "per_round": 4, "queries": 8, "follow_up": False, "whisper": True}
+        return {"mode": "video", "max_kept": 10, "per_round": 4, "queries": 0, "follow_up": False, "whisper": True}
     if length_s and 0 < length_s <= SHORT_MAX_S:
         return {"mode": "short", "max_kept": 6, "per_round": 8, "queries": 2, "follow_up": False, "whisper": False}
     return {"mode": "full", "max_kept": MAX_KEPT, "per_round": PER_ROUND, "queries": None, "follow_up": True, "whisper": True}
@@ -123,7 +123,7 @@ def dossier_md(m):
          f"Run: {m['run_id']} | target length: {m.get('length_s')} s | platform: {m.get('platform')}",
          f"Research depth: {m.get('research_mode', 'full')} research "
          + ("(video of 2 minutes or less: a few good sources, captions only, no second round)" if m.get("research_mode") == "short"
-            else "(the user gave a video: its transcript first, then a search for each of its claims, no second round)" if m.get("research_mode") == "video"
+            else "(the user gave a video: its transcript is the source, no web search; only the other links the user gave are read)" if m.get("research_mode") == "video"
             else "(longer video: wide search, every source digested, a second round for open questions, Whisper for videos without captions)"), "",
          "Read this index first. Full text of every source is in the files named below (paths relative to this folder). "
          "Facts under each source are Qwen's digest of that source; check them against the file before relying on them. "
@@ -134,7 +134,7 @@ def dossier_md(m):
         L += ["## The user's video: the script follows it", "",
               "The user gave this video and wants most of the script from it: tell its story, in its order, with its key moments. "
               f"Read the transcript itself ({', '.join(v.get('files', [])) or 'no transcript'}); the story below is the local model's summary.", "",
-              v.get("story") or "(no summary)", "", "Its claims, checked against the written sources below:"]
+              v.get("story") or "(no summary)", "", "Its claims (no web search: checked only against the other links the user gave):"]
         L += [f"- [{c.get('status', 'not checked')}" + (f": sources {', '.join(map(str, c['sources']))}" if c.get("sources") else "")
               + f"] {c['claim']}" for c in v.get("claims", [])]
         L += ["", "A claim only in the video may stay in the script when it is the video's story, said as the video's telling "
@@ -475,12 +475,9 @@ def run(run_id):
         return fs.dedupe(found)
 
     cands = [{"url": u, "title": "", "snippet": "", "found_by": "form"} for u in brief.get("references", [])]
-    if prof["mode"] == "video":   # the user's video first: its transcript is the backbone, and research checks its claims
+    if prof["mode"] == "video":   # the user's video is the source: its transcript is the backbone, and there is no web search
         backbone = read_backbone(brief, videos, folder, sources, seen)
-        queries = [c["query"] for c in backbone["claims"] if c["query"]][:prof["queries"]]
         gather(brief, fs.dedupe(cands), seen, sources, folder, dry, prof)   # the other links the user gave
-        for q in queries:   # a few results for each claim, so every claim gets its own look
-            gather(brief, discover([q]), seen, sources, folder, dry, prof)
     else:
         if not dry:
             queries = fs.make_queries(brief)
