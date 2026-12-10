@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 
 import { SESSION_COOKIE } from "@/lib/session";
 
-const API_URL = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
+export const API_URL = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 export class ApiError extends Error {
   status: number;
@@ -94,7 +94,7 @@ export type Stats = {
 
 export const getMe = () => api<AuthUser>("/auth/me");
 export const getPlatforms = () => api<Record<string, [string, number, number, number]>>("/platforms");
-export type PipelineItem = { label: string; status: string; note: string };
+export type PipelineItem = { label: string; status: string; note: string; url?: string };
 export type PipelineStep = {
   n: number;
   key: string;
@@ -105,6 +105,10 @@ export type PipelineStep = {
   seconds: number | null;
   /** seconds left of a usage-limit pause */
   wait_s: number;
+  /** 0..100; 100 only when the step is done */
+  progress: number;
+  /** seconds left, or null when there is no honest guess */
+  eta_s: number | null;
   items: PipelineItem[];
 };
 export type Pipeline = {
@@ -131,6 +135,8 @@ export type Pipeline = {
   model: "sonnet" | "opus";
   model_name: string;
   elapsed_s: number;
+  /** seconds left for all unfinished steps; null once the run has ended */
+  eta_s: number | null;
   steps: PipelineStep[];
 };
 export type ScriptHook = { kind: string; text: string };

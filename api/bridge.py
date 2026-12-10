@@ -16,6 +16,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import quote
 
 from brief import videos_for
 
@@ -372,13 +373,62 @@ def details(folder: Path, key: str, local: dict | None) -> list[dict]:
     elif key == "film":
         renders = folder / "video" / "renders"
         for f in sorted(renders.glob("*")) if renders.is_dir() else []:
-            items.append({"label": f"Rendered: {f.name}", "status": "done", "note": f"{f.stat().st_size // 1024 // 1024} MB"})
+            items.append({"label": f"Rendered: {f.name}", "status": "done", "note": f"{f.stat().st_size // 1024 // 1024} MB",
+                          "url": f"/api/videos/{quote(folder.name)}/renders/{quote(f.name)}"})   # the panel's proxy route, which adds the sign-in
     log = folder / "video" / "video-agent.log"
     if key in ("storyboard", "scenes", "voice", "film") and log.is_file():
         for ln in log.read_text(encoding="utf-8", errors="replace").splitlines()[-4:]:
             if ln.strip() and not ln.lstrip().startswith("{"):
                 items.append({"label": ln.strip()[:140], "status": "done", "note": "video agent log"})
     return items[-40:]
+
+
+# Typical seconds of each step on this PC, for an ETA when the folder cannot say how far a step is. Measured on the Zafarnama run.
+# shortcut: fixed numbers, not learned from past runs; learn them from run_steps once several runs are done.
+TYPICAL_S = {"research": 4200, "script": 360, "approval": 0, "storyboard": 1100, "scenes": 2100, "voice": 120, "film": 2400}
+FILM_PHASES = (("build", 100), ("check", 1500), ("render", 600), ("loudness", 60), ("sync", 120), ("sheets", 60))   # make_film's phases, in order
+
+
+def _json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def measure(folder: Path, key: str) -> float | None:
+    """The share (0..1) of a step already done, counted from what is in the run folder; None when the folder cannot say."""
+    video = folder / "video"
+    try:
+        if key == "scenes":
+            n = len(_json(video / "storyboard.json")["scenes"])
+            return len(list((video / "scenes").glob("*.mjs"))) / n if n else None
+        if key == "voice":
+            ids = [x["id"] for x in _json(video / "narration" / "lines.json")["lines"]]
+            return sum((video / "voice" / f"{i}.mp3").is_file() for i in ids) / len(ids) if ids else None
+        if key == "film":
+            ok = {x["name"] for x in _json(video / "make-film.json")["steps"] if x["ok"]}
+            return sum(t for n, t in FILM_PHASES if n in ok) / sum(t for _, t in FILM_PHASES)
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return None
+
+
+def progress(folder: Path, key: str, status: str, elapsed_s: int, wait_s: int = 0) -> tuple[int, int | None]:
+    """(percent 0..100, seconds left or None) of one step. A step that is not done never shows 100."""
+    typical = TYPICAL_S.get(key, 600)
+    if status == "done":
+        return 100, 0
+    if status == "pending":
+        return 0, typical
+    share = measure(folder, key)
+    if share is None:
+        share = min(1.0, elapsed_s / typical) if typical else 0.0
+        left = max(0, typical - elapsed_s) or None   # past the usual time: no honest guess
+    else:
+        left = round(typical * (1 - min(share, 0.95)))
+    if status == "paused":
+        left = wait_s
+    elif status != "running":
+        left = None
+    return round(min(share, 0.95) * 100), left
 
 
 def sync(db, run_id: str) -> bool:
@@ -416,6 +466,8 @@ def sync(db, run_id: str) -> bool:
                 )
         current = STAGE_STEP.get(stage, "research")
         waiting = stage == "waiting for voice"
+        if current == "voice" and not waiting and measure(folder, "voice") == 1.0:   # every line has its voice file (scratch or real): the pipeline stage lags behind
+            current = "film"
         live = doing(run_id) if current and not waiting else None
         if live and KEYS.index(live["step"]) > KEYS.index(current):   # a process is already past the saved stage (a render started by hand, say)
             current = live["step"]
@@ -428,6 +480,14 @@ def sync(db, run_id: str) -> bool:
             items.setdefault(current, []).append({"label": f"No progress for {int(idle // 60)} min", "status": "failed",
                                                   "note": "It may be stuck. The watchdog restarts it from where it stopped."})
             notes[current] = f"No change for {int(idle // 60)} min"
+        if current == "film" and not live:
+            try:
+                failed = _json(folder / "video" / "make-film.json").get("failed")
+            except (OSError, ValueError):
+                failed = None
+            if failed:
+                items.setdefault("film", []).append({"label": f"The last draft stopped at its {failed} step", "status": "failed", "note": "see video/make-film.json"})
+                notes["film"] = f"Stopped at {failed}"
         if waiting:
             notes["voice"] = "Save your ElevenLabs take as voice/take.mp3, then continue"
         _apply_steps(db, run_id, current, waiting, items, notes)

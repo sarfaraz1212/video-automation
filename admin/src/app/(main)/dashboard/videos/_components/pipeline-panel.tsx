@@ -81,6 +81,8 @@ function StepIcon({ status }: { readonly status: PipelineStep["status"] }) {
   return <Circle className="text-muted-foreground/40 size-4 shrink-0" />;
 }
 
+const left = (s: number) => (s < 90 ? "under a minute" : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`);
+
 function headline(p: Pipeline, waitLeft: number): { title: string; sub: string } {
   const total = p.steps.length;
   // between two steps nothing is "running" for a moment: then the next waiting step is the current one
@@ -273,6 +275,9 @@ export function PipelinePanel({
         </div>
 
         {total ? <Progress value={percent} className="h-1.5" /> : null}
+        {data.eta_s ? (
+          <p className="text-muted-foreground text-xs">About {left(Math.max(60, data.eta_s - live))} left for the whole video</p>
+        ) : null}
 
         {error ? <p className="text-destructive text-sm">{error}</p> : null}
         {!data.connected ? <p className="text-muted-foreground text-sm">The pipeline is not connected yet.</p> : null}
@@ -311,6 +316,12 @@ export function PipelinePanel({
                   <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                     {step.status === "paused" ? `continues in ${clock(waitLeft)}` : step.note}
                     {step.seconds != null && step.status === "done" ? ` · ${step.seconds}s` : ""}
+                    {step.status === "running" && step.eta_s ? ` · about ${left(Math.max(60, step.eta_s - live))} left` : ""}
+                    {step.status === "pending" && step.eta_s ? ` · usually ${left(step.eta_s)}` : ""}
+                  </span>
+                  <span className="flex w-28 shrink-0 items-center gap-2">
+                    <Progress value={step.progress} className="h-1.5" />
+                    <span className="text-muted-foreground w-9 text-right text-xs tabular-nums">{step.progress}%</span>
                   </span>
                   {canOpen ? (
                     <ChevronDown
@@ -364,7 +375,13 @@ export function PipelinePanel({
                         ) : (
                           <Check className="size-3.5 shrink-0 translate-y-0.5 text-green-600" />
                         )}
-                        <span>{item.label}</span>
+                        {item.url ? (
+                          <a href={item.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                            {item.label}
+                          </a>
+                        ) : (
+                          <span>{item.label}</span>
+                        )}
                         {item.note ? <span className="text-muted-foreground text-xs">{item.note}</span> : null}
                       </li>
                     ))}

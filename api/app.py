@@ -7,6 +7,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -275,6 +276,17 @@ def video_pipeline(run_id: str) -> dict[str, Any]:
     if snap is None:
         raise HTTPException(status_code=404, detail=f"no video {run_id}")
     return snap
+
+
+@protected.get("/videos/{run_id}/renders/{name}")
+def video_render(run_id: str, name: str) -> FileResponse:
+    """A rendered film from the run's video/renders folder, so the panel can play it. Nothing outside that folder."""
+    runs = (bridge.pipeline_dir() / "runs").resolve()
+    folder = (runs / run_id / "video" / "renders").resolve()
+    path = (folder / name).resolve()
+    if folder.parents[2] != runs or path.parent != folder or not path.is_file():
+        raise HTTPException(status_code=404, detail="no such render")
+    return FileResponse(path)
 
 
 @protected.get("/platforms")

@@ -138,6 +138,20 @@ class BridgeTests(unittest.TestCase):
         api.set_db(None)
         self.tmp.cleanup()
 
+    def test_a_render_is_served_and_nothing_outside_its_folder(self):
+        renders = Path(self.tmp.name) / "runs" / self.rid / "video" / "renders"
+        renders.mkdir(parents=True)
+        (renders / "film draft.mp4").write_bytes(b"0123456789")
+        (renders.parent / "secret.json").write_text("{}", encoding="utf-8")
+        got = self.client.get(f"/videos/{self.rid}/renders/film%20draft.mp4", headers={"Range": "bytes=2-4"})
+        self.assertEqual((got.status_code, got.content), (206, b"234"))   # Range works, so a player can seek
+        for bad in ("..%2Fsecret.json", "%2E%2E", "nope.mp4"):
+            self.assertEqual(self.client.get(f"/videos/{self.rid}/renders/{bad}").status_code, 404, bad)
+        self.assertEqual(self.client.get(f"/videos/%2E%2E/renders/x").status_code, 404)
+        self.assertEqual(TestClient(api.app).get(f"/videos/{self.rid}/renders/film%20draft.mp4").status_code, 401)
+        items = self.bridge.details(Path(self.tmp.name) / "runs" / self.rid, "film", None)
+        self.assertEqual(items[0]["url"], f"/api/videos/{self.rid}/renders/film%20draft.mp4")
+
     def test_payload_is_what_save_brief_reads(self):
         p = self.bridge.payload_for(get_run(api.get_db(), self.rid))
         self.assertEqual((p["run_id"], p["about"], p["length"], p["platform"], p["voice"], p["model"]),
@@ -146,6 +160,25 @@ class BridgeTests(unittest.TestCase):
         story = self.client.post("/videos", json={"topic": "y", "platforms": ["Instagram Story"], "voice": "elevenlabs"}).json()["id"]
         q = self.bridge.payload_for(get_run(api.get_db(), story))
         self.assertEqual((q["platform"], q["voice"]), ("TikTok", "ElevenLabs"))   # a 9:16 platform save_brief does not know
+
+    def test_a_step_shows_its_progress_and_time_left_and_100_only_when_done(self):
+        import json as _j, tempfile
+        run = Path(tempfile.mkdtemp(prefix="prog-")) / "video"
+        (run / "narration").mkdir(parents=True)
+        (run / "voice").mkdir()
+        (run / "narration" / "lines.json").write_text(_j.dumps({"lines": [{"id": "a"}, {"id": "b"}]}), encoding="utf-8")
+        (run / "voice" / "a.mp3").write_bytes(b"x")
+        folder = run.parent
+        self.assertEqual(self.bridge.progress(folder, "voice", "done", 5), (100, 0))
+        self.assertEqual(self.bridge.progress(folder, "voice", "pending", 0), (0, self.bridge.TYPICAL_S["voice"]))
+        self.assertEqual(self.bridge.progress(folder, "voice", "running", 5), (50, 60))   # one of two voice files: counted, not guessed
+        (run / "voice" / "b.mp3").write_bytes(b"x")
+        self.assertEqual(self.bridge.progress(folder, "voice", "running", 5)[0], 95)      # all there but the step is not done: never 100
+        self.assertEqual(self.bridge.progress(folder, "research", "running", 2100), (50, 2100))   # no folder evidence: time against the usual
+        self.assertIsNone(self.bridge.progress(folder, "research", "running", 99999)[1])          # past the usual time: no guess
+        (run / "make-film.json").write_text(_j.dumps({"failed": "check", "steps": [{"name": "build", "ok": True}, {"name": "check", "ok": False}]}), encoding="utf-8")
+        pct, left = self.bridge.progress(folder, "film", "running", 10)
+        self.assertEqual((pct, left > 0), (4, True))
 
     def test_the_label_names_the_most_specific_task_of_the_run(self):
         mk = (130, "python.exe -I -X utf8 scripts/make_film.py pipeline/runs/x/video --draft")
