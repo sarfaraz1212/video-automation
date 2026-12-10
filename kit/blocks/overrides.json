@@ -432,5 +432,545 @@
    "scene": "nowshera",
    "shot": ""
   }
+ },
+ "diya": {
+  "status": "pending approval",
+  "draws": "---- a clay lamp (diya), or with o.big a tall brass lamp on a stand: base on y; flame group <id>-fl (class fl inside), glow <id>-gl ---- unlit when o.lit is false: the scene lights it by fading <id>-fl and <id>-gl in",
+  "usage": "const lamps = xs.map((x, i) => diya(`guru-C-d${i}`, x, lampY, i < 9 ? 1.15 : 1.25, i < 9 ? {} : { big: true })).join('');",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 13.96,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-diya-0013.jpg",
+   "scene": "guru",
+   "shot": "B"
+  }
+ },
+ "ledge": {
+  "status": "pending approval",
+  "draws": "---- a long stone ledge: the top slab is at yTop, the front face stands on the ground y = yTop + h ----",
+  "usage": "[1, `${ledge(-120, 1200, yT, 200)}<rect x=\"-900\" y=\"1550\" width=\"2900\" height=\"500\" fill=\"#2a1e22\"/><circle cx=\"540\" cy=\"1560\" r=\"760\" fill=\"url(#lampG)\" opacity=\"0.2\"/>${ledge(-300, 1380, 1566, 120, { stone: '#7a6a58', dark: '#4a3c30', top: '#a08c72' })}${ref",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 15.94,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-ledge-0015.jpg",
+   "scene": "guru",
+   "shot": "C"
+  }
+ },
+ "gaddi": {
+  "status": "pending approval",
+  "draws": "---- the small saffron-draped seat (gaddi): low wooden plinth, saffron cloth over it, a bolster, a folded cloth; base on y ----",
+  "usage": "[1, `${gaddi('guru-D-g', 540, 1800, 1.2)}${front}<g id=\"guru-D-lamps2\">${lamp(210, 1915, 1.5)}${lamp(870, 1915, 1.5)}</g>`],",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 18.23,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-gaddi-0018.jpg",
+   "scene": "guru",
+   "shot": "D"
+  }
+ },
+ "takhtSeat": {
+  "status": "pending approval",
+  "draws": "---- the raised cushion seat of the Mughal hall (stone dais, carpet, cushion and bolsters): empty; base on y, 640 k wide ----",
+  "usage": "[1, `${takhtSeat('guru-F-sd', 540, 1690, 0.85)}${farman('guru-F-fm', FX, FY, FK)}${puff(S, FX - 72 * FK, FY + 14 * FK, tp, 0.8, 1.0, 'smokeG')}${pf(cf, 0)}${lamp(120, 1900, 1.5)}${lamp(960, 1900, 1.5)}`],",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 23.01,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-takhtSeat-0023.jpg",
+   "scene": "guru",
+   "shot": "F"
+  }
+ },
+ "farman": {
+  "status": "pending approval",
+  "draws": "---- the farman on the cushion with the seal coming down on it (a hand in a white sleeve, no face) ---- (x, y) is the middle of the paper on the cushion top; <id>-stamp is the stamp group (tween y), <id>-mark the red impression",
+  "usage": "[1, `${takhtSeat('guru-F-sd', 540, 1690, 0.85)}${farman('guru-F-fm', FX, FY, FK)}${puff(S, FX - 72 * FK, FY + 14 * FK, tp, 0.8, 1.0, 'smokeG')}${pf(cf, 0)}${lamp(120, 1900, 1.5)}${lamp(960, 1900, 1.5)}`],",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 23.01,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-farman-0023.jpg",
+   "scene": "guru",
+   "shot": "F"
+  }
+ },
+ "arcade": {
+  "status": "pending approval",
+  "draws": "---- a Mughal arcade: three cusped arches with a deep recess, on the floor line y (the hall wall behind it) ----",
+  "usage": "[0, `${hall('guru-F-hl', { wall: '#d8c49c', hang: '#2a5a8a', floor: '#e4d8c0' })}${arcade('guru-F-ar', 1700, 760)}${glow(S, 540, 1450, 520, 'glowL', [[tF, 0.5, 0.3, 1.6, 0.5]])}${lamp(190, 1290, 1.3)}${lamp(890, 1290, 1.3)}${lamp(540, 1210, 1.3)}<path d=\"M300,",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 23.01,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-arcade-0023.jpg",
+   "scene": "guru",
+   "shot": "F"
+  }
+ },
+ "cityline": {
+  "status": "pending approval",
+  "draws": "---- the skyline of an old walled city behind its wall: flat roofs, domes and minarets; every building stands on `base` ----",
+  "usage": "[0.35, `${peaks(41, 1250, { n: 6, hMin: 90, hMax: 210, rock: '#4a3a62', shade: '#382a50', line: 0 })}${cityline(-800, 1900, 1240, 7, '#33244a')}`],",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 15.94,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-cityline-0015.jpg",
+   "scene": "guru",
+   "shot": "C"
+  }
+ },
+ "townHouses": {
+  "status": "pending approval",
+  "draws": "---- whitewashed houses of a hill town on a ground profile [[x, y], ...] (world coordinates): each house stands on the lowest ground under it ----",
+  "usage": "const town = townHouses(prof, 190, 1090, 8, { skip: [[640 - 340 * 0.62 - 12, 640 + 340 * 0.62 + 12]], k: 0.8 });",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 23.01,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-townHouses-0023.jpg",
+   "scene": "guru",
+   "shot": "F"
+  }
+ },
+ "monthWheel": {
+  "status": "pending approval",
+  "draws": "---------------------------------------------------------------- the month wheel (after dayWheel in kit/war.mjs) The wheel turns once per month; each month shows its number (\"N महीने\" on the last) and a soft thud.",
+  "usage": "${monthWheel(S, 'oath-mwB', 880, 700, 6, r2(tB + 0.2), r2(tC - tB - 0.7))}`],",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 41.48,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-monthWheel-0041.jpg",
+   "scene": "oath",
+   "shot": "B"
+  }
+ },
+ "archer": {
+  "status": "pending approval",
+  "draws": "---------------------------------------------------------------- the archer jawan() with no weapon: the arm hangs at 8 degrees, the hand is at about (33,-91) in the man's own units. The bow is drawn in the same frame, gripped at the hand and held upright; the string is slack and no arrow is on it (\"nothing flies\").",
+  "usage": "const archerAt = (id, x, y, k, i, flip) => archer(id, x, y, k, flip, 'dogra', { coat: SIDE.sikh.coat[i % 3], capCol: SIDE.sikh.cap[(i * 5 + 2) % 3] });",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 41.48,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-archer-0041.jpg",
+   "scene": "oath",
+   "shot": "B"
+  }
+ },
+ "emptySack": {
+  "status": "pending approval",
+  "draws": "---------------------------------------------------------------- the empty sack in a toon's hands Drawn in the toon's own units (the caller wraps it in the same translate/scale as the toon): the hands are at (+-34,-392), the sack hangs from them with its mouth down at y -200. Grains fall from the mouth to the floor (y 0) while t0..t1.",
+  "usage": "<g transform=\"translate(${X},${Y}) scale(${s})\">${emptySack(S, 'oath-esD', r2(tD + 0.3), r2(tE - 0.1))}</g>",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 46.07,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-emptySack-0046.jpg",
+   "scene": "oath",
+   "shot": "D"
+  }
+ },
+ "shakeSack": {
+  "status": "pending approval",
+  "draws": "shake the sack and the figure together: the caller passes the toon id",
+  "usage": "shakeSack(S, 'oath-esD', 'oath-pD', r2(tD + 0.25), r2(tE - 0.15));",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 46.07,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-shakeSack-0046.jpg",
+   "scene": "oath",
+   "shot": "D"
+  }
+ },
+ "barrel": {
+  "status": "pending approval",
+  "draws": "---------------------------------------------------------------- an open, empty powder barrel base (the bottom hoop) at y, centred on x; the inside shows its pale bare bottom with a few scrape marks",
+  "usage": "[0.85, `${[100, 330, 560, 790, 1020].map((x, i) => barrel(`oath-brE${i}`, x, 1650, 1.1, { wood: i % 2 ? '#7a4e28' : '#8a5a2e' })).join('')}${lamp(1010, 1800, 1.5)}`],",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 47.8,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-barrel-0047.jpg",
+   "scene": "oath",
+   "shot": "E"
+  }
+ },
+ "oathTable": {
+  "status": "pending approval",
+  "draws": "oathTable: drawn for 20261209-220500-guru-gobind-singh-ji oath",
+  "usage": "${oathTable('oath-tbG', TX, TY, TK)}",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 51.26,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-oathTable-0051.jpg",
+   "scene": "oath",
+   "shot": "G"
+  }
+ },
+ "splitSeal": {
+  "status": "pending approval",
+  "draws": "---------------------------------------------------------------- the seal that splits (the oath is broken) Whole until t; at t a jagged crack runs through it, the halves fall apart and wax crumbs fly. Centre (x, y), radius r.",
+  "usage": "[1.4, `${splitSeal(S, 'oath-sealJ', 540, 780, 190, tCrack)}${sparks(S, 540, 780, tCrack, 18, 240, ['#ffe2a6', '#fff4d6', '#ff9a6a'])}`],",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 59.24,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-splitSeal-0059.jpg",
+   "scene": "oath",
+   "shot": "J"
+  }
+ },
+ "trees": {
+  "status": "pending approval",
+  "draws": "---------------- far-bank trees (kikar / acacia): a trunk and a spread canopy of blobs, trunk foot on y ---------------- k is the jawan scale of the depth they stand at; x0..x1 the stretch; gap in men",
+  "usage": "[0.3, `${field(21, 1040, '#0e1830', { amp: 16 })}${trees(23, 1072, 0.24)}${haze('sarsa-hzA', 960, 1100, '#6a82b4', 0.35)}`],",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 61.57,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-trees-0101.jpg",
+   "scene": "sarsa",
+   "shot": "A"
+  }
+ },
+ "cloudBand": {
+  "status": "pending approval",
+  "draws": "---------------- night cloud: long soft ellipses with a lit rim on top (the kit's cloudBank is a row of round bubbles) ----------------",
+  "usage": "[0, `${sky('sarsa-skyA', NIGHT, -800, 1050)}${stars(170, 41, 900)}${moon(790, 520, 54)}${cloudBand(5, 590, 9, { rx: 230, h: 50 })}${cloudBand(8, 260, 8, { rx: 200, h: 80, col: '#131d36', hi: '#22325a' })}${cloudBand(9, 800, 7, { rx: 260, h: 40, col: '#101a30',",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 61.57,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-cloudBand-0101.jpg",
+   "scene": "sarsa",
+   "shot": "A"
+  }
+ },
+ "heldCloth": {
+  "status": "pending approval",
+  "draws": "---------------- a cloak held up by two raised hands over the lamps: narrow at the hands (cx, topY), draping out and down ----------------",
+  "usage": "const cloth = heldCloth('sarsa-E-cloth', 500, 1360, 190, 66);",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 68.47,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-heldCloth-0108.jpg",
+   "scene": "sarsa",
+   "shot": "D"
+  }
+ },
+ "reeds": {
+  "status": "pending approval",
+  "draws": "---------------- reeds and tall grass: blades rooted on y ----------------",
+  "usage": "[0.85, `${field(31, 1500, '#16221f', { amp: 14 })}${reeds(33, 1525, -700, 1800, 0.7)}`],",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 61.57,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-reeds-0101.jpg",
+   "scene": "sarsa",
+   "shot": "A"
+  }
+ },
+ "riverBand": {
+  "status": "pending approval",
+  "draws": "---------------- the river as a band across the frame ---------------- y0 (far shore line) .. y1 (near bank). Ripples are long thin strokes that get longer and darker towards the viewer; the moon's reflection is a stack of short bars under o.moon; o.flood adds white foam, dark swirls and standing waves. Groups <id>-r (ripples) and <id>-f (foam) are there for the scene to slide with `move`.",
+  "usage": "[0.55, `${riverBand('sarsa-rvA', 1070, 1500, { moon: 790, seed: 3 })}${glints(S, [[420, 1180, 0.9], [700, 1250, 1.1], [240, 1330, 1.2], [880, 1370, 1.3], [560, 1440, 1.4], [980, 1230, 1]], 0, tB)}`],",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 61.57,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-riverBand-0101.jpg",
+   "scene": "sarsa",
+   "shot": "A"
+  }
+ },
+ "dhal": {
+  "status": "pending approval",
+  "draws": "---------------- a round shield (dhal) seen face-on, centre at (0, 0); the scene spins <id> and slides <id>-mv ----------------",
+  "usage": "[1.3, `${dhal('sarsa-D-sh', 300, 1660, 2.2)}${turbanFloat('sarsa-D-tb', 820, 1610, 1.8, '#2a4a8a')}${glints(S, [[180, 1560, 1.3], [560, 1700, 1.5], [900, 1740, 1.4], [420, 1480, 1.1]], tD, tE)}`],",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 68.47,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-dhal-0108.jpg",
+   "scene": "sarsa",
+   "shot": "D"
+  }
+ },
+ "turbanFloat": {
+  "status": "pending approval",
+  "draws": "---------------- a turban floating in the white water: a coil of cloth and a loose tail, afloat at y = 0 ----------------",
+  "usage": "[1.3, `${dhal('sarsa-D-sh', 300, 1660, 2.2)}${turbanFloat('sarsa-D-tb', 820, 1610, 1.8, '#2a4a8a')}${glints(S, [[180, 1560, 1.3], [560, 1700, 1.5], [900, 1740, 1.4], [420, 1480, 1.1]], tD, tE)}`],",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 68.47,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-turbanFloat-0108.jpg",
+   "scene": "sarsa",
+   "shot": "D"
+  }
+ },
+ "coveredLamp": {
+  "status": "pending approval",
+  "draws": "---------------- a covered lamp: a brass lamp under a cloth hood with a few pierced holes, standing on y = 0 ---------------- the flame inside is class \"fl\" (flick it); the glow is the lampG circle",
+  "usage": "[1, `${field(91, 1500, '#1c2a24', { amp: 8 })}<circle cx=\"500\" cy=\"1560\" r=\"340\" fill=\"url(#lampG)\" opacity=\"0.5\"/>${cloth}${party}${stoneSlab('sarsa-E-slab', 500, slabY, 240, 44)}${coveredLamp('sarsa-E-cl', 500, topY - 4, 1.5)}${lamp(412, topY - 4, 1.35)}${la",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 70.67,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-coveredLamp-0110.jpg",
+   "scene": "sarsa",
+   "shot": "E"
+  }
+ },
+ "stoneSlab": {
+  "status": "pending approval",
+  "draws": "---------------- a low flat stone the lamps stand on; its foot is on y = 0 ----------------",
+  "usage": "[1, `${field(91, 1500, '#1c2a24', { amp: 8 })}<circle cx=\"500\" cy=\"1560\" r=\"340\" fill=\"url(#lampG)\" opacity=\"0.5\"/>${cloth}${party}${stoneSlab('sarsa-E-slab', 500, slabY, 240, 44)}${coveredLamp('sarsa-E-cl', 500, topY - 4, 1.5)}${lamp(412, topY - 4, 1.35)}${la",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 70.67,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-stoneSlab-0110.jpg",
+   "scene": "sarsa",
+   "shot": "E"
+  }
+ },
+ "kmScale": {
+  "status": "pending approval",
+  "draws": "kmScale: drawn for 20261209-220500-guru-gobind-singh-ji sarsa",
+  "usage": "[1, `${M.svg}${terr}${grid}${hills}${water([at(31.42, 76.86), at(31.31, 76.7), at(31.18, 76.6), [sx, sy], at(30.93, 76.4)], 20, 'sarsa-sr')}${bar}${kmScale(mx + 40, my + mh - 66, M.s / 111.2, 10)}${terrNames}${rvNames}${rvNames2}",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 64.56,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-kmScale-0104.jpg",
+   "scene": "sarsa",
+   "shot": "B"
+  }
+ },
+ "sides": {
+  "status": "pending approval",
+  "draws": "---------------- the two sides of the board (the film's legend has only the Dogra and Himalayan sides) ----------------",
+  "usage": "sides();",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 75.95,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-sides-0115.jpg",
+   "scene": "chamkaur",
+   "shot": null
+  }
+ },
+ "sikhMan": {
+  "status": "pending approval",
+  "draws": "sikhMan: drawn for 20261209-220500-guru-gobind-singh-ji chamkaur",
+  "usage": "[4, 3, 2, 1, 0].forEach((d) => [0, 1].forEach((side) => { const x = side ? 1080 - lineX[d] : lineX[d]; menH += sikhMan(`chamkaur-Hm${side}${d}`, d * 2 + side, lineK[d], { X: x, Y: lineY[d], arms: joined(), ex: { e: 'O', m: 'N' }, flip: !!side }); }));",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 88.6,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-sikhMan-0128.jpg",
+   "scene": "chamkaur",
+   "shot": "G"
+  }
+ },
+ "sikh": {
+  "status": "pending approval",
+  "draws": "sikh: drawn for 20261209-220500-guru-gobind-singh-ji chamkaur",
+  "usage": "const sikhRows = (pre, rows, wfn) => ranksOf(pre, rows, (id, r, i, x, y, k) => { const wp = wfn(r, i); return wp === 'bow' ? archer(id, x, y, k, i + r, { carry: true }) : sikh(id, x, y, k, false, wp, i + r, wp === 'spear' || wp === 'musket' ? { pose: 0 } : {})",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 75.95,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-sikh-0115.jpg",
+   "scene": "chamkaur",
+   "shot": null
+  }
+ },
+ "mughal": {
+  "status": "pending approval",
+  "draws": "mughal: drawn for 20261209-220500-guru-gobind-singh-ji chamkaur",
+  "usage": "const mgRows = (pre, rows, wfn) => ranksOf(pre, rows, (id, r, i, x, y, k) => { const wp = wfn(r, i); return mughal(id, x, y, k, false, wp, i + r, wp === 'spear' || wp === 'musket' ? { pose: 0 } : {}); });",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 75.95,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-mughal-0115.jpg",
+   "scene": "chamkaur",
+   "shot": null
+  }
+ },
+ "ranksOf": {
+  "status": "pending approval",
+  "draws": "ranks: rows [[y, k, x0, n, dx], ...] (from denseRanks), one group per rank, make(id, row, i, x, y, k) draws a man",
+  "usage": "const sikhRows = (pre, rows, wfn) => ranksOf(pre, rows, (id, r, i, x, y, k) => { const wp = wfn(r, i); return wp === 'bow' ? archer(id, x, y, k, i + r, { carry: true }) : sikh(id, x, y, k, false, wp, i + r, wp === 'spear' || wp === 'musket' ? { pose: 0 } : {})",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 75.95,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-ranksOf-0115.jpg",
+   "scene": "chamkaur",
+   "shot": null
+  }
+ },
+ "mudWall": {
+  "status": "pending approval",
+  "draws": "---------------- the mud wall seen from the roof: a deck with a back parapet, a plastered face down to the ground, gates ---------------- yTop = front edge of the deck (where the men's feet are, plus a little), base = where the wall meets the ground, gates [{ x, w, h }]",
+  "usage": "const wallB = mudWall('chamkaur-wB', { x0: -500, x1: 1600, yTop: 1000, base: 1400, deckD: 160, gates: [{ x: 700, w: 190, h: 330 }], seed: 11 });",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 75.95,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-mudWall-0115.jpg",
+   "scene": "chamkaur",
+   "shot": "A"
+  }
+ },
+ "garhiHill": {
+  "status": "pending approval",
+  "draws": "---------------- the garhi on its low hill: earth mound, plinth, the Jamrud-family fort standing on it ---------------- returns { svg, roof } where roof gives the y of the wall top, the bastion roofs and the burj roof (world coordinates)",
+  "usage": "const GA = garhiHill('chamkaur-gA', 540, 1500, 0.86, { fieldY: 1650, seed: 31 });",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 75.95,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-garhiHill-0115.jpg",
+   "scene": "chamkaur",
+   "shot": null
+  }
+ },
+ "garhiTop": {
+  "status": "pending approval",
+  "draws": "---------------- the garhi from above, for the board: a mud compound with four corner bastions and a gate on its north side ----------------",
+  "usage": "[1, `${garhiTop('chamkaur-gI', 540, 1010, 330, 250, { gate: 76 })}${greens}${wings}${sikhU}",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 93.39,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-garhiTop-0133.jpg",
+   "scene": "chamkaur",
+   "shot": "I"
+  }
+ },
+ "kalgiStaff": {
+  "status": "pending approval",
+  "draws": "---------------- a kalgi on its staff: a gold plume on a jewelled cap, a soft light round it (it stands for a Sahibzada; no figure) ---------------- the group's origin is where the staff meets the ground; its own transform is translate(x,y) scale(k) so it can be moved with an attr tween",
+  "usage": "[1, `${wallG}${nishanSahib('chamkaur-nsG', 560, 1500, 0.7)}${kalgiStaff('chamkaur-kgG1', 700, 1575, 0.8)}${kalgiStaff('chamkaur-kgG2', 800, 1580, 0.8)}${menG}${arrowsG}`],",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 88.6,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-kalgiStaff-0128.jpg",
+   "scene": "chamkaur",
+   "shot": "G"
+  }
+ },
+ "steelSpear": {
+  "status": "pending approval",
+  "draws": "a steel spear standing upright beside the first kalgi, a glint on its head",
+  "usage": "[1, `${menH}${steelSpear('chamkaur-spH', 420, 1770, 1.0)}${kalgiStaff('chamkaur-kgH1', 500, 1760, 1.0)}${kalgiStaff('chamkaur-kgH2', 610, 1766, 1.0)}`],",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 90.94,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-steelSpear-0130.jpg",
+   "scene": "chamkaur",
+   "shot": "H"
+  }
+ },
+ "shaft": {
+  "status": "pending approval",
+  "draws": "an arrow in flight along angle a (degrees, 0 = right), invisible until its tween starts; move it with the id",
+  "usage": "aimers.forEach((a, n) => volley.forEach((t0, v) => { const t = r2(t0 + (n % 6) * 0.06 + (n % 2) * 0.03); a['t' + v] = t; arrowsG += shaft(`chamkaur-Gs${n}-${v}`, a.x + 96 * a.k, a.y - 165 * a.k, 0, r1(120 * a.k)); }));",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 86.35,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-shaft-0126.jpg",
+   "scene": "chamkaur",
+   "shot": "F"
+  }
+ },
+ "ladder": {
+  "status": "pending approval",
+  "draws": "a ladder leaning on the wall face, its top at (x, yTop), leaning out to the left by lean px per 100 down",
+  "usage": "[1, `<g transform=\"translate(0,380)\">${wallB}<clipPath id=\"chamkaur-Bclip\"><rect x=\"-900\" y=\"-400\" width=\"2900\" height=\"1396\"/></clipPath>${ladder('chamkaur-ldB0', 330, 1000, 380, 14)}${ladder('chamkaur-ldB1', 900, 1000, 380, 14)}",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 78.18,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-ladder-0118.jpg",
+   "scene": "chamkaur",
+   "shot": "B"
+  }
+ },
+ "deskScroll": {
+  "status": "pending approval",
+  "draws": "---------------- the low desk, the open scroll, and the gold line of script that rises from it ---------------- the desk top is y; the scroll lies on it, centred on x; k scales both (a scroll about two thirds of a man across at k = 1)",
+  "usage": "${deskScroll('chamkaur-desk', 500, 1380, 1.0)}",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 84.11,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-deskScroll-0124.jpg",
+   "scene": "chamkaur",
+   "shot": "E"
+  }
+ },
+ "goldScript": {
+  "status": "pending approval",
+  "draws": "a line of calligraphic marks rising in an arc above (cx, cy): not any real text, only the look of a line of Persian script in gold",
+  "usage": "${goldScript('chamkaur-gs', 440, 1250, 8, 9)}",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 84.11,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-goldScript-0124.jpg",
+   "scene": "chamkaur",
+   "shot": "E"
+  }
+ },
+ "moth": {
+  "status": "pending approval",
+  "draws": "a moth: two wings and a body, group <id> is what the scene moves",
+  "usage": "${moth('chamkaur-mothE', 230, 1270)}`],",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 84.11,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-moth-0124.jpg",
+   "scene": "chamkaur",
+   "shot": "E"
+  }
+ },
+ "crow": {
+  "status": "pending approval",
+  "draws": "---------------- crows: group <id> is moved by the scene, the wings <id>-wl / <id>-wr flap ----------------",
+  "usage": "const crowsA = [0, 1, 2, 3, 4].map((i) => crow(`chamkaur-crA${i}`, 250 + i * 150, 700 + (i % 3) * 60, 0.5 + (i % 2) * 0.14)).join('');",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 75.95,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-crow-0115.jpg",
+   "scene": "chamkaur",
+   "shot": null
+  }
+ },
+ "torchPost": {
+  "status": "pending approval",
+  "draws": "---------------- a torch post: a pole planted in the ground with a cresset and a flame (the scene flickers #<id> .fl) ----------------",
+  "usage": "${torchPost('chamkaur-tpB0', 120, 930, 0.62)}${torchPost('chamkaur-tpB1', 1000, 930, 0.62)}${nishanSahib('chamkaur-nsB', 700, 925, 0.62)}",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 78.18,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-torchPost-0118.jpg",
+   "scene": "chamkaur",
+   "shot": "B"
+  }
+ },
+ "cloudStreaks": {
+  "status": "pending approval",
+  "draws": "---------------- long flat cloud streaks with a lit rim (the kit's cloudBank is a row of round bubbles) ----------------",
+  "usage": "[0, `${sky('chamkaur-skyA', ['#2b3a5c', '#9a5a7c', '#f2ae70'])}${rays('chamkaur-rayA', 780, 1290, 22, 2000, '#ffd9a0', 0.1)}${sun(780, 1290, 70)}${cloudStreaks(14, 540, 7, { col: '#7a5a86', hi: '#e8a07c', rx: 280, h: 150 })}${cloudStreaks(22, 800, 6, { col: '#",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 75.95,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-cloudStreaks-0115.jpg",
+   "scene": "chamkaur",
+   "shot": "A"
+  }
+ },
+ "farVillage": {
+  "status": "pending approval",
+  "draws": "---------------- far land: a village and kikar trees as flat silhouettes, rooted on y ----------------",
+  "usage": "[0.25, `${field(41, 1290, '#6a5a5c', { amp: 18 })}${farVillage(7, 1298, -300, 1500, '#463a48', 0.8)}`],",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 75.95,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-farVillage-0115.jpg",
+   "scene": "chamkaur",
+   "shot": "A"
+  }
+ },
+ "groundLight": {
+  "status": "pending approval",
+  "draws": "---------------- a small light going through the dark fields: a flame, a glow and the pool of light it throws on the ground ---------------- the group's origin is the ground under the flame; its own transform is translate(x,y) scale(k) so it moves with an attr tween",
+  "usage": "[0.25, `<g transform=\"translate(0,150)\">${hostGlow}${field(121, 1236, '#0c1428', { amp: 8 })}${tents}${fires}</g>`],    [1, `<g transform=\"translate(0,150)\"><g filter=\"url(#chamkaur-night)\">${GL.svg}${watchL}${mudWall('chamkaur-wL', { x0: 800, x1: 1800, yTop: ",
+  "reference": {
+   "film": "20261209-220500-guru-gobind-singh-ji",
+   "time": 99.75,
+   "frame": "prompts/refs/frames/20261209-220500-guru-gobind-singh-ji-groundLight-0139.jpg",
+   "scene": "chamkaur",
+   "shot": "L"
+  }
  }
 }

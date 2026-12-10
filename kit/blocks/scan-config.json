@@ -10,7 +10,11 @@
   "kit/lib/armies.mjs",
   "kit/cast.mjs",
   "kit/akali/index.mjs",
-  "kit/nalwa/props.mjs"
+  "kit/nalwa/props.mjs",
+  "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-guru.mjs",
+  "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-oath.mjs",
+  "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-sarsa.mjs",
+  "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs"
  ],
  "usage": {
   "kit/blocks/usage-zorawar.json": "zorawar-v6"
@@ -30,6 +34,10 @@
   "nalwa-v5": {
    "file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
    "source": "tools/nalwa-generator.mjs"
+  },
+  "20261209-220500-guru-gobind-singh-ji": {
+   "file": "",
+   "source": "pipeline run tmp"
   }
  },
  "extra_groups": {
@@ -74,7 +82,52 @@
   "nalwaDarbarBg": "Skies and land",
   "nalwaJungleBg": "Skies and land",
   "akaliWater": "Skies and land",
-  "nalwaMap": "Maps and battles"
+  "nalwaMap": "Maps and battles",
+  "diya": "Flags and small things",
+  "ledge": "Forts and ground",
+  "gaddi": "Flags and small things",
+  "takhtSeat": "Forts and ground",
+  "farman": "Flags and small things",
+  "arcade": "Forts and ground",
+  "cityline": "Forts and ground",
+  "townHouses": "Forts and ground",
+  "monthWheel": "Flags and small things",
+  "archer": "People and rig",
+  "emptySack": "Flags and small things",
+  "shakeSack": "People and rig",
+  "barrel": "Flags and small things",
+  "oathTable": "Flags and small things",
+  "splitSeal": "Flags and small things",
+  "trees": "Flags and small things",
+  "cloudBand": "Skies and land",
+  "heldCloth": "Flags and small things",
+  "reeds": "Flags and small things",
+  "riverBand": "Skies and land",
+  "dhal": "Flags and small things",
+  "turbanFloat": "Flags and small things",
+  "coveredLamp": "Flags and small things",
+  "stoneSlab": "Flags and small things",
+  "kmScale": "Flags and small things",
+  "sides": "Flags and small things",
+  "sikhMan": "People and rig",
+  "sikh": "People and rig",
+  "mughal": "People and rig",
+  "ranksOf": "Armies",
+  "mudWall": "Forts and ground",
+  "garhiHill": "Forts and ground",
+  "garhiTop": "Forts and ground",
+  "kalgiStaff": "People and rig",
+  "steelSpear": "Flags and small things",
+  "shaft": "Flags and small things",
+  "ladder": "Forts and ground",
+  "deskScroll": "People and rig",
+  "goldScript": "Flags and small things",
+  "moth": "Flags and small things",
+  "crow": "Flags and small things",
+  "torchPost": "Flags and small things",
+  "cloudStreaks": "Skies and land",
+  "farVillage": "Skies and land",
+  "groundLight": "Flags and small things"
  },
  "draw_args": [
   "kit/blocks/draw-args.json"
