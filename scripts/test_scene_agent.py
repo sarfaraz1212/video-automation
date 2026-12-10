@@ -164,13 +164,19 @@ class Loop(Base):
         self.assertIn("40 % outside", self.prompts()[1])
         self.assertIn("fix the scene file", self.prompts()[1])
 
-    def test_vision_fails_go_back_with_their_frames(self):
+    def test_vision_fails_go_back_as_findings_without_images(self):
         fail = [{"frame": "wazir-D-m.png", "item": "fort-grounded", "note": "the fort hangs above the hill", "fix": "set it down", "shot": "D", "t": 20.0}]
         hooks, _ = self.hooks([[]], [fail, []])
         r = sa.one_scene(self.film, "wazir", env=self.env, **hooks)
         self.assertEqual((r["rounds"], r["problems"]), (1, []))
         self.assertIn("the fort hangs above the hill", self.prompts()[1])
-        self.assertIn("wazir-D-m.png", self.prompts()[1])
+        self.assertIn("shot D, fort-grounded", self.prompts()[1])
+        self.assertNotIn(".png", self.prompts()[1])  # the writer never opens frames; the vision model does
+
+    def test_writer_cannot_shoot_stills(self):
+        text = sa.write_prompt(self.film, "wazir", sa.scene_data(self.film, "wazir"), sa.envcfg.load())
+        self.assertNotIn("stills.mjs", text)
+        self.assertNotIn("{{", text)
 
     def test_after_three_rounds_what_is_left_is_listed(self):
         hooks, _ = self.hooks([["[safe-zone] wazir: text too low"]], [[]])

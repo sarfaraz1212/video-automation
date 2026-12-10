@@ -274,7 +274,7 @@ def notes_line(film_dir):
 def write_prompt(film_dir, sid, data, cfg):
     film_dir = Path(film_dir).resolve()
     row = row_for(data["kind"])
-    (_, build), (_, shoot) = commands(film_dir, sid, cfg)
+    (_, build), _ = commands(film_dir, sid, cfg)
     blocks = {b for s in data["shots"] for b in s.get("blocks", [])}
     index = json.loads((ROOT / "kit" / "blocks.json").read_text(encoding="utf-8"))
     cards = list(row["cards"]) + [str(ROOT / index["groups"][index["blocks"][b]["group"]]["card"]) for b in blocks if b in index["blocks"]]
@@ -284,7 +284,7 @@ def write_prompt(film_dir, sid, data, cfg):
         "scene": sid, "out": (film_dir / "scenes" / f"{sid}.mjs").as_posix(), "film": film_dir.as_posix(), "root": ROOT.as_posix(),
         "scene_json": (film_dir / "work" / sid / "scene.json").as_posix(), "row": show(row["files"]), "cards": show(cards), "library": _library(data),
         "new_cast": f"7. `{cast.as_posix()}`: this film's own people and places, already drawn; import them from `../cast.mjs` and use them as they are." if cast.is_file() else "",
-        "build": build, "stills": shoot, "stills_dir": (film_dir / "work" / sid / "stills").as_posix(), "notes": notes_line(film_dir),
+        "build": build, "notes": notes_line(film_dir),
     }
     text = PROMPT.read_text(encoding="utf-8")
     for k, v in values.items():
@@ -294,24 +294,22 @@ def write_prompt(film_dir, sid, data, cfg):
 
 def fix_prompt(film_dir, sid, problems, fails, cfg):
     film_dir = Path(film_dir).resolve()
-    (_, build), (_, shoot) = commands(film_dir, sid, cfg)
-    stills = (film_dir / "work" / sid / "stills").as_posix()
+    (_, build), _ = commands(film_dir, sid, cfg)
     found = "".join(f"\n- {p}" for p in problems[:40])
-    seen = "".join(f"\n- `{stills}/{f['frame']}` (shot {f.get('shot')}, {f['item']}): {f.get('note', '')}" + (f" Fix: {f['fix']}" if f.get("fix") else "") for f in fails[:40])
+    seen = "".join(f"\n- shot {f.get('shot')}, {f['item']}: {f.get('note', '')}" + (f" Fix: {f['fix']}" if f.get("fix") else "") for f in fails[:40])
     return f"""You are fixing one scene of a vertical history film: fix the scene file `{(film_dir / 'scenes' / f'{sid}.mjs').as_posix()}` (edit it in place).
 The contract and the bar are in `{PROMPT.as_posix()}`; the plan is `{(film_dir / 'work' / sid / 'scene.json').as_posix()}`.
 {f'The build and its checks found:{found}' if problems else ''}
-{f'A reviewer looked at the stills and found (read each still named):{seen}' if fails else ''}
+{f'A vision model looked at the frames and found:{seen}' if fails else ''}
 
-Fix the cause of each one without removing a shot, a person, a text or a sound to get green. Then:
-1. build until it prints 0 problems: `{build}`
-2. look: `{shoot}`, and read the stills of the shots you changed.
+Fix the cause of each one without removing a shot, a person, a text or a sound to get green. Then build until it prints 0 problems: `{build}`
+Do not render or open still images; the vision model looks again after you reply.
 Change no file outside `{film_dir.as_posix()}`. Reply DONE and one line."""
 
 
 def _session(prompt, film_dir, sid, env, cfg):
-    (build, _), (shoot, _) = commands(film_dir, sid, cfg)
-    tools = ["Read", "Write", "Edit", "Glob", "Grep", f"Bash({build}:*)", f"Bash({shoot}:*)"]
+    (build, _), _ = commands(film_dir, sid, cfg)
+    tools = ["Read", "Write", "Edit", "Glob", "Grep", f"Bash({build}:*)"]
     return claude_cli.run(prompt, role="writer", cwd=film_dir, tools=tools, add_dirs=[ROOT / "kit", ROOT / "prompts", ROOT / "agents"],
                           permission_mode="acceptEdits", timeout=3600, label=f"scene {film_conf(film_dir).get('id', '')} {sid}",
                           env=envcfg.child_env(cfg, base=env), cfg=cfg)

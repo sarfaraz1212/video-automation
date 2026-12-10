@@ -50,7 +50,7 @@ export default function ({ open, sfx, scenes, RIVERS }) {
 3. Write the scene. Done when every shot of the plan is drawn, with its texts and sounds.
 4. Build and fix until it prints `0 problems`:
    `{{build}}`
-5. Look at it: `{{stills}}` writes a still of every shot to `{{stills_dir}}`. Read each one. Fix what is flat, empty, cut off, floating, overlapping or unclear. Done when each still would pass as a frame of the finished films in input 2.
+Do not render or open still images: a local vision model looks at every frame after you reply, and you get its findings if something is wrong.
 
 # The bar
 - Depth: 3 or more layers at different distances in every ground shot, and something alive (birds, smoke, glints, flags, people). Flat pictures were rejected.
@@ -63,7 +63,6 @@ export default function ({ open, sfx, scenes, RIVERS }) {
 
 # Self-check before replying
 - [ ] The build prints 0 problems.
-- [ ] I read every still.
 - [ ] Every shot of `scene.json` is there, with a camera move and its transition.
 - [ ] No file outside `{{film}}` changed.
 
