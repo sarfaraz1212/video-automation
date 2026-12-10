@@ -140,6 +140,26 @@ class Run(unittest.TestCase):
         self.assertEqual(lines[0]["usage"]["input_tokens"], 10)
         self.assertTrue(lines[0]["ok"])
 
+    def test_only_one_claude_session_runs_at_a_time_the_next_waits(self):
+        import threading
+        spans = self.d / "spans.txt"
+        env = self.fake(f"import json, time\nt0 = time.time(); time.sleep(1.0)\nopen({str(spans)!r}, 'a').write(f'{{t0}} {{time.time()}}\\n')\n"
+                        "print(json.dumps({'type': 'result', 'is_error': False, 'result': 'ok', 'total_cost_usd': 0, 'usage': {}}))\n")
+        os.environ["VP_CLAUDE_WAIT_S"] = "0.1"
+        try:
+            calls = [threading.Thread(target=cc.run, args=("x",), kwargs=dict(cwd=self.d, env=env, cfg=CFG, usage_log=self.log)) for _ in range(3)]
+            for t in calls:
+                t.start()
+            for t in calls:
+                t.join()
+        finally:
+            os.environ.pop("VP_CLAUDE_WAIT_S")
+        runs = sorted(tuple(map(float, ln.split())) for ln in spans.read_text().splitlines())
+        self.assertEqual(len(runs), 3)
+        for (_, end), (start, _) in zip(runs, runs[1:]):
+            self.assertGreaterEqual(start, end, "a session started while another was running")
+        self.assertFalse((self.d / "waiting-for-claude.txt").exists(), "the waiting note goes once the session starts")
+
     def test_the_model_of_a_call_is_what_the_usage_log_records(self):
         env = self.fake("import json\nprint(json.dumps({'type': 'result', 'is_error': False, 'result': 'ok', 'total_cost_usd': 0.1, 'usage': {}}))\n")
         cc.run("ping", role="vision", cwd=self.d, env=env, cfg=CFG, usage_log=self.log, model="claude-opus-5-5")

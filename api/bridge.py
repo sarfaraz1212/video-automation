@@ -588,6 +588,10 @@ def sync(db, run_id: str) -> bool:
         items = {key: details(folder, key, local) for key in KEYS}
         if live:
             items.setdefault(current, []).append({"label": live["label"], "status": "running", "note": live["note"]})
+        for note in (folder / "waiting-for-claude.txt", folder / "video" / "waiting-for-claude.txt"):   # claude_cli: one Claude session at a time
+            if note.is_file() and current:
+                items.setdefault(current, []).append({"label": "Waiting its turn: another Claude session is running (one at a time)", "status": "running",
+                                                      "note": note.read_text(encoding="utf-8", errors="replace").strip()[-60:]})
         notes: dict[str, str] = {}
         idle = _idle_s(folder) if folder.is_dir() else 0
         if current and not waiting and not live and idle > STALL_MIN * 60 and not agents_busy(run_id):

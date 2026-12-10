@@ -122,6 +122,42 @@ def _log(path, entry):
         pass
 
 
+def _grab(f):
+    """True when this open file now holds the lock (one byte, across processes and threads)."""
+    f.seek(0)
+    try:
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except OSError:
+        return False
+
+
+def _one_at_a_time(lock_path, cwd, label):
+    """Waits until no other Claude session runs on this PC, then holds the lock; returns the open file (closing it frees the lock).
+    The user's rule: one Claude session at a time, never in parallel, so runs and agents share the usage limit in turn.
+    While it waits it rewrites waiting-for-claude.txt in its working folder each minute: the run folder changes, so the watchdog does not call it stuck."""
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    f = open(lock_path, "a+b")
+    note = Path(cwd) / "waiting-for-claude.txt" if cwd else None
+    since, last = time.strftime("%H:%M:%S"), 0.0
+    while not _grab(f):
+        if note and time.time() - last >= 60:
+            try:
+                note.write_text(f"{label or 'a Claude call'} waits for the Claude session that is running (one at a time), since {since}; checked {time.strftime('%H:%M:%S')}\n", encoding="utf-8")
+            except OSError:
+                pass
+            last = time.time()
+        time.sleep(float(os.environ.get("VP_CLAUDE_WAIT_S", "5")))
+    if note:
+        note.unlink(missing_ok=True)
+    return f
+
+
 def run(prompt, *, role="writer", cwd=None, tools=("Read",), add_dirs=(), permission_mode=None, timeout=1800, label="", env=None, cfg=None, usage_log=None, model=None):
     """Runs one Claude session and returns {text, raw, cost, usage, seconds}. Raises RuntimeError on a non-zero exit, a timeout or an error result."""
     env = os.environ if env is None else env
@@ -132,6 +168,7 @@ def run(prompt, *, role="writer", cwd=None, tools=("Read",), add_dirs=(), permis
             cfg = {}
     args, stdin = command(prompt, role=role, tools=tools, add_dirs=add_dirs, permission_mode=permission_mode, env=env, cfg=cfg, model=model)
     log = Path(usage_log) if usage_log else usage_log_path(env)
+    held = _one_at_a_time(log.with_suffix(".lock"), cwd, label)    # never two Claude sessions at once (the lock sits by the usage log)
     entry = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "label": label, "role": role, "model": model_for(role, env, cfg, model), "effort": effort_for(env, cfg), "ok": False}
     t0 = time.time()
     try:
@@ -155,6 +192,21 @@ def run(prompt, *, role="writer", cwd=None, tools=("Read",), add_dirs=(), permis
     finally:
         entry["seconds"] = round(time.time() - t0, 1)
         _log(log, entry)
+        _release(held)
+
+
+def _release(f):
+    f.seek(0)
+    try:
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_UN)
+    except OSError:
+        pass
+    f.close()
 
 
 def total_cost(path=None, label_prefix=None):
