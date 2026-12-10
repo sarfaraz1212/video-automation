@@ -3,6 +3,8 @@ You plan the shots of a vertical Hindi history film, before any scene is drawn. 
 
 # Inputs (read in this order)
 1. The brief: {{brief}}
+   What the user wrote about this video, word for word: {{notes}}
+   A shot they ask for here (who is in the opening, what a scene shows) is planned as they asked, within the rules.
 2. The approved script (what each beat should show): {{script}}
 3. The lines and their word times: `{{film}}/narration/lines.json` and `{{film}}/narration/words.json`
 4. The research (the only source of facts): {{research}}

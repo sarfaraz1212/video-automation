@@ -63,6 +63,13 @@ class Write(Base):
         self.assertIn("storyboard_check.py", p)
         self.assertIn("film.json", p)
 
+    def test_the_users_notes_reach_the_planner_word_for_word(self):
+        brief = self.film.parent / "brief.json"
+        brief.write_text('{"topic": "show all 5 pyaare in the opening scene"}', encoding="utf-8")
+        self.assertEqual(st.notes(brief), '"show all 5 pyaare in the opening scene"')
+        self.assertEqual((st.notes(None), st.notes(self.film / "nope.json")), ("(none)", "(none)"))
+        self.assertIn("show all 5 pyaare in the opening scene", st.build_prompt(self.film, self.film / "sb.json", brief=brief))
+
     def test_an_example_of_the_same_script_is_not_shown(self):
         self.answer(BOARD)
         st.make(self.film, env=self.env)

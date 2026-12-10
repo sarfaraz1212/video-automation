@@ -114,7 +114,16 @@ def build_prompt(film_dir, out, brief=None, script=None, research=(), cfg=None, 
         "brief": none(brief, "(none)"), "script": none(script, "(none: plan from the lines)"),
         "research": ", ".join(f"`{Path(r).as_posix()}`" for r in research) or "(none: claim nothing the lines do not say)",
         "film": film_dir.as_posix(), "root": ROOT.as_posix(), "cards": cards, "examples": examples, "out": Path(out).as_posix(),
-        "film_id": film_id, "check": check_command(film_dir, out, research, cfg)[1]})
+        "film_id": film_id, "check": check_command(film_dir, out, research, cfg)[1], "notes": notes(brief)})
+
+
+def notes(brief):
+    """The user's own words about the video (the brief's topic field), quoted for the planner; "(none)" without a brief."""
+    try:
+        topic = json.loads(Path(brief).read_text(encoding="utf-8")).get("topic", "").strip() if brief else ""
+    except (OSError, ValueError):
+        topic = ""
+    return f'"{topic}"' if topic else "(none)"
 
 
 def fix_prompt(film_dir, out, problems, research, cfg, brief=None):
