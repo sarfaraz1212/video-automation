@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))      # scripts/claude_cli.py: the only code that starts Claude
 import claude_cli
 import db
+import fact_picks
 import vp_common as vp
 
 WORDS_PER_SECOND = 2.45          # measured on the ElevenLabs Maahir read of the Zorawar script (261 words in 106 s)
@@ -228,6 +229,10 @@ def call_claude(prompt, run_dir, prompts, model=None):
     return r["raw"]
 
 
+class WaitingForPicks(RuntimeError):
+    """The run waits for the user to pick facts; the exit code stops n8n before the video agent approves anything."""
+
+
 def run(run_id):
     run_dir = vp.PIPE / "runs" / run_id
     brief = json.loads((run_dir / "brief.json").read_text(encoding="utf-8"))
@@ -237,6 +242,8 @@ def run(run_id):
         ok_done, _, words_done = validate_narration(narration_done.read_text(encoding="utf-8"), brief.get("length_s"), brief.get("voice"))
         if ok_done:
             return {"run_id": run_id, "status": "already written", "words": words_done, "script": str(run_dir / "script" / "script.md")}
+    if fact_picks.unpicked(run_dir):   # the user's video and a written source disagree: the user picks first (panel, Facts that disagree)
+        raise WaitingForPicks(f"{len(fact_picks.unpicked(run_dir))} facts disagree between the video and the sources; pick them in the panel")
     prompt = build_prompt(brief, run_dir, prompts)
     if os.environ.get("DRY_RUN") == "1":
         return {"run_id": run_id, "status": "dry run", "prompt_chars": len(prompt)}
@@ -273,4 +280,8 @@ if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("usage: script_agent.py <run id>", file=sys.stderr)
         sys.exit(2)
-    print(json.dumps(run(sys.argv[1]), ensure_ascii=False))
+    try:
+        print(json.dumps(run(sys.argv[1]), ensure_ascii=False))
+    except WaitingForPicks as e:
+        print(json.dumps({"run_id": sys.argv[1], "status": "waiting for fact picks", "problems": [str(e)]}, ensure_ascii=False))
+        sys.exit(3)

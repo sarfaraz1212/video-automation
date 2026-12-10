@@ -21,6 +21,19 @@ from urllib.parse import quote
 from brief import videos_for
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load(name: str, path: Path):
+    """A pipeline module by its file, without putting n8n/scripts on the import path (its db.py would shadow ours)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+fact_picks = _load("fact_picks", ROOT / "n8n" / "scripts" / "fact_picks.py")
 WEBHOOK_PATH = "/webhook/make-video"
 
 # the platform names n8n/scripts/save_brief.py knows; the rest of the panel's list is sent as the one with the same ratio
@@ -498,7 +511,8 @@ def sync(db, run_id: str) -> bool:
             db.query("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", [run_id, _now(), stage, "The shot plan stopped for review"])
             return True
         current = STAGE_STEP.get(stage, "research")
-        waiting = stage == "waiting for voice"
+        picking = len(fact_picks.unpicked(folder)) if stage == "research done" else 0   # the script waits for the user's picks
+        waiting = stage == "waiting for voice" or bool(picking)
         if current == "voice" and not waiting and measure(folder, "voice") == 1.0:   # every line has its voice file (scratch or real): the pipeline stage lags behind
             current = "film"
         live = doing(run_id) if current and not waiting else None
@@ -521,8 +535,10 @@ def sync(db, run_id: str) -> bool:
             if failed:
                 items.setdefault("film", []).append({"label": f"The last draft stopped at its {failed} step", "status": "failed", "note": "see video/make-film.json"})
                 notes["film"] = f"Stopped at {failed}"
-        if waiting:
+        if stage == "waiting for voice":
             notes["voice"] = "Save your ElevenLabs take as voice/take.mp3, then continue"
+        if picking:
+            notes["script"] = f"Pick the facts that disagree ({picking} left); the script is written after"
         _apply_steps(db, run_id, current, waiting, items, notes)
         if stage != run["stage"]:
             db.query("UPDATE runs SET stage = ? WHERE id = ?", [stage, run_id])

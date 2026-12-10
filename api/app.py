@@ -17,6 +17,7 @@ import assets
 import auth
 import bridge
 import edits
+import facts
 import models
 import n8n
 import pipeline
@@ -336,6 +337,32 @@ async def voice_take(run_id: str, request: Request) -> dict[str, Any]:
     except pipeline.NotConnected as e:
         raise HTTPException(status_code=503, detail=f"The take is saved, but the run did not start: {e}. Press Continue when n8n is up.")
     return {"ok": True}
+
+
+class PicksIn(BaseModel):
+    picks: dict[str, str]
+
+
+@protected.get("/videos/{run_id}/facts")
+def fact_conflicts(run_id: str) -> dict[str, Any]:
+    return facts.listing(run_id)
+
+
+@protected.post("/videos/{run_id}/facts")
+def pick_facts(run_id: str, body: PicksIn) -> dict[str, Any]:
+    """Save which side of each disagreeing fact the user ticked; with none left, the run carries on and the script is written."""
+    run = get_run(get_db(), run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail=f"no video {run_id}")
+    left = facts.save(run_id, body.picks)
+    started = False
+    if not left and run["status"] != "running" and run["stage"] in ("research done", "research"):
+        try:
+            pipeline.continue_run(get_db(), run_id)
+            started = True
+        except pipeline.NotConnected as e:
+            raise HTTPException(status_code=503, detail=f"The picks are saved, but the run did not start: {e}. Press Continue when n8n is up.")
+    return {"ok": True, "left": left, "started": started}
 
 
 @protected.get("/platforms")

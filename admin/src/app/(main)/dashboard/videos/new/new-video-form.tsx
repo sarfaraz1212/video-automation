@@ -113,7 +113,9 @@ export function NewVideoForm({
             model,
           });
           if (!created.started) {
-            setError("The brief is saved under Videos, but the pipeline did not start. Is n8n running, with the workflow Video pipeline (admin) active? Open the video and press Start to try again.");
+            setError(
+              "The brief is saved under Videos, but the pipeline did not start. Is n8n running, with the workflow Video pipeline (admin) active? Open the video and press Start to try again.",
+            );
             setPending(false);
             return;
           }
@@ -148,6 +150,18 @@ export function NewVideoForm({
                   placeholder="https://…"
                   value={url}
                   onChange={(e) => setUrls((cur) => cur.map((u, j) => (j === i ? e.target.value : u)))}
+                  onPaste={(e) => {
+                    // several links pasted at once (one per line): each gets its own row
+                    const links = e.clipboardData.getData("text").split(/\s+/).filter(Boolean);
+                    if (links.length < 2) return;
+                    e.preventDefault();
+                    setUrls((cur) => [
+                      ...cur.slice(0, i),
+                      ...(cur[i].trim() ? [cur[i]] : []),
+                      ...links,
+                      ...cur.slice(i + 1),
+                    ]);
+                  }}
                 />
                 <Button
                   type="button"

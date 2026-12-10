@@ -471,6 +471,26 @@ class VideoMode(unittest.TestCase):
 
 
 class Queries(unittest.TestCase):
+    def test_the_video_and_a_written_source_that_disagree_are_listed_for_the_user_to_pick(self):
+        from unittest import mock
+        import research_agent as ra
+        sources = [{"n": 1, "kind": "youtube", "url": "https://youtu.be/x", "digest": None},
+                   {"n": 2, "kind": "page", "url": "https://www.sikhiwiki.org/index.php/Bhai_Sahib_Singh",
+                    "digest": {"facts": [{"claim": "Sahib Chand was a barber from Bidar"}]}}]
+        claims = [{"claim": "Sahib Chand came from Bidar"}, {"claim": "Sahib Chand was a weaver"}, {"claim": "x"}]
+        answers = iter([{"differs": False}, {"differs": True, "source": 2, "says": "Sahib Chand was a barber from Bidar"},
+                        {"differs": True, "source": 9, "says": "y"}])
+        prompts = []
+        with mock.patch.object(ra.fs, "ask_model", lambda p: prompts.append(p) or next(answers)):
+            got = ra.conflicts(claims, sources)
+        self.assertEqual(got, [{"id": "c1", "video": "Sahib Chand was a weaver", "source": "Sahib Chand was a barber from Bidar", "source_n": 2, "pick": None},
+                               {"id": "c2", "video": "x", "source": "y", "source_n": None, "pick": None}])
+        self.assertIn("[2] Sahib Chand was a barber from Bidar", prompts[0])
+        md = ra.dossier_md({"run_id": "r", "topic": "t", "queries": [], "sources": [], "conflicts": got})
+        self.assertIn("not picked yet. Video: Sahib Chand was a weaver | source 2: Sahib Chand was a barber from Bidar", md)
+        self.assertEqual(ra.conflicts(claims, sources[:1]), [])   # no written facts: nothing to disagree with, and no model call
+
+
     def test_the_extra_queries_use_the_subject_not_the_clickbait_title(self):
         from unittest import mock
         import find_sources as fs

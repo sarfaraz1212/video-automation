@@ -326,6 +326,40 @@ class BridgeTests(unittest.TestCase):
             self.assertEqual(self.client.post(f"/videos/{self.rid}/continue").status_code, 202)
         self.assertTrue(fire.call_args[0][0]["resume"])
 
+    def test_facts_that_disagree_wait_for_the_users_ticks_then_the_run_carries_on(self):
+        import sqlite3
+
+        with mock.patch.object(self.bridge, "fire"):
+            self.client.post(f"/videos/{self.rid}/start")
+        root = Path(self.tmp.name)
+        research = root / "runs" / self.rid / "research"
+        research.mkdir(parents=True)
+        (research / "DOSSIER.md").write_text("# Research dossier\n", encoding="utf-8")
+        (research / "dossier.json").write_text(json.dumps({"sources": [{"n": 2, "title": "Bhai Himmat Singh - SikhiWiki"}], "conflicts": [
+            {"id": "c1", "video": "Himmat Rai was from Puri", "source": "Himmat Rai was a water-carrier from Jagannath Puri", "source_n": 2, "pick": None},
+            {"id": "c2", "video": "It was 1699", "source": "It was 1698", "source_n": None, "pick": None}]}), encoding="utf-8")
+        (root / "runs" / self.rid / "status.json").write_text('{"stage": "research done"}', encoding="utf-8")
+        con = sqlite3.connect(root / "runs.db")
+        con.executescript("""CREATE TABLE runs (id TEXT PRIMARY KEY, stage TEXT, status TEXT);
+            CREATE TABLE sources (run_id TEXT, n INTEGER); CREATE TABLE facts (run_id TEXT, source_n INTEGER);""")
+        con.execute("INSERT INTO runs VALUES (?,?,?)", [self.rid, "research done", "ok"])
+        con.commit(); con.close()
+        snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
+        script = next(s for s in snap["steps"] if s["key"] == "script")
+        self.assertEqual((snap["status"], script["status"], snap["can_continue"]), ("ok", "waiting", False))
+        self.assertIn("2 left", script["note"])
+        got = self.client.get(f"/videos/{self.rid}/facts").json()
+        self.assertEqual((got["left"], got["conflicts"][0]["source_title"]), (2, "Bhai Himmat Singh - SikhiWiki"))
+        self.assertEqual(self.client.post(f"/videos/{self.rid}/facts", json={"picks": {"c1": "maybe"}}).status_code, 422)
+        with mock.patch.object(self.bridge, "fire") as fire:
+            self.assertEqual(self.client.post(f"/videos/{self.rid}/facts", json={"picks": {"c1": "source"}}).json(), {"ok": True, "left": 1, "started": False})
+            fire.assert_not_called()
+            self.assertEqual(self.client.post(f"/videos/{self.rid}/facts", json={"picks": {"c2": "video"}}).json(), {"ok": True, "left": 0, "started": True})
+            self.assertTrue(fire.call_args[0][0]["resume"])
+        md = (research / "DOSSIER.md").read_text(encoding="utf-8")
+        self.assertIn("- USE: Himmat Rai was a water-carrier from Jagannath Puri\n  - NOT: Himmat Rai was from Puri", md)
+        self.assertIn("- USE: It was 1699\n  - NOT: It was 1698", md)
+
     def test_a_plan_that_stopped_for_review_says_so_and_continue_keeps_it(self):
         import sqlite3
 

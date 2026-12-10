@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ApiError, getVideo } from "@/lib/api";
 
+import { FactsCard } from "../_components/facts-card";
 import { PipelinePanel } from "../_components/pipeline-panel";
 import { VoiceCard } from "../_components/voice-card";
 
@@ -56,6 +57,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         </Button>
       </div>
       <PipelinePanel runId={video.id} />
+      <FactsCard runId={video.id} />
       <VoiceCard runId={video.id} />
       {video.warnings.map((w) => (
         <div key={w} className="bg-destructive/10 text-destructive rounded-lg px-3 py-2 text-sm">

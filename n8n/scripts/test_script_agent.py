@@ -129,6 +129,32 @@ class WithFakeClaude(unittest.TestCase):
             self.assertEqual(sorted(a["kind"] for a in db.get_artifacts(con, run_id)), ["narration", "script"])
             con.close()
 
+    def test_facts_that_disagree_stop_the_run_until_the_user_picks(self):
+        import base64, subprocess
+        import fact_picks
+        with tempfile.TemporaryDirectory() as d:
+            here = Path(__file__).resolve().parent
+            env = {**os.environ, "VP_PIPELINE_DIR": d}
+            fields = {"about": "Panj Pyare", "length": 170, "platform": "YouTube Shorts", "voice": "OmniVoice"}
+            r = subprocess.run([sys.executable, "-X", "utf8", str(here / "save_brief.py"), base64.b64encode(json.dumps(fields).encode()).decode()],
+                               capture_output=True, env=env, encoding="utf-8")
+            run_id = json.loads(r.stdout)["run_id"]
+            research = Path(d) / "runs" / run_id / "research"
+            research.mkdir()
+            (research / "DOSSIER.md").write_text("# dossier", encoding="utf-8")
+            (research / "dossier.json").write_text(json.dumps({"conflicts": [{"id": "c1", "video": "a", "source": "b", "pick": None}]}), encoding="utf-8")
+            fake = Path(d) / "fakeclaude.py"
+            fake.write_text(FAKE, encoding="utf-8")
+            env2 = {**env, "VP_CLAUDE_CMD": f'"{sys.executable}" "{fake}"'}
+            go = lambda: subprocess.run([sys.executable, "-X", "utf8", str(here / "script_agent.py"), run_id], capture_output=True, env=env2, encoding="utf-8")
+            r = go()
+            self.assertEqual((r.returncode, json.loads(r.stdout)["status"]), (3, "waiting for fact picks"))   # n8n stops: the video agent never approves
+            self.assertFalse((Path(d) / "runs" / run_id / "script" / "narration.txt").exists())
+            fact_picks.pick(Path(d) / "runs" / run_id, {"c1": "source"})
+            r = go()
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("- USE: b\n  - NOT: a", (research / "DOSSIER.md").read_text(encoding="utf-8"))
+
 
 class ShortsRules(unittest.TestCase):
     def test_the_target_depends_on_the_voice(self):
