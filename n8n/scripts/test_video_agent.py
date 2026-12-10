@@ -202,6 +202,17 @@ class Scratch(Whole):
         self.assertTrue(any("self-review: 2 open" in p for p in out["problems"]))
         self.assertIn("self-review: 2 open", self.stages())
 
+    def test_pages_of_earlier_runs_the_script_cites_are_research_for_the_plan(self):
+        other = self.d / "runs" / "20261209-220500-guru" / "research" / "raw"
+        other.mkdir(parents=True)
+        (other / "02-wiki.md").write_text("In 1699 ...", encoding="utf-8")
+        script = self.run_dir / "script" / "script.md"
+        script.write_text(script.read_text(encoding="utf-8") + "\n- **G2** `runs/20261209-220500-guru/research/raw/02-wiki.md`\n"
+                          "- **G9** `.../20261209-220500-guru/research/raw/09-gone.md`\n", encoding="utf-8")
+        self.stage("script approved")
+        self.go()
+        self.assertIn("plan DOSSIER.md 01-a.md 02-wiki.md", self.calls())
+
     def test_a_plan_that_fails_its_check_stops_before_any_scene_is_paid_for(self):
         self.stage("script approved")
         r = self.go(VA_PLAN_BAD="1")

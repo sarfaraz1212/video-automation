@@ -126,10 +126,17 @@ def ask_model(prompt):
 
 def make_queries(brief):
     """Search queries about the video's real subject. The topic is often a video title in Punjabi or Hindi with clickbait words;
-    the model names the subject first (person, event, document, in English), and the book and journal queries use that name."""
+    the model names the subject first (person, event, document, in English), and the book and journal queries use that name.
+    A first search on the topic's own words grounds it: the small model guesses history wrong (it put the Panj Pyare under Guru Nanak)."""
+    try:
+        hits = search(" ".join(brief["topic"].split()[:8]))[:6]
+    except Exception:
+        hits = []
+    found = "".join(f"- {h['title'][:100]}: {h['snippet'][:200]}\n" for h in hits)
     p = ("You help research a short history video. Topic, as the user wrote it (it may be a video title with clickbait words): "
          + brief["topic"] + "\n"
-         "First name the subject in English: the person, event, place or document the video is about, and its angle, in at most "
+         + ("A web search for the topic's first words found these pages. Name the subject from them, not from memory:\n" + found if found else "")
+         + "First name the subject in English: the person, event, place or document the video is about, and its angle, in at most "
          "12 words. Then write 4 web search queries about that subject that find reliable sources (encyclopedias, academic, museum, "
          "archive, reputable history sites). Name the specific event, document or person; never copy clickbait words. Mix English "
          "and Hindi. Answer only JSON: {\"subject\": \"...\", \"queries\": [\"...\"]}")

@@ -280,6 +280,15 @@ def _needs_timing(film):
     return not words or any(w.get("draft") for w in words.values())
 
 
+def _cited(run_dir):
+    """Source pages of earlier runs the script cites (the script writer reads them when this run's research falls short)."""
+    script = run_dir / "script" / "script.md"
+    text = script.read_text(encoding="utf-8") if script.is_file() else ""
+    found = dict.fromkeys(vp.PIPE / "runs" / rid / "research" / "raw" / name
+                          for rid, name in re.findall(r"(\d{8}-\d{6}-[\w-]+)/research/raw/([\w.-]+\.md)", text) if rid != run_dir.name)
+    return list(found)
+
+
 def _planned(film):
     report = _json(film / "storyboard-report.json", {}) or {}
     return (film / "storyboard.json").is_file() and (report.get("problems") == [] or report.get("accepted") is True)   # accepted: the user pressed Continue on a plan that stopped for review
@@ -332,7 +341,7 @@ def _draft(run_dir, film, lines, steps, stage, eleven):
         steps.time_words(film)
         dw.fit_total(film)
     if not _planned(film):
-        research = [p for p in [run_dir / "research" / "DOSSIER.md", *sorted((run_dir / "research" / "raw").glob("*.md"))] if p.is_file()]
+        research = [p for p in [run_dir / "research" / "DOSSIER.md", *sorted((run_dir / "research" / "raw").glob("*.md")), *_cited(run_dir)] if p.is_file()]
         r = steps.plan(film, run_dir / "brief.json", run_dir / "script" / "script.md", research, "elevenlabs" if eleven else "scratch")
         board = _json(film / "storyboard.json", {"scenes": []})
         shots = sum(len(s.get("shots", [])) for s in board["scenes"])

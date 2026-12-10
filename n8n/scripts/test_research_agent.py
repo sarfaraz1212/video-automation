@@ -475,11 +475,24 @@ class Queries(unittest.TestCase):
         from unittest import mock
         import find_sources as fs
         answer = {"subject": "Guru Gobind Singh's letters to Aurangzeb", "queries": ["Zafarnama Guru Gobind Singh"]}
-        with mock.patch.object(fs, "ask_model", lambda p: answer):
+        with mock.patch.object(fs, "ask_model", lambda p: answer), mock.patch.object(fs, "search", lambda q: []):
             qs = fs.make_queries({"topic": "ਜ਼ਫ਼ਰਨਾਮੇ ਤੋਂ ਵੀ ਤਕੜਾ ਖ਼ਤ | Guru Gobind Singh Ji"})
         self.assertEqual(qs[0], "Zafarnama Guru Gobind Singh")
         self.assertTrue(all("ਖ਼ਤ" not in q for q in qs))
         self.assertIn("Guru Gobind Singh's letters to Aurangzeb book history author", qs)
+
+    def test_the_model_names_the_subject_from_a_search_on_the_topic_not_from_memory(self):
+        from unittest import mock
+        import find_sources as fs
+        prompts, searched = [], []
+        hit = {"url": "https://x.example", "title": "Panj Pyare: The 5 Beloved of Sikh History, 1699 CE", "snippet": "initiated by Guru Gobind Singh"}
+        with mock.patch.object(fs, "ask_model", lambda p: prompts.append(p) or {"subject": "Panj Pyare", "queries": ["Panj Pyare 1699"]}), \
+             mock.patch.object(fs, "search", lambda q: searched.append(q) or [hit]):
+            fs.make_queries({"topic": "5 pyaare who were they history of each start the video like show all 5"})
+        self.assertEqual(searched, ["5 pyaare who were they history of each"])
+        self.assertIn("Panj Pyare: The 5 Beloved of Sikh History, 1699 CE: initiated by Guru Gobind Singh", prompts[0])
+        with mock.patch.object(fs, "ask_model", lambda p: prompts.append(p) or {}), mock.patch.object(fs, "search", mock.Mock(side_effect=OSError)):
+            self.assertTrue(fs.make_queries({"topic": "Panj Pyare"}))   # SearXNG down: the model still writes the queries
 
 
 if __name__ == "__main__":
