@@ -125,13 +125,19 @@ def ask_model(prompt):
 
 
 def make_queries(brief):
-    p = ("You help research a short history video. Topic: " + brief["topic"] + "\n"
-         "Write 4 web search queries that find reliable sources (encyclopedias, academic, museum, archive, reputable "
-         "history sites, documentaries). Mix English and Hindi. Answer only JSON: {\"queries\": [\"...\"]}")
+    """Search queries about the video's real subject. The topic is often a video title in Punjabi or Hindi with clickbait words;
+    the model names the subject first (person, event, document, in English), and the book and journal queries use that name."""
+    p = ("You help research a short history video. Topic, as the user wrote it (it may be a video title with clickbait words): "
+         + brief["topic"] + "\n"
+         "First name the subject in English: the person, event, place or document the video is about, and its angle, in at most "
+         "12 words. Then write 4 web search queries about that subject that find reliable sources (encyclopedias, academic, museum, "
+         "archive, reputable history sites). Name the specific event, document or person; never copy clickbait words. Mix English "
+         "and Hindi. Answer only JSON: {\"subject\": \"...\", \"queries\": [\"...\"]}")
     r = ask_model(p) or {}
     qs = [clean_query(q) for q in r.get("queries", []) if isinstance(q, str) and q.strip()][:4]
     qs = [q for q in qs if q] or [brief["topic"], brief["topic"] + " history"]
-    return qs + extra_queries(brief["topic"][:80])
+    subject = clean_query(str(r.get("subject") or "").strip()) or brief["topic"]
+    return qs + extra_queries(subject[:80])
 
 
 def search(query):

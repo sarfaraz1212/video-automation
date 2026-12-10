@@ -350,5 +350,137 @@ class WhisperOnGpu(unittest.TestCase):
         self.assertIn("cudnn", seen["path"])
 
 
+def _src(n, url, facts, kind="page"):
+    return {"n": n, "kind": kind, "url": url, "digest": {"facts": [{"claim": c} for c in facts], "open_questions": []}}
+
+
+class Grading(unittest.TestCase):
+    def test_tiers_by_address(self):
+        self.assertEqual(ra.source_tier("https://eos.learnpunjabi.org/x"), 1)
+        self.assertEqual(ra.source_tier("https://archive.org/details/x"), 1)
+        self.assertEqual(ra.source_tier("https://history.someuni.edu/a"), 1)
+        self.assertEqual(ra.source_tier("https://en.wikipedia.org/wiki/X"), 2)
+        self.assertEqual(ra.source_tier("https://www.sikhiwiki.org/index.php/X"), 2)
+        self.assertEqual(ra.source_tier("https://someblog.com/x"), 3)
+        self.assertEqual(ra.source_tier("https://www.youtube.com/watch?v=x", "youtube"), 3)
+        self.assertEqual(ra.source_tier("https://www.reddit.com/r/x"), 3)
+
+    def test_a_shared_name_is_not_the_same_claim(self):
+        claims = ["Guru Gobind Singh was born at Patna in 1666", "Guru Gobind Singh died at Nanded in 1708",
+                  "Guru Gobind Singh founded the Khalsa in 1699", "Guru Gobind Singh wrote the Zafarnama to Aurangzeb"]
+        w = ra._weights(claims + ["His birth was at Patna, 1666"])
+        self.assertTrue(ra.same_claim(claims[0], "His birth was at Patna, 1666", w))
+        self.assertFalse(ra.same_claim(claims[0], claims[1], w))
+        self.assertFalse(ra.same_claim(claims[2], claims[3], w))
+
+    def test_fact_status(self):
+        sources = [_src(1, "https://en.wikipedia.org/wiki/G", ["Guru Gobind Singh founded the Khalsa in 1699",
+                                                                "He composed the anthem Deh Shiva"]),
+                   _src(2, "https://www.sikhiwiki.org/G", ["The Khalsa was founded by Guru Gobind Singh in 1699"]),
+                   _src(3, "https://eos.learnpunjabi.org/G", ["The siege of Anandpur lasted months"]),
+                   _src(4, "https://someblog.com/g", ["The Guru shot golden-tipped arrows"])]
+        ra.grade(sources)
+        status = {f["claim"]: f["status"] for s in sources for f in s["digest"]["facts"]}
+        self.assertEqual(status["Guru Gobind Singh founded the Khalsa in 1699"], "verified")        # two encyclopedias, two sites
+        self.assertEqual(status["He composed the anthem Deh Shiva"], "one encyclopedia")
+        self.assertEqual(status["The siege of Anandpur lasted months"], "verified")                 # tier 1
+        self.assertEqual(status["The Guru shot golden-tipped arrows"], "lead only")
+        self.assertEqual([s["tier"] for s in sources], [2, 2, 1, 3])
+
+    def test_video_claims_are_confirmed_or_only_in_the_video(self):
+        sources = [_src(1, "https://www.youtube.com/watch?v=a", [], "youtube"),
+                   _src(2, "https://en.wikipedia.org/wiki/G", ["Guru Gobind Singh wrote the Zafarnama to Aurangzeb in Persian"]),
+                   _src(3, "https://someblog.com/g", ["The Guru wrote a letter at Machhiwara called Jangnama"])]
+        claims = [{"claim": "The Guru wrote the Zafarnama, a Persian letter, to Aurangzeb", "query": "q1"},
+                  {"claim": "Before the Zafarnama the Guru wrote the Jangnama at Machhiwara", "query": "q2"}]
+        ra.grade(sources, claims)
+        self.assertEqual((claims[0]["status"], claims[0]["sources"]), ("confirmed", [2]))
+        self.assertEqual(claims[1]["status"], "only in the video")      # a blog alone does not confirm it
+
+    def test_a_status_survives_the_database(self):
+        import db
+        self.assertEqual(db.clean_fact({"claim": "x", "status": "verified"})["status"], "verified")
+        self.assertNotIn("status", db.clean_fact({"claim": "x"}))
+
+
+class VideoMode(unittest.TestCase):
+    ANSWER = {"story": "The Guru leaves Anandpur and writes to Aurangzeb.",
+              "claims": [{"claim": "The siege of Anandpur ended with a broken oath", "query": "Anandpur siege broken oath"},
+                         {"claim": "The Guru wrote the Zafarnama to Aurangzeb", "query": "Zafarnama letter Aurangzeb"},
+                         {"query": "no claim here"}]}
+
+    def setUp(self):
+        from unittest import mock
+        self.mock = mock
+        self.prompts = []
+
+    def ask(self, prompt):
+        self.prompts.append(prompt)
+        if "Transcript of the video" in prompt:
+            return self.ANSWER
+        if "List the facts" in prompt:
+            return {"facts": [{"claim": "Guru Gobind Singh wrote the Zafarnama to Aurangzeb in Persian"}], "open_questions": []}
+        if "trustworthy" in prompt:
+            return {"relevant": True, "credibility": "high", "reason": "encyclopedia"}
+        return {}
+
+    def test_profile(self):
+        p = ra.research_profile(179, video=True)
+        self.assertEqual((p["mode"], p["follow_up"], p["whisper"]), ("video", False, True))
+
+    def test_the_backbone_is_transcribed_first_and_its_claims_listed(self):
+        with tempfile.TemporaryDirectory() as d, self.mock.patch.object(ra.fs, "ask_model", self.ask), \
+                self.mock.patch.object(ra, "free_gpu", lambda: None):
+            sources, seen = [], set()
+            fake = lambda url, work, whisper=True: ("Title", {"channel": "c", "duration_s": 60, "upload_date": "2026", "description": ""},
+                                                    "the transcript text", "captions (hi)")
+            b = ra.read_backbone({"topic": "Zafarnama, from this video"}, ["https://www.youtube.com/watch?v=abc"], Path(d), sources, seen, fake)
+            self.assertEqual([c["claim"] for c in b["claims"]], [c["claim"] for c in self.ANSWER["claims"][:2]])
+            self.assertEqual(b["files"], ["transcripts/01-abc.md"])
+            self.assertEqual((sources[0]["user_reference"], sources[0]["chars"]), (True, len("the transcript text")))
+            self.assertIn("the transcript text", self.prompts[0])
+            self.assertIn("Zafarnama, from this video", self.prompts[0])     # the user's notes go to the model
+
+    def test_a_run_with_a_video_checks_its_claims_and_writes_them_in_the_dossier(self):
+        import db
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d) / "runs" / "r1"
+            folder.mkdir(parents=True)
+            brief = {"topic": "Zafarnama", "references": ["https://www.youtube.com/watch?v=abc"], "length_s": 179}
+            searched = []
+            search = lambda q: searched.append(q) or [{"url": f"https://en.wikipedia.org/wiki/{len(searched)}", "title": "", "snippet": "", "found_by": q}]
+            page = lambda url: (True, "Zafarnama - Wikipedia", "Guru Gobind Singh wrote the Zafarnama to Aurangzeb in Persian.", "")
+            fake = lambda url, work, whisper=True: ("Video", {"channel": "c", "duration_s": 60, "upload_date": "2026", "description": ""},
+                                                    "transcript", "captions (hi)")
+            con_path = Path(d) / "runs.db"
+            p = self.mock.patch.object
+            with p(ra.fs, "ask_model", self.ask), p(ra.fs, "search", search), p(ra.fs, "load_run", lambda rid: (folder, brief)), \
+                    p(ra.fs, "make_queries", lambda b: self.fail("video research must not search the topic")), \
+                    p(ra, "fetch_any", page), p(ra, "transcribe_video", fake), p(ra, "free_gpu", lambda: None), \
+                    p(ra.fs, "_post_json", lambda *a, **k: {}), p(ra.db, "connect", lambda path=None, real=db.connect: real(con_path)):
+                out = ra.run("r1")
+            self.assertEqual(out["mode"], "video")
+            self.assertEqual(searched, ["Anandpur siege broken oath", "Zafarnama letter Aurangzeb"])
+            m = json.loads((folder / "research" / "dossier.json").read_text(encoding="utf-8"))
+            self.assertEqual([c["status"] for c in m["video"]["claims"]], ["only in the video", "confirmed"])
+            md = (folder / "research" / "DOSSIER.md").read_text(encoding="utf-8")
+            self.assertIn("The user's video: the script follows it", md)
+            self.assertIn("[confirmed: sources 2, 3] The Guru wrote the Zafarnama to Aurangzeb", md)
+            self.assertIn("[one encyclopedia] Guru Gobind Singh wrote the Zafarnama", md)
+            self.assertIn("tier 2 (encyclopedia", md)
+
+
+class Queries(unittest.TestCase):
+    def test_the_extra_queries_use_the_subject_not_the_clickbait_title(self):
+        from unittest import mock
+        import find_sources as fs
+        answer = {"subject": "Guru Gobind Singh's letters to Aurangzeb", "queries": ["Zafarnama Guru Gobind Singh"]}
+        with mock.patch.object(fs, "ask_model", lambda p: answer):
+            qs = fs.make_queries({"topic": "ਜ਼ਫ਼ਰਨਾਮੇ ਤੋਂ ਵੀ ਤਕੜਾ ਖ਼ਤ | Guru Gobind Singh Ji"})
+        self.assertEqual(qs[0], "Zafarnama Guru Gobind Singh")
+        self.assertTrue(all("ਖ਼ਤ" not in q for q in qs))
+        self.assertIn("Guru Gobind Singh's letters to Aurangzeb book history author", qs)
+
+
 if __name__ == "__main__":
     unittest.main()

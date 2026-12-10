@@ -63,8 +63,11 @@ def clean_fact(f):
     """One digest fact with date, place and claim as strings and people as a list of strings."""
     if not isinstance(f, dict):
         f = {"claim": f}
-    return {"claim": as_text(f.get("claim")), "date": as_text(f.get("date")),
-            "people": as_text_list(f.get("people")), "place": as_text(f.get("place"))}
+    out = {"claim": as_text(f.get("claim")), "date": as_text(f.get("date")),
+           "people": as_text_list(f.get("people")), "place": as_text(f.get("place"))}
+    if f.get("status"):   # research_agent.grade() marks how well a fact is sourced
+        out["status"] = as_text(f["status"])
+    return out
 
 
 def clean_digest(d):

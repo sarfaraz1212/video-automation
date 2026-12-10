@@ -4,6 +4,8 @@
 Usage: research_agent.py <run id>      (the run folder pipeline/runs/<run id>/ made by save_brief.py)
 
 What it does (everything lands in pipeline/runs/<id>/research/):
+ 0. A YouTube link in the form makes it "video" research: that video is transcribed first, Qwen lists its story and claims, and
+    the search looks only for those claims (one query each, no second round). The script follows the video.
  1. Sources: the links given in the form, plus web search (SearXNG) with queries written by the local Qwen model
     (English + Hindi, plus book and journal queries). Qwen judges every page: relevant? credible? Social media,
     forums and Shorts are never accepted. Links the user gave are always kept if they open.
@@ -12,7 +14,9 @@ What it does (everything lands in pipeline/runs/<id>/research/):
     become one more round of searching.
  4. YouTube: for every video (given or found) it takes the captions (Hindi first, then English); with no captions it
     downloads the audio and transcribes it with Whisper large-v3. Saved in transcripts/NN-<id>.md with timestamps.
- 5. DOSSIER.md (the index the script writer reads first) and dossier.json (machine-readable); status.json
+ 5. Grading by rule: each source gets a tier (1 record or scholarship, 2 encyclopedia, 3 press, blog, video) and each fact a
+    status (verified, one encyclopedia, lead only); each claim of the user's video is confirmed or only in the video.
+ 6. DOSSIER.md (the index the script writer reads first) and dossier.json (machine-readable); status.json
     stage "research done". Prints a short JSON summary.
 
 Env: SEARXNG_URL, OLLAMA_URL, OLLAMA_MODEL (see find_sources.py), VP_PIPELINE_DIR, DRY_RUN=1 (no network, no model),
@@ -20,9 +24,11 @@ WHISPER_MODEL (default large-v3). There is no video length limit.
 """
 import datetime
 import json
+import math
 import os
 import re
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -37,8 +43,11 @@ WHISPER_MODEL = os.environ.get("WHISPER_MODEL", "large-v3")
 SHORT_MAX_S = 120   # a video of up to 2 minutes gets short research; anything longer gets the full job
 
 
-def research_profile(length_s):
-    """How deep to dig, from the length asked: up to 2 min = short research, longer (or unknown) = full research."""
+def research_profile(length_s, video=False):
+    """How deep to dig. A video the user gave is the script's backbone: research only checks its claims (one query each, no
+    second round). Otherwise up to 2 min = short research, longer (or unknown) = full research."""
+    if video:
+        return {"mode": "video", "max_kept": 10, "per_round": 4, "queries": 8, "follow_up": False, "whisper": True}
     if length_s and 0 < length_s <= SHORT_MAX_S:
         return {"mode": "short", "max_kept": 6, "per_round": 8, "queries": 2, "follow_up": False, "whisper": False}
     return {"mode": "full", "max_kept": MAX_KEPT, "per_round": PER_ROUND, "queries": None, "follow_up": True, "whisper": True}
@@ -114,13 +123,27 @@ def dossier_md(m):
          f"Run: {m['run_id']} | target length: {m.get('length_s')} s | platform: {m.get('platform')}",
          f"Research depth: {m.get('research_mode', 'full')} research "
          + ("(video of 2 minutes or less: a few good sources, captions only, no second round)" if m.get("research_mode") == "short"
+            else "(the user gave a video: its transcript first, then a search for each of its claims, no second round)" if m.get("research_mode") == "video"
             else "(longer video: wide search, every source digested, a second round for open questions, Whisper for videos without captions)"), "",
          "Read this index first. Full text of every source is in the files named below (paths relative to this folder). "
-         "Facts under each source are Qwen's digest of that source; check them against the file before relying on them.", "",
-         f"Search queries used: {'; '.join(m.get('queries', [])) or '(none)'}", "", "## Sources", ""]
+         "Facts under each source are Qwen's digest of that source; check them against the file before relying on them. "
+         "Each fact is marked: [verified] a record or scholarship says it, or two independent sites do; [one encyclopedia] soften "
+         "it or say where it comes from; [lead only] only a blog, press page or video says it: never state it as a fact.", ""]
+    v = m.get("video")
+    if v:
+        L += ["## The user's video: the script follows it", "",
+              "The user gave this video and wants most of the script from it: tell its story, in its order, with its key moments. "
+              f"Read the transcript itself ({', '.join(v.get('files', [])) or 'no transcript'}); the story below is the local model's summary.", "",
+              v.get("story") or "(no summary)", "", "Its claims, checked against the written sources below:"]
+        L += [f"- [{c.get('status', 'not checked')}" + (f": sources {', '.join(map(str, c['sources']))}" if c.get("sources") else "")
+              + f"] {c['claim']}" for c in v.get("claims", [])]
+        L += ["", "A claim only in the video may stay in the script when it is the video's story, said as the video's telling "
+              "(कहते हैं for a tradition) and listed for Razz; a written source that says otherwise wins.", ""]
+    L += [f"Search queries used: {'; '.join(m.get('queries', [])) or '(none)'}", "", "## Sources", ""]
     for s in m["sources"]:
         L.append(f"### {s['n']}. {s.get('title') or s['url']}")
-        L.append(f"- {s['kind']} | credibility: {s.get('credibility')} | {s['url']}")
+        tier = s.get("tier") or source_tier(s["url"], s.get("kind", "page"))
+        L.append(f"- {s['kind']} | {TIER_NOTE[tier]} | credibility: {s.get('credibility')} | {s['url']}")
         if s.get("file"):
             L.append(f"- file: {s['file']} ({s.get('chars', 0)} characters)")
         if s.get("error"):
@@ -133,7 +156,7 @@ def dossier_md(m):
             for f in d["facts"]:
                 bits = [f["date"], ", ".join(f["people"]), f["place"]]
                 tail = " | ".join(b for b in bits if b)
-                L.append(f"  - {f['claim']}" + (f"  ({tail})" if tail else ""))
+                L.append(f"  - " + (f"[{f['status']}] " if f.get("status") else "") + f"{f['claim']}" + (f"  ({tail})" if tail else ""))
         L.append("")
     return "\n".join(L)
 
@@ -164,6 +187,91 @@ def drop_page_facts(d):
     """The digest without facts about the page itself (its size, views, uploader, licence, language), which a small model lists to fill its quota."""
     kept = [f for f in d["facts"] if not (PAGE_SUBJECT.search(f["claim"]) and PAGE_WORDS.search(f["claim"]))]
     return {**d, "facts": kept}
+
+
+# ---------- grading: source tiers and fact status, by rule and not by the model ----------
+# From shorts-kit's fact ledger: tier 1 is the record or scholarship itself, tier 2 an encyclopedia (a map to sources), tier 3
+# press, blogs and videos (leads). Two tier-3 sources agreeing are still tier 3.
+TIER1_HOSTS = ("learnpunjabi.org", "archive.org", "jstor.org", "books.google.", "gutenberg.org", "sikhri.org", "searchgurbani.com",
+               "panjabdigilib.org", "britishmuseum.org", "vam.ac.uk", "metmuseum.org", "loc.gov", "bl.uk", "persee.fr", "cambridge.org",
+               "oup.com", "springer.com", "tandfonline.com")
+TIER2_HOSTS = ("wikipedia.org", "wikiwand.com", "sikhiwiki.org", "britannica.com", "newworldencyclopedia.org", "encyclopedia.com",
+               "worldhistory.org")
+TIER_NOTE = {1: "tier 1 (the record or scholarship itself)", 2: "tier 2 (encyclopedia: a map to sources)",
+             3: "tier 3 (press, blog or video: a lead, not a fact)"}
+STATUS_NOTE = {"verified": "verified", "one encyclopedia": "one encyclopedia only: soften the wording or say where it comes from",
+               "lead only": "lead only: no record or encyclopedia says it; never state it as fact"}
+_STOP = set("the a an of in on at to and with for from by his her its their was were is are be been he she they it as that this "
+            "which who whom after before into over when then there also had has have not but".split())
+
+
+def source_tier(url, kind="page"):
+    """1, 2 or 3 for a source, from its address."""
+    host = urllib.parse.urlparse(url).netloc.lower()
+    if kind == "youtube" or any(host == h or host.endswith("." + h) for h in fs.LOW_HOSTS):
+        return 3
+    if any(h in host for h in TIER1_HOSTS) or re.search(r"\.(gov|edu|nic\.in|gov\.[a-z]{2}|edu\.[a-z]{2}|ac\.[a-z]{2})$", host):
+        return 1
+    if any(h in host for h in TIER2_HOSTS):
+        return 2
+    return 3
+
+
+def _content(text):
+    return {w for w in re.findall(r"[a-z0-9]+", str(text).lower()) if (len(w) > 3 or w.isdigit()) and w not in _STOP}
+
+
+def _weights(texts):
+    """A word's weight: rare words count, words every fact shares (the hero's name) hardly do."""
+    docs = [_content(t) for t in texts]
+    df = {}
+    for d in docs:
+        for w in d:
+            df[w] = df.get(w, 0) + 1
+    n = len(docs) or 1
+    return lambda w: math.log((n + 1) / (df.get(w, 0) + 0.5))
+
+
+def same_claim(a, b, weight, at_least=0.5):
+    """True when two claims share most of their weighted words: "born at Patna in 1666" matches "his birth at Patna, 1666"."""
+    x, y = _content(a), _content(b)
+    if not x or not y:
+        return False
+    return sum(weight(w) for w in x & y) >= at_least * min(sum(map(weight, x)), sum(map(weight, y)))
+
+
+def grade(sources, claims=()):
+    """Mark every fact with its status and every video claim with whether a written source confirms it.
+    verified: from a tier-1 source, or a tier-1/2 source on another site says the same. one encyclopedia: only a tier-2 source.
+    lead only: only tier-3 sources."""
+    for s in sources:
+        s["tier"] = source_tier(s["url"], s.get("kind", "page"))
+        if s.get("digest") is not None:
+            s["digest"] = drop_page_facts(clean_digest(s["digest"]))
+    pool = [(s, f) for s in sources for f in (s.get("digest") or {}).get("facts", [])]
+    weight = _weights([f["claim"] for _, f in pool] + [c["claim"] for c in claims])
+    host = lambda s: urllib.parse.urlparse(s["url"]).netloc.lower().removeprefix("www.")
+    for s, f in pool:
+        backed = any(o is not s and o["tier"] <= 2 and host(o) != host(s) and same_claim(f["claim"], g["claim"], weight) for o, g in pool)
+        f["status"] = "verified" if s["tier"] == 1 or backed else "one encyclopedia" if s["tier"] == 2 else "lead only"
+    for c in claims:
+        hits = [s["n"] for s, f in pool if s["tier"] <= 2 and same_claim(c["claim"], f["claim"], weight)]
+        c["status"], c["sources"] = ("confirmed", sorted(set(hits))) if hits else ("only in the video", [])
+    return sources, list(claims)
+
+
+def video_claims(brief, transcript):
+    """The story and checkable claims of the user's video, each with a search query, written by the local model."""
+    p = ("The user wants a new history video whose script follows this video. Topic and notes from the user: " + brief["topic"] + "\n\n"
+         "Transcript of the video:\n" + transcript[:12000] + "\n\n"
+         "1. story: the video's story in at most 6 sentences, in English, in the order it is told.\n"
+         "2. claims: the checkable claims it makes (a person, event, date, number, place, document or quote), at most 12, in English, "
+         "in the order told.\n3. For each claim a short English web search query that would find a written source for it.\n"
+         "Answer only JSON: {\"story\": \"...\", \"claims\": [{\"claim\": \"...\", \"query\": \"...\"}]}")
+    r = fs.ask_model(p) or {}
+    claims = [{"claim": str(c.get("claim", "")).strip(), "query": fs.clean_query(str(c.get("query", "")).strip())}
+              for c in (r.get("claims") or []) if isinstance(c, dict) and str(c.get("claim", "")).strip()][:12]
+    return {"story": str(r.get("story") or "").strip(), "claims": claims}
 
 
 def digest(brief, text):
@@ -300,6 +408,42 @@ def gather(brief, cands, seen, sources, folder, dry, prof=None):
             sources.append(src)
 
 
+def free_gpu():
+    """Ask Ollama to unload Qwen, so Whisper has the GPU (the container frees it by design after each request)."""
+    try:
+        fs._post_json(f"{fs.OLLAMA}/api/chat", {"model": fs.MODEL, "messages": [], "keep_alive": 0}, timeout=60)
+    except Exception:
+        pass
+
+
+def save_transcript(folder, s, title, meta, text, method):
+    header = (f"# {title}\n\nURL: {s['url']}\nChannel: {meta['channel']} | duration: {meta['duration_s']} s | "
+              f"uploaded: {meta['upload_date']}\nTranscript: {method}\n\nDescription: {meta['description']}")
+    s.update(title=title, file=save_text(folder, "research/transcripts", s["n"], video_id(s["url"]), header, text, limit=None),
+             chars=len(text), method=method)
+    return text
+
+
+def read_backbone(brief, videos, folder, sources, seen, transcribe=None):
+    """Transcribe the user's videos first (Whisper when there are no captions) and have the local model list their story and
+    claims. The videos become sources 1..n; {"story", "claims", "files"} is what the script follows."""
+    transcribe = transcribe or transcribe_video
+    free_gpu()
+    texts, files = [], []
+    for url in videos:
+        seen.add(url.rstrip("/").lower())
+        s = {"n": len(sources) + 1, "kind": "youtube", "url": url, "title": "", "found_by": "form", "user_reference": True,
+             "credibility": "medium", "reason": "the user's video: the script follows it"}
+        try:
+            texts.append(save_transcript(folder, s, *transcribe(url, folder / "research" / "work", whisper=True)))
+            files.append(s["file"].removeprefix("research/"))
+        except Exception as e:
+            s["error"] = f"transcript failed: {type(e).__name__}: {str(e)[:160]}"
+        sources.append(s)
+    out = video_claims(brief, "\n\n".join(texts)) if texts else {"story": "", "claims": []}
+    return {**out, "files": files}
+
+
 def research_is_done(folder):
     """A run that already has its dossier is not researched again (it is resumed after a stop); VP_FORCE=1 researches anyway."""
     try:
@@ -317,7 +461,9 @@ def run(run_id):
     res.mkdir(exist_ok=True)
     dry = os.environ.get("DRY_RUN") == "1"
     sources, seen, queries = [], set(), []
-    prof = research_profile(brief.get("length_s"))
+    videos = [u for u in brief.get("references", []) if fs.kind_of(u) == "youtube"]
+    prof = research_profile(brief.get("length_s"), video=bool(videos) and not dry)
+    backbone = None
 
     def discover(qs):
         found = []
@@ -329,12 +475,19 @@ def run(run_id):
         return fs.dedupe(found)
 
     cands = [{"url": u, "title": "", "snippet": "", "found_by": "form"} for u in brief.get("references", [])]
-    if not dry:
-        queries = fs.make_queries(brief)
-        if prof["queries"]:
-            queries = queries[:prof["queries"]]    # short research: only the first model-written queries, no book/journal extras
-        cands += discover(queries)
-    gather(brief, fs.dedupe(cands), seen, sources, folder, dry, prof)
+    if prof["mode"] == "video":   # the user's video first: its transcript is the backbone, and research checks its claims
+        backbone = read_backbone(brief, videos, folder, sources, seen)
+        queries = [c["query"] for c in backbone["claims"] if c["query"]][:prof["queries"]]
+        gather(brief, fs.dedupe(cands), seen, sources, folder, dry, prof)   # the other links the user gave
+        for q in queries:   # a few results for each claim, so every claim gets its own look
+            gather(brief, discover([q]), seen, sources, folder, dry, prof)
+    else:
+        if not dry:
+            queries = fs.make_queries(brief)
+            if prof["queries"]:
+                queries = queries[:prof["queries"]]    # short research: only the first model-written queries, no book/journal extras
+            cands += discover(queries)
+        gather(brief, fs.dedupe(cands), seen, sources, folder, dry, prof)
 
     if not dry:   # digest each page, then one more round for what is still open
         for s in sources:
@@ -348,30 +501,24 @@ def run(run_id):
             for s in sources[before:]:
                 if s.get("_text"):
                     s["digest"] = digest(brief, s["_text"])
-        try:   # free the GPU for Whisper (the container frees it by design after each request)
-            fs._post_json(f"{fs.OLLAMA}/api/chat", {"model": fs.MODEL, "messages": [], "keep_alive": 0}, timeout=60)
-        except Exception:
-            pass
+        free_gpu()
 
     for s in sources:
-        if s["kind"] == "youtube" and not dry:
+        if s["kind"] == "youtube" and not dry and not s.get("file") and not s.get("error"):
             try:
-                title, meta, text, method = transcribe_video(s["url"], res / "work", whisper=prof["whisper"])
-                header = (f"# {title}\n\nURL: {s['url']}\nChannel: {meta['channel']} | duration: {meta['duration_s']} s | "
-                          f"uploaded: {meta['upload_date']}\nTranscript: {method}\n\nDescription: {meta['description']}")
-                s["title"] = title
-                s["file"] = save_text(folder, "research/transcripts", s["n"], video_id(s["url"]), header, text, limit=None)
-                s["chars"] = len(text)
-                s["method"] = method
+                save_transcript(folder, s, *transcribe_video(s["url"], folder / "research" / "work", whisper=prof["whisper"]))
             except Exception as e:
                 s["error"] = f"transcript failed: {type(e).__name__}: {str(e)[:160]}"
 
+    grade(sources, backbone["claims"] if backbone else ())
     for s in sources:
         s.pop("_text", None)
         if s.get("file"):
             s["file"] = s["file"].removeprefix("research/")   # paths in the dossier are relative to research/
     manifest = {"run_id": run_id, "topic": brief["topic"], "length_s": brief.get("length_s"), "platform": brief.get("platform"),
                 "research_mode": prof["mode"], "queries": queries, "sources": sources, "created": datetime.datetime.now().isoformat(timespec="seconds")}
+    if backbone:
+        manifest["video"] = backbone
     (res / "dossier.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     (res / "DOSSIER.md").write_text(dossier_md(manifest), encoding="utf-8")
     st = {"run_id": run_id, "stage": "research done", "updated": manifest["created"]}
