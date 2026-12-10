@@ -100,7 +100,7 @@ class Prompt(Base):
         text = vr.build_prompt(vr.select_items(vr.load_items(), ["level"]), ["f01.png"], [], {})
         self.assertIn("pass", text)
         self.assertIn("unsure", text)
-        self.assertIn("JSON", text)
+        self.assertIn("```json", text)
 
 
 class Parse(unittest.TestCase):
@@ -115,6 +115,21 @@ class Parse(unittest.TestCase):
         r = self.results(raw)
         self.assertEqual([(x["item"], x["verdict"]) for x in r], [("level", "fail"), ("on-the-map", "pass")])
         self.assertEqual(r[0]["fix"], "add layers")
+
+    def test_the_filled_sheet_is_read_and_a_question_mark_left_is_unsure(self):
+        raw = '```json\n{"f01.png": {"level": ["fail", "flat", "add layers"], "on-the-map": ["?", "", ""]}}\n```'
+        r = self.results(raw)
+        self.assertEqual([(x["item"], x["verdict"]) for x in r], [("level", "fail"), ("on-the-map", "unsure")])
+        self.assertEqual(r[0]["fix"], "add layers")
+
+    def test_the_prompt_carries_the_sheet_of_the_asked_frames_and_items(self):
+        text = vr.build_prompt(vr.select_items(vr.load_items(), ["level", "respect"]), ["f01.png", "f02.png"], [], {})
+        self.assertIn('"f02.png": {"level": ["?", "", ""], "respect": ["?", "", ""]}', text)
+        self.assertNotIn("on-the-map", text.split("## Your answer")[1], "no example item the model could copy instead of the asked ones")
+
+    def test_a_fail_that_says_nothing_is_unsure(self):
+        r = self.results('{"f01.png": {"level": "fail", "on-the-map": ["fail", "", "move it"]}}')
+        self.assertEqual([x["verdict"] for x in r], ["unsure", "unsure"])
 
     def test_a_missing_pair_is_unsure_not_silently_passed(self):
         raw = json.dumps({"results": [{"frame": "f01.png", "item": "level", "verdict": "pass", "note": "", "region": "", "fix": ""}]})
@@ -181,6 +196,9 @@ class Review(Base):
         self.assertEqual([x["options"]["seed"] for x in self.sent], [1, 2, 3, 4, 5], "each look is its own, not the same answer 5 times")
         self.assertEqual((self.sent[0]["model"], self.sent[0]["url"]), ("qwen3.5-9b:q4_k_m", "http://localhost:11435/api/chat"))
         self.assertEqual(len(self.sent[0]["messages"][0]["images"]), 3)          # the reference first, then the two frames
+        self.assertEqual([x["keep_alive"] for x in self.sent], ["5m"] * 4 + [0], "loaded once for the 5 looks, freed after the last")
+        self.assertGreaterEqual(self.sent[0]["options"]["num_ctx"], 3 * vr.IMAGE_TOKENS + 2048, "room for the pictures and the answer")
+        self.assertEqual(self.sent[0]["options"]["num_ctx"] % 1024, 0)
         self.assertEqual((rv["models"], rv["model"]), (["ollama:qwen3.5-9b:q4_k_m"], "ollama:qwen3.5-9b:q4_k_m"))
         self.assertEqual([(x["item"], x["verdict"]) for x in rv["results"]][:2], [("level", "pass"), ("prop-reads-real", "fail")])
 

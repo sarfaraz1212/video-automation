@@ -37,15 +37,14 @@ Judge every frame against every item.
 
 ## Your answer
 
-Reply with ONE JSON object and nothing after it. You may think first, but the last thing you write must be this JSON, in a ```json fence:
+Copy this answer sheet: one line per frame, one key per item, each `[verdict, what is wrong, the fix]`. Fill every slot; add no frame or item.
 
 ```json
-{"results": [
-  {"frame": "f01.png", "item": "level", "verdict": "pass", "note": "one line: what you saw", "region": "", "fix": ""},
-  {"frame": "f01.png", "item": "on-the-map", "verdict": "fail", "note": "one line: what is wrong", "region": "x,y,w,h in pixels of the 540x960 frame", "fix": "one line: what to change in the picture, no code"}
-]}
+{SHEET}
 ```
 
-- One entry for each frame and each item, in the order frames then items.
-- `note`: one short line. `region`: the box of the defect for a fail (empty for pass). `fix`: for a fail, the change to make in the drawing; empty for pass.
-- `verdict` is exactly `pass`, `fail` or `unsure`.
+- The verdict is `pass`, `fail` or `unsure`.
+- A pass leaves the other two empty: `["pass", "", ""]`.
+- A fail says in one line what is wrong and where, and in one line what to change in the picture (no code): `["fail", "the fort hangs above the hill on the left", "set its base on the hill"]`. A fail with nothing in the second slot counts as unsure.
+- An unsure says what you cannot tell: `["unsure", "the frame is mid-whip", ""]`.
+- Reply with the filled sheet in a ```json fence and nothing after it.

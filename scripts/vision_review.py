@@ -82,6 +82,7 @@ def build_prompt(items, frame_names, ref_names, ctx, template=None):
         "REFS": "\n".join(refs),
         "FRAMES": "\n".join(frames),
         "ITEMS": "\n\n".join(_item_block(it) for it in items),
+        "SHEET": sheet(frame_names, [it["id"] for it in items]),
     }
     out = template
     for k, v in values.items():
@@ -90,6 +91,13 @@ def build_prompt(items, frame_names, ref_names, ctx, template=None):
 
 
 # ---------------------------------------------------------------- the answer
+def sheet(frame_names, item_ids):
+    """The answer sheet the model fills in: every frame and item is already there as [verdict, what is wrong, fix], so it cannot answer other items,
+    skip one unseen, or fail one without a slot for the reason (asked as an optional object, the model wrote bare "fail"s)."""
+    row = ", ".join(f'"{i}": ["?", "", ""]' for i in item_ids)
+    return "{\n" + ",\n".join(f' "{f}": {{{row}}}' for f in frame_names) + "\n}"
+
+
 def _json_text(raw):
     fenced = re.findall(r"```(?:json)?\s*(\{.*?\})\s*```", raw, re.S)
     if fenced:
@@ -108,6 +116,10 @@ def parse_review(raw, frame_names, item_ids):
             for r in data.get("results", []) if isinstance(data, dict) else []:
                 if isinstance(r, dict):
                     answers[(r.get("frame"), r.get("item"))] = r
+            for f, row in data.items() if isinstance(data, dict) else []:   # the filled sheet: {frame: {item: [verdict, what is wrong, fix]}}
+                for i, a in row.items() if isinstance(row, dict) else []:
+                    a = list(a) + ["", ""] if isinstance(a, list) else [a, "", ""]
+                    answers[(f, i)] = {"verdict": a[0], "note": a[1], "fix": a[2]}
         except ValueError:
             pass
     out = []
@@ -120,6 +132,9 @@ def parse_review(raw, frame_names, item_ids):
             verdict = str(a.get("verdict", "")).strip().lower()
             if verdict not in VERDICTS:
                 out.append({"frame": f, "item": i, "verdict": "unsure", "note": f"the model's verdict {a.get('verdict')!r} is not pass, fail or unsure: {a.get('note', '')}", "region": "", "fix": ""})
+                continue
+            if verdict == "fail" and not str(a.get("note", "") or "").strip():   # a fail must point at the defect; one that cannot is no fail
+                out.append({"frame": f, "item": i, "verdict": "unsure", "note": "the model said fail without saying what is wrong", "region": "", "fix": ""})
                 continue
             out.append({"frame": f, "item": i, "verdict": verdict, "note": str(a.get("note", "")).strip(), "region": str(a.get("region", "") or ""), "fix": str(a.get("fix", "") or "")})
     return out
@@ -210,13 +225,21 @@ def ready(env=None, cfg=None):
     return None
 
 
-def _ollama(prompt, images, model, env, timeout, seed=0):
+IMAGE_TOKENS = 560   # measured: 8 frames took ~4100 tokens on qwen3.5:9b; Ollama's default context (4096) is too small for a scene
+
+
+def context_size(prompt, images):
+    """The smallest context that holds the pictures, the prompt and a 4k answer, in steps of 1024: the smaller it is, the more of the model fits on the GPU."""
+    return -(-(len(images) * IMAGE_TOKENS + len(prompt) // 2 + 4096) // 1024) * 1024
+
+
+def _ollama(prompt, images, model, env, timeout, seed=0, keep=False):
     """The same question put to the local Ollama model (see local_model): no cost, no tools, so the pictures are attached in the order the prompt
     names them (references first). Returns {text, cost 0, seconds}. The model must take images (a vision projector in Ollama)."""
     env = os.environ if env is None else env
     note = ("The pictures are attached to this message in this order: " + ", ".join(p.name for p in images)
             + ". Where this brief says to read a file, look at that attached picture. Answer in the format asked.\n\n")
-    body = {"model": model, "stream": False, "think": False, "options": {"temperature": 0.6, "seed": seed},   # 5 independent looks: at temperature 0 they would all be the same
+    body = {"model": model, "stream": False, "think": False, "keep_alive": "5m" if keep else 0, "options": {"temperature": 0.6, "seed": seed, "num_ctx": context_size(note + prompt, images)},   # 5 independent looks: at temperature 0 they would all be the same
             "messages": [{"role": "user", "content": note + prompt, "images": [base64.b64encode(p.read_bytes()).decode("ascii") for p in images]}]}
     req = urllib.request.Request(env.get("OLLAMA_URL", "http://localhost:11435").rstrip("/") + "/api/chat", json.dumps(body).encode("utf-8"),
                                  {"Content-Type": "application/json"})
@@ -260,7 +283,7 @@ def _ask(frames, items, ctx, refs, scopes, env, cfg, strip_labels, timeout):
         local = local_model(env)
         pics, ids, runs, r = [session / n for n in ref_names + list(names)], [it["id"] for it in items], [], {"cost": 0.0, "seconds": 0.0}
         for look in range(LOOKS):   # no Claude fallback: a failure stops the run
-            one = _ollama(prompt, pics, local, env, timeout, seed=look + 1)
+            one = _ollama(prompt, pics, local, env, timeout, seed=look + 1, keep=look < LOOKS - 1)   # loaded once for all looks, freed after the last
             runs.append(parse_review(one["text"], list(names), ids))
             r["seconds"] += one["seconds"]
         results = vote(runs)
