@@ -278,21 +278,28 @@ def video_claims(brief, transcript):
 
 
 def conflicts(claims, sources):
-    """Where the user's video and a written source say different things about the same point (a name, place, date, number).
-    The local model reads each video claim beside every written fact; the user picks the side to keep in the panel (fact_picks)."""
+    """Where the user's video and a written source cannot both be right about the same point (a name, place, date, number, order).
+    The local model names the clash, and a second question must agree the two cannot both be true: a small model calls a source
+    with more detail a disagreement. The user picks the side to keep in the panel (fact_picks)."""
     facts = [(s["n"], f["claim"]) for s in sources if s.get("kind") != "youtube" for f in (s.get("digest") or {}).get("facts", [])]
     listed = "\n".join(f"[{n}] {c}" for n, c in facts)[:9000]
     numbers = {s["n"] for s in sources}
     out = []
     for c in claims if facts else ():
-        r = fs.ask_model("A history video makes this claim:\n" + c["claim"] + "\n\nWritten sources say ([n] is the source number):\n" + listed + "\n\n"
-                         "Does a written source say something DIFFERENT about the same point (another name, place, date, number or event)? "
-                         "Not different: a source that says nothing about it, or says the same in other words. "
-                         "Answer only JSON: {\"differs\": true|false, \"source\": <source number>, \"says\": \"what that source says\"}") or {}
-        says = str(r.get("says") or "").strip()
-        if r.get("differs") is True and says and says.lower() != c["claim"].lower():
+        r = fs.ask_model("A history video says:\n" + c["claim"] + "\n\nWritten sources say ([n] is the source number):\n" + listed + "\n\n"
+                         "Does one written fact CONTRADICT the video, so that both cannot be true (another year, town, name, number, or "
+                         "another person doing it, or another order)? A fact that adds detail, is more exact, agrees, or is about something "
+                         "else does NOT contradict. Answer only JSON: {\"contradicts\": true|false, \"source\": <source number>, "
+                         "\"says\": \"that fact, copied\", \"difference\": \"the exact clash, like 1698 vs 1699\"}") or {}
+        says, diff = str(r.get("says") or "").strip(), str(r.get("difference") or "").strip()
+        if r.get("contradicts") is not True or not says or not diff or says.lower() == c["claim"].lower():
+            continue
+        both = fs.ask_model("Statement A: " + c["claim"] + "\nStatement B: " + says + "\n"
+                            "Can A and B both be true at the same time? Extra detail in one of them is fine; only a real clash (" + diff
+                            + ") makes them unable to both be true. Answer only JSON: {\"both_true\": true|false}") or {}
+        if both.get("both_true") is False:
             n = r.get("source") if r.get("source") in numbers else None
-            out.append({"id": f"c{len(out) + 1}", "video": c["claim"], "source": says, "source_n": n, "pick": None})
+            out.append({"id": f"c{len(out) + 1}", "video": c["claim"], "source": says, "source_n": n, "difference": diff, "pick": None})
     return out
 
 

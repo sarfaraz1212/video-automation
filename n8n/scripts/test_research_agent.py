@@ -486,15 +486,19 @@ class Queries(unittest.TestCase):
         sources = [{"n": 1, "kind": "youtube", "url": "https://youtu.be/x", "digest": None},
                    {"n": 2, "kind": "page", "url": "https://www.sikhiwiki.org/index.php/Bhai_Sahib_Singh",
                     "digest": {"facts": [{"claim": "Sahib Chand was a barber from Bidar"}]}}]
-        claims = [{"claim": "Sahib Chand came from Bidar"}, {"claim": "Sahib Chand was a weaver"}, {"claim": "x"}]
-        answers = iter([{"differs": False}, {"differs": True, "source": 2, "says": "Sahib Chand was a barber from Bidar"},
-                        {"differs": True, "source": 9, "says": "y"}])
+        claims = [{"claim": "Sahib Chand came from Bidar"}, {"claim": "Sahib Chand was a weaver"}, {"claim": "Sahib Chand was a barber"}, {"claim": "x"}]
+        barber = {"contradicts": True, "source": 2, "says": "Sahib Chand was a barber from Bidar", "difference": "weaver vs barber"}
+        answers = iter([{"contradicts": False},                                       # agrees: no second question
+                        barber, {"both_true": False},                                 # a real clash: listed
+                        {**barber, "difference": "Bidar is extra detail"}, {"both_true": True},   # only more detail: dropped
+                        {"contradicts": True, "source": 9, "says": "y", "difference": ""}])     # names no clash: dropped
         prompts = []
         with mock.patch.object(ra.fs, "ask_model", lambda p: prompts.append(p) or next(answers)):
             got = ra.conflicts(claims, sources)
-        self.assertEqual(got, [{"id": "c1", "video": "Sahib Chand was a weaver", "source": "Sahib Chand was a barber from Bidar", "source_n": 2, "pick": None},
-                               {"id": "c2", "video": "x", "source": "y", "source_n": None, "pick": None}])
+        self.assertEqual(got, [{"id": "c1", "video": "Sahib Chand was a weaver", "source": "Sahib Chand was a barber from Bidar", "source_n": 2,
+                                "difference": "weaver vs barber", "pick": None}])
         self.assertIn("[2] Sahib Chand was a barber from Bidar", prompts[0])
+        self.assertEqual(len(prompts), 6)
         md = ra.dossier_md({"run_id": "r", "topic": "t", "queries": [], "sources": [], "conflicts": got})
         self.assertIn("not picked yet. Video: Sahib Chand was a weaver | source 2: Sahib Chand was a barber from Bidar", md)
         self.assertEqual(ra.conflicts(claims, sources[:1]), [])   # no written facts: nothing to disagree with, and no model call
