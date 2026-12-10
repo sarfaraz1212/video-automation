@@ -747,7 +747,7 @@
  },
  "sikhMan": {
   "status": "pending approval",
-  "draws": "sikhMan: drawn for 20261209-220500-guru-gobind-singh-ji chamkaur",
+  "draws": "a Sikh of Chamkaur standing on the man() rig: one of three looks (blue, cream, saffron), full beard; for close shots and lines of Sikhs",
   "usage": "[4, 3, 2, 1, 0].forEach((d) => [0, 1].forEach((side) => { const x = side ? 1080 - lineX[d] : lineX[d]; menH += sikhMan(`chamkaur-Hm${side}${d}`, d * 2 + side, lineK[d], { X: x, Y: lineY[d], arms: joined(), ex: { e: 'O', m: 'N' }, flip: !!side }); }));",
   "reference": {
    "film": "20261209-220500-guru-gobind-singh-ji",
@@ -759,7 +759,7 @@
  },
  "sikh": {
   "status": "pending approval",
-  "draws": "sikh: drawn for 20261209-220500-guru-gobind-singh-ji chamkaur",
+  "draws": "a Sikh soldier of Chamkaur on the jawan body: blue, cream or saffron coat and pagri by i, sword, spear, musket or bow; for ranks of the Khalsa",
   "usage": "const sikhRows = (pre, rows, wfn) => ranksOf(pre, rows, (id, r, i, x, y, k) => { const wp = wfn(r, i); return wp === 'bow' ? archer(id, x, y, k, i + r, { carry: true }) : sikh(id, x, y, k, false, wp, i + r, wp === 'spear' || wp === 'musket' ? { pose: 0 } : {})",
   "reference": {
    "film": "20261209-220500-guru-gobind-singh-ji",
@@ -771,7 +771,7 @@
  },
  "mughal": {
   "status": "pending approval",
-  "draws": "mughal: drawn for 20261209-220500-guru-gobind-singh-ji chamkaur",
+  "draws": "a Mughal soldier of the host at Chamkaur on the jawan body: muted green and brown coats, white caps, by i; for ranks of the Mughal army",
   "usage": "const mgRows = (pre, rows, wfn) => ranksOf(pre, rows, (id, r, i, x, y, k) => { const wp = wfn(r, i); return mughal(id, x, y, k, false, wp, i + r, wp === 'spear' || wp === 'musket' ? { pose: 0 } : {}); });",
   "reference": {
    "film": "20261209-220500-guru-gobind-singh-ji",
@@ -972,5 +972,8 @@
    "scene": "chamkaur",
    "shot": "L"
   }
+ },
+ "jawan": {
+  "draws": "a foot soldier of any army on one body: type picks the look (dogra, dograW for winter, khalsa, ladakhi, balti, tibet, french; each in kit/soldiers/<type>/look.mjs), weapon sword, musket, spear, torch, horn or none; legs and weapon arm swing for marches and fights"
  }
 }

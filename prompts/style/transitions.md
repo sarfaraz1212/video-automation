@@ -51,16 +51,16 @@ Frames: the iris closing and opening at 24.5 s and 24.7 s, and the nagara cut's 
 
 **Blocks:** `whip`, `gust`, `flagWipe`, `fog`, `punch`, `cam`, `truck`
 
-**Code** (`kit/engine.mjs:101-110`, zorawar-v6): a whip pan: the old shot whips out, the new one whips in, with directional motion blur; strong = the heavier hit for the cut from a board to the ground fight
+**Code** (`kit/engine.mjs:119-128`, zorawar-v6): a whip pan: the old shot whips out, the new one whips in, with directional motion blur; strong = the heavier hit for the cut from a board to the ground fight
 
-<!-- src: kit/engine.mjs:101-110 -->
+<!-- src: kit/engine.mjs:119-128 -->
 ```js
 export function whip(S, t, from, to, axis = 'x', dir = 1, o = {}) {
   S.transitions.push({ kind: 'whip', t: r2(t), from: from.sid, to: to.sid, axis, strong: !!o.strong });
-  if (!S._mb) { S.defs += `<filter id="${S.id}-mbx" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="46 0"/></filter><filter id="${S.id}-mby" x="-5%" y="-20%" width="110%" hei …
+  if (!S._mb) { S.defs += `<filter id="${S.id}-mbx" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="46 0"/></filter><filter id="${S.id}-mby" x="-5%" y="-20%" width="110%" height="140%"><feGaussianBlur stdDeviation="0 46"/></filter>`; S._mb = true; }
   // v6 (battle hit): o.strong = a heavier blur (std 96) and a longer, harder run-out, for the cut from a board to the ground fight
-  if (o.strong && !S._mbs) { S.defs += `<filter id="${S.id}-mbsx" x="-30%" y="-5%" width="160%" height="110%"><feGaussianBlur stdDeviation="96 0"/></filter><filter id="${S.id}-mbsy" x="-5%" y="-30%" w …
-  const D = axis === 'x' ? 1100 : 1900, fl = o.strong ? `mbs${axis}` : `mb${axis}`;
+  if (o.strong && !S._mbs) { S.defs += `<filter id="${S.id}-mbsx" x="-30%" y="-5%" width="160%" height="110%"><feGaussianBlur stdDeviation="96 0"/></filter><filter id="${S.id}-mbsy" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="0 96"/></filter>`; S._mbs = true; }
+  const D = axis === 'x' ? S.W + 20 : S.H - 20, fl = o.strong ? `mbs${axis}` : `mb${axis}`;
   S.J(`tl.set('#${S.id}-shots', { attr: { filter: 'url(#${S.id}-${fl})' } }, ${r2(t - 0.16)}); tl.set('#${S.id}-shots', { attr: { filter: 'none' } }, ${r2(t + (o.strong ? 0.26 : 0.2))});
       tl.fromTo('#${from.sid}-tr', { ${axis}: 0 }, { ${axis}: ${-dir * D}, duration: 0.17, ease: 'power2.in', immediateRender: false }, ${r2(t - 0.17)});
       tl.fromTo('#${to.sid}-tr', { ${axis}: ${dir * D} }, { ${axis}: 0, duration: 0.22, ease: 'power2.out', immediateRender: false }, ${r2(t)});`);

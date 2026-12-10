@@ -2,6 +2,12 @@
 
 For every new film that shows an army, a march, a charge or a defending garrison.
 
+**Soldiers the kit already has** (card `kit/blocks/soldiers.md`, one folder per type in `kit/soldiers/`; look in the panel's Library):
+- Foot soldiers are one body, `jawan(id, x, y, k, flip, type, weapon)`, riders `sawar(...)`; `type` picks the look in `kit/soldiers/<type>/look.mjs`:
+  `dogra` and `dograW` (Zorawar's army, winter), `khalsa` (the Khalsa regulars, 1838-44), `ladakhi`, `balti`, `tibet`, `french`.
+- Ready-made: `nihangSikh()` (the Akali film's Nihangs), `sikh()` and `sikhMan()` (the Sikhs of Chamkaur), `mughal()`, `ghazi()` (Afghan).
+- A new soldier type gets its own folder `kit/soldiers/<type>/` with a `look.mjs`, never a copy of another type's colours inside a scene.
+
 ## 1. Armies are many
 - **At least three ranks and dozens of men**, filling the frame to its edges. Razz, over and over: "add more soldiers", "need denser soldiers", "the jatha dispatching is just a handful."
 - **Start values** (check by eye at phone size):

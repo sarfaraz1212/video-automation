@@ -1,5 +1,10 @@
 # Characters: how people are built, sized and shown
 
+**People the kit already has** (card `kit/blocks/characters.md`, one folder per person in `kit/characters/`, each with `look.mjs` and, where they have one, `index.mjs`; look in the panel's Library):
+Phula Singh (and the young Phula), Naina Singh, Sher Singh, Hari Singh Nalwa (the Nalwa toon, the young Nalwa, the Akali film's Nalua), Ranjit Singh, Akbar Khan, Azim Khan, Mahan Singh,
+Zorawar Singh (and the young Zorawar: `toon(id, PAL.zorawar)`), Gulab Singh (`PAL.gulab`), the Gyalpo Tsepal Namgyal (`PAL.gyalpo`), Napoleon (`PAL.napoleon`).
+Use them as they are. A new named person gets their own folder `kit/characters/<name>/`.
+
 For every new film. This file holds the rules. A person who already has an approved look (Hari Singh Nalwa from Nalwa v5, Akali Phula Singh, Maharaja Ranjit Singh, Zorawar Singh and the others in `library\cast\`) is drawn from their card in `library\`, never redesigned. Older notes on the Lakshmana and Nalwa casts: `E:\coding\shorts-github\prompts\shared\CHARACTER-BIBLE.md`.
 
 ## 1. One height table (the biggest repeat mistake)
@@ -52,9 +57,9 @@ For every new film. This file holds the rules. A person who already has an appro
 
 **Blocks:** `FIG`, `toon`, `PAL`, `hariSinghNalwa`, `ranjitSingh`, `akaliPhulaSingh`
 
-**Code** (`kit/rig.mjs:442-448`, zorawar-v6): the one height table: every figure is sized from it, a ruler has the same body and only a taller headgear
+**Code** (`kit/rig.mjs:420-426`, zorawar-v6): the one height table: every figure is sized from it, a ruler has the same body and only a taller headgear
 
-<!-- src: kit/rig.mjs:442-448 -->
+<!-- src: kit/rig.mjs:420-426 -->
 ```js
 export function FIG(kind, k = 1) {
   if (kind === 'jawan') return r3(k);

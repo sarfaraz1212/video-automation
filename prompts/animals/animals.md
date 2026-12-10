@@ -39,9 +39,9 @@ Armies of vanaras, soldiers and animals are armoured warriors and real animals, 
 
 **Blocks:** `heroRide`, `horse`, `yak`, `akaliElephant`, `sawar`
 
-**Code** (`kit/rig.mjs:557-567`, zorawar-v6): a rider sits correctly on a horse drawn to scale; legs go behind the horse's body
+**Code** (`kit/rig.mjs:527-537`, zorawar-v6): a rider sits correctly on a horse drawn to scale; legs go behind the horse's body
 
-<!-- src: kit/rig.mjs:557-567 -->
+<!-- src: kit/rig.mjs:527-537 -->
 ```js
 export function heroRide(p, pal, o) {
   const s = FIG(o.kind || 'hero', o.k), hk = RIG.horse * o.k, fl = o.flip ? -1 : 1;

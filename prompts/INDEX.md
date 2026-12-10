@@ -9,15 +9,15 @@ The scene writer reads only its row, left to right. A row gives: the worked exam
 
 | scene kind | worked examples | topic files, in order | transitions | block cards |
 |---|---|---|---|---|
-| hook | `scenes\hook.md` | `story\script.md`, `style\style.md`, `style\text-and-framing.md`, `people\characters.md` | `style\transitions.md` | `text`, `skies-and-land`, `people-and-rig`, `camera-and-transitions` |
-| journey | `scenes\journey.md` | `style\style.md`, `style\motion.md`, `people\soldiers.md`, `animals\animals.md`, `buildings\places-and-props.md` | `style\transitions.md` | `armies`, `skies-and-land`, `camera-and-transitions`, `people-and-rig` |
-| court | `scenes\court.md` | `people\characters.md`, `people\soldiers.md`, `story\respect.md`, `buildings\places-and-props.md` | `style\transitions.md` | `people-and-rig`, `flags-and-small-things`, `armies` |
+| hook | `scenes\hook.md` | `story\script.md`, `style\style.md`, `style\text-and-framing.md`, `people\characters.md` | `style\transitions.md` | `text`, `skies-and-land`, `people-and-rig`, `camera-and-transitions`, `characters` |
+| journey | `scenes\journey.md` | `style\style.md`, `style\motion.md`, `people\soldiers.md`, `animals\animals.md`, `buildings\places-and-props.md` | `style\transitions.md` | `armies`, `skies-and-land`, `camera-and-transitions`, `people-and-rig`, `soldiers`, `characters` |
+| court | `scenes\court.md` | `people\characters.md`, `people\soldiers.md`, `story\respect.md`, `buildings\places-and-props.md` | `style\transitions.md` | `people-and-rig`, `flags-and-small-things`, `armies`, `soldiers`, `characters` |
 | places | `scenes\places.md` | `buildings\castles.md`, `buildings\places-and-props.md`, `style\style.md` | `style\transitions.md` | `forts-and-ground`, `skies-and-land`, `flags-and-small-things` |
 | maps | `scenes\maps.md` | `battles\maps-and-battles.md`, `story\script.md`, `style\text-and-framing.md` | `style\transitions.md` | `maps-and-battles`, `text` |
-| battles | `scenes\battles.md` | `battles\maps-and-battles.md`, `people\soldiers.md`, `weapons\weapons.md`, `style\motion.md`, `audio\sound.md` | `style\transitions.md` | `maps-and-battles`, `armies`, `effects`, `camera-and-transitions` |
-| sieges | `scenes\sieges.md` | `buildings\castles.md`, `battles\maps-and-battles.md`, `weapons\weapons.md`, `people\soldiers.md`, `audio\sound.md` | `style\transitions.md` | `forts-and-ground`, `maps-and-battles`, `effects`, `armies` |
-| animals | `scenes\animals.md` | `animals\animals.md`, `people\soldiers.md`, `audio\sound.md` | `style\transitions.md` | `people-and-rig`, `armies` |
-| death-and-honour | `scenes\death-and-honour.md` | `story\respect.md`, `people\characters.md`, `style\motion.md`, `audio\sound.md` | `style\transitions.md` | `flags-and-small-things`, `effects`, `people-and-rig` |
+| battles | `scenes\battles.md` | `battles\maps-and-battles.md`, `people\soldiers.md`, `weapons\weapons.md`, `style\motion.md`, `audio\sound.md` | `style\transitions.md` | `maps-and-battles`, `armies`, `effects`, `camera-and-transitions`, `soldiers` |
+| sieges | `scenes\sieges.md` | `buildings\castles.md`, `battles\maps-and-battles.md`, `weapons\weapons.md`, `people\soldiers.md`, `audio\sound.md` | `style\transitions.md` | `forts-and-ground`, `maps-and-battles`, `effects`, `armies`, `soldiers` |
+| animals | `scenes\animals.md` | `animals\animals.md`, `people\soldiers.md`, `audio\sound.md` | `style\transitions.md` | `people-and-rig`, `armies`, `soldiers`, `characters` |
+| death-and-honour | `scenes\death-and-honour.md` | `story\respect.md`, `people\characters.md`, `style\motion.md`, `audio\sound.md` | `style\transitions.md` | `flags-and-small-things`, `effects`, `people-and-rig`, `characters` |
 | legacy-and-endings | `scenes\legacy-and-endings.md` | `story\respect.md`, `style\text-and-framing.md`, `audio\voice.md`, `style\style.md` | `style\transitions.md` | `flags-and-small-things`, `text`, `skies-and-land` |
 
 ## Folders

@@ -59,17 +59,19 @@ For a new film: choose 3-4 motifs from its own world (its place, its weather, it
 
 **Blocks:** `sky`, `peaks`, `field`, `rays`, `gust`, `snow`, `shot`
 
-**Code** (`kit/engine.mjs:24-34`, zorawar-v6): a shot is a stack of parallax layers (depth 0 = sky ... 1 = the action plane ... above 1 = foreground) with its own camera
+**Code** (`kit/engine.mjs:39-51`, zorawar-v6): a shot is a stack of parallax layers (depth 0 = sky ... 1 = the action plane ... above 1 = foreground) with its own camera
 
-<!-- src: kit/engine.mjs:24-34 -->
+<!-- src: kit/engine.mjs:39-51 -->
 ```js
 export function shot(S, name, t0, t1, o) {
   const sid = `${S.pre}-${name}`;
   const layers = o.layers.map(([, svg], i) => `<g id="${sid}-L${i}">${svg}</g>`).join('\n');
   const c = o.cam || [1, 540, 960];
   // v6: the build checks the shot order and the battle holds from this list (html lets it find which shot a unit lives in)
-  S.shotList.push({ name, sid, t0, t1, kind: o.kind || 'shot', html: o.layers.map((l) => l[1]).join(''), layers: o.layers.length, depth: o.layers.map((l) => l[0]), fade: o.fade || 0, cam: c, moves: 0 …
-  S.shots += `      <g id="${sid}" opacity="${t0 === 0 && !o.fade ? 1 : 0}"><g id="${sid}-tr"><g id="${sid}-cam" transform="${camC(...c)}">\n${layers}\n      </g></g></g>\n`;
+  S.shotList.push({ name, sid, t0, t1, kind: o.kind || 'shot', html: o.layers.map((l) => l[1]).join(''), layers: o.layers.length, depth: o.layers.map((l) => l[0]), fade: o.fade || 0, cam: c, moves: 0 });
+  // landscape: the whole shot (camera moves included) sits inside one window onto the portrait picture
+  const vf = S.landscape ? S.view(name) : null;
+  S.shots += `      <g id="${sid}" opacity="${t0 === 0 && !o.fade ? 1 : 0}"><g id="${sid}-tr">${vf ? `<g id="${sid}-vf" transform="${viewTransform(S.frame, vf)}">` : ''}<g id="${sid}-cam" transform="${camC(...c)}">\n${layers}\n      </g>${vf ? '</g>' : ''}</g></g>\n`;
   if (t0 > 0) S.J(o.fade ? `tl.fromTo('#${sid}', { opacity: 0 }, { opacity: 1, duration: ${o.fade}, ease: 'power1.inOut', immediateRender: false }, ${r2(t0)});` : `show('#${sid}', ${r2(t0)});`);
   if (t1 < S.dur) S.J(`hide('#${sid}', ${r2(t1)});`);
   return { S, sid, sel: `#${sid}`, depth: o.layers.map((l) => l[0]), c, off: [0, 0], t0, t1 };

@@ -45,19 +45,19 @@ SIL OFL only: **Mukta** (Hindi), Cinzel, Tiro Devanagari Hindi, Outfit, Inter.
 
 **Blocks:** `kw`, `title`, `counter`, `pennant`
 
-**Code** (`kit/engine.mjs:267-277`, zorawar-v6): a title is revealed by a light sweep and blown away by wind; keywords sit in the 262-470 zone
+**Code** (`kit/engine.mjs:287-297`, zorawar-v6): a title is revealed by a light sweep and blown away by wind; keywords sit in the 262-470 zone
 
-<!-- src: kit/engine.mjs:267-277 -->
+<!-- src: kit/engine.mjs:287-297 -->
 ```js
 export function title(S, id, t, d, text, o = {}) {
-  const size = o.size || 104, top = o.top || 300;
+  const size = o.size || 104, top = S.sy(o.top || 300);
   S.texts.push({ t, e: o.blow !== undefined ? o.blow : t + d, top, h: Math.round(size * 1.25) + 48, text });
-  S.html += `    <div id="${S.id}-${id}" class="ttl clip" data-k="text" data-start="${r2(t)}" data-duration="${r2(d)}" style="top:${top}px;font-size:${size}px"><span class="ln">${text}</span><span cla …
+  S.html += `    <div id="${S.id}-${id}" class="ttl clip" data-k="text" data-start="${r2(t)}" data-duration="${r2(d)}" style="top:${top}px;font-size:${size}px"><span class="ln">${text}</span><span class="bar"></span><span class="gl g1"></span><span class="gl g2"></span><span class="gl g3"></span></div>\n`;
   const sw = o.sweep || 0.55;
   S.J(`tl.fromTo('#${S.id}-${id} .ln', { clipPath: 'inset(0% 100% 0% 0%)', opacity: 1 }, { clipPath: 'inset(0% 0% 0% 0%)', duration: ${sw}, ease: 'power2.out', immediateRender: true }, ${r2(t)});
-      tl.fromTo('#${S.id}-${id} .bar', { left: '-8%', opacity: 1 }, { left: '104%', duration: ${sw}, ease: 'power2.out', immediateRender: true }, ${r2(t)}); tl.to('#${S.id}-${id} .bar', { opacity: 0, …
-      tl.fromTo('#${S.id}-${id} .gl', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: 'back.out(2)', stagger: 0.12, immediateRender: true }, ${r2(t + sw * 0.6)}); tl.to('#${S.i …
-  if (o.blow !== undefined) S.J(`tl.fromTo('#${S.id}-${id} .ln', { x: 0, opacity: 1, filter: 'blur(0px)', letterSpacing: '0px' }, { x: 260, opacity: 0, filter: 'blur(16px)', letterSpacing: '34px', dur …
+      tl.fromTo('#${S.id}-${id} .bar', { left: '-8%', opacity: 1 }, { left: '104%', duration: ${sw}, ease: 'power2.out', immediateRender: true }, ${r2(t)}); tl.to('#${S.id}-${id} .bar', { opacity: 0, duration: 0.2 }, ${r2(t + sw)});
+      tl.fromTo('#${S.id}-${id} .gl', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: 'back.out(2)', stagger: 0.12, immediateRender: true }, ${r2(t + sw * 0.6)}); tl.to('#${S.id}-${id} .gl', { scale: 0, opacity: 0, duration: 0.3, stagger: 0.1 }, ${r2(t + sw + 0.5)});`);
+  if (o.blow !== undefined) S.J(`tl.fromTo('#${S.id}-${id} .ln', { x: 0, opacity: 1, filter: 'blur(0px)', letterSpacing: '0px' }, { x: 260, opacity: 0, filter: 'blur(16px)', letterSpacing: '34px', duration: 0.55, ease: 'power2.in', immediateRender: false }, ${r2(o.blow - 0.3)});`);
   else if (!o.hold) S.J(`tl.fromTo('#${S.id}-${id} .ln', { opacity: 1 }, { opacity: 0, duration: 0.3, ease: 'power2.in', immediateRender: false }, ${r2(t + d - 0.3)});`);
 }
 ```

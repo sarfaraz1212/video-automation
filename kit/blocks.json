@@ -2645,7 +2645,7 @@
     495
    ],
    "signature": "function jawan(id, x, y, k, flip, type, weapon = 'sword', o",
-   "draws": "jawan: see its source",
+   "draws": "a foot soldier of any army on one body: type picks the look (dogra, dograW for winter, khalsa, ladakhi, balti, tibet, french; each in kit/soldiers/<type>/look.mjs), weapon sword, musket, spear, torch, horn or none; legs and weapon arm swing for marches and fights",
    "status": "approved",
    "sheet": "kit/blocks/sheets/jawan.jpg",
    "library_card": null,
@@ -3233,7 +3233,7 @@
     6
    ],
    "signature": "const mughal = (id, x, y, k, flip, weapon, i, o",
-   "draws": "mughal: drawn for 20261209-220500-guru-gobind-singh-ji chamkaur",
+   "draws": "a Mughal soldier of the host at Chamkaur on the jawan body: muted green and brown coats, white caps, by i; for ranks of the Mughal army",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/mughal.jpg",
    "library_card": null,
@@ -4318,7 +4318,7 @@
     12
    ],
    "signature": "const sikh = (id, x, y, k, flip, weapon, i, o",
-   "draws": "sikh: drawn for 20261209-220500-guru-gobind-singh-ji chamkaur",
+   "draws": "a Sikh soldier of Chamkaur on the jawan body: blue, cream or saffron coat and pagri by i, sword, spear, musket or bow; for ranks of the Khalsa",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/sikh.jpg",
    "library_card": null,
@@ -4342,7 +4342,7 @@
     10
    ],
    "signature": "const sikhMan = (id, i, k, o",
-   "draws": "sikhMan: drawn for 20261209-220500-guru-gobind-singh-ji chamkaur",
+   "draws": "a Sikh of Chamkaur standing on the man() rig: one of three looks (blue, cream, saffron), full beard; for close shots and lines of Sikhs",
    "status": "pending approval",
    "sheet": "kit/blocks/sheets/sikhMan.jpg",
    "library_card": null,

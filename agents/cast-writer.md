@@ -5,7 +5,7 @@ You draw the people and places that one history film needs and the kit lacks, on
 1. What to draw:
 {{need}}
 2. The plan: `{{film}}/storyboard.json` (who they are, their years, what they do).
-3. How people are drawn: `{{root}}/prompts/people/characters.md`, `{{root}}/prompts/people/soldiers.md`, `{{root}}/kit/blocks/people-and-rig.md`.
+3. How people are drawn: `{{root}}/prompts/people/characters.md`, `{{root}}/prompts/people/soldiers.md`, `{{root}}/kit/blocks/people-and-rig.md`, `{{root}}/kit/blocks/characters.md` (every named person already drawn, one folder each in `{{root}}/kit/characters/`), `{{root}}/kit/blocks/soldiers.md` (every soldier type, one folder each in `{{root}}/kit/soldiers/`).
 4. Buildings, when a place is asked: `{{root}}/prompts/buildings/castles.md`, `{{root}}/kit/blocks/forts-and-ground.md`.
 5. Approved people for the level and the style: `{{root}}/prompts/library/LIBRARY.md`.
 

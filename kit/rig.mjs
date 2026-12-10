@@ -430,7 +430,7 @@ export const RIDER = { horse: (k) => FIG('horse', k), rider: (k) => FIG('jawan',
 export const man = (p, pal, kind, k, o) => toon(p, pal, { ...o, s: FIG(kind, k) });
 
 // ---------------- soldiers: legs (classes la / lb) swing for walk cycles, the weapon arm (class wa) swings ----------------
-// type: dogra | dograW (winter fur collar) | ladakhi | balti | tibet | french;  weapon: sword | musket | spear | none | torch | horn
+// type: dogra | dograW (winter fur collar) | khalsa | ladakhi | balti | tibet | french (each look in kit/soldiers/<type>/look.mjs);  weapon: sword | musket | spear | none | torch | horn
 // o.phase flips the leg classes so neighbours step out of phase; o.pose: arm angle in degrees (0 = hanging); o.id for the root
 const JT = { dogra: DOGRA, dograW: DOGRA_WINTER, ladakhi: LADAKHI, balti: BALTI, tibet: TIBETAN, khalsa: KHALSA_REGULAR, french: FRENCH };   // the looks live in kit/soldiers/<type>/look.mjs
 export function jawan(id, x, y, k, flip, type, weapon = 'sword', o = {}) {
