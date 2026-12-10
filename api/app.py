@@ -345,7 +345,10 @@ class PicksIn(BaseModel):
 
 @protected.get("/videos/{run_id}/facts")
 def fact_conflicts(run_id: str) -> dict[str, Any]:
-    return facts.listing(run_id)
+    got = facts.listing(run_id)
+    if got["left"]:
+        facts.note(get_db(), run_id, got["left"])
+    return got
 
 
 @protected.post("/videos/{run_id}/facts")
@@ -355,6 +358,8 @@ def pick_facts(run_id: str, body: PicksIn) -> dict[str, Any]:
     if run is None:
         raise HTTPException(status_code=404, detail=f"no video {run_id}")
     left = facts.save(run_id, body.picks)
+    if left:
+        facts.note(get_db(), run_id, left)
     started = False
     if not left and run["status"] != "running" and run["stage"] in ("research done", "research"):
         try:

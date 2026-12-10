@@ -377,6 +377,7 @@ class BridgeTests(unittest.TestCase):
         with mock.patch.object(self.bridge, "fire") as fire:
             self.assertEqual(self.client.post(f"/videos/{self.rid}/facts", json={"picks": {"c1": "source"}}).json(), {"ok": True, "left": 1, "started": False})
             fire.assert_not_called()
+            self.assertIn("1 left", next(s for s in self.client.get(f"/videos/{self.rid}/pipeline").json()["steps"] if s["key"] == "script")["note"])
             self.assertEqual(self.client.post(f"/videos/{self.rid}/facts", json={"picks": {"c2": "video"}}).json(), {"ok": True, "left": 0, "started": True})
             self.assertTrue(fire.call_args[0][0]["resume"])
         md = (research / "DOSSIER.md").read_text(encoding="utf-8")

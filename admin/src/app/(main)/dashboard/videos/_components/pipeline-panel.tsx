@@ -81,7 +81,8 @@ function StepIcon({ status }: { readonly status: PipelineStep["status"] }) {
   return <Circle className="text-muted-foreground/40 size-4 shrink-0" />;
 }
 
-const left = (s: number) => (s < 90 ? "under a minute" : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`);
+const left = (s: number) =>
+  s < 90 ? "under a minute" : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`;
 
 function headline(p: Pipeline, waitLeft: number): { title: string; sub: string } {
   const total = p.steps.length;
@@ -116,6 +117,8 @@ function headline(p: Pipeline, waitLeft: number): { title: string; sub: string }
     case "killed":
       return { title: "Stopped", sub: `You stopped it at ${current?.label ?? "a step"} after ${time}` };
     default:
+      // a run that stopped to wait for the user (facts to pick, the ElevenLabs take) has started
+      if (current?.status === "waiting") return { title: "Waiting for you", sub: current.note || current.label };
       return { title: "Not started", sub: "Nothing has run for this video yet." };
   }
 }
@@ -267,6 +270,7 @@ export function PipelinePanel({
             </div>
           ) : null}
           {!data.can_continue &&
+          !data.steps.some((s) => s.status === "waiting") &&
           (status === "ok" || status === "failed" || status === "killed" || status === "interrupted") ? (
             <Button onClick={begin} disabled={busy || !data.connected} className="shrink-0">
               Make video
@@ -276,7 +280,9 @@ export function PipelinePanel({
 
         {total ? <Progress value={percent} className="h-1.5" /> : null}
         {data.eta_s ? (
-          <p className="text-muted-foreground text-xs">About {left(Math.max(60, data.eta_s - live))} left for the whole video</p>
+          <p className="text-muted-foreground text-xs">
+            About {left(Math.max(60, data.eta_s - live))} left for the whole video
+          </p>
         ) : null}
 
         {error ? <p className="text-destructive text-sm">{error}</p> : null}
@@ -316,7 +322,9 @@ export function PipelinePanel({
                   <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                     {step.status === "paused" ? `continues in ${clock(waitLeft)}` : step.note}
                     {step.seconds != null && step.status === "done" ? ` · ${step.seconds}s` : ""}
-                    {step.status === "running" && step.eta_s ? ` · about ${left(Math.max(60, step.eta_s - live))} left` : ""}
+                    {step.status === "running" && step.eta_s
+                      ? ` · about ${left(Math.max(60, step.eta_s - live))} left`
+                      : ""}
                     {step.status === "pending" && step.eta_s ? ` · usually ${left(step.eta_s)}` : ""}
                   </span>
                   <span className="flex w-28 shrink-0 items-center gap-2">

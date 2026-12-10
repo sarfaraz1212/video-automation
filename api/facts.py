@@ -36,3 +36,9 @@ def save(run_id: str, picks: dict) -> int:
         raise HTTPException(status_code=422, detail='each pick is "video" or "source"')
     bridge.fact_picks.pick(folder, {str(k): v for k, v in picks.items()})
     return len(bridge.fact_picks.unpicked(folder))
+
+
+def note(db, run_id: str, left: int) -> None:
+    """Keep the waiting Script step's note in step with the picks (the panel stops syncing a run that waits for the user)."""
+    text = f"Pick the facts that disagree ({left} left); the script is written after"
+    db.query("UPDATE run_steps SET note = ? WHERE run_id = ? AND key = 'script' AND status = 'waiting' AND note != ?", [text, run_id, text])
