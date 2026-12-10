@@ -414,6 +414,14 @@ class EditTests(unittest.TestCase):
         api.get_db().query("UPDATE runs SET status = 'running' WHERE id = ?", [self.rid])
         self.assertEqual(self.post()[0].status_code, 409)
 
+    def test_an_edit_quiet_for_two_hours_no_longer_blocks(self):
+        self.assertEqual(self.post()[0].status_code, 202)
+        status = self.video / "edits" / "001" / "status.json"
+        old = status.stat().st_mtime - 3 * 3600                    # killed by a reboot: status.json still says queued
+        os.utime(status, (old, old))
+        self.assertEqual(self.client.get(f"/videos/{self.rid}/edits").json()["edits"][0]["status"], "failed")
+        self.assertEqual(self.post()[0].status_code, 202)
+
     def test_a_launch_that_fails_leaves_a_failed_edit_not_a_queued_one(self):
         with mock.patch.object(self.edits, "launch", side_effect=OSError("no python")):
             r = self.client.post(f"/videos/{self.rid}/edits", json={"text": "x", "refs": []})

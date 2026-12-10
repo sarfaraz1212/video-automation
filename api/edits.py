@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
@@ -31,6 +32,7 @@ MAX_IMAGE = 3 * 1024 * 1024
 IMAGE = re.compile(r"data:image/(?:jpeg|png);base64,(.+)", re.S)
 MAGIC = ((b"\xff\xd8\xff", "jpg"), (b"\x89PNG\r\n\x1a\n", "png"))
 ACTIVE = ("queued", "running")
+STALE = 2 * 3600   # longer than one scene session (claude_cli timeout 3600 s) or one render; the agent rewrites status.json at every step
 
 
 class RefIn(BaseModel):
@@ -66,7 +68,15 @@ def _write(path: Path, data: dict) -> None:
 
 
 def _status(folder: Path) -> dict:
-    return _json(folder / "status.json") or {"status": "queued"}
+    """The edit's status. One that has said nothing for STALE seconds was killed (a reboot, a hard kill): it is shown failed, so it no longer blocks new edits."""
+    status = _json(folder / "status.json") or {"status": "queued"}
+    try:
+        quiet = time.time() - (folder / "status.json").stat().st_mtime
+    except OSError:
+        quiet = 0
+    if status["status"] in ACTIVE and quiet > STALE:
+        status = {**status, "status": "failed", "message": "the edit stopped without finishing (no word from it for 2 hours)"}
+    return status
 
 
 def decode_image(image: str) -> tuple[bytes, str]:
@@ -86,7 +96,8 @@ def decode_image(image: str) -> tuple[bytes, str]:
 
 def launch(video: Path, edit_id: str) -> None:
     """Starts the edit agent detached from the API, so a restart of the API does not stop it."""
-    flags = 0x00000008 | 0x00000200 | 0x08000000 if os.name == "nt" else 0   # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW
+    # CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW: a hidden console its children (claude, node, ffmpeg) share; DETACHED_PROCESS would give each child a window of its own
+    flags = 0x00000200 | 0x08000000 if os.name == "nt" else 0
     with (video / "edits" / edit_id / "edit.log").open("ab") as log:
         subprocess.Popen([envcfg.load()["python"], "-X", "utf8", "-B", str(ROOT / "scripts" / "edit_agent.py"), str(video), edit_id],
                          cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, creationflags=flags)

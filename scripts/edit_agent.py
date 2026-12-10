@@ -136,7 +136,8 @@ def run(film_dir, edit_id, render=True, env=None, cfg=None, log=print):
 
     try:
         for other in (film_dir / "edits").glob("*/status.json"):
-            if other.parent.name != edit_id and _json(other).get("status") == "running":
+            # a status quiet for 2 hours is an edit that was killed (api/edits.py STALE), not one that is running
+            if other.parent.name != edit_id and _json(other).get("status") == "running" and time.time() - other.stat().st_mtime < 2 * 3600:
                 raise RuntimeError("another edit is running")
         put()
         request = _json(folder / "request.json")
