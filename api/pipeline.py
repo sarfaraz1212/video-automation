@@ -147,9 +147,10 @@ def snapshot(db, run_id: str) -> dict | None:
         for r in rows
     ]
     folder = bridge.pipeline_dir() / "runs" / run_id
+    learned = bridge.learned_typical(db)
     for x in steps:
         elapsed = _span(x["started"], datetime.now().isoformat(timespec="seconds")) if x["started"] and x["status"] != "pending" else 0
-        x["progress"], x["eta_s"] = bridge.progress(folder, x["key"], x["status"], elapsed, x["wait_s"])
+        x["progress"], x["eta_s"] = bridge.progress(folder, x["key"], x["status"], elapsed, x["wait_s"], learned)
     started = next((s["started"] for s in steps if s["started"]), None)
     finished = max((s["finished"] for s in steps if s["finished"]), default=None) if run["status"] in TERMINAL else None
     model = run.get("model") or "sonnet"

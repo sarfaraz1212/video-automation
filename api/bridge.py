@@ -440,8 +440,7 @@ def details(folder: Path, key: str, local: dict | None) -> list[dict]:
     return items[-40:]
 
 
-# Typical seconds of each step on this PC, for an ETA when the folder cannot say how far a step is. Measured on the Zafarnama run.
-# shortcut: fixed numbers except research (learned below); learn the others from past runs too once several are done.
+# Typical seconds of each step on this PC before any run has finished it (measured on the Zafarnama run); learned_typical replaces them.
 TYPICAL_S = {"research": 4200, "script": 360, "approval": 0, "storyboard": 1100, "scenes": 2100, "voice": 120, "film": 2400}
 FILM_PHASES = (("build", 100), ("check", 1500), ("render", 600), ("loudness", 60), ("sync", 120), ("sheets", 60))   # make_film's phases, in order
 
@@ -510,10 +509,35 @@ def measure(folder: Path, key: str) -> float | None:
     return None
 
 
-def progress(folder: Path, key: str, status: str, elapsed_s: int, wait_s: int = 0) -> tuple[int | None, int | None]:
+_learned_cache: dict = {}
+
+
+def learned_typical(db) -> dict[str, int]:
+    """Seconds each step took on this PC: the median of finished runs' steps (from run_steps). Under 30 s or over 6 h is left out:
+    a step marked done in one go with the next, or a run that sat waiting for the user. Cached for 5 minutes."""
+    import statistics
+    import time
+
+    key = int(time.time() // 300)
+    if key not in _learned_cache:
+        took: dict[str, list[float]] = {}
+        for r in db.query("SELECT key, started, finished FROM run_steps WHERE status = 'done' AND started IS NOT NULL AND finished IS NOT NULL"):
+            try:
+                t = (datetime.fromisoformat(r["finished"]) - datetime.fromisoformat(r["started"])).total_seconds()
+            except (TypeError, ValueError):
+                continue
+            if 30 <= t <= 6 * 3600:
+                took.setdefault(r["key"], []).append(t)
+        _learned_cache.clear()
+        _learned_cache[key] = {k: int(statistics.median(v)) for k, v in took.items()}
+    return _learned_cache[key]
+
+
+def progress(folder: Path, key: str, status: str, elapsed_s: int, wait_s: int = 0, learned: dict | None = None) -> tuple[int | None, int | None]:
     """(percent 0..100, seconds left or None) of one step. A step that is not done never shows 100.
-    The percent is only what the run folder counts (files made, phases passed); None when it cannot say, never a guess from the clock."""
-    typical = research_typical(folder) if key == "research" else TYPICAL_S.get(key, 600)
+    The percent is only what the run folder counts (files made, phases passed); None when it cannot say, never a guess from the clock.
+    The time left is against how long the step took before on this PC (learned_typical; research by its own kind of run)."""
+    typical = research_typical(folder) if key == "research" else (learned or {}).get(key) or TYPICAL_S.get(key, 600)
     if status == "done":
         return 100, 0
     if status == "pending":

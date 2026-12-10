@@ -181,6 +181,22 @@ class BridgeTests(unittest.TestCase):
         pct, left = self.bridge.progress(folder, "film", "running", 10)
         self.assertEqual((pct, left > 0), (4, True))
 
+    def test_the_usual_time_of_a_step_is_learned_from_past_runs(self):
+        from sqlite_db import SqliteDB
+
+        db = SqliteDB()
+        for i, (key, secs) in enumerate([("scenes", 1000), ("scenes", 3000), ("scenes", 2000), ("voice", 43603), ("voice", 5)]):
+            db.query("INSERT INTO run_steps (run_id, n, key, label, status, started, finished) VALUES (?,?,?,?,?,?,?)",
+                     [f"r{i}", 1, key, key, "done", "2026-12-10T10:00:00", (datetime(2026, 12, 10, 10) + timedelta(seconds=secs)).isoformat()])
+        self.bridge._learned_cache.clear()
+        learned = self.bridge.learned_typical(db)
+        self.assertEqual(learned, {"scenes": 2000}, "the median; a 12 h wait and a 5 s jump are left out")
+        import tempfile
+
+        folder = Path(tempfile.mkdtemp())
+        self.assertEqual(self.bridge.progress(folder, "scenes", "pending", 0, 0, learned), (0, 2000))
+        self.assertEqual(self.bridge.progress(folder, "voice", "pending", 0, 0, learned), (0, self.bridge.TYPICAL_S["voice"]), "no history: the fixed number")
+
     def test_the_label_names_the_most_specific_task_of_the_run(self):
         mk = (130, "python.exe -I -X utf8 scripts/make_film.py pipeline/runs/x/video --draft")
         self.assertEqual(self.bridge.label_for([mk, (95, "node cli.js check E:/x/hyperframes/dist/cli.js check E:\\p")]),
