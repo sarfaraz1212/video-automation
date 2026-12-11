@@ -62,8 +62,8 @@ def split(src, base=FIX):
 
 def stage_split(dest, src_text):
     shared, scenes = split(src_text)
-    for name in ("narration", "voice", "plain", "takes"):
-        shutil.copytree(FIX / name, dest / name, dirs_exist_ok=True)
+    for name in ("narration", "voice", "plain", "takes"):     # plain/ (the unpaused clips) goes to work/, where pauses.py and cut_take.py look
+        shutil.copytree(FIX / name, dest / ("work" if name == "plain" else name), dirs_exist_ok=True)
     film = json.loads((FIX / "film.json").read_text(encoding="utf-8"))
     (dest / "film.json").write_text(json.dumps(film, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (dest / "new").mkdir(parents=True, exist_ok=True)
