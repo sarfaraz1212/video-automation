@@ -95,6 +95,14 @@ class Prompt(Base):
         self.assertNotIn("[1] at film time", text)
         self.assertIn("do not change the scene's length or its cue times", text)
         self.assertIn("scenes/mid.mjs", text)
+        self.assertIn("the plan is", text)
+
+    def test_an_imported_film_without_shot_plans_uses_its_narration_lines(self):
+        shutil.rmtree(self.film / "work")
+        (self.film / "narration").mkdir(exist_ok=True)
+        (self.film / "narration" / "lines.json").write_text(json.dumps({"lines": [{"scene": "mid", "text": "spoken in mid"}]}), encoding="utf-8")
+        self.assertNotIn("the plan is", ea.edit_prompt(self.film, "mid", "x", [], CFG))
+        self.assertEqual({sid: words for sid, _, _, words, _ in ea.lines_of(self.film)}, {"hook": "", "mid": "spoken in mid", "end": ""})
 
 
 class Checklist(unittest.TestCase):
@@ -112,6 +120,7 @@ class Running(Base):
         self.request("darker sky [1]", [ref(1, 12, "mid")])
         out, session, problems, made = self.go()
         self.assertEqual(out["status"], "done", out)
+        self.assertEqual(session.call_args.args[3]["VP_CLAUDE_EFFORT"], "high")   # edits think at high effort (user, 2026-12-11)
         self.assertEqual(self.status()["render"], "x-draft-edit-001.mp4")
         self.assertEqual((self.film / "edits" / "001" / "before" / "mid.mjs").read_text(encoding="utf-8"), "// mid\n")
         self.assertEqual(session.call_count, 1)

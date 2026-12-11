@@ -7,6 +7,7 @@ changed by a Claude session each, the film is rebuilt, and a new draft is render
 renders/<film>-edit-<id>.mp4.
 """
 import json
+import os
 import re
 import shutil
 import sys
@@ -56,12 +57,16 @@ def lines_of(film_dir):
     """[(scene id, start, end, narration, shot names)] for the planner."""
     project = Path(film_dir) / "project"
     timing = _json(project / "timing.json")
+    try:   # an imported film (Zorawar v6) has no shot plan: its narration lines name their scene
+        said = {l.get("scene"): l.get("text", "") for l in _json(Path(film_dir) / "narration" / "lines.json").get("lines", [])}
+    except (OSError, ValueError):
+        said = {}
     out = []
     for s in _json(project / "build-data.json")["scenes"]:
         try:
             words = _json(Path(film_dir) / "work" / s["id"] / "scene.json").get("line", "")
         except (OSError, ValueError):
-            words = ""
+            words = said.get(s["id"], "")
         off = timing["OFF"][s["id"]]
         out.append((s["id"], off, off + timing["DUR"][s["id"]], words, [x["name"] for x in s["shots"]]))
     return out
@@ -97,8 +102,9 @@ def edit_prompt(film_dir, sid, text, refs, cfg):
     (_, build), _ = sa.commands(film_dir, sid, cfg)
     frames ="".join(f"\n- [{r['n']}] at film time {_at(r['t'])} (scene time {r.get('scene_t', 0):.1f} s, shot {r.get('shot') or '?'}): the frame they captured is "
                      f"`{(film_dir / 'edits' / r['edit'] / r['image']).as_posix()}`; Read it." for r in refs)
+    plan = film_dir / "work" / sid / "scene.json"   # an imported film (Zorawar v6) has no shot plan
     return f"""A viewer watched a vertical history film and asked for a change. Change the scene file `{(film_dir / 'scenes' / f'{sid}.mjs').as_posix()}` (edit it in place).
-The contract and the bar are in `{sa.PROMPT.as_posix()}`; the plan is `{(film_dir / 'work' / sid / 'scene.json').as_posix()}`.
+The contract and the bar are in `{sa.PROMPT.as_posix()}`{f"; the plan is `{plan.as_posix()}`" if plan.is_file() else ""}.
 
 Their note, word for word:
 \"\"\"{text}\"\"\"
@@ -146,6 +152,7 @@ def run(film_dir, edit_id, render=True, env=None, cfg=None, log=print):
     import make_film
     import scene_agent as sa
     cfg = cfg or envcfg.load()
+    env = {**(os.environ if env is None else env), "VP_CLAUDE_EFFORT": "high"}   # edits think at high effort (user, 2026-12-11); the rest of the pipeline runs at medium
     film_dir = Path(film_dir).resolve()
     folder = film_dir / "edits" / edit_id
     status = {"status": "running", "step": "start", "message": "", "scenes": [], "render": None, "started": time.strftime("%Y-%m-%dT%H:%M:%S"), "finished": None}
