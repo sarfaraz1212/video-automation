@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Camera, Send, X } from "lucide-react";
+import { Camera, Mic, MicOff, Send, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -22,8 +23,25 @@ type Edit = {
   render: string | null;
   render_url: string | null;
   refs: EditRef[];
+  items?: { text: string; done: boolean | null; why: string }[];
 };
 type Draft = { n: number; t: number; image: string };
+// the Web Speech API is not in TypeScript's DOM types
+type Recognition = {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  start(): void;
+  stop(): void;
+  onresult:
+    | ((e: {
+        resultIndex: number;
+        results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>;
+      }) => void)
+    | null;
+  onerror: ((e: { error: string }) => void) | null;
+  onend: (() => void) | null;
+};
 
 const BADGE = { queued: "secondary", running: "secondary", done: "default", failed: "destructive" } as const;
 const POLL_MS = 4000;
@@ -49,6 +67,65 @@ export function FilmEditor({ runId }: { runId: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const running = useRef<string[]>([]);
+  const listener = useRef<Recognition | null>(null);
+  const [listening, setListening] = useState(false);
+  // what was said and not yet accepted, shown as shadow text after the note; Tab puts it in, Esc drops it
+  const [heard, setHeard] = useState("");
+  const said = useRef({ carry: "", session: "", taken: 0 });
+  const showHeard = () => {
+    const s = said.current;
+    setHeard(`${s.carry} ${s.session.slice(s.taken)}`.replace(/\s+/g, " ").trim());
+  };
+  const dropHeard = () => {
+    said.current = { carry: "", session: said.current.session, taken: said.current.session.length };
+    setHeard("");
+  };
+  const acceptHeard = () => {
+    setText((t) => `${t}${t && !/\s$/.test(t) ? " " : ""}${heard}`.slice(0, 4000));
+    dropHeard();
+  };
+
+  useEffect(() => () => listener.current?.stop(), []);
+
+  // shortcut: the browser's speech recognition (Chrome/Edge send the audio to their cloud); upgrade to the local Whisper if that matters
+  const dictate = () => {
+    if (listener.current) {
+      listener.current.stop();
+      return;
+    }
+    const w = window as unknown as {
+      SpeechRecognition?: new () => Recognition;
+      webkitSpeechRecognition?: new () => Recognition;
+    };
+    const Make = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+    if (!Make) {
+      toast.error("This browser has no voice input. Use Chrome or Edge.");
+      return;
+    }
+    const r = new Make();
+    r.lang = "en-IN";
+    r.continuous = true;
+    r.interimResults = true;
+    said.current = { carry: heard, session: "", taken: 0 };
+    r.onresult = (e) => {
+      // the whole session so far, words still being recognised included; what Tab already took is cut off by `taken`
+      said.current.session = Array.from(e.results)
+        .map((x) => x[0].transcript)
+        .join("");
+      showHeard();
+    };
+    r.onerror = (e) => {
+      if (e.error !== "no-speech" && e.error !== "aborted") toast.error(`Voice input stopped: ${e.error}`);
+    };
+    r.onend = () => {
+      listener.current = null;
+      setListening(false);
+    };
+    listener.current = r;
+    r.start();
+    setListening(true);
+    box.current?.focus(); // Tab is read in the note box
+  };
 
   const load = useCallback(async () => {
     try {
@@ -104,6 +181,8 @@ export function FilmEditor({ runId }: { runId: string }) {
   };
 
   const send = async () => {
+    listener.current?.stop();
+    dropHeard(); // only accepted words are sent
     setSending(true);
     try {
       const res = await fetch(api, {
@@ -172,14 +251,49 @@ export function FilmEditor({ runId }: { runId: string }) {
         </div>
         <div className="grid gap-4">
           <div className="grid gap-2">
-            <Textarea
-              ref={box}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="What should change? Capture a frame to point at it as [1], [2]…, or write a time like 0:42."
-              rows={3}
-              maxLength={4000}
-            />
+            <div className="grid">
+              {/* the note again, invisible, so the shadow text starts where the note ends; the box above it grows with it */}
+              <div
+                aria-hidden
+                className="pointer-events-none overflow-hidden rounded-lg border border-transparent px-2.5 py-2 text-base break-words whitespace-pre-wrap [grid-area:1/1] md:text-sm"
+              >
+                <span className="invisible">{text}</span>
+                {heard && (
+                  <span className="text-muted-foreground/70">
+                    {text && !/\s$/.test(text) ? " " : ""}
+                    {heard}
+                  </span>
+                )}
+              </div>
+              <Textarea
+                ref={box}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (!heard || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+                  if (e.key === "Tab") {
+                    e.preventDefault();
+                    acceptHeard();
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    dropHeard();
+                  }
+                }}
+                placeholder={
+                  heard
+                    ? ""
+                    : "What should change? Capture a frame to point at it as [1], [2]…, or write a time like 0:42."
+                }
+                rows={3}
+                maxLength={4000}
+                className="[grid-area:1/1]"
+              />
+            </div>
+            {heard && (
+              <p className="text-muted-foreground text-xs">
+                <kbd>Tab</kbd> to put the spoken words in the note, <kbd>Esc</kbd> to drop them
+              </p>
+            )}
             {drafts.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {drafts.map((d) => (
@@ -214,6 +328,14 @@ export function FilmEditor({ runId }: { runId: string }) {
               <Button type="button" variant="outline" onClick={capture} disabled={drafts.length >= 12}>
                 <Camera /> Capture frame
               </Button>
+              <Button
+                type="button"
+                variant={listening ? "destructive" : "outline"}
+                onClick={dictate}
+                aria-pressed={listening}
+              >
+                {listening ? <MicOff /> : <Mic />} {listening ? "Stop voice" : "Voice"}
+              </Button>
               <Button type="button" onClick={() => void send()} disabled={!text.trim() || busy || sending}>
                 <Send /> Send edit
               </Button>
@@ -235,8 +357,30 @@ export function FilmEditor({ runId }: { runId: string }) {
                       </Button>
                     )}
                   </div>
-                  <p className="whitespace-pre-wrap">{e.text}</p>
-                  {e.message && <p className="text-muted-foreground whitespace-pre-wrap">{e.message}</p>}
+                  {e.items?.length ? (
+                    <ul className="grid gap-1.5">
+                      {e.items.map((item) => (
+                        <li key={item.text} className="flex items-start gap-2">
+                          <Checkbox
+                            checked={item.done === true}
+                            tabIndex={-1}
+                            className="pointer-events-none mt-0.5"
+                            aria-label={item.done ? "Done" : "Not done"}
+                          />
+                          <span className={item.done ? "" : "text-muted-foreground"}>
+                            {item.text}
+                            {item.done === false && item.why && <span className="block text-xs">{item.why}</span>}
+                            {item.done === null && <span className="block text-xs">not reported</span>}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <>
+                      <p className="whitespace-pre-wrap">{e.text}</p>
+                      {e.message && <p className="text-muted-foreground whitespace-pre-wrap">{e.message}</p>}
+                    </>
+                  )}
                   {e.refs.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {e.refs.map((r) => (

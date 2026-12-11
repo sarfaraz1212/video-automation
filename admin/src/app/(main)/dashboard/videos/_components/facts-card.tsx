@@ -7,7 +7,6 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 type Side = "video" | "source";
 type Conflict = {
@@ -20,8 +19,9 @@ type Conflict = {
 };
 type Facts = { conflicts: Conflict[]; left: number };
 
-/** Facts where the user's video and a written source disagree: tick the one to keep; the script waits until all are picked. */
-export function FactsCard({ runId }: { runId: string }) {
+/** Facts where the user's video and a written source disagree, shown in the pipeline panel's step dropdown: tick the one
+ * to keep; the script waits until all are picked. */
+export function FactsPicker({ runId, onPicked }: { runId: string; onPicked?: () => void }) {
   const api = `/api/videos/${encodeURIComponent(runId)}/facts`;
   const [data, setData] = useState<Facts | null>(null);
   const [saving, setSaving] = useState(false);
@@ -56,6 +56,7 @@ export function FactsCard({ runId }: { runId: string }) {
       }
       if (body.started) toast.success("Every fact is picked. The script is being written from your picks.");
       await load();
+      onPicked?.();
     } catch {
       toast.error("Could not reach the API.");
     } finally {
@@ -90,34 +91,30 @@ export function FactsCard({ runId }: { runId: string }) {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex flex-wrap items-center gap-2">
-          <CardTitle>Facts that disagree</CardTitle>
-          <Badge variant={data.left ? "destructive" : "secondary"}>
-            {data.left ? `${data.left} to pick` : "all picked"}
-          </Badge>
+    <div className="grid gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="text-sm font-medium">Facts that disagree</h3>
+        <Badge variant={data.left ? "destructive" : "secondary"}>
+          {data.left ? `${data.left} to pick` : "all picked"}
+        </Badge>
+      </div>
+      <p className="text-muted-foreground text-xs">
+        Your video and a written source say different things here. Tick the one to keep; the script uses only what you
+        tick and is written once every fact is picked.
+      </p>
+      {data.conflicts.map((c) => (
+        <div key={c.id} className="grid gap-2">
+          {row(c, "video", "Your video says", c.video)}
+          {row(
+            c,
+            "source",
+            c.source_n
+              ? `Source ${c.source_n}${c.source_title ? `: ${c.source_title}` : ""} says`
+              : "A written source says",
+            c.source,
+          )}
         </div>
-        <CardDescription>
-          Your video and a written source say different things here. Tick the one to keep; the script uses only what you
-          tick and is written once every fact is picked.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="grid gap-4">
-        {data.conflicts.map((c) => (
-          <div key={c.id} className="grid gap-2">
-            {row(c, "video", "Your video says", c.video)}
-            {row(
-              c,
-              "source",
-              c.source_n
-                ? `Source ${c.source_n}${c.source_title ? `: ${c.source_title}` : ""} says`
-                : "A written source says",
-              c.source,
-            )}
-          </div>
-        ))}
-      </CardContent>
-    </Card>
+      ))}
+    </div>
   );
 }

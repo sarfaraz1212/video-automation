@@ -206,11 +206,6 @@ class Steps:
         _write(film / "storyboard.json", sb)
         st.apply_plan(film, sb, "elevenlabs")
 
-    def vision_ready(self):
-        """None when the Ollama vision model can see images, else why not (vision is Ollama only, no Claude fallback)."""
-        import vision_review
-        return vision_review.ready(cfg=CFG)
-
     def scenes(self, film):
         import scene_agent
         return scene_agent.scenes(film, keep=True, log=lambda m: print(m, file=sys.stderr))
@@ -325,7 +320,8 @@ def _collect(done):
     if done.get("failed_step"):
         problems.append(f"render: stopped at {done['failed_step']} (video/make-film.json)")
     video = done.get("film") or ""
-    video = video if video and not done.get("failed_step") and Path(video).is_file() else ""
+    made = done.get("failed_step") not in ("build", "check", "render")   # a loudness or sync miss keeps the film (user, 2026-12-11); a failed render may leave an old file
+    video = video if video and made and Path(video).is_file() else ""
     open_count = (done.get("self_review") or {}).get("fails", 0)
     if open_count:
         problems.append(f"self-review: {open_count} open (video/review/SELF-REVIEW.md)")
@@ -392,10 +388,6 @@ def _final(film, lines, take, steps, stage):
 
 
 def _make(run_id, run_dir, brief, narration, steps):
-    check = getattr(steps, "vision_ready", None)
-    why = check() if check else None
-    if why:                                      # every scene is checked by it: stop before Claude is paid for anything
-        raise RuntimeError(why)
     stage = Log(run_id, getattr(steps, "sync", None))
     film = prepare(run_dir, run_id, narration)
     _set_ratio(film, brief.get("ratio") or "9:16")

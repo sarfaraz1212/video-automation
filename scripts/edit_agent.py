@@ -94,8 +94,8 @@ def _at(t):
 def edit_prompt(film_dir, sid, text, refs, cfg):
     import scene_agent as sa
     film_dir = Path(film_dir).resolve()
-    (_, build), (_, shoot) = sa.commands(film_dir, sid, cfg)
-    frames = "".join(f"\n- [{r['n']}] at film time {_at(r['t'])} (scene time {r.get('scene_t', 0):.1f} s, shot {r.get('shot') or '?'}): the frame they captured is "
+    (_, build), _ = sa.commands(film_dir, sid, cfg)
+    frames ="".join(f"\n- [{r['n']}] at film time {_at(r['t'])} (scene time {r.get('scene_t', 0):.1f} s, shot {r.get('shot') or '?'}): the frame they captured is "
                      f"`{(film_dir / 'edits' / r['edit'] / r['image']).as_posix()}`; Read it." for r in refs)
     return f"""A viewer watched a vertical history film and asked for a change. Change the scene file `{(film_dir / 'scenes' / f'{sid}.mjs').as_posix()}` (edit it in place).
 The contract and the bar are in `{sa.PROMPT.as_posix()}`; the plan is `{(film_dir / 'work' / sid / 'scene.json').as_posix()}`.
@@ -107,10 +107,30 @@ A [n] in the note that is not listed above is a frame of another scene: another 
 
 The voice and the timing are fixed: do not change the scene's length or its cue times.
 Change what the note asks for and nothing else.
-Then:
-1. build until it prints 0 problems: `{build}`
-2. look: `{shoot}`, and read the stills of the shots you changed.
-Change no file outside `{film_dir.as_posix()}`. Reply DONE and one line saying what you changed."""
+Then build until it prints 0 problems: `{build}`
+Do not render or open still images (no vision check: user, 2026-12-11).
+Change no file outside `{film_dir.as_posix()}`.
+The note's points, numbered:
+{chr(10).join(f"P{k}: {p}" for k, p in enumerate(points(text), 1))}
+End your reply with one line for each point that is about this scene, and none for the others:
+`P<k> DONE` or `P<k> NOT DONE: <why, in a few words>`."""
+
+
+def points(text):
+    """The note cut into the points the panel ticks off: one per line, and a new one at every [n]."""
+    return [p.strip() for p in re.split(r"\n+|(?=\[\d+\])", text) if p.strip()]
+
+
+def checklist(text, replies):
+    """[{text, done, why}] for each point of the note from the scene sessions' `P<k> DONE` / `P<k> NOT DONE: why` lines.
+    A point one scene did is done; done is None when no session spoke of it."""
+    items = [{"text": p, "done": None, "why": ""} for p in points(text)]
+    for reply in replies:
+        for k, state, why in re.findall(r"^[^\w\n]*P(\d+)[^\w\n]+(DONE|NOT DONE)\b[^\w\n]*(.*)$", reply or "", re.M | re.I):
+            if 1 <= int(k) <= len(items) and items[int(k) - 1]["done"] is not True:
+                done = state.upper() == "DONE"
+                items[int(k) - 1].update(done=done, why="" if done else why.strip())
+    return items
 
 
 def no_check(cmd, cwd=None, env=None):
@@ -159,7 +179,7 @@ def run(film_dir, edit_id, render=True, env=None, cfg=None, log=print):
             (folder / "before").mkdir(exist_ok=True)
             shutil.copy2(target, folder / "before" / target.name)
             r = sa._session(edit_prompt(film_dir, sid, text, mine, cfg), film_dir, sid, env, cfg)
-            notes[sid] = next(iter(reversed((r.get("text") or "").strip().splitlines())), "")
+            notes[sid] = (r.get("text") or "").strip()
         put(step="building")
         problems = sa.build_film(film_dir, cfg)
         if problems:
@@ -167,16 +187,16 @@ def run(film_dir, edit_id, render=True, env=None, cfg=None, log=print):
                 put(step=f"fixing {sid}")
                 sa._session(sa.fix_prompt(film_dir, sid, problems, [], cfg), film_dir, sid, env, cfg)
             problems = sa.build_film(film_dir, cfg)
-        if problems:
-            raise RuntimeError("the build still has problems: " + "; ".join(p[:300] for p in problems[:5]))
+        if any("crashed" in p for p in problems):         # other build problems do not stop the render (user, 2026-12-11)
+            raise RuntimeError("the build crashed: " + "; ".join(p[:300] for p in problems[:5]))
         film = None
         if render:
             put(step="rendering")
             film = make_film.make_film(film_dir, draft=True, suffix=f"-edit-{edit_id}", runner=no_check, cfg=cfg, log=log,
                                        skip_sync=any(film_dir.glob("voice/*.draft")))
-            if film["failed"]:
+            if film["failed"] in ("build", "check", "render"):   # a loudness or sync miss keeps the film (user, 2026-12-11)
                 raise RuntimeError(f"the render stopped at its {film['failed']} step")
-        put(status="done", step="done", render=film and Path(film["film"]).name, message="\n".join(f"{s}: {n}" for s, n in notes.items()))
+        put(status="done", step="done", render=film and Path(film["film"]).name, items=checklist(text, notes.values()))
     except Exception as e:  # noqa: BLE001
         put(status="failed", message=str(e) if isinstance(e, RuntimeError) else f"{type(e).__name__}: {e}")
     finally:

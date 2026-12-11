@@ -5,7 +5,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-import { FactsCard } from "../_components/facts-card";
 import { PipelinePanel } from "../_components/pipeline-panel";
 import { NewVideoForm, type Started } from "./new-video-form";
 
@@ -51,7 +50,6 @@ export function NewVideoFlow({ platforms }: { readonly platforms: ReadonlyArray<
         </CardContent>
       </Card>
       <PipelinePanel runId={run.id} onStatus={(status) => setRunning(status === "running")} />
-      <FactsCard runId={run.id} />
     </div>
   );
 }

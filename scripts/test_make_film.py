@@ -250,10 +250,10 @@ class Flow(unittest.TestCase):
             mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, log=lambda s: None, ratio="1:1")
 
     def test_the_first_failure_stops_the_run(self):
-        runner, calls = self.make(fail_on="build.mjs")
+        runner, calls = self.make(fail_on=" render ")
         res = mf.make_film(self.film, draft=True, runner=runner, cfg=self.cfg, log=lambda s: None)
-        self.assertEqual(res["failed"], "build")
-        self.assertFalse(any(" render " in c or " check " in c for c in calls))
+        self.assertEqual(res["failed"], "render")
+        self.assertFalse(any("ebur128" in c or "verify_sync.py" in c for c in calls))
 
     def test_a_check_error_stops_the_run_before_the_render(self):
         runner, calls = self.make(check_errors=1)
@@ -336,7 +336,7 @@ class Flow(unittest.TestCase):
         self.assertEqual(res["failed"], "check")
         self.assertIn("reason", json.dumps(res["steps"][-1], ensure_ascii=False))
 
-    def test_build_problems_stop_the_run(self):
+    def test_build_problems_are_reported_and_the_film_is_made_anyway(self):
         runner, calls = self.make()
         def with_problems(cmd, cwd=None, env=None):
             rc, out = runner(cmd, cwd, env)
@@ -344,7 +344,17 @@ class Flow(unittest.TestCase):
                 (self.film / "project" / "build-report.json").write_text(json.dumps({"problems": ["hook: bad"]}), encoding="utf-8")
                 return 1, "PROBLEMS (1)"
             return rc, out
-        res = mf.make_film(self.film, draft=True, runner=with_problems, cfg=self.cfg, log=lambda s: None)
+        res = mf.make_film(self.film, draft=True, runner=with_problems, cfg=self.cfg, measure=lambda p: (-14.5, -1.8), log=lambda s: None)
+        self.assertEqual((res["failed"], res["build_problems"]), (None, ["hook: bad"]))
+        self.assertTrue(any(" render " in c for c in calls))
+
+    def test_a_build_that_writes_no_report_crashed_and_stops_the_run(self):
+        runner, calls = self.make()
+        def crash(cmd, cwd=None, env=None):
+            if "build.mjs" in " ".join(map(str, cmd)):
+                return 1, "TypeError"
+            return runner(cmd, cwd, env)
+        res = mf.make_film(self.film, draft=True, runner=crash, cfg=self.cfg, log=lambda s: None)
         self.assertEqual(res["failed"], "build")
 
     def test_a_scratch_voice_render_ends_in_scratch_mp4(self):

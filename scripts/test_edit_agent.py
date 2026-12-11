@@ -47,7 +47,7 @@ class Base(unittest.TestCase):
         return json.loads((self.film / "edits" / edit / "status.json").read_text(encoding="utf-8"))
 
     def go(self, session=None, problems=None, film=None, **kw):
-        session = session or mock.Mock(return_value={"text": "changed it\nDONE the sky is darker"})
+        session = session or mock.Mock(return_value={"text": "changed it\nP1 DONE"})
         problems = problems if problems is not None else mock.Mock(return_value=[])
         made = film or mock.Mock(return_value={"failed": None, "film": str(self.film / "renders" / "x-draft-edit-001.mp4")})
         with mock.patch.object(sa, "_session", session), mock.patch.object(sa, "build_film", problems), mock.patch.object(make_film, "make_film", made):
@@ -97,6 +97,16 @@ class Prompt(Base):
         self.assertIn("scenes/mid.mjs", text)
 
 
+class Checklist(unittest.TestCase):
+    def test_the_note_is_cut_at_lines_and_frame_marks(self):
+        self.assertEqual(ea.points("[1] sky darker [2] flag red\n\nlonger film"), ["[1] sky darker", "[2] flag red", "longer film"])
+
+    def test_a_point_one_scene_did_is_done_and_a_why_is_kept_for_the_rest(self):
+        got = ea.checklist("[1] a [2] b\nc", ["did it\nP1 DONE\nP3 NOT DONE: the length is fixed", "**P3 DONE**\np2 not done: other scene"])
+        self.assertEqual(got, [{"text": "[1] a", "done": True, "why": ""}, {"text": "[2] b", "done": False, "why": "other scene"},
+                               {"text": "c", "done": True, "why": ""}])
+
+
 class Running(Base):
     def test_an_edit_changes_the_scene_rebuilds_renders_and_ends_done(self):
         self.request("darker sky [1]", [ref(1, 12, "mid")])
@@ -107,7 +117,7 @@ class Running(Base):
         self.assertEqual(session.call_count, 1)
         self.assertEqual(made.call_args.kwargs["suffix"], "-edit-001")
         self.assertTrue(made.call_args.kwargs["draft"])
-        self.assertIn("mid: DONE the sky is darker", out["message"])
+        self.assertEqual(out["items"], [{"text": "darker sky", "done": True, "why": ""}, {"text": "[1]", "done": None, "why": ""}])
 
     def test_the_render_runner_skips_only_the_check(self):
         self.assertEqual(ea.no_check(["node", "hf.mjs", "check", "p"]), (0, '{"ok": true}'))
@@ -121,12 +131,17 @@ class Running(Base):
         self.assertEqual((out["status"], out["render"]), ("done", None))
         made.assert_not_called()
 
-    def test_build_problems_give_one_fix_round_then_fail_without_a_render(self):
+    def test_build_problems_give_one_fix_round_then_render_anyway(self):
         self.request("darker sky", [ref(1, 12, "mid")])
         out, session, problems, made = self.go(problems=mock.Mock(return_value=["shot A: text off screen"]))
-        self.assertEqual(out["status"], "failed")
-        self.assertIn("text off screen", self.status()["message"])
+        self.assertEqual(out["status"], "done")
         self.assertEqual((session.call_count, problems.call_count), (2, 2))
+        made.assert_called_once()
+
+    def test_a_build_that_crashed_fails_without_a_render(self):
+        self.request("darker sky", [ref(1, 12, "mid")])
+        out, _, _, made = self.go(problems=mock.Mock(return_value=["the build crashed:\nTypeError"]))
+        self.assertEqual(out["status"], "failed")
         made.assert_not_called()
 
     def test_a_fix_round_that_works_goes_on_to_render(self):

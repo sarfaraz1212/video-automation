@@ -320,7 +320,7 @@ The contract and the bar are in `{PROMPT.as_posix()}`; the plan is `{(film_dir /
 {f'A vision model looked at the frames and found:{seen}' if fails else ''}
 
 Fix the cause of each one without removing a shot, a person, a text or a sound to get green. Then build until it prints 0 problems: `{build}`
-Do not render or open still images; the vision model looks again after you reply.
+Do not render or open still images.
 Change no file outside `{film_dir.as_posix()}`. Reply DONE and one line."""
 
 
@@ -347,7 +347,7 @@ def one_scene(film_dir, sid, env=None, rounds=ROUNDS, keep=False, build=None, lo
     cfg = cfg or envcfg.load()
     film_dir = Path(film_dir).resolve()
     build = build or (lambda f, s, **kw: build_scene(f, s, cfg))
-    look = look or (lambda f, s, d, only=None, **kw: look_scene(f, s, d, env=env, cfg=cfg, only=only))
+    look = look or (lambda *a, **kw: [])                 # vision review off (user, 2026-12-11): too slow; pass look=look_scene to bring it back
     t0, calls, cost, used = time.time(), 0, 0.0, 0
     data = scene_data(film_dir, sid)
     work = film_dir / "work" / sid
@@ -551,7 +551,7 @@ def check_problems(film_dir, made):
     return out
 
 
-def whole(film_dir, env=None, cfg=None, render=True, look=True, draft=True, log=print):
+def whole(film_dir, env=None, cfg=None, render=True, look=False, draft=True, log=print):   # vision review of the film off (user, 2026-12-11)
     """After the scenes: the whole build with the probe, the vision review of the film, the render (a draft unless draft=False) and the self-review."""
     import make_film
     import self_review
@@ -561,9 +561,10 @@ def whole(film_dir, env=None, cfg=None, render=True, look=True, draft=True, log=
     log(f"whole film build: {len(problems)} problems")
     fails = look_film(film_dir, env=env, cfg=cfg, log=log) if look and not any("crashed" in p for p in problems) else []
     film = None
-    if render and not problems:
+    if render and not any("crashed" in p for p in problems):   # the film is made whatever the checks say (user, 2026-12-11); problems are still reported
+        from edit_agent import no_check
         silent = any(film_dir.glob("voice/*.draft"))
-        film = make_film.make_film(film_dir, draft=draft, skip_sync=silent, cfg=cfg, log=log)
+        film = make_film.make_film(film_dir, draft=draft, skip_sync=silent, cfg=cfg, log=log, runner=no_check)
         found = check_problems(film_dir, film) if film.get("failed") == "check" else {}
         if found:                                         # one fix round for what only the final check sees
             for sid, wrong in found.items():

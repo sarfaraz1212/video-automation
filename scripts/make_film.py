@@ -172,20 +172,23 @@ def make_film(film_dir, draft=False, runner=run_cmd, cfg=None, measure=None, ski
 
     def build():
         def one(cmd, where):
+            (where / "build-report.json").unlink(missing_ok=True)
             rc, out = runner(cmd, cwd=str(ROOT), env=env)
-            report = {}
             try:
-                report = json.loads((where / "build-report.json").read_text(encoding="utf-8"))
+                return True, out, json.loads((where / "build-report.json").read_text(encoding="utf-8")).get("problems", [])
             except Exception:  # noqa: BLE001
-                pass
-            return rc, out, report.get("problems", [])
-        # --probe: the scenes are looked at in headless Chrome and every kit check runs
-        rc, out, problems = one([node, ROOT / "kit" / "build.mjs", film, "--out", portrait, "--probe"], portrait)
-        if landscape and rc == 0 and not problems:
+                return False, out, []                            # no report: the build crashed
+        # --probe: the scenes are looked at in headless Chrome and every kit check runs; their problems are reported, the film is made anyway (user, 2026-12-11)
+        built, out, problems = one([node, ROOT / "kit" / "build.mjs", film, "--out", portrait, "--probe"], portrait)
+        if landscape and built:
             rc, out = runner([node, ROOT / "kit" / "framing.mjs", portrait], cwd=str(ROOT), env=env)
-            if rc == 0:
-                rc, out, problems = one([node, ROOT / "kit" / "build.mjs", film, "--out", project, "--probe", "--frame", "landscape", "--framing", portrait / "framing.json"], project)
-        return rc == 0 and not problems, {"problems": problems, "output": out[-400:]}
+            built = rc == 0
+            if built:
+                built, out, more = one([node, ROOT / "kit" / "build.mjs", film, "--out", project, "--probe", "--frame", "landscape", "--framing", portrait / "framing.json"], project)
+                problems += more
+        if problems:
+            res["build_problems"] = problems
+        return built, {"problems": problems, "output": out[-400:]}
 
     def check():
         # Timed on the 178 s Zorawar fixture: ~190 s to open the page plus ~2.5 s a sample (293 samples = 12.5 min); the craft pass pushed it past 11 min with 171 samples.

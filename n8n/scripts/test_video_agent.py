@@ -19,9 +19,6 @@ import video_agent as va
 
 
 class Steps(va.Steps):
-    def vision_ready(self):
-        return os.environ.get("VA_BLIND") or None    # the real one asks Ollama
-
     def note(self, what):
         with (self.run_dir / "calls.txt").open("a", encoding="utf-8") as f:
             f.write(what + "\n")
@@ -207,13 +204,6 @@ class Scratch(Whole):
         self.assertEqual(out["status"], "needs review")
         self.assertTrue(any("self-review: 2 open" in p for p in out["problems"]))
         self.assertIn("self-review: 2 open", self.stages())
-
-    def test_a_vision_model_that_cannot_see_stops_the_run_before_claude_is_paid(self):
-        self.stage("script approved")
-        out = self.out(self.go(VA_BLIND="vision: the Ollama model x cannot see images"))
-        self.assertEqual(out["status"], "stopped")
-        self.assertIn("cannot see images", out["problems"][0])
-        self.assertFalse((self.run_dir / "calls.txt").exists(), "nothing ran, nothing was planned")
 
     def test_no_film_means_no_self_review_pass_and_the_run_is_stopped_with_why(self):
         self.stage("script approved")
