@@ -6,7 +6,8 @@ Reads <run>\\voice\\ELEVENLABS-one-take.txt (what the video agent writes while i
 After that the video agent carries on exactly as with Razz's own take: it cuts the take into lines, times them, splices his
 फ़तेह and renders. Nothing else in the pipeline changes.
 
-How it reads (the recipe of E:\\voice-lab, "omnivoice2" in make_narration.py): Hindi, the Maahir reference clip with its text,
+How it reads (the recipe of E:\\voice-lab, "omnivoice2" in make_narration.py): Hindi, the reference clip of env.json with its text (since 2026-12-11 line n06 of
+the Panj Pyare ElevenLabs take, E:\\voice-lab\\elevenlabs-panj-pyare: the user's base voice for every script),
 guidance 3.0, seed 1234, each paragraph sentence by sentence, 0.30 s between sentences and 1.20 s between paragraphs.
 A paragraph is a blank line or a <break/> tag in the text. The model runs on the GPU in its own venv (env.json: omnivoice_python);
 this file starts itself there when the model is not importable.
@@ -32,7 +33,7 @@ PARAGRAPH_GAP = 1.20
 SEED = 1234
 GUIDANCE = 3.0
 TEXT_NAME = "ELEVENLABS-one-take.txt"
-NOTE = ("Local voice (OmniVoice, k2-fsa/OmniVoice, Maahir reference clip): the model's weights are CC-BY-NC (non-commercial) and the voice\n"
+NOTE = ("Local voice (OmniVoice, k2-fsa/OmniVoice, reference clip from the Panj Pyare ElevenLabs take): the model's weights are CC-BY-NC (non-commercial) and the voice\n"
         "is a clone of someone else's. This take is for timing and for comparing films only: never publish a film made with it.\n")
 
 
