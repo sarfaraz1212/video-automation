@@ -373,5 +373,32 @@ class Notes(unittest.TestCase):
         self.assertIn("{{notes}}", sa.PROMPT.read_text(encoding="utf-8"))
 
 
+class Drift(unittest.TestCase):
+    """A new take reads at its own pace: shots built at typed times no longer start on their words."""
+    def test_shots_off_their_word_and_a_last_shot_that_misses_the_end_are_named(self):
+        from unittest import mock
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            (tmp / "project").mkdir()
+            built = {"scenes": [{"id": "s01", "shots": [{"name": "A", "t0": 0, "t1": 3}, {"name": "B", "t0": 3, "t1": 8}]},
+                                {"id": "s02", "shots": [{"name": "A", "t0": 0, "t1": 5}]}, {"id": "s03", "shots": [{"name": "A", "t0": 0, "t1": 4}]}]}
+            (tmp / "project" / "build-data.json").write_text(json.dumps(built), encoding="utf-8")
+            plans = {"s01": {"dur": 6.0, "shots": [{"id": "A", "t0": 0}, {"id": "B", "t0": 2.2}]}, "s02": {"dur": 5.2, "shots": [{"id": "A", "t0": 0}]}}
+
+            def data(film, sid):
+                if sid == "s03":
+                    raise RuntimeError("the storyboard's times are wrong")
+                return plans[sid]
+            sb = {"scenes": [{"id": "s01"}, {"id": "s02"}, {"id": "s03"}]}
+            with mock.patch.object(sa, "storyboard", return_value=sb), mock.patch.object(sa, "scene_data", side_effect=data):
+                got = sa.drift(tmp)
+            self.assertEqual(got, {"s01": {"B": "shot B starts at 3.00 s; its word is now at 2.20 s",
+                                           "end": "the last shot ends at 8.00 s; the scene is now 6.00 s long"},
+                                   "s03": {"plan": "the plan does not fit the voice: the storyboard's times are wrong"}})
+            self.assertEqual(sa.drift(tmp / "nothing"), {})
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

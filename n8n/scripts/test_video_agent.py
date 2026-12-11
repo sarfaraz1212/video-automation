@@ -44,6 +44,14 @@ class Steps(va.Steps):
     def refit(self, film):
         self.note("refit")
 
+    def drift(self, film):
+        self.note("drift")
+        return {"s01": {"B": "shot B moved by an edit"}}
+
+    def fit(self, film, before):
+        self.note("fit " + ",".join(f"{k}:{''.join(v)}" for k, v in before.items()))
+        return {}
+
     def scenes(self, film):
         self.note("scenes")
         return {"problems": [], "scenes": [], "cast": {"cost": 0}}
@@ -300,7 +308,7 @@ class Scratch(Whole):
         r = self.go()
         out = self.out(r)
         self.assertEqual((out["status"], out["voice"]), ("film ready", "eleven"), r.stderr)
-        self.assertEqual(self.calls(), ["cut take.mp3", "words", "splice n03_ending", "refit", "pauses", "finish final"])   # the draft is not made again
+        self.assertEqual(self.calls(), ["drift", "cut take.mp3", "words", "splice n03_ending", "refit", "pauses", "fit s01:B", "finish final"])   # the draft is not made again
 
 
 class R2(Whole):
@@ -392,7 +400,7 @@ class ElevenLabs(Whole):
         r = self.go()
         out = self.out(r)
         self.assertEqual((out["status"], out["voice"]), ("film ready", "eleven"), r.stderr)
-        self.assertEqual(self.calls(), ["cut take.mp3", "words", "splice n03_ending", "refit", "pauses", "finish final"])
+        self.assertEqual(self.calls(), ["drift", "cut take.mp3", "words", "splice n03_ending", "refit", "pauses", "fit s01:B", "finish final"])
         self.assertTrue(out["video"].endswith(f"{self.run_id}.mp4"))
         self.assertEqual(self.stages()[-1], "film ready")
 

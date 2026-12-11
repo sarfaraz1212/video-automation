@@ -327,6 +327,37 @@ Do not render or open still images.
 Change no file outside `{film_dir.as_posix()}`. Reply DONE and one line."""
 
 
+def drift(film_dir, tol=0.5):
+    """After a build: {scene: {shot or "end" or "plan": what is off}} for shots that do not start where the plan's word now is, a last shot
+    that does not end with its scene, and a plan that no longer fits the voice. A new take reads at its own pace: code tied to w() and
+    S.dur follows it, a typed time does not. Built times are project/build-data.json; {} when there is no plan or build."""
+    film_dir = Path(film_dir)
+    try:
+        built = {s["id"]: s for s in json.loads((film_dir / "project" / "build-data.json").read_text(encoding="utf-8"))["scenes"]}
+        order = [s["id"] for s in storyboard(film_dir)["scenes"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+    out = {}
+    for sid in order:
+        b = built.get(sid)
+        if not b or not b.get("shots"):
+            continue
+        try:
+            plan = scene_data(film_dir, sid)
+        except (RuntimeError, ValueError, KeyError, StopIteration) as e:
+            out[sid] = {"plan": f"the plan does not fit the voice: {e}"}
+            continue
+        shots = {x["name"]: x for x in b["shots"]}
+        for p in plan["shots"]:
+            x = shots.get(p.get("id"))
+            if x and abs(x["t0"] - p["t0"]) > tol:
+                out.setdefault(sid, {})[p["id"]] = f"shot {p['id']} starts at {x['t0']:.2f} s; its word is now at {p['t0']:.2f} s"
+        end = b["shots"][-1]["t1"]
+        if abs(end - plan["dur"]) > tol:
+            out.setdefault(sid, {})["end"] = f"the last shot ends at {end:.2f} s; the scene is now {plan['dur']:.2f} s long"
+    return out
+
+
 def _session(prompt, film_dir, sid, env, cfg, build=True):
     """build=False for the writer: it writes and replies; building and fixing happen in fresh, small fix sessions, not at the writer's 250k context."""
     (cmd, _), _ = commands(film_dir, sid, cfg)

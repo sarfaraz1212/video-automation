@@ -210,6 +210,25 @@ class Steps:
         import scene_agent
         return scene_agent.scenes(film, keep=True, log=lambda m: print(m, file=sys.stderr))
 
+    def drift(self, film):
+        import scene_agent
+        return scene_agent.drift(film)
+
+    def fit(self, film, before):
+        """A take reads at its own pace (user, 2026-12-11: frame lengths may change): build, find the shots that no longer start on their
+        word or a last shot that no longer ends with its scene (and were right before), and give each such scene one session to fit its
+        code to the new words and length. Returns {scene: [what was off]}."""
+        import scene_agent
+        scene_agent.build_film(film, CFG)
+        off = {}
+        for sid, shots in scene_agent.drift(film).items():
+            new = [m for k, m in shots.items() if k not in before.get(sid, {})]
+            if new:
+                off[sid] = new
+        for sid, said in off.items():
+            scene_agent._session(scene_agent.fix_prompt(film, sid, said, [], CFG), film, sid, os.environ, CFG)
+        return off
+
     def finish(self, film, final):
         import scene_agent
         return scene_agent.whole(film, draft=not final, log=lambda m: print(m, file=sys.stderr))
@@ -363,7 +382,8 @@ def _draft(run_dir, film, lines, steps, stage, eleven):
 
 
 def _final(film, lines, take, steps, stage):
-    """The take is in: cut, time, splice, rebuild, render. Returns (status, problems, video)."""
+    """The take is in: cut, time, splice, fit the scenes to its pace, rebuild, render. Returns (status, problems, video)."""
+    before = steps.drift(film)                   # what is off the plan already was meant (an edit moved it): only the take's own drift is fitted
     cut = steps.cut(film, take)
     if cut["problems"]:
         stage("waiting for voice", False, "the take could not be cut: " + "; ".join(cut["problems"]))
@@ -376,6 +396,9 @@ def _final(film, lines, take, steps, stage):
             steps.splice(film, line["id"])
     steps.refit(film)
     steps.pauses(film)
+    fitted = steps.fit(film, before)
+    if fitted:
+        print("fitted to the take's pace: " + "; ".join(f"{sid}: {', '.join(m)}" for sid, m in fitted.items()), file=sys.stderr, flush=True)
     done = steps.finish(film, final=True)
     if done.get("problems"):                     # the real timing broke something in a scene: let the loop fix it, once
         steps.scenes(film)
