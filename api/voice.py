@@ -41,13 +41,16 @@ def script(run_id: str) -> dict:
 
 def save_take(run_id: str, body: bytes) -> Path:
     """Writes the take as voice/take.mp3 (an earlier take is replaced). 422 for anything that is not an MP3 of at most 100 MB."""
-    folder = _run_dir(run_id)
+    return save_mp3(_run_dir(run_id) / "voice" / "take.mp3", body)
+
+
+def save_mp3(out: Path, body: bytes) -> Path:
+    """Writes an MP3 upload to `out` in one step (an earlier file is replaced). 422 for anything that is not an MP3 of at most 100 MB."""
     mp3 = body[:3] == b"ID3" or (len(body) > 1 and body[0] == 0xFF and body[1] & 0xE0 == 0xE0)
     if not body or not mp3:
         raise HTTPException(status_code=422, detail="the take is not an MP3 file")
     if len(body) > MAX_TAKE:
         raise HTTPException(status_code=422, detail="the take is over 100 MB")
-    out = folder / "voice" / "take.mp3"
     out.parent.mkdir(exist_ok=True)
     tmp = out.with_suffix(".part")
     tmp.write_bytes(body)

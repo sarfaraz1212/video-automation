@@ -211,14 +211,70 @@ class Words(Base):
         self.assertEqual((changed, target, call.call_count), ({}, None, 1))
         self.assertEqual((self.film / "voice" / "n02.mp3").read_text(encoding="utf-8"), "old")
 
-    def test_a_recorded_voice_is_kept_and_the_new_lines_wait_for_a_take(self):
+    def recorded(self):
+        """This film's voice is a real take: n02 says two sentences, with word times."""
         f = json.loads((self.film / "film.json").read_text(encoding="utf-8"))
         (self.film / "film.json").write_text(json.dumps({**f, "voice": "elevenlabs"}), encoding="utf-8")
-        (said, changed, _), _ = self.step([json.dumps({"lines": {"n02": INSIDE}}, ensure_ascii=False) + "\nP1 DONE"], [])
-        self.assertEqual(changed, {})
-        self.assertIn("P1 NOT DONE: the voice is a recorded take", said)
-        self.assertIn(INSIDE, (self.folder / "new-lines.txt").read_text(encoding="utf-8"))
+        for m in self.film.glob("voice/*.scratch"):
+            m.unlink()
+        two = "कौन ले गया? भारत का नेपोलियन कौन था?"
+        lines = json.loads((self.film / "narration" / "lines.json").read_text(encoding="utf-8"))
+        lines["lines"][1]["text"] = two
+        (self.film / "narration" / "lines.json").write_text(json.dumps(lines, ensure_ascii=False), encoding="utf-8")
+        ws = [{"w": w, "t": 0.5 + i, "e": 1.2 + i} for i, w in enumerate(two.split())]
+        words = {"n01": {"dur": 9, "words": []}, "n02": {"dur": 8.0, "words": ws}, "n03": {"dur": 10, "words": []}}
+        (self.film / "narration" / "words.json").write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
+        return two
+
+    def test_a_recorded_voice_waits_for_the_users_take_of_new_words_and_changes_nothing_before(self):
+        self.recorded()
+        lines_before = (self.film / "narration" / "lines.json").read_text(encoding="utf-8")
+        with self.assertRaises(ea.WaitingForVoice) as w:
+            self.step([json.dumps({"lines": {"n02": "कौन भारत की सीमा तिब्बत तक ले गया?"}}, ensure_ascii=False) + "\nP1 DONE"], [])
+        self.assertEqual(w.exception.lines, {"n02": "कौन भारत की सीमा तिब्बत तक ले गया?"})
+        self.assertEqual((self.film / "narration" / "lines.json").read_text(encoding="utf-8"), lines_before)
         self.assertEqual((self.film / "voice" / "n02.mp3").read_text(encoding="utf-8"), "old")
+        self.assertTrue((self.folder / "words-plan.json").is_file())
+
+    def test_the_users_take_goes_on_with_the_saved_plan_and_no_new_claude_call(self):
+        self.recorded()
+        with self.assertRaises(ea.WaitingForVoice):
+            self.step([json.dumps({"lines": {"n02": INSIDE}}, ensure_ascii=False) + "\nP1 DONE"], [])
+        (self.folder / "take.mp3").write_bytes(b"ID3take")
+
+        def cut(film, take, cfg=None):
+            (Path(film) / "voice").mkdir(exist_ok=True)
+            for l in json.loads((Path(film) / "narration" / "lines.json").read_text(encoding="utf-8"))["lines"]:
+                (Path(film) / "voice" / f"{l['id']}.mp3").write_text("take of " + l["text"], encoding="utf-8")
+            return {"problems": [], "lines": []}
+        import cut_take
+        with mock.patch.object(cut_take, "cut", side_effect=cut):
+            (said, changed, _), call = self.step([], [41])
+        call.assert_not_called()
+        self.assertEqual(changed["n02"][1], INSIDE)
+        self.assertIn("P1 DONE", said)
+        self.assertEqual((self.film / "voice" / "n02.mp3").read_text(encoding="utf-8"), "take of " + INSIDE)
+        self.assertEqual(FakeSteps.timed, [["n02"]])
+        self.assertFalse((self.folder / "take-cut").exists())
+
+    def test_reordered_recorded_sentences_are_cut_from_the_recording_with_no_new_voice(self):
+        self.recorded()
+        with mock.patch.object(ea, "_splice") as splice:
+            (said, changed, _), _ = self.step([json.dumps({"lines": {"n02": "भारत का नेपोलियन कौन था? कौन ले गया?"}}, ensure_ascii=False)], [40])
+        self.assertEqual(set(changed), {"n02"})
+        film, source, lid, parts, _ = splice.call_args.args
+        self.assertEqual((lid, source), ("n02", self.folder / "before" / "voice"))
+        self.assertEqual(parts, [("n02", 3.35, 8.0), ("n02", 0.2, 3.35)])   # cut in the middle of the pause between the two sentences
+        self.assertFalse((self.folder / "take.mp3").exists())
+
+    def test_a_waiting_edit_shows_the_lines_to_record(self):
+        with mock.patch.object(ea, "script_step", side_effect=ea.WaitingForVoice({"n02": INSIDE})):
+            self.request("say andar", [ref(1, 12, "mid")])
+            out, session, problems, made = self.go()
+        self.assertEqual((out["status"], out["step"]), ("waiting", "waiting for voice"))
+        self.assertEqual(out["voice"], {"lines": [{"id": "n02", "text": INSIDE}], "text": INSIDE + "\n"})
+        session.assert_not_called()
+        made.assert_not_called()
 
     def test_a_film_without_lines_asks_nothing(self):
         (self.film / "narration" / "lines.json").unlink()

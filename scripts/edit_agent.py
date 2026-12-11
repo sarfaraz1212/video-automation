@@ -13,6 +13,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import time
 import unicodedata
@@ -157,7 +158,9 @@ Do what it asks about the spoken words or the length, and nothing else:
 - A length ("2:59", "under 3 minutes"): the target in seconds. Reach it by cutting words: the least needed words, phrases and repeats, from as many lines
   as it takes; never a name, a date, a fact the story needs, the opening question or the closing words. Keep the words the animation waits for if you can.
 - The film never gets longer unless the note asks.{'' if can_voice else '''
-- This film has a recorded voice: a changed line needs a new take, which is not made here. Still write the lines; they are kept for the take.'''}
+- This film has a recorded voice. A sentence it already says, word for word, is cut from the recording: reordering or dropping sentences
+  needs no new voice. Any other new words are recorded again by the user, so change only what the note asks and keep every other sentence
+  of the line exactly as it is.'''}
 
 Reply with the JSON first: {{"lines": {{"<line id>": "<the full new text of that line>"}}, "target": <seconds or null>, "target_point": <k of the point that asks for it, or null>}}
 ({{"lines": {{}}, "target": null, "target_point": null}} if the note asks nothing about the words or the length.)
@@ -242,16 +245,94 @@ def reanchor(film_dir, old, new):
     return moved
 
 
-def revoice(film_dir, folder, new, put=lambda **kw: None):
-    """New words for these lines: lines.json, the scratch voice of each, its word timing, the film's total, the shot plan's line, narration.txt.
-    What was there before goes to edits/<id>/before/ once."""
+class WaitingForVoice(Exception):
+    """A recorded voice must say new words: the edit waits for the user's take of these lines ({line id: text})."""
+    def __init__(self, lines):
+        super().__init__("waiting for voice")
+        self.lines = lines
+
+
+SENTENCE = re.compile(r"(?<=[?।!.])\s+")
+PRE, POST = 0.30, 0.35                                    # as scripts/cut_take.py cuts a take: before the first word, after the last
+
+
+def sentences(text):
+    return [s for s in SENTENCE.split(text.strip()) if s.strip()]
+
+
+def recorded(sentence, words):
+    """(line id, start, end) in that line's clip of a sentence the recorded voice already says word for word, else None.
+    The cut keeps PRE/POST around the words and never goes past the middle of the pause to a neighbouring word."""
+    want = [w for w in (_norm(x) for x in sentence.split()) if w]
+    for lid, entry in words.items():
+        ws = entry.get("words") or []
+        got = [_norm(w["w"]) for w in ws]
+        for i in range(len(got) - len(want) + 1):
+            if want and got[i:i + len(want)] == want:
+                a, b, k = ws[i], ws[i + len(want) - 1], i + len(want)
+                start = max(a["t"] - PRE, (ws[i - 1]["e"] + a["t"]) / 2 if i else 0.0)
+                end = min(b["e"] + POST, (b["e"] + ws[k]["t"]) / 2 if k < len(ws) else entry.get("dur", b["e"] + POST))
+                return lid, round(start, 3), round(end, 3)
+    return None
+
+
+def _splice(film_dir, source, lid, parts, cfg):
+    """voice/<lid>.mp3 = these (source line, start, end) pieces of the recorded clips in `source`, joined with short fades."""
+    cmd, chains = [cfg["ffmpeg"], "-v", "error", "-y"], []
+    for k, (src, a, b) in enumerate(parts):
+        cmd += ["-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", str(Path(source) / f"{src}.mp3")]
+        chains.append(f"[{k}:a]aformat=sample_rates=44100:channel_layouts=mono,afade=t=in:st=0:d=0.01,afade=t=out:st={max(0.0, b - a - 0.06):.3f}:d=0.06[a{k}]")
+    mix = ";".join(chains) + ";" + "".join(f"[a{k}]" for k in range(len(parts))) + f"concat=n={len(parts)}:v=0:a=1[out]"
+    subprocess.run(cmd + ["-filter_complex", mix, "-map", "[out]", "-ar", "44100", "-ac", "1", "-c:a", "libmp3lame", "-b:a", "192k",
+                          str(Path(film_dir) / "voice" / f"{lid}.mp3")], check=True, capture_output=True)
+
+
+def recorded_voice(film_dir, folder, new, cfg):
+    """The voice for these lines of a film with a recorded (ElevenLabs) voice: a line whose every sentence is already said is cut from the
+    recorded clips (a reordered or shortened line costs no new voice); the other lines come from the user's take of them,
+    edits/<id>/take.mp3, cut like a whole take. With no take yet: WaitingForVoice."""
+    import cut_take
+    film_dir, folder = Path(film_dir), Path(folder)
+    source = folder / "before" / "voice"                  # the clips as recorded, saved before any line is changed
+    words = _json(folder / "before" / "words.json") if (folder / "before" / "words.json").is_file() else _json(film_dir / "narration" / "words.json")
+    found = {lid: [recorded(s, words) for s in sentences(t)] for lid, t in new.items()}
+    need = {lid: t for lid, t in new.items() if not found[lid] or None in found[lid]}
+    take = folder / "take.mp3"
+    if need and not take.is_file():
+        raise WaitingForVoice(need)
+    for lid, parts in found.items():
+        if lid not in need:
+            _splice(film_dir, source, lid, parts, cfg)
+    if need:
+        tmp = folder / "take-cut"
+        shutil.rmtree(tmp, ignore_errors=True)
+        (tmp / "narration").mkdir(parents=True)
+        (tmp / "narration" / "lines.json").write_text(json.dumps({"lines": [{"id": lid, "text": t} for lid, t in need.items()]}, ensure_ascii=False), encoding="utf-8")
+        cut = cut_take.cut(tmp, take, cfg=cfg)
+        if cut["problems"]:
+            raise RuntimeError("your take of the new lines could not be cut: " + "; ".join(cut["problems"][:3]) + ". Upload it again, read as the text shows.")
+        for lid in need:
+            shutil.copy2(tmp / "voice" / f"{lid}.mp3", film_dir / "voice" / f"{lid}.mp3")
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def revoice(film_dir, folder, new, put=lambda **kw: None, cfg=None):
+    """New words for these lines: lines.json, the voice of each (the scratch voice, or for a recorded voice: recorded_voice), its word timing,
+    the film's total, the shot plan's line, narration.txt. What was there before goes to edits/<id>/before/ once."""
     import video_agent as va
     film_dir = Path(film_dir)
+    cfg = cfg or envcfg.load()
+    scratch = _json(film_dir / "film.json").get("voice") == "scratch"
     before = Path(folder) / "before"
     (before / "voice").mkdir(parents=True, exist_ok=True)
     for name in ("narration/lines.json", "narration/words.json", "film.json", "storyboard.json"):
         if (film_dir / name).is_file() and not (before / Path(name).name).is_file():
             shutil.copy2(film_dir / name, before / Path(name).name)
+    for clip in (film_dir / "voice").glob("*.mp3"):    # every clip: a recorded line may be cut from another line's clip
+        if not (before / "voice" / clip.name).is_file():
+            shutil.copy2(clip, before / "voice" / clip.name)
+    if not scratch:
+        recorded_voice(film_dir, folder, new, cfg)        # may wait for the user's take: nothing of the film is changed before it
     data = _json(film_dir / "narration" / "lines.json")
     old = {l["id"]: l["text"] for l in data["lines"] if l["id"] in new}
     for line in data["lines"]:
@@ -259,14 +340,12 @@ def revoice(film_dir, folder, new, put=lambda **kw: None):
             line["text"] = new[line["id"]]
     reanchor(film_dir, old, new)
     (film_dir / "narration" / "lines.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    for lid in new:
-        clip = film_dir / "voice" / f"{lid}.mp3"
-        if clip.is_file() and not (before / "voice" / clip.name).is_file():
-            shutil.copy2(clip, before / "voice" / clip.name)
-        clip.unlink(missing_ok=True)
     steps = va.Steps(film_dir.parent)
-    put(step="voicing " + ", ".join(new))
-    steps.scratch_voice(film_dir, [l for l in data["lines"] if l["id"] in new])
+    if scratch:
+        for lid in new:
+            (film_dir / "voice" / f"{lid}.mp3").unlink(missing_ok=True)
+        put(step="voicing " + ", ".join(new))
+        steps.scratch_voice(film_dir, [l for l in data["lines"] if l["id"] in new])
     put(step="timing the new words")
     steps._tool(va.ROOT / "kit" / "tools" / "film_words.py", film_dir, *new)
     steps.pauses(film_dir)                        # the battle pauses again, then film.json "total" for these lines
@@ -288,15 +367,23 @@ def script_step(film_dir, folder, text, env=None, cfg=None, put=lambda **kw: Non
     film_dir, folder = Path(film_dir), Path(folder)
     if not (film_dir / "narration" / "lines.json").is_file() or not (film_dir / "film.json").is_file():
         return "", {}, None
+    if any(film_dir.glob("voice/*.draft")):               # silent placeholder clips: there is no voice to change yet
+        return "", {}, None
+    saved = folder / "words-plan.json"                    # an edit that waited for the user's take goes on with the plan it made
+    if saved.is_file():
+        plan = _json(saved)
+        first = plan["first"]
+        revoice(film_dir, folder, plan["lines"], put, cfg)
+        return plan["reply"], {lid: (first[lid], t) for lid, t in plan["lines"].items()}, plan.get("target")
     first = {l["id"]: l["text"] for l in _json(film_dir / "narration" / "lines.json")["lines"]}
-    can_voice = _json(film_dir / "film.json").get("voice") == "scratch" and not any(film_dir.glob("voice/*.draft"))
+    scratch = _json(film_dir / "film.json").get("voice") == "scratch"
     changed, reply, target, point, again = {}, "", None, None, None
-    for _ in range(rounds):
+    for _ in range(rounds if scratch else 1):             # a recorded voice: one plan, then the user's take of what is new
         put(step="rewriting the words" if again is None else f"cutting {again[0] - again[1]} s more")
         lines = _json(film_dir / "narration" / "lines.json")["lines"]
         words = _json(film_dir / "narration" / "words.json") if (film_dir / "narration" / "words.json").is_file() else {}
         total = _json(film_dir / "film.json").get("total") or 0
-        r = claude_cli.run(script_prompt(film_dir, text, lines, words, total, can_voice, again), role="writer", tools=[], label="edit words",
+        r = claude_cli.run(script_prompt(film_dir, text, lines, words, total, scratch, again), role="writer", tools=[], label="edit words",
                            env=envcfg.child_env(cfg, base=env), cfg=cfg, timeout=600)
         got = _reply_json(r.get("text"))
         if again is None:
@@ -309,11 +396,9 @@ def script_step(film_dir, folder, text, env=None, cfg=None, put=lambda **kw: Non
                if lid in now and isinstance(t, str) and t.strip() and re.sub(r"\s+", " ", t).strip() != now[lid]}
         if not new:
             break
-        if not can_voice:
-            (folder / "new-lines.txt").write_text("".join(f"{lid}: {t}\n\n" for lid, t in new.items()), encoding="utf-8")
-            why = f"the voice is a recorded take; the new lines are in edits/{folder.name}/new-lines.txt for a new take"
-            return re.sub(r"^([^\w\n]*P\d+[^\w\n]+)DONE\b.*$", rf"\1NOT DONE: {why}", reply, flags=re.M | re.I), {}, target
-        revoice(film_dir, folder, new, put)
+        if not scratch:
+            saved.write_text(json.dumps({"reply": reply, "lines": new, "target": target, "first": first}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        revoice(film_dir, folder, new, put, cfg)
         changed.update({lid: (first[lid], t) for lid, t in new.items()})
         total = _json(film_dir / "film.json").get("total") or 0
         if not target or total <= target:
@@ -412,7 +497,13 @@ def run(film_dir, edit_id, render=True, env=None, cfg=None, log=print):
         request = _json(folder / "request.json")
         text = request["text"]
         refs = [{**r, "edit": edit_id} for r in request.get("refs", [])]
-        said, changed, length = script_step(film_dir, folder, text, env=env, cfg=cfg, put=put)   # the words first: the scenes re-flow on them
+        try:
+            said, changed, length = script_step(film_dir, folder, text, env=env, cfg=cfg, put=put)   # the words first: the scenes re-flow on them
+        except WaitingForVoice as w:                     # a recorded voice must say new words: the user records them, uploads, and the edit goes on
+            put(status="waiting", step="waiting for voice", voice={"lines": [{"id": k, "text": t} for k, t in w.lines.items()],
+                                                                   "text": "\n\n".join(w.lines.values()) + "\n"},
+                message="Record these lines in ElevenLabs (the film's voice) as one take, a blank line between them, and upload the MP3.")
+            return status
         groups = by_scene(film_dir, refs, text, length)
         if not groups:
             put(step="planning")

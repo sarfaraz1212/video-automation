@@ -151,6 +151,25 @@ def listing(run_id: str) -> dict:
             "edits": [_view(run_id, p) for p in folders]}
 
 
+def save_voice(run_id: str, edit_id: str, body: bytes) -> dict:
+    """The user's take of the new lines an edit waits for (a film with a recorded voice): saved as edits/<id>/take.mp3, then the same edit
+    goes on (edit_agent cuts the take into the lines, times them, fits the scenes and renders)."""
+    import voice
+    video = film_dir(run_id)
+    folder = video / "edits" / edit_id if re.fullmatch(r"\d{3}", edit_id) else None
+    if not folder or not folder.is_dir():
+        raise HTTPException(status_code=404, detail="no such edit")
+    if _status(folder)["status"] != "waiting":
+        raise HTTPException(status_code=409, detail="This edit is not waiting for a voice.")
+    voice.save_mp3(folder / "take.mp3", body)
+    _write(folder / "status.json", {**_status(folder), "status": "queued", "step": "queued", "message": ""})
+    try:
+        launch(video, edit_id)
+    except Exception as e:  # noqa: BLE001
+        _write(folder / "status.json", {**_status(folder), "status": "failed", "message": f"the edit agent did not start: {e}"})
+    return _view(run_id, folder)
+
+
 def frame(run_id: str, edit_id: str, name: str) -> FileResponse:
     """A captured frame. Only edits/<3 digits>/frame-<n>.jpg|png inside the run's video folder."""
     folder = (film_dir(run_id) / "edits" / edit_id).resolve() if re.fullmatch(r"\d{3}", edit_id) else None

@@ -565,6 +565,22 @@ class EditTests(unittest.TestCase):
         self.assertEqual(self.post(text="x" * 4001)[0].status_code, 422)
         self.assertFalse((self.video / "edits").exists())
 
+    def test_the_take_of_a_waiting_edit_is_saved_and_the_same_edit_goes_on(self):
+        self.post()
+        folder = self.video / "edits" / "001"
+        url = f"/videos/{self.rid}/edits/001/voice"
+        with mock.patch.object(self.edits, "launch") as launch:
+            self.assertEqual(self.client.post(url, content=b"ID3take").status_code, 409)   # the edit is not waiting
+            (folder / "status.json").write_text(self.json.dumps({"status": "waiting", "step": "waiting for voice", "voice": {"text": "x"}}), encoding="utf-8")
+            self.assertEqual(self.client.post(url, content=b"not an mp3").status_code, 422)
+            self.assertEqual(self.client.post(f"/videos/{self.rid}/edits/002/voice", content=b"ID3take").status_code, 404)
+            self.assertEqual(self.client.post(f"/videos/{self.rid}/edits/..%2F..%2Fx/voice", content=b"ID3take").status_code, 404)
+            r = self.client.post(url, content=b"ID3take")
+        self.assertEqual(r.status_code, 202, r.text)
+        self.assertEqual((folder / "take.mp3").read_bytes(), b"ID3take")
+        self.assertEqual(r.json()["status"], "queued")
+        launch.assert_called_once_with(self.video.resolve(), "001")
+
     def test_unknown_run_no_film_running_run_and_busy_edit(self):
         self.assertEqual(self.post(rid="nope")[0].status_code, 404)
         self.assertEqual(self.post(rid="%2E%2E")[0].status_code, 404)

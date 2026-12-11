@@ -298,6 +298,12 @@ def list_edits(run_id: str) -> dict[str, Any]:
     return edits.listing(run_id)
 
 
+@protected.post("/videos/{run_id}/edits/{edit_id}/voice", status_code=202)
+async def edit_voice(run_id: str, edit_id: str, request: Request) -> dict[str, Any]:
+    """The take of the new lines an edit waits for (the MP3 as the body); the edit then goes on."""
+    return edits.save_voice(run_id, edit_id, await request.body())
+
+
 @protected.get("/videos/{run_id}/edits/{edit_id}/frames/{name}")
 def edit_frame(run_id: str, edit_id: str, name: str) -> FileResponse:
     return edits.frame(run_id, edit_id, name)

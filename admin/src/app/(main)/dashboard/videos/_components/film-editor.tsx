@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Camera, Mic, MicOff, Send, X } from "lucide-react";
+import { Camera, Copy, Mic, MicOff, Send, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -17,13 +17,14 @@ type EditRef = { n: number; t: number; scene: string; scene_t: number; shot: str
 type Edit = {
   id: string;
   text: string;
-  status: "queued" | "running" | "done" | "failed";
+  status: "queued" | "running" | "waiting" | "done" | "failed";
   step: string;
   message: string;
   render: string | null;
   render_url: string | null;
   refs: EditRef[];
   items?: { text: string; done: boolean | null; why: string }[];
+  voice?: { lines: { id: string; text: string }[]; text: string };
 };
 type Draft = { n: number; t: number; image: string };
 // the Web Speech API is not in TypeScript's DOM types
@@ -43,7 +44,13 @@ type Recognition = {
   onend: (() => void) | null;
 };
 
-const BADGE = { queued: "secondary", running: "secondary", done: "default", failed: "destructive" } as const;
+const BADGE = {
+  queued: "secondary",
+  running: "secondary",
+  waiting: "outline",
+  done: "default",
+  failed: "destructive",
+} as const;
 const POLL_MS = 4000;
 const MAX_SIDE = 960;
 
@@ -52,6 +59,74 @@ const active = (edits: Edit[]) => edits.filter((e) => e.status === "queued" || e
 
 function problem(detail: unknown) {
   return typeof detail === "string" ? detail : "The edit was refused.";
+}
+
+/** An edit of a film with a recorded voice that needs new words: the lines to make in ElevenLabs, and the upload of that take. */
+function WaitingVoice({ api, edit, onSent }: { api: string; edit: Edit; onSent: () => void }) {
+  const file = useRef<HTMLInputElement>(null);
+  const [sending, setSending] = useState(false);
+  if (!edit.voice) return null;
+  const text = edit.voice.text;
+
+  const copy = async () => {
+    await navigator.clipboard.writeText(text);
+    toast.success("Copied. Paste it into ElevenLabs as one take.");
+  };
+
+  const upload = async (f: File) => {
+    setSending(true);
+    try {
+      const res = await fetch(`${api}/${edit.id}/voice`, {
+        method: "POST",
+        headers: { "content-type": "audio/mpeg" },
+        body: f,
+      });
+      const body = (await res.json().catch(() => ({}))) as { detail?: unknown };
+      if (!res.ok) {
+        toast.error(typeof body.detail === "string" ? body.detail : "The take was refused.");
+        return;
+      }
+      toast.success("Take uploaded. The edit goes on: the lines are cut, the scenes fitted and the film rendered.");
+      onSent();
+    } catch {
+      toast.error("Could not reach the API.");
+    } finally {
+      setSending(false);
+      if (file.current) file.current.value = "";
+    }
+  };
+
+  return (
+    <div className="grid gap-2 rounded-md border p-3">
+      <ol className="grid gap-1">
+        {edit.voice.lines.map((l) => (
+          <li key={l.id} className="grid gap-0.5 sm:grid-cols-[7rem_1fr]">
+            <span className="text-muted-foreground font-mono text-xs">{l.id}</span>
+            <span>{l.text}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" size="sm" variant="outline" onClick={() => void copy()}>
+          <Copy /> Copy text for ElevenLabs
+        </Button>
+        <Button type="button" size="sm" onClick={() => file.current?.click()} disabled={sending}>
+          <Upload /> {sending ? "Uploading…" : "Upload the take (MP3)"}
+        </Button>
+        <input
+          ref={file}
+          type="file"
+          accept="audio/mpeg,.mp3"
+          className="hidden"
+          aria-label={`ElevenLabs take for edit ${edit.id}`}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void upload(f);
+          }}
+        />
+      </div>
+    </div>
+  );
 }
 
 /** Plays the run's renders, captures frames into a numbered note, sends the note as an edit and follows it until the new render is ready. */
@@ -381,6 +456,7 @@ export function FilmEditor({ runId }: { runId: string }) {
                       {e.message && <p className="text-muted-foreground whitespace-pre-wrap">{e.message}</p>}
                     </>
                   )}
+                  {e.status === "waiting" && <WaitingVoice api={api} edit={e} onSent={() => void load()} />}
                   {e.refs.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {e.refs.map((r) => (
