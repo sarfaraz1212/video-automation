@@ -76,4 +76,4 @@ The build sums scene durations and **the last scene absorbs the remainder**. `dr
 <!-- ledger:end -->
 
 ## Seen in
-Lakshmana WORKFLOW; Akali v7, v8, v9; Zorawar v3 and v4; Nalwa v7 RESULT.
+Akali v7, v8, v9; Zorawar v3 and v4.

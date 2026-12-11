@@ -37,7 +37,6 @@ Paths are relative to `E:\video automation` unless noted. Checked against the fi
 
 ## 3. What is not in the kit
 - Akali v9's chakkar iris, nagara cut, dusk fade and light leak (`prompts/refs/src/akali-generator-v9.mjs`; see `style\transitions.md`).
-- Anything only the Lakshmana vs Indrajit film drew (`tools/shorts-generator.mjs` in `E:\coding\shorts-github`): `chariot`, `kund`, `divine`, `moon`.
 
 ## 4. The scripts (`scripts\`)
 | Script | What it does |

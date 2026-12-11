@@ -1,6 +1,6 @@
 # Prompts: what to read for a scene
 
-Rules compiled on 05-Dec-2026 from the Zorawar Singh, Akali Phula Singh, Hari Singh Nalwa and Lakshmana vs Indrajit films, rebuilt on 06-Dec-2026 from Zorawar v6, Akali v9 and Nalwa v5. Every rule has an id (`L`, `C`, `T`, `P`, `N`) in `notes-ledger.json`, which says who said it, how it is enforced and how it is proved. `scripts\prompts_check.py` fails when a frame or code path here does not exist, when a block named here is not in `kit\blocks.json`, when a rule has no ledger id, or when a scene kind has no row below.
+Rules compiled on 05-Dec-2026 from the Zorawar Singh, Akali Phula Singh and Hari Singh Nalwa (v5) films, rebuilt on 06-Dec-2026 from Zorawar v6, Akali v9 and Nalwa v5. Every rule has an id (`L`, `C`, `T`, `P`, `N`) in `notes-ledger.json`, which says who said it, how it is enforced and how it is proved. `scripts\prompts_check.py` fails when a frame or code path here does not exist, when a block named here is not in `kit\blocks.json`, when a rule has no ledger id, or when a scene kind has no row below.
 
 **Always first:** `process\working-with-razz.md`. **Cast and assets already approved** (Hari Singh Nalwa, Akali Phula Singh, Maharaja Ranjit Singh, Zorawar Singh, elephants, forts, maps): `library\LIBRARY.md`; draw nobody new when a card exists.
 

@@ -5,7 +5,7 @@ For every new film, and especially Sikh history. These are rules, not preference
 ## 1. Sikh symbols
 - **The ten Sikh Gurus, the Sahibzade and the Panj Pyare are never drawn** as figures, faces, silhouettes or statues. They are named, and shown by what stands for them: the Nishan Sahib, arrows flying from the tower, a kalgi, a light, the fort they held. No actor's voice or invented words for them.
 - **A Nishan Sahib is always upright.** It is never on the ground, trampled, falling, burnt or used as a prop to be knocked over. A fort changes hands by a flag change, not a thrown-down Nishan Sahib.
-- **Look:** a saffron flag with a **dark-blue Khanda** (in Nalwa, Akali and Zorawar v4), on a staff with a khanda top. The Khanda must be drawn correctly: a double-edged sword in the centre, a chakkar around it, two crossed kirpans (Nalwa v7 regenerated a malformed "stub sword in a Φ" finale flag).
+- **Look:** a saffron flag with a **dark-blue Khanda** (in Nalwa, Akali and Zorawar v4), on a staff with a khanda top. The Khanda must be drawn correctly: a double-edged sword in the centre, a chakkar around it, two crossed kirpans (never a malformed "stub sword in a Φ").
 - **The Khanda emblem and any other emblem must exist in the period shown.** Check when the present Khanda emblem came into use before drawing it for 1834-1841 (Zorawar v4 §D).
 - **Dogra and Jammu troops** (Zorawar) were soldiers of a vassal state; v1 research said "no Sikh Nishan Sahib." Razz overrode this in Zorawar v4 and asked for the Khalsa flag with the advancing army. If the research contradicts his ask, do what he asked and put the finding first under "Waiting on Razz."
 - **A relic** (Akali's talwar) is shown as the sword and the blue cloth; **without the turban** (Akali v9).
@@ -15,7 +15,7 @@ For every new film, and especially Sikh history. These are rules, not preference
 
 ## 2. Death and violence: non-graphic
 - **Never show blood, wounds, beheading, bodies in detail or animal sacrifice.**
-- **Death shown by a restrained effect:** a golden flash and the body dissolving into embers (mythology); **a spear in flight and a cut** (Zorawar); **shooters firing and smoke** (Akali).
+- **Death shown by a restrained effect:** **a spear in flight and a cut** (Zorawar); **shooters firing and smoke** (Akali).
 - **Never show the hero taking the bullets or the blade.** Razz: "only show the shooter shooting the bullets, don't show Akali ji taking them." Remove the hit shot (v9 shot 8).
 - **A non-fatal wound** (Zorawar's shoulder) may show as a spark and a jolt with no blood.
 - **No cremation, pyre or samadh on screen** (Akali v9 removed both). Tradition about a memorial is said as "कहते हैं" if used.
@@ -96,4 +96,4 @@ the opponents honour him with white khatas, heads bowed, eyes open (zorawar-v6 a
 <!-- ledger:end -->
 
 ## Seen in
-Akali v8 and v9 (shooters only, no pyre, relic without turban, finale flag only); Nalwa v7 (Khanda regenerated); Zorawar RESEARCH (respect notes) and v4 §D.
+Akali v8 and v9 (shooters only, no pyre, relic without turban, finale flag only); Zorawar RESEARCH (respect notes) and v4 §D.

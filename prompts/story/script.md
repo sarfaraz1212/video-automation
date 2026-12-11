@@ -12,7 +12,6 @@ For every new film. Voice and cutting are in `audio\voice.md`; respect and death
 - **The hook asks the whole question before it names the hero.** The first sentence works alone: the who, the what and the surprise.
   - Akali v9: "महाराजा रणजीत सिंह को इक्कीस कोड़ों की सज़ा किसने सुनाई?" (who sentenced whom, to what).
   - Zorawar v4 (Razz's own words): "भारत का नेपोलियन किसे बोला जाता था? कौन ख़ालसा राज की सीमा तिब्बत तक ले गया? मिलिए… ज़ोरावर सिंह जी से।"
-  - Lakshmana: greatness plus a paradox ("जिसे हराना, स्वयं श्रीराम के लिए भी, कठिन था").
 - Check that the recorded take **sounds like a question** (Akali v4: "it is not sounding like a question").
 - A hook plus its intro can sound doubled ("मिलिए… ज़ोरावर सिंह जी से" then "ये थे, ज़ोरावर सिंह कहलूरिया"). Flag it for Razz with one suggested rewording.
 - The hook's pictures carry the question: a strong image from frame 1, the title strip says the question, the name lands on the beat where it is spoken.
@@ -144,4 +143,4 @@ the line names Napoleon and the picture does not show him (zorawar-v4 at 1.5 s; 
 <!-- ledger:end -->
 
 ## Seen in
-Lakshmana SCRIPT-GUIDE and STYLE-GUIDE §6; Akali v4, v7 (notes 4-6, 9, 11, 13, 20, 26-28), v8, v9 (notes 4b and the new first line); Zorawar RESEARCH (left-out section) and v4 hook.
+Akali v4, v7 (notes 4-6, 9, 11, 13, 20, 26-28), v8, v9 (notes 4b and the new first line); Zorawar RESEARCH (left-out section) and v4 hook.

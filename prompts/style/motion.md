@@ -104,4 +104,4 @@ a charge staged in depth lanes with dust (akali-v9 at 248.0 s)
 <!-- ledger:end -->
 
 ## Seen in
-Akali v8 image 2 and v9 note 8; v7 notes 7, 22, 25; Zorawar v2 audit rows 2, 14, 15; Lakshmana STYLE-GUIDE §3.
+Akali v8 image 2 and v9 note 8; v7 notes 7, 22, 25; Zorawar v2 audit rows 2, 14, 15.

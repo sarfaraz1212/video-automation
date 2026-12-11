@@ -27,13 +27,12 @@ For every new film. Razz on the earlier ones: "the sword looks trash", "shit can
 ## 4. Spears, lances, bows
 - Spears do not tangle: climbers hold them one way, tips up, at one angle.
 - A **spear in flight** then the cut is how a death by spear is shown (`story\respect.md`).
-- **Bows (mythology):** arrows leave **in line with the bow**; re-aim before a new target (`aimTo()`); arrows never pass through the hero's face unless it is a hit on purpose; astras are sized to the bow.
-- Divine arrows: drawn shaft, coloured head, fletching, glowing aura, energy rings, sparkles; gold for heroes, violet for rivals. Always show the hit: the arrow flies in and strikes.
+- **Bows:** arrows leave **in line with the bow**; re-aim before a new target (`aimTo()`); arrows never pass through the hero's face unless it is a hit on purpose. Always show the hit: the arrow flies in and strikes.
 
 ## 5. Shields, armour, horns, trays, other props
 - Shields and armour follow the period (`people\soldiers.md`).
 - Hand-held props sit **in the hands**: a tribute tray in both hands (the Gyalpo's tray floated in v2), a long horn at the blower's mouth, a banner on a pole with the pole in the hand.
-- A prop never hides what a character holds (the bow is in front of the chariot).
+- A prop never hides what a character holds.
 
 ## 6. Checks
 - [ ] Every blade tapers away from the guard; curved talwar; edge, pommel, guard.
@@ -90,4 +89,4 @@ a sword drawn reversed (zorawar-v3 at 136.0 s; rule L17)
 <!-- ledger:end -->
 
 ## Seen in
-Akali v7 notes 10, 12, 21; v8 images 4, 7, 9; Zorawar v3 audit rows 7, 21; Zorawar v4 image 7; Lakshmana STYLE-GUIDE §3.
+Akali v7 notes 10, 12, 21; v8 images 4, 7, 9; Zorawar v3 audit rows 7, 21; Zorawar v4 image 7.

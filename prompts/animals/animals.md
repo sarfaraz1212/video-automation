@@ -26,7 +26,7 @@ For every new film with riders, elephants, pack animals or hunting scenes.
 - Side view, jaw opens; the fight is bare-handed and bloodless if the story needs it (Nalwa); death is non-graphic.
 
 ## 5. Never cute or silly
-Armies of vanaras, soldiers and animals are armoured warriors and real animals, never cartoon pets (Lakshmana: "Armies look like armies").
+Soldiers and animals are armoured warriors and real animals, never cartoon pets ("Armies look like armies").
 
 ## 6. Checks
 - [ ] Elephant, horse and yak are scaled against men at the same depth.

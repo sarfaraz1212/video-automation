@@ -32,10 +32,7 @@ For every new film. Forts, bridges and temples have their own file (`buildings\c
 - **Tribute and ritual objects:** a khata scarf and a tray for a formal tribute; brass vessels in a row for washing; gold leaf spreading over a dome. Respect rules in `story\respect.md`.
 - **Maps:** parchment or painted; routes animated; rivers real (Natural Earth, public domain).
 
-## 7. Mythology-specific places (Lakshmana)
-Lanka at night (indigo sky, moon, golden domes with lit windows), battlefield at dusk, Swarga, Nikumbhila (dark cave with firelight), war camp, sunrise with the sun behind the hero's head, storm and maya (dark violet, heavy clouds, lightning), heaven and Brahma, ocean to Lanka. Full list in `E:\coding\shorts-github\prompts\shared\CHARACTER-BIBLE.md`.
-
-## 8. Checks
+## 7. Checks
 - [ ] Each place looks like itself (traced from a reference).
 - [ ] Three depth layers and ambient life; no empty background.
 - [ ] Sky and time are right; counters render.

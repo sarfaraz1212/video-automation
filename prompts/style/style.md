@@ -1,6 +1,6 @@
 # Style: how every film looks and feels
 
-Rules for any new film. They come from Lakshmana vs Indrajit, Hari Singh Nalwa, Akali Phula Singh and Zorawar Singh (reviewed by Razz over about 20 rounds). Film names appear only as "seen in" evidence.
+Rules for any new film. They come from Hari Singh Nalwa (v5), Akali Phula Singh and Zorawar Singh (reviewed by Razz over about 20 rounds). Film names appear only as "seen in" evidence.
 
 Read with: `people\characters.md`, `people\soldiers.md`, `buildings\castles.md`, `style\motion.md`, `style\text-and-framing.md`.
 
@@ -14,11 +14,11 @@ Read with: `people\characters.md`, `people\soldiers.md`, `buildings\castles.md`,
 ## 2. The house look: flat cartoon puppets
 - Flat vector characters, **thick dark-brown outline `#2b1a14`**, big heads, tube arms with armbands, small feet.
 - Regal detail where it fits: crowns, jewellery, sashes, belts. Historical figures get period dress (see `people\characters.md`).
-- **Faces act on every beat.** Closed (serene), open, glowing (mythology only), angry brows, fear brows, shock, shout, chant, smile, crying.
+- **Faces act on every beat.** Closed (serene), open, angry brows, fear brows, shock, shout, chant, smile, crying.
 - **Realism where it counts:** a real moon (maria and craters), horses with galloping legs and harness, chains as interlocking links, cannons that look like cannons (see `weapons\weapons.md`).
-- **Layering is correct:** what a character holds is never hidden behind a prop; chariot riders have legs behind the box and torso in front.
+- **Layering is correct:** what a character holds is never hidden behind a prop.
 - **Never cute or silly** animals or soldiers. Armies read as armies.
-- Razz rejected **painted plates** for Akali ("I want video like version 5", the puppet cut). Nalwa v7 used AI-painted plates only because he sent a reel to match; the plates cannot move their limbs, so motion comes only from camera, light and plate swaps. Default to puppets unless he sends a new reference.
+- Razz rejected **painted plates** for Akali ("I want video like version 5", the puppet cut). Painted plates cannot move their limbs, so motion comes only from camera, light and plate swaps. Default to puppets unless he sends a new reference.
 
 ## 3. Colour and atmosphere
 - **Divine and dawn:** warm gold and orange, a big sun or halo **centred exactly behind the head**, god-rays.
@@ -33,8 +33,7 @@ Razz's note on Akali v4: "not a Nalwa reskin." Pick a small set of recurring mot
 
 | Film | Its own motifs |
 |---|---|
-| Lakshmana vs Indrajit | gold and violet glowing eyes, white light-bloom dissolves, slow-motion astra clash, arrow follow-cam |
-| Hari Singh Nalwa | gold eyes opening in the hook, white bloom, the golden hero rising (plus the reel's painted look in v7) |
+| Hari Singh Nalwa | gold eyes opening in the hook, white bloom, the golden hero rising |
 | Akali Phula Singh | chakkar (ring) iris wipes, nagara-drum cuts, medallion bookend, Fateh on a nagara; no white flashes, no gold eyes |
 | Zorawar Singh | snow gusts, prayer-flag wipe, frost, campaign maps and battle boards, a grounded sunrise ending |
 
@@ -100,4 +99,4 @@ one road and one gorge carry a thousand years: layered rock walls, haze and a da
 <!-- ledger:end -->
 
 ## Seen in
-Lakshmana STYLE-GUIDE (sections 2-4), Akali v4 note ("not a Nalwa reskin"), Akali v7 note 16 (blur), Akali v8 image 1 (sun and moon), Zorawar v3 results (§8 own language).
+Akali v4 note ("not a Nalwa reskin"), Akali v7 note 16 (blur), Akali v8 image 1 (sun and moon), Zorawar v3 results (§8 own language).

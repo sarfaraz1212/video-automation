@@ -4,7 +4,7 @@ For every new film. Vertical 1080x1920.
 
 ## 1. Safe zones
 - **YouTube Shorts UI covers** the top about **170 px**, the bottom about **590 px** (so nothing important below **y 1330**), and the right rail. Nothing important sits there.
-- **Keyword strips** sit at **y 262-470** (Zorawar v3 moved them to a top of 300 after Razz's audit found them too high; Lakshmana had them about 196 px from the top, just under the UI).
+- **Keyword strips** sit at **y 262-470** (Zorawar v3 moved them to a top of 300 after Razz's audit found them too high).
 - **Action band for boards** is **y 500-1330**.
 - Place labels and emblem cards stay inside the same band.
 
@@ -96,4 +96,4 @@ the sunrise title: the epithet becomes the name (zorawar-v6 at 169.0 s)
 <!-- ledger:end -->
 
 ## Seen in
-Lakshmana STYLE-GUIDE §5; Akali v9 titles; Zorawar v3 audit rows 11 and 18; REVIEW-CHECKLIST.
+Akali v9 titles; Zorawar v3 audit rows 11 and 18; REVIEW-CHECKLIST.

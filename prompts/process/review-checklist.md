@@ -6,7 +6,7 @@ Every line was real feedback from Razz. Tick each in the snapshots (look at fram
 - [ ] Hero, ruler and soldier in one frame are at the height table (the ruler is the same body size; only the headgear is taller).
 - [ ] Two people who talk or meet stand face to face on the same ground.
 - [ ] The hero has his own look; fierce at rest, angry in confrontation (angry eyes and brows, never neutral).
-- [ ] Both eyes open except where history says otherwise; glowing eyes (mythology only) keep an iris and pupil.
+- [ ] Both eyes open except where history says otherwise; no glowing eyes.
 - [ ] Ages look right (a baby has a baby face); faces are not covered by crowns, plumes, props or titles.
 - [ ] Small background figures are scaled up when they share a shot with a main character.
 - [ ] Long robes on grown figures do not read as stilts.
@@ -85,4 +85,4 @@ Every line was real feedback from Razz. Tick each in the snapshots (look at fram
 Snapshot every scene of the last render. Check against the rows above. Write each finding into `STATE-<film>.md` with its timestamp, the rule it breaks and the planned fix. Done when every scene has a snapshot, every finding has a verdict (keep or fix, with a reason), and any new problem found is added as a row.
 
 ## Origin of the lists
-`E:\coding\shorts-github\prompts\shared\REVIEW-CHECKLIST.md` (Lakshmana, Akali v7 33 notes, 03-Dec additions), `E:\coding\shorts-github\prompts\shared\LESSONS-FROM-AKALI.md` §10, Zorawar v3 audit (25 findings) and v4 notes (7 screenshots).
+`E:\coding\shorts-github\prompts\shared\REVIEW-CHECKLIST.md` (Akali v7 33 notes, 03-Dec additions), `E:\coding\shorts-github\prompts\shared\LESSONS-FROM-AKALI.md` §10, Zorawar v3 audit (25 findings) and v4 notes (7 screenshots).

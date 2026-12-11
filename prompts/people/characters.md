@@ -5,7 +5,7 @@ Phula Singh (and the young Phula), Naina Singh, Sher Singh, Hari Singh Nalwa (th
 Zorawar Singh (and the young Zorawar: `toon(id, PAL.zorawar)`), Gulab Singh (`PAL.gulab`), the Gyalpo Tsepal Namgyal (`PAL.gyalpo`), Napoleon (`PAL.napoleon`).
 Use them as they are. A new named person gets their own folder `kit/characters/<name>/`.
 
-For every new film. This file holds the rules. A person who already has an approved look (Hari Singh Nalwa from Nalwa v5, Akali Phula Singh, Maharaja Ranjit Singh, Zorawar Singh and the others in `library\cast\`) is drawn from their card in `library\`, never redesigned. Older notes on the Lakshmana and Nalwa casts: `E:\coding\shorts-github\prompts\shared\CHARACTER-BIBLE.md`.
+For every new film. This file holds the rules. A person who already has an approved look (Hari Singh Nalwa from Nalwa v5, Akali Phula Singh, Maharaja Ranjit Singh, Zorawar Singh and the others in `library\cast\`) is drawn from their card in `library\`, never redesigned.
 
 ## 1. One height table (the biggest repeat mistake)
 - **Rule:** every rig is scaled by one helper, `FIG(kind, k)`, to a **target height in px**. No scene picks a scale by hand. Riders have their own table (`RIDER`).
@@ -28,7 +28,7 @@ For every new film. This file holds the rules. A person who already has an appro
 - **Both eyes open** on everyone unless history says otherwise. Only Ranjit Singh has a closed, relaxed blind eye (never a wink). Nalua and Sher Singh had inherited his closed eye from the shared rig; fix with a rig option (`twoEyes`).
 - **Angry means angry eyes and angry brows**, plus a red light when it is a rage. Neutral eyes in an angry line were rejected twice.
 - **A warrior hero is fierce at rest** (scowl, hooded lids, grim mouth) and the expression changes on the beats.
-- **Glowing eyes (mythology only)** keep an iris, a pupil and a highlight inside the glow; blank glowing eyes were flagged. Gold for heroes and gods, violet or amber for rivals. Historical films do not use glowing eyes (Zorawar and Akali removed them).
+- **No glowing eyes.** Historical films do not use them (Zorawar and Akali removed them).
 - **Faces are not covered** by crowns, plumes, flames, bundles or titles.
 - **Defeated or reverent people** keep eyes open with heads bowed (not closed eyes that read as dead).
 
@@ -107,4 +107,4 @@ a gap between the hat and the head on Napoleon (zorawar-v5 at 1.0 s; rule L10)
 <!-- ledger:end -->
 
 ## Seen in
-Akali v7 notes 2, 8, 17, 29; v8 images 4 and 7; Nalwa PROJECT notes; Zorawar v3 audit rows 1, 12, 13, 23; Lakshmana review (baby face, glowing eyes).
+Akali v7 notes 2, 8, 17, 29; v8 images 4 and 7; Nalwa PROJECT notes; Zorawar v3 audit rows 1, 12, 13, 23.

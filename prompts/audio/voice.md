@@ -6,7 +6,7 @@ For every new film. Script text rules are in `story\script.md`. Licences are in 
 - **ElevenLabs, voice "Maahir - Clear & Deep Mythology Guide"** for the main narration. A deep, dramatic storyteller tone.
 - **Settings:**
   - **Eleven v4 (current):** Stability 50%, Similarity 75%, Clone strength 0, Language Auto. **v4 ignores `<break>` tags**: separate lines by one blank line. Do **not** click "Auto-tag" (it inserts tags).
-  - **Eleven Multilingual v2 (older, Lakshmana):** Stability about 45-50%, Similarity 75%, Style about 30%, Speed 0.9; `<break time="0.4s" />` to `0.6s` before reveals and `...` for a trailing pause; do not overuse breaks.
+  - **Eleven Multilingual v2 (older):** Stability about 45-50%, Similarity 75%, Style about 30%, Speed 0.9; `<break time="0.4s" />` to `0.6s` before reveals and `...` for a trailing pause; do not overuse breaks.
   - **Eleven v3:** use `[pause]`, `[short pause]`, `[long pause]` and mood tags (`[dramatic]`, `[solemn]`...).
 - **Commercial use needs a paid plan.** A free plan is non-commercial and needs credit to elevenlabs.io. Say this every time.
 - **Parked state (Zorawar):** ElevenLabs may be parked (`CLAUDE.md`). Use the **scratch voice** for timing and name the render `-scratch`.
@@ -109,4 +109,4 @@ No frames: audio: the proof is a measurement (Whisper word timing and loudness),
 <!-- ledger:end -->
 
 ## Seen in
-Akali v7 (TASK steps 1-2), v8 (§8.5), v9; Zorawar v3 and v4 tasks; Lakshmana SCRIPT-GUIDE and WORKFLOW.
+Akali v7 (TASK steps 1-2), v8 (§8.5), v9; Zorawar v3 and v4 tasks.

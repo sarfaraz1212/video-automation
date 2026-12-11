@@ -22,7 +22,7 @@ For every new film. Voice and cutting are in `audio\voice.md`.
 ## 4. Mix and loudness
 - **Target -14.5 LUFS (+/- 0.5), true peak <= -1 dBTP.** Measure the render with `ffmpeg -i <file> -af ebur128=peak=true -f null -` and read the **last** summary block.
 - If the render's mix lands low or high, level the audio only (`-c:v copy`): for example `-af "volume=1.3dB,alimiter=limit=0.80:attack=5:release=80:level=0" -c:a aac -b:a 192k -ar 48000 -movflags +faststart`. Keep the un-gained render in `work/`.
-- Zorawar v3: raw -12.8 LUFS, TP -1.7 dBFS; -1.7 dB applied; final -14.5 LUFS, TP -3.3 dBFS. Nalwa v7: the renderer lowered the whole mix by 2.5 dB for one peak (-17.7 LUFS); +3.3 dB with a -1.5 dBFS limiter fixed it.
+- Zorawar v3: raw -12.8 LUFS, TP -1.7 dBFS; -1.7 dB applied; final -14.5 LUFS, TP -3.3 dBFS. Once the renderer lowered the whole mix by 2.5 dB for one peak (-17.7 LUFS); +3.3 dB with a -1.5 dBFS limiter fixed it.
 - No clipping.
 
 ## 5. Licensing
@@ -77,4 +77,4 @@ No frames: audio: the proof is a measurement (loudness, true peak, cue list), no
 <!-- ledger:end -->
 
 ## Seen in
-Lakshmana STYLE-GUIDE §7; Akali v7 notes 1, 21, 32; v8 3:56; Zorawar v3 RESULT (drum hits, measurements); Nalwa v7 RESULT (loudness).
+Akali v7 notes 1, 21, 32; v8 3:56; Zorawar v3 RESULT (drum hits, measurements).
