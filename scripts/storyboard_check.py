@@ -86,13 +86,11 @@ def _mentions(text, name):
     return nfc(name) in nfc(text)
 
 
-# The ten Sikh Gurus, the Sahibzade and the Panj Pyare are never drawn as figures. The first list is matched
-# anywhere in a person's id or names; the second only as a whole name, so that other men of the same name pass.
-SACRED = ("गुरु नानक", "गुरु अंगद", "गुरु अमर", "गुरु राम दास", "गुरु रामदास", "गुरु अर्ज", "गुरु हर", "हरगोबिंद", "हरकृष्ण",
-          "तेग़ बहादुर", "तेग बहादुर", "गुरु गोबिंद", "गुरु गोविंद", "साहिबज़ाद", "साहिबजाद", "पंज प्यार", "पाँच प्यार", "पांच प्यार",
-          "guru gobind", "guru nanak", "guru tegh", "guru arjan", "guru har", "sahibzad", "panj pyar")
-SACRED_WHOLE = {"गोबिंद सिंह", "गोविंद सिंह", "अजीत सिंह", "बाबा अजीत सिंह", "जुझार सिंह", "बाबा जुझार सिंह",
-                "बाबा ज़ोरावर सिंह", "बाबा फ़तेह सिंह", "gobind singh", "ajit singh", "jujhar singh"}
+# The Sahibzade and the Panj Pyare are never drawn as figures (a Guru is: a full figure whose face is the kit's glowFace light,
+# Razz 2026-12-11). The first list is matched anywhere in a person's id or names; the second only as a whole name, so other men of the
+# same name pass.
+SACRED = ("साहिबज़ाद", "साहिबजाद", "पंज प्यार", "पाँच प्यार", "पांच प्यार", "sahibzad", "panj pyar")
+SACRED_WHOLE = {"अजीत सिंह", "बाबा अजीत सिंह", "जुझार सिंह", "बाबा जुझार सिंह", "बाबा ज़ोरावर सिंह", "बाबा फ़तेह सिंह", "ajit singh", "jujhar singh"}
 
 
 def _sacred(pid, person):
@@ -346,7 +344,7 @@ def _check_names_and_looks(sb, rows, people, library, blocks, sounds):
             if c not in people:
                 out.append(f"cast: {r['name']}: {c} is not in the people table")
             elif _sacred(c, people[c]):
-                out.append(f"respect: {r['name']}: {c} is a Sikh Guru, a Sahibzada or one of the Panj Pyare, who are never drawn: "
+                out.append(f"respect: {r['name']}: {c} is a Sahibzada or one of the Panj Pyare, who are never drawn: "
                            f"take it out of \"cast\" and show what stands for it in \"stands_for\" (the Nishan Sahib, arrows, a kalgi, light on the fort)")
         for n in sh.get("sfx", []):
             if n not in sounds:
@@ -589,8 +587,8 @@ def _check_source(sb, rows, film, research):
         said = [w for w in dw.script_words(text) if dw.strip(w) in numbers or digits.search(w)]
         if said and not any(r["shot"].get("sources") for r in rows if r["scene"] == sc["id"]):
             out.append(f"source: {sc['id']}: the line says a number ({' '.join(said[:4])}) and no shot of the scene gives its source")
-        if (sc.get("tradition") or any(s.get("tradition") for s in sc["shots"])) and not re.search("कहते हैं|कहा जाता", nfc(text)):
-            out.append(f"source: {sc['id']}: a tradition is said as one: the line needs कहते हैं")
+        if (sc.get("tradition") or any(s.get("tradition") for s in sc["shots"])) and not re.search("कहते हैं|कहा जाता|मान्यता|परंपरा|साखी|बताया जाता", nfc(text)):
+            out.append(f"source: {sc['id']}: a tradition is said as one: the line needs a marker (मान्यता है, परंपरा है, कहा जाता है…)")
     return out
 
 

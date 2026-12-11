@@ -86,7 +86,7 @@ def examples_block(films):
     return ("EXAMPLES TO MATCH (finished films Razz approved; read both, copy their voice, line length and format, never their facts):\n"
             + "\n".join(f"  - {f.as_posix()}" for f in found)
             + "\n  hari-singh-nalwa-SCRIPT.md is the format: Hinglish lines in copy-paste blocks, a Devanagari line under each, ⚠ on lines to fact-check."
-              "\n  SCRIPT-akali-v8-approved.md is the tone: short spoken sentences, a question in the hook, \"सोचिए…\" asides, \"कहते हैं\" for tradition.\n\n")
+              "\n  SCRIPT-akali-v8-approved.md is the tone: short spoken sentences, a question in the hook, \"सोचिए…\" asides, a tradition marked as one (\"कहते हैं\" at most once a film).\n\n")
 
 
 def backbone_block(run_dir):
@@ -146,7 +146,7 @@ READ FIRST (all paths are readable; you are working in the run folder)
 - Hindi in Devanagari. Numbers and years as words (अठारह सौ चौंतीस). Hook first: one sentence that asks the whole question before naming the hero.
 - Use only facts a WRITTEN source in the dossier supports ([verified] facts as facts; [one encyclopedia] softened; [lead only] never as fact).
   A claim that only a YouTube transcript makes stays out unless a written source confirms it, except the user's own video (see above).
-  Where sources disagree use the safest wording (no year, no number). Folk tradition starts with "कहते हैं". A nickname is a nickname ("कई लोग उन्हें कहते हैं").
+  Where sources disagree use the safest wording (no year, no number). Folk tradition is marked as tradition: "कहते हैं" AT MOST ONCE in the whole script (the user finds it overused); otherwise मान्यता है, परंपरा है कि, साखी है कि, बताया जाता है, कहा जाता है, or who tells it. A nickname is a nickname ("कई लोग उन्हें कहते हैं").
 - Never invent a number, a quote or a date. Do not put in what the sources do not support.
 - Cause before effect. Show struggle before triumph. End grounded (dignity, the place or the flag, then the Fateh/Jai if it fits).
 - Accuracy is a hard rule: this is history, not myth. Check every claim against the dossier. Never overclaim: Hari Singh Nalwa took Peshawar and held the frontier

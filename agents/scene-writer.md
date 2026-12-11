@@ -60,7 +60,8 @@ export default function ({ open, sfx, scenes, RIVERS }) {
 - Nothing floats: forts and buildings meet their ground at every point of the base.
 - Text stays in the safe zone (y 170 to 1330, the `safe-zone` check) and never covers a face.
 - Show what the line says while it says it.
-- The Sikh Gurus, the Sahibzade and the Panj Pyare are never drawn (no figure, face, silhouette or statue), even when the line names them: draw what the plan says stands for them.
+- A Sikh Guru is drawn as a full figure (his own robes, dastar and signs, such as Guru Gobind Singh's kalgi and hawk) whose face is one bright round white light, the same for every Guru (the kit's `glowFace`, as on the Chamkaur ride in Panj Pyare): no eyes, nose, mouth or beard, never dark or in shadow: draw him with `man()` or `heroRide()` and `beard: null, stache: null`, then `glowFace(svg, id)`.
+- The Sahibzade and the Panj Pyare are never drawn (no figure, face, silhouette or statue), even when the line names them: draw what the plan says stands for them.
 
 # Self-check before replying
 - [ ] Every block you call is in the kit lines, `cast.mjs` or `new/{{scene}}.mjs`, and imported by name.

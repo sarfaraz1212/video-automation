@@ -702,3 +702,19 @@ export function horn(x, y, k, flip) { // a Tibetan long horn (dungchen) resting 
   return `<g transform="translate(${x},${y}) scale(${r2(flip ? -k : k)},${r2(k)})" data-k="prop"><path d="M0,0 L420,90" stroke="${OL}" stroke-width="26" stroke-linecap="round"/><path d="M0,0 L420,90" stroke="#c8a040" stroke-width="16" stroke-linecap="round"/>
     <path d="M100,22 L110,24 M220,48 L230,50 M330,72 L340,74" stroke="#8a6a20" stroke-width="20"/><ellipse cx="430" cy="92" rx="18" ry="40" transform="rotate(12 430 92)" fill="#e0b850" class="ol"/></g>`;
 }
+
+// ---------------- a Sikh Guru's face (Razz, 2026-12-11) ----------------
+// The same bright round light for every Guru, as on the Chamkaur ride in Panj Pyare: no eyes, nose, mouth or beard, never dark.
+// His dastar, clothes and signs are his own. Draw him with man() or heroRide() and a palette with beard: null, stache: null, then
+// glowFace(svg, id) puts the light under the dastar (<id>-crown), inside the head's group, so it nods and rides with him.
+export const GURU_LIGHT = { cy: -532, rx: 88, ry: 98, halo: 210 };
+export function guruLight(id) { // the light alone, in toon units of the head (group <id>-lt)
+  const { cy, rx, ry, halo } = GURU_LIGHT;
+  return `<g id="${id}-lt"><circle cx="0" cy="${cy}" r="${halo}" fill="url(#glowW)" opacity="0.9"/>
+      <ellipse cx="0" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fffdf6"/><ellipse cx="0" cy="${cy}" rx="${rx - 24}" ry="${ry - 26}" fill="#ffffff"/></g>`;
+}
+export function glowFace(svg, id) { // a Guru drawn by man() or heroRide() (beard: null), with the light over his face
+  const at = `<g id="${id}-crown">`;
+  if (!svg.includes(at)) throw new Error(`glowFace: ${id} has no dastar group (<g id="${id}-crown">)`);
+  return svg.replace(at, `${guruLight(id)}${at}`);
+}

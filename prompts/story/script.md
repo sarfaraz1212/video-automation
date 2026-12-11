@@ -44,7 +44,7 @@ From shorts-kit (`docs/soul/01-voice-and-structure.md` §3c): a script that pass
 
 ## 4. Facts and tradition
 - **Primary sources first.** Valmiki, Wikipedia pages with citations, Encyclopaedia of Sikhism (eos.learnpunjabi.org), museum collections, Cunningham, *A History of the Sikhs* (1849). Read full pages; no logins.
-- **Mark folk tradition with "कहते हैं"**, and never present a tradition as a fact.
+- **Mark folk tradition as tradition**, and never present a tradition as a fact. **"कहते हैं" at most once in a film** (Razz, 2026-12-11: it was everywhere); otherwise vary the marker (मान्यता है, परंपरा है कि, साखी है कि, बताया जाता है, कहा जाता है) or name who tells it ("सिख इतिहास के मुताबिक़", "ज़फ़रनामा में").
 - **Claims from a YouTube source** enter the script only after a **written source confirms them** (Zorawar v3 "only six dead", cutting Skardu's water, "700 left" were left out as unchecked).
   - **Except the video Razz gives in the form:** he wants most of the script from it. Tell its story in its order. Its claims that no written source confirms may stay when they are its story, told as its telling ("कहते हैं"), marked ⚠ and listed for Razz. A written source that says otherwise wins.
 - **Read the dossier's marks:** [verified] is said as fact, [one encyclopedia] is softened or attributed, [lead only] is never said as fact.
@@ -75,7 +75,7 @@ From shorts-kit (`docs/soul/01-voice-and-structure.md` §3c): a script that pass
 - [ ] Every paragraph ends with a pull; the payoff adds something new; one moment is told slowly.
 - [ ] Cause before effect in both narration and pictures.
 - [ ] Every title is explained before it is given.
-- [ ] Every number has a source; every tradition says "कहते हैं".
+- [ ] Every number has a source; every tradition is marked as one, and "कहते हैं" is said at most once.
 - [ ] The script text was approved by Razz before voice and visuals.
 - [ ] Length within 2:59 (or exactly 178.000 s for Zorawar).
 - [ ] Names checked and flagged for Razz's ear.
@@ -133,7 +133,7 @@ the line names Napoleon and the picture does not show him (zorawar-v4 at 1.5 s; 
   _(enforced by: check; said in zorawar-v6, 2026-12-05)_
 - **L31** Every "victory" in a Sikh or conquest sense is written फ़तेह on screen and in the script. The voice uses Razz's own one-word take, spliced in.  
   _(enforced by: default, check; said in zorawar-v6, 2026-12-05)_
-- **L32** Every number has a source in the research file. A tradition is marked "कहते हैं". The year is said only when the sources agree.  
+- **L32** Every number has a source in the research file. A tradition is marked as one ("कहते हैं" at most once a film). The year is said only when the sources agree.  
   _(enforced by: check; said in all, 2026-12-05)_
 - **C16** The first sentence asks the whole question and works alone; every title is explained before it is given.  
   _(enforced by: open; said in all, 2026-12-05)_

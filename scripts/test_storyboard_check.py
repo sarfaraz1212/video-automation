@@ -92,9 +92,8 @@ class Refusals(unittest.TestCase):
         shot(sb, "hook", "A")["cast"].append("nobody")
         self.assert_fails(sb, "cast", "nobody")
 
-    def test_a_guru_a_sahibzada_or_a_pyara_is_never_in_a_shot(self):
-        for pid, name in (("guru", "गुरु गोबिंद सिंह"), ("gobind", "गोबिंद सिंह"), ("tegh", "गुरु तेग़ बहादुर"),
-                          ("ajit", "साहिबज़ादा अजीत सिंह"), ("jujhar", "बाबा जुझार सिंह"), ("p5", "पंज प्यारे")):
+    def test_a_sahibzada_or_a_pyara_is_never_in_a_shot(self):
+        for pid, name in (("ajit", "साहिबज़ादा अजीत सिंह"), ("jujhar", "बाबा जुझार सिंह"), ("p5", "पंज प्यारे")):
             sb = board()
             sb["people"][pid] = {"name": name}
             shot(sb, "hook", "A")["cast"].append(pid)
@@ -106,7 +105,8 @@ class Refusals(unittest.TestCase):
         shot(sb, "hook", "A")["stands_for"] = {"guru": "the Nishan Sahib over the fort"}
         sb["people"]["sandhanwalia"] = {"name": "अजीत सिंह संधावालिया"}
         sb["people"]["drona"] = {"name": "गुरु द्रोणाचार्य"}
-        shot(sb, "hook", "A")["cast"] += ["sandhanwalia", "drona"]
+        sb["people"]["tegh"] = {"name": "गुरु तेग़ बहादुर"}             # a Guru is drawn, with the glowFace light (Razz, 2026-12-11)
+        shot(sb, "hook", "A")["cast"] += ["sandhanwalia", "drona", "tegh"]
         self.assertEqual([p for p in run(sb) if p.startswith("respect")], [])
 
     def test_every_writer_is_told_they_are_never_drawn(self):
@@ -252,7 +252,7 @@ class Refusals(unittest.TestCase):
     def test_a_tradition_not_said_as_one(self):
         sb = board()
         next(s for s in sb["scenes"] if s["id"] == "legacy")["tradition"] = True
-        self.assert_fails(sb, "source", "कहते हैं")
+        self.assert_fails(sb, "source", "marker")
 
     def test_a_modern_flag_in_1841(self):
         sb = board()

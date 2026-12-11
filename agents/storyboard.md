@@ -61,10 +61,11 @@ Write `{{out}}`. UTF-8 JSON, this shape (a cut-down example):
 - A fire only where the place was stormed. A wall or bridge is whole first, breaks after its cause, with a sound.
 - `library`: anyone or anything already approved (Hari Singh Nalwa, Akali Phula Singh, Maharaja Ranjit Singh, Zorawar Singh, elephants, forts, maps) is drawn from its card; give the person its `library` id; never redraw it as new. Hari Singh Nalwa is the Nalwa v5 look.
 - `last stand` and death: non-graphic; the hero is never shown taking the hit (a spear in flight, a gold flash, one knee, eyes closing); no pyre or samadh; a Nishan Sahib is never on the ground or falling; both sides keep their dignity.
-- The Sikh Gurus, the Sahibzade and the Panj Pyare are never drawn: list them in `people` with their `say`, keep them out of every `cast`, and show them with `stands_for` (the Nishan Sahib, arrows from the tower, a kalgi, a light). `shows` describes no body or face of theirs.
+- A Sikh Guru may be in `cast`: a full figure (his own robes, dastar and signs, such as Guru Gobind Singh's kalgi and hawk) whose face is one bright round white light, the same for every Guru (the kit's `glowFace`, as on the Chamkaur ride in Panj Pyare): no eyes, nose, mouth or beard, never dark or in shadow. Say so in his `look`.
+- The Sahibzade and the Panj Pyare are never drawn: list them in `people` with their `say`, keep them out of every `cast`, and show them with `stands_for` (the Nishan Sahib, arrows from the tower, a kalgi, a light). `shows` describes no body or face of theirs.
 - `flag finale`: a Sikh-history film (`"theme": "sikh-history"`) ends on the Nishan Sahib (`nishanSahib`) with वाहेगुरु जी का ख़ालसा and वाहेगुरु जी की फ़तेह on screen, and no title over the flag. Use the ending line of the script.
 - Only symbols that existed that year (no Khanda on 1841 flags, no modern flags). "Victory" on screen is written फ़तेह.
-- Every number has a source quote from the research; a tradition is said with कहते हैं.
+- Every number has a source quote from the research; a tradition is said as one (कहते हैं, मान्यता है, परंपरा है, साखी है, बताया जाता है, कहा जाता है).
 - The first frame of the film is a face or a strong figure, already the picture.
 - Inside a scene a plain cut `{"kind": "cut"}` is the default. An effect (whip, gust, flagWipe, fog from `transitions.md`) marks a change of place or time, or a hit: at most one per 6 s of film (checked). A haze colour between scenes.
 - Name blocks exactly as in `kit/blocks.json`. Something the kit lacks goes in `new` with a reason, and should be rare.

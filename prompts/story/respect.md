@@ -3,7 +3,9 @@
 For every new film, and especially Sikh history. These are rules, not preferences; a violation is a failed review.
 
 ## 1. Sikh symbols
-- **The ten Sikh Gurus, the Sahibzade and the Panj Pyare are never drawn** as figures, faces, silhouettes or statues. They are named, and shown by what stands for them: the Nishan Sahib, arrows flying from the tower, a kalgi, a light, the fort they held. No actor's voice or invented words for them.
+- **A Sikh Guru is drawn as a full figure (his own robes, dastar and signs, such as Guru Gobind Singh's kalgi and hawk) whose face is one bright round white light, the same for every Guru (the kit's `glowFace`, as on the Chamkaur ride in Panj Pyare): no eyes, nose, mouth or beard, never dark or in shadow** (Razz, 2026-12-11; before this the Gurus were not drawn at all). The same glow in every shot and video.
+- **The Sahibzade and the Panj Pyare are never drawn** as figures, faces, silhouettes or statues. They are named, and shown by what stands for them: the Nishan Sahib, arrows flying from the tower, a kalgi, a light, the fort they held.
+- No actor's voice or invented words for a Guru, a Sahibzada or one of the Panj Pyare.
 - **A Nishan Sahib is always upright.** It is never on the ground, trampled, falling, burnt or used as a prop to be knocked over. A fort changes hands by a flag change, not a thrown-down Nishan Sahib.
 - **Look:** a saffron flag with a **dark-blue Khanda** (in Nalwa, Akali and Zorawar v4), on a staff with a khanda top. The Khanda must be drawn correctly: a double-edged sword in the centre, a chakkar around it, two crossed kirpans (never a malformed "stub sword in a Φ").
 - **The Khanda emblem and any other emblem must exist in the period shown.** Check when the present Khanda emblem came into use before drawing it for 1834-1841 (Zorawar v4 §D).
