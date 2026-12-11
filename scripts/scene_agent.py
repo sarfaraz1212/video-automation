@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from blocks import reference as kit_page
 import claude_cli
+import spec
 import draft_words as dw
 import envcfg
 import guard
@@ -306,7 +307,7 @@ def write_prompt(film_dir, sid, data, cfg):
     text = PROMPT.read_text(encoding="utf-8")
     for k, v in values.items():
         text = text.replace("{{" + k + "}}", str(v))
-    return text
+    return spec.spec_block(film_dir.parent) + text
 
 
 def fix_prompt(film_dir, sid, problems, fails, cfg):

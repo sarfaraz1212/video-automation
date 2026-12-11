@@ -31,6 +31,13 @@ class Pure(unittest.TestCase):
                   "story/script.md", "story/respect.md", "audio/voice.md", "कहते हैं", "break time"):
             self.assertIn(s, p)
 
+    def test_the_spec_from_the_interview_reaches_the_writer(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertNotIn("THE USER'S SPEC", sa.build_prompt(BRIEF, Path(d), Path("E:/prompts")))
+            (Path(d) / "docs").mkdir()
+            (Path(d) / "docs" / "SPEC.md").write_text("## Moments, in order\n1. The snow pass at dawn.", encoding="utf-8")
+            self.assertIn("1. The snow pass at dawn.", sa.build_prompt(BRIEF, Path(d), Path("E:/prompts")))
+
     def test_prompt_lists_every_md_file_in_the_prompts_folder(self):
         with tempfile.TemporaryDirectory() as d:
             pr = Path(d) / "prompts"

@@ -18,6 +18,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
 
+import interview
 from brief import videos_for
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,7 +45,8 @@ BY_RATIO = {"9:16": "TikTok", "16:9": "YouTube landscape", "4:5": "Instagram pos
 # the steps the panel shows, in order: key, label, what it is
 STEPS = [
     ("research", "Research", "Finds and reads sources with the local model, writes the dossier"),
-    ("script", "Script", "Claude writes the hooks and the narration from the dossier"),
+    ("interview", "Interview", "Opus asks about the story and the look; your answers become the video's spec"),
+    ("script", "Script", "Claude writes the hooks and the narration from the dossier and your spec"),
     ("approval", "Script approval", "Approved automatically: the film carries on without waiting for you"),
     ("storyboard", "Shot plan", "Claude plans every shot and checks the plan against the rules"),
     ("scenes", "Scenes", "Claude draws each scene; the vision model checks every frame; problems are fixed in rounds"),
@@ -54,7 +56,8 @@ STEPS = [
 KEYS = [k for k, _, _ in STEPS]
 # the step each pipeline stage is in the middle of (None: everything is done)
 STAGE_STEP = {
-    "brief saved": "research", "research": "research", "research done": "script", "script drafted": "approval",
+    "brief saved": "research", "research": "research", "research done": "interview", "interviewing": "interview",
+    "spec written": "script", "script drafted": "approval",
     "script approved": "storyboard", "storyboard ready": "scenes", "scenes built": "voice", "waiting for voice": "voice",
     "film ready": None, "video drafted": None,
 }
@@ -324,11 +327,12 @@ DOING = [
     (r"scene_agent", "scenes", "Scenes: writing, building and looking"),
     (r"storyboard", "storyboard", "Planning the shots"),
     (r"script_agent", "script", "Writing the script"),
+    (r"interview_agent", "interview", "Claude reads your answers and writes the next questions"),
     (r"research_agent", "research", "Researching"),
 ]
 
 OWNERS = [(r"make_film", "film"), (r"scene_agent|edit_agent", "scenes"), (r"storyboard", "storyboard"), (r"script_agent", "script"),
-          (r"research_agent", "research")]
+          (r"interview_agent", "interview"), (r"research_agent", "research")]
 
 DOING_PS = """
 $rid = '%s'
@@ -398,6 +402,13 @@ def details(folder: Path, key: str, local: dict | None) -> list[dict]:
                               "note": f"{f.stat().st_size // 1024 // 1024} MB of audio (saved {saved}). Works silently: about 15-30 min on the CPU, 1-3 min on the GPU"})
         if local and local.get("facts"):
             items.append({"label": f"{len(local['facts'])} facts read out of the sources by the local model", "status": "done", "note": ""})
+    elif key == "interview":
+        for r in interview._rounds(folder):
+            if r["questions"]:
+                items.append({"label": f"Round {r['n']}: {len(r['questions'])} questions", "status": "done" if r["answers"] is not None else "waiting",
+                              "note": "answered" if r["answers"] is not None else "waiting for your answers"})
+        if (folder / "docs" / "SPEC.md").is_file():
+            items.append({"label": "Spec written", "status": "done", "note": "docs/SPEC.md"})
     elif key == "script":
         n = folder / "script" / "narration.txt"
         if n.is_file():
@@ -441,7 +452,7 @@ def details(folder: Path, key: str, local: dict | None) -> list[dict]:
 
 
 # Typical seconds of each step on this PC before any run has finished it (measured on the Zafarnama run); learned_typical replaces them.
-TYPICAL_S = {"research": 4200, "script": 360, "approval": 0, "storyboard": 1100, "scenes": 2100, "voice": 120, "film": 2400}
+TYPICAL_S = {"research": 4200, "interview": 300, "script": 360, "approval": 0, "storyboard": 1100, "scenes": 2100, "voice": 120, "film": 2400}
 FILM_PHASES = (("build", 100), ("check", 1500), ("render", 600), ("loudness", 60), ("sync", 120), ("sheets", 60))   # make_film's phases, in order
 
 
@@ -577,7 +588,7 @@ def sync(db, run_id: str) -> bool:
         if stage not in ("brief saved", "research") and dossier.is_file() and not db.query("SELECT 1 AS ok FROM run_research WHERE run_id = ?", [run_id]):
             db.query("INSERT INTO run_research (run_id, dossier, length_s, open_questions_json, created) VALUES (?,?,?,?,?)",
                      [run_id, dossier.read_text(encoding="utf-8"), run["length_s"], "[]", _now()])
-        if stage not in ("brief saved", "research", "research done"):
+        if stage not in ("brief saved", "research", "research done", "interviewing", "spec written"):
             script = _script_from_disk(folder)
             if script and not db.query("SELECT 1 AS ok FROM run_videos WHERE run_id = ?", [run_id]):
                 vids = videos_for(db_run(db, run_id))
@@ -601,8 +612,9 @@ def sync(db, run_id: str) -> bool:
         if why and not doing(run_id) and not agents_busy(run_id):   # an agent stopped with an error (db.mark_stopped): show it on its step
             return _show_stop(db, run_id, folder, local, stage, why)
         current = STAGE_STEP.get(stage, "research")
-        picking = len(fact_picks.unpicked(folder)) if stage == "research done" else 0   # the script waits for the user's picks
-        waiting = stage == "waiting for voice" or bool(picking)
+        picking = len(fact_picks.unpicked(folder)) if stage == "research done" else 0   # the interview waits for the user's picks
+        asking = stage in ("research done", "interviewing") and interview.waiting(folder)   # a round of questions waits for the user's answers
+        waiting = stage == "waiting for voice" or bool(picking) or asking
         if current == "voice" and not waiting and measure(folder, "voice") == 1.0:   # every line has its voice file (scratch or real): the pipeline stage lags behind
             current = "film"
         current = _unfinished(folder, current)
@@ -633,7 +645,9 @@ def sync(db, run_id: str) -> bool:
         if stage == "waiting for voice":
             notes["voice"] = "Save your ElevenLabs take as voice/take.mp3, then continue"
         if picking:
-            notes["script"] = f"Pick the facts that disagree ({picking} left); the script is written after"
+            notes["interview"] = f"Pick the facts that disagree ({picking} left); the interview starts after"
+        elif asking:
+            notes["interview"] = "Answer this round of questions; Claude asks the next or writes the spec"
         _apply_steps(db, run_id, current, waiting, items, notes)
         if stage != run["stage"]:
             db.query("UPDATE runs SET stage = ? WHERE id = ?", [stage, run_id])

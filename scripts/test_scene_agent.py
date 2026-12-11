@@ -206,6 +206,13 @@ class Loop(Base):
         self.assertNotIn("stills.mjs", text)
         self.assertNotIn("{{", text)
 
+    def test_the_spec_leads_the_scene_prompt_only_when_there_is_one(self):
+        write = lambda: sa.write_prompt(self.film, "wazir", sa.scene_data(self.film, "wazir"), sa.envcfg.load())
+        self.assertNotIn("THE USER'S SPEC", write())
+        (self.film.parent / "docs").mkdir(exist_ok=True)
+        (self.film.parent / "docs" / "SPEC.md").write_text("## Look\nThe Panj Pyare wear saffron.", encoding="utf-8")
+        self.assertIn("The Panj Pyare wear saffron.", write())
+
     def test_writer_reads_the_kit_on_one_page(self):
         text = sa.write_prompt(self.film, "wazir", sa.scene_data(self.film, "wazir"), sa.envcfg.load())
         page = (sa.ROOT / "kit" / "REFERENCE.md").read_text(encoding="utf-8")

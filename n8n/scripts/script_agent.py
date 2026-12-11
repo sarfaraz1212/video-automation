@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))      # 
 import claude_cli
 import db
 import fact_picks
+import spec
 import vp_common as vp
 
 WORDS_PER_SECOND = 2.45          # measured on the ElevenLabs Maahir read of the Zorawar script (261 words in 106 s)
@@ -141,7 +142,7 @@ READ FIRST (all paths are readable; you are working in the run folder)
    to see what the sources leave open, and (search without --run) to see what earlier videos already found about the same people or places.
    It only holds a digest: open the file it names before you rely on a fact.
 
-{examples_block(film_notes_dir())}{backbone_block(run_dir)}RULES THAT MATTER MOST
+{examples_block(film_notes_dir())}{backbone_block(run_dir)}{spec.spec_block(run_dir)}RULES THAT MATTER MOST
 - Hindi in Devanagari. Numbers and years as words (अठारह सौ चौंतीस). Hook first: one sentence that asks the whole question before naming the hero.
 - Use only facts a WRITTEN source in the dossier supports ([verified] facts as facts; [one encyclopedia] softened; [lead only] never as fact).
   A claim that only a YouTube transcript makes stays out unless a written source confirms it, except the user's own video (see above).

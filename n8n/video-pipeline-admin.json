@@ -69,6 +69,19 @@
     },
     {
       "parameters": {
+        "command": "=\"%VP_PYTHON%\" -X utf8 -B \"scripts\\interview_agent.py\" \"{{ $('Brief saved').item.json.brief.run_id }}\""
+      },
+      "id": "38b188f0-d831-4fce-9c41-8f0eb2ac4d87",
+      "name": "Interview agent",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
         "command": "=\"%VP_PYTHON%\" -X utf8 -B \"scripts\\script_agent.py\" \"{{ $('Brief saved').item.json.brief.run_id }}\""
       },
       "id": "d4000000-0000-4000-8000-000000000005",
@@ -76,7 +89,7 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        960,
+        1200,
         0
       ]
     },
@@ -89,7 +102,7 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        1200,
+        1440,
         0
       ]
     }
@@ -132,7 +145,7 @@
       "main": [
         [
           {
-            "node": "Script agent",
+            "node": "Interview agent",
             "type": "main",
             "index": 0
           }
@@ -144,6 +157,17 @@
         [
           {
             "node": "Video agent (auto-approved)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interview agent": {
+      "main": [
+        [
+          {
+            "node": "Script agent",
             "type": "main",
             "index": 0
           }

@@ -28,6 +28,7 @@ The scene writer reads only its row, left to right. A row gives: the worked exam
 | | `motion.md` | The natural walk, no fake motion, nobody floats, hits, charges |
 | | `text-and-framing.md` | Safe zones, keyword strips, labels, thumbnail, fonts |
 | | `transitions.md` | Every seam the films use (whip pan, gust, flag wipe, fog, haze, punch-in, Akali's iris and drum cut): the block, its timing, a frame strip |
+| | `channel-decisions.md` | Standing decisions Razz approved in a video's interview (how a Guru is shown, the flag, the look); only the interviewer writes it |
 | `people\` | `characters.md` | The one height table, a distinctive hero, eyes and faces, held objects, the rig |
 | | `soldiers.md` | Army density, ranks, upright vs lean, feet on the ground, flags and outfits, push-back, riders |
 | `buildings\` | `castles.md` | Forts, palaces, temples, bridges: never floating, scale, features, siege and fall, regional types |

@@ -97,6 +97,18 @@ class Prompt(Base):
         self.assertIn("scenes/mid.mjs", text)
         self.assertIn("the plan is", text)
 
+    def test_the_spec_leads_the_edit_prompt_and_an_edit_is_written_into_it(self):
+        self.assertNotIn("THE USER'S SPEC", ea.edit_prompt(self.film, "mid", "x", [], CFG))
+        self.assertFalse(ea.spec.append_change(self.film.parent, "x"))   # no spec: nothing is written
+        (self.film.parent / "docs").mkdir(exist_ok=True)
+        (self.film.parent / "docs" / "SPEC.md").write_text("## Look\nThe Panj Pyare wear saffron.", encoding="utf-8")
+        self.assertIn("The Panj Pyare wear saffron.", ea.edit_prompt(self.film, "mid", "x", [], CFG))
+        self.assertTrue(ea.spec.append_change(self.film.parent, "make the sky\ndarker", "edit 001: 1 of 1 points done"))
+        ea.spec.append_change(self.film.parent, "flag red")
+        text = (self.film.parent / "docs" / "SPEC.md").read_text(encoding="utf-8")
+        self.assertEqual(text.count("## Changes after the first cut"), 1)
+        self.assertTrue(text.endswith("- make the sky darker (edit 001: 1 of 1 points done)\n- flag red\n"))
+
     def test_an_imported_film_without_shot_plans_uses_its_narration_lines(self):
         shutil.rmtree(self.film / "work")
         (self.film / "narration").mkdir(exist_ok=True)

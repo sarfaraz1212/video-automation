@@ -18,6 +18,7 @@ import auth
 import bridge
 import edits
 import facts
+import interview
 import models
 import n8n
 import pipeline
@@ -339,6 +340,10 @@ async def voice_take(run_id: str, request: Request) -> dict[str, Any]:
     return {"ok": True}
 
 
+class AnswersIn(BaseModel):
+    answers: dict[str, str]
+
+
 class PicksIn(BaseModel):
     picks: dict[str, str]
 
@@ -368,6 +373,28 @@ def pick_facts(run_id: str, body: PicksIn) -> dict[str, Any]:
         except pipeline.NotConnected as e:
             raise HTTPException(status_code=503, detail=f"The picks are saved, but the run did not start: {e}. Press Continue when n8n is up.")
     return {"ok": True, "left": left, "started": started}
+
+
+@protected.get("/videos/{run_id}/interview")
+def interview_rounds(run_id: str) -> dict[str, Any]:
+    return interview.listing(run_id)
+
+
+@protected.post("/videos/{run_id}/interview")
+def answer_interview(run_id: str, body: AnswersIn) -> dict[str, Any]:
+    """Save the answers to the round that waits; the run carries on and Claude asks the next round (or writes the spec)."""
+    run = get_run(get_db(), run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail=f"no video {run_id}")
+    n = interview.save(run_id, body.answers)
+    started = False
+    if run["status"] != "running":
+        try:
+            pipeline.continue_run(get_db(), run_id)
+            started = True
+        except pipeline.NotConnected as e:
+            raise HTTPException(status_code=503, detail=f"The answers are saved, but the run did not start: {e}. Press Continue when n8n is up.")
+    return {"ok": True, "round": n, "started": started}
 
 
 @protected.get("/platforms")

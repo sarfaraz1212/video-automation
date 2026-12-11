@@ -71,7 +71,7 @@ def _exe(cfg, which=shutil.which, home=None):
     raise RuntimeError("the Claude CLI was not found: set claude in env.json or VP_CLAUDE_CMD")
 
 
-def command(prompt, *, role="writer", tools=("Read",), add_dirs=(), permission_mode=None, env=None, cfg=None, which=shutil.which, home=None, model=None):
+def command(prompt, *, role="writer", tools=("Read",), add_dirs=(), permission_mode=None, env=None, cfg=None, which=shutil.which, home=None, model=None, resume=None):
     """(args, stdin). The stand-in (VP_CLAUDE_CMD) gets the prompt on stdin and no flags; the real CLI gets the prompt with -p."""
     env = os.environ if env is None else env
     cfg = cfg if cfg is not None else {}
@@ -90,22 +90,24 @@ def command(prompt, *, role="writer", tools=("Read",), add_dirs=(), permission_m
         args += ["--permission-mode", permission_mode]
     for d in add_dirs:
         args += ["--add-dir", str(d)]
+    if resume:                                                # carry on an earlier session: its whole conversation, read from the cache
+        args += ["--resume", resume]
     return args, None
 
 
 def parse(stdout):
-    """{text, cost, usage} from the CLI's json output; plain text is returned as it is. An error result raises."""
+    """{text, cost, usage, session_id} from the CLI's json output; plain text is returned as it is. An error result raises."""
     try:
         data = json.loads(stdout)
     except (ValueError, TypeError):
-        return {"text": stdout, "cost": None, "usage": None}
+        return {"text": stdout, "cost": None, "usage": None, "session_id": None}
     if isinstance(data, list):                       # a stream: take its result item
         data = next((x for x in reversed(data) if isinstance(x, dict) and x.get("type") == "result"), {})
     if not isinstance(data, dict) or "result" not in data:
-        return {"text": stdout, "cost": None, "usage": None}
+        return {"text": stdout, "cost": None, "usage": None, "session_id": None}
     if data.get("is_error"):
         raise RuntimeError(f"claude reported an error: {str(data.get('result'))[:400]}")
-    return {"text": data.get("result") or "", "cost": data.get("total_cost_usd"), "usage": data.get("usage")}
+    return {"text": data.get("result") or "", "cost": data.get("total_cost_usd"), "usage": data.get("usage"), "session_id": data.get("session_id")}
 
 
 def usage_log_path(env=None):
@@ -158,15 +160,16 @@ def _one_at_a_time(lock_path, cwd, label):
     return f
 
 
-def run(prompt, *, role="writer", cwd=None, tools=("Read",), add_dirs=(), permission_mode=None, timeout=1800, label="", env=None, cfg=None, usage_log=None, model=None):
-    """Runs one Claude session and returns {text, raw, cost, usage, seconds}. Raises RuntimeError on a non-zero exit, a timeout or an error result."""
+def run(prompt, *, role="writer", cwd=None, tools=("Read",), add_dirs=(), permission_mode=None, timeout=1800, label="", env=None, cfg=None, usage_log=None, model=None,
+        resume=None):
+    """Runs one Claude session and returns {text, raw, cost, usage, session_id, seconds}. `resume` (a session_id) carries on that session. Raises RuntimeError on a non-zero exit, a timeout or an error result."""
     env = os.environ if env is None else env
     if cfg is None:
         try:
             cfg = envcfg.load()
         except OSError:
             cfg = {}
-    args, stdin = command(prompt, role=role, tools=tools, add_dirs=add_dirs, permission_mode=permission_mode, env=env, cfg=cfg, model=model)
+    args, stdin = command(prompt, role=role, tools=tools, add_dirs=add_dirs, permission_mode=permission_mode, env=env, cfg=cfg, model=model, resume=resume)
     log = Path(usage_log) if usage_log else usage_log_path(env)
     held = _one_at_a_time(log.with_suffix(".lock"), cwd, label)    # never two Claude sessions at once (the lock sits by the usage log)
     entry = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "label": label, "role": role, "model": model_for(role, env, cfg, model), "effort": effort_for(env, cfg), "ok": False}

@@ -70,6 +70,12 @@ class Write(Base):
         self.assertEqual((st.notes(None), st.notes(self.film / "nope.json")), ("(none)", "(none)"))
         self.assertIn("show all 5 pyaare in the opening scene", st.build_prompt(self.film, self.film / "sb.json", brief=brief))
 
+    def test_the_spec_leads_the_plan_prompt_only_when_there_is_one(self):
+        self.assertNotIn("THE USER'S SPEC", st.build_prompt(self.film, self.film / "sb.json"))
+        (self.film.parent / "docs").mkdir(exist_ok=True)
+        (self.film.parent / "docs" / "SPEC.md").write_text("## Look\nThe Panj Pyare wear saffron.", encoding="utf-8")
+        self.assertIn("The Panj Pyare wear saffron.", st.build_prompt(self.film, self.film / "sb.json"))
+
     def test_an_example_of_the_same_script_is_not_shown(self):
         self.answer(BOARD)
         st.make(self.film, env=self.env)

@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.append(str(Path(__file__).resolve().parent.parent / "n8n" / "scripts"))   # video_agent: the scratch voice and the word timing
 import claude_cli
+import spec
 import envcfg
 
 TIME = re.compile(r"(?<![\d:.])(\d{1,2}):(\d{2}(?:\.\d+)?)(?![\d:])|\bat\s+(\d+(?:\.\d+)?)\s*s(?:ec(?:ond)?s?)?\b", re.I)
@@ -420,7 +421,7 @@ def edit_prompt(film_dir, sid, text, refs, cfg, spoken=None):
     frames ="".join(f"\n- [{r['n']}] at film time {_at(r['t'])} (scene time {r.get('scene_t', 0):.1f} s, shot {r.get('shot') or '?'}): the frame they captured is "
                      f"`{(film_dir / 'edits' / r['edit'] / r['image']).as_posix()}`; Read it." for r in refs)
     plan = film_dir / "work" / sid / "scene.json"   # an imported film (Zorawar v6) has no shot plan
-    return f"""A viewer watched a vertical history film and asked for a change. Change the scene file `{(film_dir / 'scenes' / f'{sid}.mjs').as_posix()}` (edit it in place).
+    return spec.spec_block(film_dir.parent) + f"""A viewer watched a vertical history film and asked for a change. Change the scene file `{(film_dir / 'scenes' / f'{sid}.mjs').as_posix()}` (edit it in place).
 The contract and the bar are in `{sa.PROMPT.as_posix()}`{f"; the plan is `{plan.as_posix()}`" if plan.is_file() else ""}.
 
 Their note, word for word:
@@ -543,8 +544,11 @@ def run(film_dir, edit_id, render=True, env=None, cfg=None, log=print):
                                        skip_sync=any(film_dir.glob("voice/*.draft")))
             if film["failed"] in ("build", "check", "render"):   # a loudness or sync miss keeps the film (user, 2026-12-11)
                 raise RuntimeError(f"the render stopped at its {film['failed']} step")
-        put(status="done", step="done", render=film and Path(film["film"]).name, items=checklist(text, notes.values(), said),
+        items = checklist(text, notes.values(), said)
+        put(status="done", step="done", render=film and Path(film["film"]).name, items=items,
             words={lid: new for lid, (_, new) in changed.items()})
+        done = sum(i["done"] is True for i in items)   # later edits and re-renders keep what was asked: it goes into the spec
+        spec.append_change(film_dir.parent, text, f"edit {edit_id}: {done} of {len(items)} points done")
     except Exception as e:  # noqa: BLE001
         put(status="failed", message=str(e) if isinstance(e, RuntimeError) else f"{type(e).__name__}: {e}")
     finally:

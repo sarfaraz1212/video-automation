@@ -1,6 +1,6 @@
 # Plan: an interview step between research and script (grilling → to-spec, in the panel)
 
-Status: planned 2026-12-11, not built yet (after the Panj Pyare videos). Step 0 (reference films) was done the same day.
+Status: built 2026-12-11 (steps 1–6 and the style guide). Not yet tried on a real run: start one from the panel and answer round 1. Step 0 (reference films) was done the same day.
 
 ## Context
 Today the run goes research → script with no say from you about *how* the film looks or what it stresses. Later sessions (script writer, shot planner, scene writers, edit sessions) each guess on their own, so Gurus, Panj Pyare dress, flags and so on drift between scenes and videos.

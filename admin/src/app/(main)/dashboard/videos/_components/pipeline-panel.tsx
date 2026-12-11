@@ -23,6 +23,7 @@ import type { Pipeline, PipelineStep } from "@/lib/api";
 import { continuePipelineAction, killPipelineAction, startPipelineAction } from "@/server/auth-actions";
 
 import { FactsPicker } from "./facts-card";
+import { InterviewCard } from "./interview-card";
 import { ResearchView } from "./research-view";
 import { ScriptEditor } from "./script-editor";
 
@@ -298,7 +299,8 @@ export function PipelinePanel({
             const hasScript = step.key === "approval" && shown;
             const hasCuts = step.key === "cuts_approval" && shown;
             const hasResearch = step.key === "research" && step.status === "done";
-            const hasFacts = step.key === "script" && step.status === "waiting"; // the script waits for fact picks
+            // the interview waits for fact picks, then for answers to each round; done, it shows the spec
+            const hasFacts = step.key === "interview" && step.status !== "pending";
             const expanded = open[step.n] ?? auto;
             const canOpen =
               step.items.length > 0 || step.status === "running" || hasScript || hasCuts || hasResearch || hasFacts;
@@ -384,8 +386,9 @@ export function PipelinePanel({
                   </div>
                 ) : null}
                 {expanded && hasFacts ? (
-                  <div className="mb-3 ml-8 border-l pl-4">
+                  <div className="mb-3 ml-8 flex flex-col gap-4 border-l pl-4">
                     <FactsPicker runId={runId} onPicked={() => void load()} />
+                    <InterviewCard runId={runId} onSent={() => void load()} />
                   </div>
                 ) : null}
                 {expanded && !hasScript && !hasCuts && !hasResearch && !hasFacts ? (

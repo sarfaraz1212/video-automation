@@ -96,6 +96,14 @@ class Parse(unittest.TestCase):
         self.assertEqual(p["cost"], 0.0421)
         self.assertEqual(p["usage"]["output_tokens"], 80)
 
+    def test_a_resumed_session_carries_on_and_its_id_comes_back(self):
+        args, _ = cc.command("answers", resume="sess-1", env={}, cfg=CFG, which=lambda n: None, home=Path("Z:/nowhere"))
+        self.assertEqual(args[args.index("--resume") + 1], "sess-1")
+        fresh, _ = cc.command("first", env={}, cfg=CFG, which=lambda n: None, home=Path("Z:/nowhere"))
+        self.assertNotIn("--resume", fresh)
+        self.assertEqual(cc.parse(json.dumps({"type": "result", "result": "ok", "session_id": "sess-2"}))["session_id"], "sess-2")
+        self.assertIsNone(cc.parse("plain")["session_id"])
+
     def test_plain_text_is_the_text(self):
         p = cc.parse("just words\n")
         self.assertEqual(p["text"], "just words\n")

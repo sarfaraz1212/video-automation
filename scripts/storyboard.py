@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import claude_cli
+import spec
 import draft_words as dw
 import envcfg
 import guard
@@ -110,7 +111,7 @@ def build_prompt(film_dir, out, brief=None, script=None, research=(), cfg=None, 
     cards = ", ".join(f"`{(ROOT / 'prompts' / 'library' / e['card']).as_posix()}`" for e in lib if any(sc._mentions(said, n) for n in e["names"])) or "none match"
     examples = "; ".join(f"`{a.as_posix()}` (its lines: `{b.as_posix()}/narration/lines.json`)" for a, b in examples_for(film_dir))
     none = lambda v, why: f"`{Path(v).as_posix()}`" if v else why
-    return fill(PROMPT.read_text(encoding="utf-8"), {
+    return spec.spec_block(film_dir.parent) + fill(PROMPT.read_text(encoding="utf-8"), {
         "brief": none(brief, "(none)"), "script": none(script, "(none: plan from the lines)"),
         "research": ", ".join(f"`{Path(r).as_posix()}`" for r in research) or "(none: claim nothing the lines do not say)",
         "film": film_dir.as_posix(), "root": ROOT.as_posix(), "cards": cards, "examples": examples, "out": Path(out).as_posix(),
