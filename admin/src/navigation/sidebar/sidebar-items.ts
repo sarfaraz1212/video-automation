@@ -1,4 +1,4 @@
-import { Clapperboard, LayoutDashboard, Library, type LucideIcon, Newspaper, Plus } from "lucide-react";
+import { Clapperboard, LayoutDashboard, Library, Link2, type LucideIcon, Newspaper, Plus } from "lucide-react";
 
 export type NavBadge = "new" | "updated" | "soon";
 
@@ -66,6 +66,12 @@ export const sidebarItems: NavGroup[] = [
         title: "Posts",
         url: "/dashboard/posts",
         icon: Newspaper,
+      },
+      {
+        id: "connections",
+        title: "Connections",
+        url: "/dashboard/connections",
+        icon: Link2,
       },
       {
         id: "new-video",

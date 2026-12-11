@@ -23,6 +23,7 @@ import n8n
 import pipeline
 import voice
 import posts
+import social_host
 from brief import DEFAULT_LENGTH_S, FALLBACK_LENGTH_S, PLATFORMS, build_brief
 from store import delete_run, ensure_schema, get_events, get_facts, get_library, get_run, get_sources, list_library, list_runs, stats, upsert_run
 
@@ -280,10 +281,8 @@ def video_pipeline(run_id: str) -> dict[str, Any]:
 @protected.get("/videos/{run_id}/renders/{name}")
 def video_render(run_id: str, name: str) -> FileResponse:
     """A rendered film from the run's video/renders folder, so the panel can play it. Nothing outside that folder."""
-    runs = (bridge.pipeline_dir() / "runs").resolve()
-    folder = (runs / run_id / "video" / "renders").resolve()
-    path = (folder / name).resolve()
-    if folder.parents[2] != runs or path.parent != folder or not path.is_file():
+    path = social_host.render_path(run_id, name)
+    if path is None:
         raise HTTPException(status_code=404, detail="no such render")
     return FileResponse(path)
 
@@ -391,3 +390,17 @@ def library_entry(entry_id: str) -> dict[str, Any]:
 
 
 app.include_router(protected)
+
+
+def _mount_social() -> None:
+    """YouTube/Instagram publishing (api/integrations) at /social. Without a complete api/.env it stays off and the API runs as before."""
+    from integrations.api.app import create_app
+    from integrations.errors import ConfigurationError
+
+    try:
+        app.mount("/social", create_app(social_host.container(get_db)))
+    except ConfigurationError as e:
+        print(f"social publishing is off: {e}")  # names settings only, never values
+
+
+_mount_social()

@@ -30,3 +30,4 @@ one-go/calibration/refs/
 one-go/calibration/tmp/
 api/.admin_secret
 __pycache__/
+pipeline/data/

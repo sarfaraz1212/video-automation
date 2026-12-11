@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ApiError, getVideo } from "@/lib/api";
 
 import { PipelinePanel } from "../_components/pipeline-panel";
+import { PublishCard } from "../_components/publish-card";
 import { VoiceCard } from "../_components/voice-card";
 
 export const metadata: Metadata = {
@@ -57,6 +58,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       </div>
       <PipelinePanel runId={video.id} />
       <VoiceCard runId={video.id} />
+      <PublishCard runId={video.id} topic={video.topic ?? ""} />
       {video.warnings.map((w) => (
         <div key={w} className="bg-destructive/10 text-destructive rounded-lg px-3 py-2 text-sm">
           {w}

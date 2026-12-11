@@ -731,6 +731,73 @@ class AssetTests(unittest.TestCase):
         self.assertEqual(TestClient(api.app).get("/assets/ghazi/preview").status_code, 401)
 
 
+class SocialHostTests(unittest.TestCase):
+    """The glue between the publishing module (api/integrations) and this app: who is signed in, and which files it may upload."""
+
+    def setUp(self):
+        import base64
+        import tempfile
+
+        import social_host
+
+        self.host = social_host
+        self.tmp = tempfile.TemporaryDirectory()
+        self.env = mock.patch.dict(os.environ, {
+            "VP_PIPELINE_DIR": self.tmp.name, "SQLITE_PATH": str(Path(self.tmp.name) / "data" / "publishing.db"),
+            "ALLOWED_MEDIA_HOSTS": "media.example.com", "FRONTEND_CALLBACK_URL": "http://localhost:3000/dashboard/connections",
+            "TOKEN_ENCRYPTION_KEYS": "1:" + base64.b64encode(b"k" * 32).decode(), "TOKEN_ENCRYPTION_ACTIVE_VERSION": "1",
+            "SOCIAL_MEDIA_BASE_URL": ""})
+        self.env.start()
+        self.no_env_file = mock.patch.object(social_host, "ENV_FILE", Path(self.tmp.name) / "missing.env")
+        self.no_env_file.start()
+        self.renders = Path(self.tmp.name) / "runs" / "r1" / "video" / "renders"
+        self.renders.mkdir(parents=True)
+        (self.renders / "film.mp4").write_bytes(b"0123456789")
+        (self.renders.parent / "secret.json").write_text("{}", encoding="utf-8")
+        api.set_db(SqliteDB())
+        auth.ensure_default_admin(api.get_db())
+
+    def tearDown(self):
+        self.no_env_file.stop()
+        self.env.stop()
+        api.set_db(None)
+        self.tmp.cleanup()
+
+    def run_async(self, coro):
+        import asyncio
+
+        return asyncio.run(coro)
+
+    def test_assets_are_renders_only(self):
+        from integrations.errors import ConfigurationError, ResourceNotFound
+
+        assets = self.host.RenderAssets()
+        self.assertEqual(self.run_async(assets.describe("channel", "r1/film.mp4")).size_bytes, 10)
+        self.assertEqual(self.run_async(assets.read("channel", "r1/film.mp4", 2, 3)), b"234")
+        for bad in ("r1/../secret.json", "r1/nope.mp4", "r1", "../r1/film.mp4", "/film.mp4", "r1/"):
+            with self.assertRaises(ResourceNotFound, msg=bad):
+                self.run_async(assets.describe("channel", bad))
+        with self.assertRaises(ResourceNotFound):
+            self.run_async(assets.describe("someone-else", "r1/film.mp4"))
+        with self.assertRaises(ConfigurationError):   # Instagram stays off until there is a public address
+            self.run_async(assets.public_url("channel", "r1/film.mp4"))
+        with mock.patch.dict(os.environ, {"SOCIAL_MEDIA_BASE_URL": "https://media.example.com/renders/"}):
+            self.assertEqual(self.run_async(assets.public_url("channel", "r1/film.mp4")), "https://media.example.com/renders/r1/film.mp4")
+
+    def test_routes_need_a_panel_login(self):
+        from integrations.api.app import create_app
+
+        social = TestClient(create_app(self.host.container(api.get_db)))
+        self.assertEqual(social.get("/api/integrations").status_code, 401)
+        self.assertEqual(social.get("/api/integrations", headers={"Authorization": "Bearer forged"}).status_code, 401)
+        token = auth.make_token(auth.find_user_by_email(api.get_db(), auth.DEFAULT_EMAIL)["id"])
+        got = social.get("/api/integrations", headers={"Authorization": f"Bearer {token}"})
+        self.assertEqual(got.status_code, 200)
+        self.assertIn("youtube", json.dumps(got.json()))
+        gone = auth.make_token(999)   # a valid signature for a user that does not exist
+        self.assertEqual(social.get("/api/social-accounts", headers={"Authorization": f"Bearer {gone}"}).status_code, 401)
+
+
 class HttpTests(unittest.TestCase):
     def setUp(self):
         api.set_db(SqliteDB())
