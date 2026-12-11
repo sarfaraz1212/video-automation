@@ -1,20 +1,25 @@
-"""Edits: the user watched the film, pointed at moments (captured frames, times in the note) and asked for changes. The scenes they point at are
-changed by a Claude session each, the film is rebuilt, and a new draft is rendered next to the old one (the final check is skipped: the build's probe ran every kit check).
+"""Edits: the user watched the film, pointed at moments (captured frames, times in the note) and asked for changes. First the words: asks about
+what the voice says or how long the film is are rewritten, voiced (scratch voice) and timed (script_step). Then the scenes they point at, and
+scenes whose cue words are gone, are changed by a Claude session each, the film is rebuilt, and a new draft is rendered next to the old one
+(the final check is skipped: the build's probe ran every kit check).
 
     python -I -X utf8 scripts\\edit_agent.py <film dir> <edit id> [--no-render]
 
 <film dir> is a run's video folder. (scene_agent and make_film are imported inside the functions: the API imports this file for locate() and its Python has no PIL.) Reads edits/<id>/request.json, writes edits/<id>/status.json at every step, before/<scene>.mjs (the scene as it was) and the render
 renders/<film>-edit-<id>.mp4.
 """
+import hashlib
 import json
 import os
 import re
 import shutil
 import sys
 import time
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.append(str(Path(__file__).resolve().parent.parent / "n8n" / "scripts"))   # video_agent: the scratch voice and the word timing
 import claude_cli
 import envcfg
 
@@ -42,13 +47,15 @@ def locate(film_dir, t):
     return sid, scene_t, shot
 
 
-def by_scene(film_dir, refs, text):
-    """{scene id: [refs]} in film order: the scenes of the captured frames, and the scenes of the times written in the note."""
+def by_scene(film_dir, refs, text, length=None):
+    """{scene id: [refs]} in film order: the scenes of the captured frames, and the scenes of the times written in the note
+    (not the length the note asks for: "make it 2:59" is no moment of the film)."""
     found = {}
     for r in refs:
         found.setdefault(r.get("scene") or locate(film_dir, r["t"])[0], []).append(r)
     for t in times_in(text):
-        found.setdefault(locate(film_dir, t)[0], [])
+        if length is None or abs(t - length) >= 1:
+            found.setdefault(locate(film_dir, t)[0], [])
     order = _json(Path(film_dir) / "project" / "timing.json")["ORDER"]
     return {s: found[s] for s in order if s in found}
 
@@ -96,7 +103,192 @@ def _at(t):
     return f"{int(t // 60)}:{t % 60:04.1f}"
 
 
-def edit_prompt(film_dir, sid, text, refs, cfg):
+# ---------- the spoken words and the film's length ----------
+CUE = re.compile(r"\bw\(\s*'([^']+)'\s*(?:,\s*(\d+)\s*)?\)")
+DEVANAGARI = re.compile(r"[ऀ-ॿ]")
+_STRIP = re.compile(r"[…।,!?.]")
+
+
+def _norm(word):
+    return _STRIP.sub("", unicodedata.normalize("NFC", word))   # as kit/film.mjs matches a cue word
+
+
+def cues(scene_file):
+    """[(word, nth)] the scene's animation waits for: w('word', nth) calls on script words."""
+    try:
+        code = Path(scene_file).read_text(encoding="utf-8")
+    except OSError:
+        return []
+    return list(dict.fromkeys((m.group(1), int(m.group(2) or 1)) for m in CUE.finditer(code) if DEVANAGARI.search(m.group(1))))
+
+
+def lost_cues(scene_file, new_text):
+    """The cue words a new line no longer says (or says fewer times): the build would stop on them."""
+    said = [_norm(w) for w in new_text.split()]
+    return [(w, n) for w, n in cues(scene_file) if said.count(_norm(w)) < n]
+
+
+def script_prompt(film_dir, text, lines, words, total, can_voice, again=None):
+    film = _json(Path(film_dir) / "film.json")
+    scene_of = {lid: sid for sid, lid in film.get("line", {}).items()}
+    said = sum(len(l["text"].split()) for l in lines)
+    secs = sum(words.get(l["id"], {}).get("dur", 0) for l in lines) or 1
+    rows = "\n".join(f"- {l['id']} (scene {scene_of.get(l['id'], l.get('scene', '?'))}, {words.get(l['id'], {}).get('dur', 0):.1f} s, {len(l['text'].split())} words"
+                     f"; the animation waits for: {', '.join(w for w, _ in cues(Path(film_dir) / 'scenes' / f'{scene_of.get(l['id'])}.mjs')) or 'no word'}): {l['text']}"
+                     for l in lines)
+    pts = "\n".join(f"P{k}: {p}" for k, p in enumerate(points(text), 1))
+    if again:
+        return f"""Your change is in and voiced. The film is now {again[0]} s; the note asks for {again[1]} s at most.
+Cut about {again[0] - again[1]} s more (about {round((again[0] - again[1]) * said / secs)} words at this voice's pace). The lines as they are now:
+{rows}
+Reply in the same form: the JSON with the full new text of each line you change now (and the same target), then your P lines again."""
+    return f"""A viewer watched a short vertical history film and wrote a note to change it. Some notes ask to change what the voice says,
+or how long the film is. You do only that part; other sessions change the pictures.
+
+The film is {total} s ({_at(total)}) long. Its voice reads these lines, in order ({said} words in {secs:.0f} s of speech: {said / secs:.2f} words a second;
+a scene lasts as long as its line plus about a second):
+{rows}
+
+The note, word for word (it may be in Hinglish, with typos, or speech-to-text):
+\"\"\"{text}\"\"\"
+
+Do what it asks about the spoken words or the length, and nothing else:
+- A changed line: write the line again with the change, in the same language and script as the line (Devanagari), keeping the rest of it word for word.
+- A length ("2:59", "under 3 minutes"): the target in seconds. Reach it by cutting words: the least needed words, phrases and repeats, from as many lines
+  as it takes; never a name, a date, a fact the story needs, the opening question or the closing words. Keep the words the animation waits for if you can.
+- The film never gets longer unless the note asks.{'' if can_voice else '''
+- This film has a recorded voice: a changed line needs a new take, which is not made here. Still write the lines; they are kept for the take.'''}
+
+Reply with the JSON first: {{"lines": {{"<line id>": "<the full new text of that line>"}}, "target": <seconds or null>, "target_point": <k of the point that asks for it, or null>}}
+({{"lines": {{}}, "target": null, "target_point": null}} if the note asks nothing about the words or the length.)
+Then one line for each point of the note that is about the spoken words or the length, and none for the others:
+`P<k> DONE` or `P<k> NOT DONE: <why, in a few words>`.
+The note's points:
+{pts}"""
+
+
+def _reply_json(text):
+    m = re.search(r"\{.*\}", text or "", re.S)
+    try:
+        got = json.loads(m.group(0)) if m else {}
+    except ValueError:
+        got = {}
+    return got if isinstance(got, dict) else {}
+
+
+def _narration_txt(run_dir, film_dir, lines):
+    """The run's script/narration.txt says the new lines too (and script.sha1 follows it, or the video agent would start the film over),
+    and so does the ElevenLabs one-take text when there is one."""
+    import video_agent as va
+    path = Path(run_dir) / "script" / "narration.txt"
+    if path.is_file():
+        parts = re.split(r"(\n\s*\n)", path.read_text(encoding="utf-8").replace("\r", ""))
+        k = 0
+        for i, para in enumerate(parts):
+            if i % 2 or not va.split_beats(para):
+                continue
+            if k < len(lines):
+                kept = para.split("\n")
+                heads = [l for l in kept if l.lstrip().startswith("#")]
+                breaks = re.findall(r"<break[^>]*/>", para)
+                if va.split_beats(para)[0]["text"] != lines[k]["text"]:
+                    parts[i] = "\n".join(heads + [lines[k]["text"] + "".join(" " + b for b in breaks)])
+            k += 1
+        new = "".join(parts)
+        path.write_text(new, encoding="utf-8")
+        mark = Path(film_dir) / "script.sha1"
+        if mark.is_file():
+            mark.write_text(hashlib.sha1(new.encode("utf-8")).hexdigest() + "\n", encoding="utf-8")
+    take = Path(run_dir) / "voice" / "ELEVENLABS-one-take.txt"
+    if take.is_file():
+        take.write_text(va.one_take(lines), encoding="utf-8")
+
+
+def revoice(film_dir, folder, new, put=lambda **kw: None):
+    """New words for these lines: lines.json, the scratch voice of each, its word timing, the film's total, the shot plan's line, narration.txt.
+    What was there before goes to edits/<id>/before/ once."""
+    import video_agent as va
+    film_dir = Path(film_dir)
+    before = Path(folder) / "before"
+    (before / "voice").mkdir(parents=True, exist_ok=True)
+    for name in ("narration/lines.json", "narration/words.json", "film.json"):
+        if (film_dir / name).is_file() and not (before / Path(name).name).is_file():
+            shutil.copy2(film_dir / name, before / Path(name).name)
+    data = _json(film_dir / "narration" / "lines.json")
+    for line in data["lines"]:
+        if line["id"] in new:
+            line["text"] = new[line["id"]]
+    (film_dir / "narration" / "lines.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for lid in new:
+        clip = film_dir / "voice" / f"{lid}.mp3"
+        if clip.is_file() and not (before / "voice" / clip.name).is_file():
+            shutil.copy2(clip, before / "voice" / clip.name)
+        clip.unlink(missing_ok=True)
+    steps = va.Steps(film_dir.parent)
+    put(step="voicing " + ", ".join(new))
+    steps.scratch_voice(film_dir, [l for l in data["lines"] if l["id"] in new])
+    put(step="timing the new words")
+    steps._tool(va.ROOT / "kit" / "tools" / "film_words.py", film_dir, *new)
+    steps.pauses(film_dir)                        # the battle pauses again, then film.json "total" for these lines
+    scene_of = {lid: sid for sid, lid in _json(film_dir / "film.json").get("line", {}).items()}
+    for lid, t in new.items():
+        plan = film_dir / "work" / str(scene_of.get(lid)) / "scene.json"
+        if plan.is_file():
+            p = _json(plan)
+            p["line"] = t
+            plan.write_text(json.dumps(p, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _narration_txt(film_dir.parent, film_dir, data["lines"])
+
+
+def script_step(film_dir, folder, text, env=None, cfg=None, put=lambda **kw: None, rounds=3):
+    """The note's asks about the spoken words and the film's length, before any scene is touched: one Claude call (no tools) rewrites lines,
+    the scratch voice says them again and the scenes re-flow on the new word times. A length is checked on the voiced film and cut again
+    (up to `rounds` calls). A film with a recorded voice keeps it: the new lines go to edits/<id>/new-lines.txt for a new take.
+    Returns (reply with P lines for the checklist, {line id: (old text, new text)}, target seconds or None)."""
+    film_dir, folder = Path(film_dir), Path(folder)
+    if not (film_dir / "narration" / "lines.json").is_file() or not (film_dir / "film.json").is_file():
+        return "", {}, None
+    first = {l["id"]: l["text"] for l in _json(film_dir / "narration" / "lines.json")["lines"]}
+    can_voice = _json(film_dir / "film.json").get("voice") == "scratch" and not any(film_dir.glob("voice/*.draft"))
+    changed, reply, target, point, again = {}, "", None, None, None
+    for _ in range(rounds):
+        put(step="rewriting the words" if again is None else f"cutting {again[0] - again[1]} s more")
+        lines = _json(film_dir / "narration" / "lines.json")["lines"]
+        words = _json(film_dir / "narration" / "words.json") if (film_dir / "narration" / "words.json").is_file() else {}
+        total = _json(film_dir / "film.json").get("total") or 0
+        r = claude_cli.run(script_prompt(film_dir, text, lines, words, total, can_voice, again), role="writer", tools=[], label="edit words",
+                           env=envcfg.child_env(cfg, base=env), cfg=cfg, timeout=600)
+        got = _reply_json(r.get("text"))
+        if again is None:
+            reply = r.get("text") or ""
+            t = got.get("target")
+            target = int(t) if isinstance(t, (int, float)) and 10 <= t < (total or 1e9) else None
+            point = got.get("target_point") if isinstance(got.get("target_point"), int) else None
+        now = {l["id"]: l["text"] for l in lines}
+        new = {lid: re.sub(r"\s+", " ", t).strip() for lid, t in (got.get("lines") or {}).items()
+               if lid in now and isinstance(t, str) and t.strip() and re.sub(r"\s+", " ", t).strip() != now[lid]}
+        if not new:
+            break
+        if not can_voice:
+            (folder / "new-lines.txt").write_text("".join(f"{lid}: {t}\n\n" for lid, t in new.items()), encoding="utf-8")
+            why = f"the voice is a recorded take; the new lines are in edits/{folder.name}/new-lines.txt for a new take"
+            return re.sub(r"^([^\w\n]*P\d+[^\w\n]+)DONE\b.*$", rf"\1NOT DONE: {why}", reply, flags=re.M | re.I), {}, target
+        revoice(film_dir, folder, new, put)
+        changed.update({lid: (first[lid], t) for lid, t in new.items()})
+        total = _json(film_dir / "film.json").get("total") or 0
+        if not target or total <= target:
+            break
+        again = (total, target)
+    total = _json(film_dir / "film.json").get("total") or 0
+    if target and total > target and point:
+        miss = f"NOT DONE: the film is {total // 60}:{total % 60:02d}, {total - target} s over"
+        reply = re.sub(rf"^([^\w\n]*P{point}[^\w\n]+)(?:NOT )?DONE\b.*$", rf"\1{miss}", reply, flags=re.M | re.I)
+        if not re.search(rf"P{point}\b", reply):
+            reply += f"\nP{point} {miss}"
+    return reply, changed, target
+
+
+def edit_prompt(film_dir, sid, text, refs, cfg, spoken=None):
     import scene_agent as sa
     film_dir = Path(film_dir).resolve()
     (_, build), _ = sa.commands(film_dir, sid, cfg)
@@ -111,7 +303,12 @@ Their note, word for word:
 {f'Frames they pointed at in this scene:{frames}' if frames else 'They pointed at no frame of this scene: the note or a time in it names the scene.'}
 A [n] in the note that is not listed above is a frame of another scene: another session changes that one. You change this scene only.
 
-The voice and the timing are fixed: do not change the scene's length or its cue times.
+{f'''This edit changed what the voice says in this scene. It said: "{spoken[0]}"
+It says now: "{spoken[1]}"
+The new voice is in and timed, and the scene's length follows it (the build gives the new length). Move every cue that waited for a word that is gone
+or moved, w('word', nth), onto the new words, and fit every shot into the new length. Do not change the words.''' if spoken else
+"The voice and the timing are fixed: do not change the scene's length or its cue times."}
+The spoken words and the film's length are changed by another step: leave points that are only about them out of your reply.
 Change what the note asks for and nothing else.
 Then build until it prints 0 problems: `{build}`
 Do not render or open still images (no vision check: user, 2026-12-11).
@@ -127,15 +324,20 @@ def points(text):
     return [p.strip() for p in re.split(r"\n+|(?=\[\d+\])", text) if p.strip()]
 
 
-def checklist(text, replies):
+def checklist(text, replies, words=""):
     """[{text, done, why}] for each point of the note from the scene sessions' `P<k> DONE` / `P<k> NOT DONE: why` lines.
-    A point one scene did is done; done is None when no session spoke of it."""
+    A point one scene did is done; done is None when no session spoke of it. `words` is the script step's reply: its NOT DONE wins,
+    since only that step can change the voice or the length ("a new figure and 2:58" is not done by the figure alone)."""
     items = [{"text": p, "done": None, "why": ""} for p in points(text)]
-    for reply in replies:
-        for k, state, why in re.findall(r"^[^\w\n]*P(\d+)[^\w\n]+(DONE|NOT DONE)\b[^\w\n]*(.*)$", reply or "", re.M | re.I):
+    found = lambda reply: re.findall(r"^[^\w\n]*P(\d+)[^\w\n]+(DONE|NOT DONE)\b[^\w\n]*(.*)$", reply or "", re.M | re.I)
+    for reply in [words, *replies]:
+        for k, state, why in found(reply):
             if 1 <= int(k) <= len(items) and items[int(k) - 1]["done"] is not True:
                 done = state.upper() == "DONE"
                 items[int(k) - 1].update(done=done, why="" if done else why.strip())
+    for k, state, why in found(words):
+        if 1 <= int(k) <= len(items) and state.upper() != "DONE":
+            items[int(k) - 1].update(done=False, why=why.strip())
     return items
 
 
@@ -170,27 +372,34 @@ def run(film_dir, edit_id, render=True, env=None, cfg=None, log=print):
         request = _json(folder / "request.json")
         text = request["text"]
         refs = [{**r, "edit": edit_id} for r in request.get("refs", [])]
-        groups = by_scene(film_dir, refs, text)
+        said, changed, length = script_step(film_dir, folder, text, env=env, cfg=cfg, put=put)   # the words first: the scenes re-flow on them
+        groups = by_scene(film_dir, refs, text, length)
         if not groups:
             put(step="planning")
             groups = {s: [] for s in plan_scenes(film_dir, text, env=env, cfg=cfg)}
-        if not groups:
+        if not groups and not changed:
             raise RuntimeError("say which moment: capture a frame or write a time")
-        put(scenes=list(groups))
+        line_of = _json(film_dir / "film.json").get("line", {}) if changed else {}
+        spoken = {sid: changed[lid] for sid, lid in line_of.items() if lid in changed}
+        order = _json(film_dir / "project" / "timing.json")["ORDER"]
+        # a scene whose words changed gets a session when the note is about it or a word its animation waits for is gone; else the build tells
+        sessions = [s for s in order if s in groups or (s in spoken and lost_cues(film_dir / "scenes" / f"{s}.mjs", spoken[s][1]))]
+        touched = [s for s in order if s in groups or s in spoken]
+        put(scenes=touched)
         if sa._node(cfg, [sa.ROOT / "kit" / "tools" / "shim.mjs", film_dir]).returncode:   # the kit may have moved since the film was made
             raise RuntimeError("the kit shim (kit.mjs) could not be written")
+        (folder / "before").mkdir(exist_ok=True)
+        for sid in touched:
+            shutil.copy2(film_dir / "scenes" / f"{sid}.mjs", folder / "before" / f"{sid}.mjs")
         notes = {}
-        for sid, mine in groups.items():
+        for sid in sessions:
             put(step=f"editing {sid}")
-            target = film_dir / "scenes" / f"{sid}.mjs"
-            (folder / "before").mkdir(exist_ok=True)
-            shutil.copy2(target, folder / "before" / target.name)
-            r = sa._session(edit_prompt(film_dir, sid, text, mine, cfg), film_dir, sid, env, cfg)
+            r = sa._session(edit_prompt(film_dir, sid, text, groups.get(sid, []), cfg, spoken.get(sid)), film_dir, sid, env, cfg)
             notes[sid] = (r.get("text") or "").strip()
         put(step="building")
         problems = sa.build_film(film_dir, cfg)
         if problems:
-            for sid in groups:
+            for sid in touched:
                 put(step=f"fixing {sid}")
                 sa._session(sa.fix_prompt(film_dir, sid, problems, [], cfg), film_dir, sid, env, cfg)
             problems = sa.build_film(film_dir, cfg)
@@ -203,7 +412,8 @@ def run(film_dir, edit_id, render=True, env=None, cfg=None, log=print):
                                        skip_sync=any(film_dir.glob("voice/*.draft")))
             if film["failed"] in ("build", "check", "render"):   # a loudness or sync miss keeps the film (user, 2026-12-11)
                 raise RuntimeError(f"the render stopped at its {film['failed']} step")
-        put(status="done", step="done", render=film and Path(film["film"]).name, items=checklist(text, notes.values()))
+        put(status="done", step="done", render=film and Path(film["film"]).name, items=checklist(text, notes.values(), said),
+            words={lid: new for lid, (_, new) in changed.items()})
     except Exception as e:  # noqa: BLE001
         put(status="failed", message=str(e) if isinstance(e, RuntimeError) else f"{type(e).__name__}: {e}")
     finally:

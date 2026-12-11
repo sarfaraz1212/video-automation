@@ -114,6 +114,145 @@ class Checklist(unittest.TestCase):
         self.assertEqual(got, [{"text": "[1] a", "done": True, "why": ""}, {"text": "[2] b", "done": False, "why": "other scene"},
                                {"text": "c", "done": True, "why": ""}])
 
+    def test_the_words_step_not_doing_a_point_wins_over_a_scene_that_did_its_part(self):
+        got = ea.checklist("[1] a figure and 2:58", ["P1 DONE"], "P1 NOT DONE: the film is 3:01, 3 s over")
+        self.assertEqual(got, [{"text": "[1] a figure and 2:58", "done": False, "why": "the film is 3:01, 3 s over"}])
+
+
+import video_agent as va   # noqa: E402  (edit_agent put n8n/scripts on the path)
+
+TENT, INSIDE = "गुरु उसे तंबू में ले गए।", "गुरु जी के साथ अंदर गए।"
+
+
+class FakeSteps:
+    """video_agent.Steps without edge-tts or Whisper: each pauses() call sets the next film total."""
+    totals, timed = [], []
+
+    def __init__(self, run_dir):
+        pass
+
+    def scratch_voice(self, film, lines):
+        for l in lines:
+            (film / "voice" / f"{l['id']}.mp3").write_text(l["text"], encoding="utf-8")
+
+    def _tool(self, *args):
+        FakeSteps.timed.append([str(a) for a in args[2:]])
+
+    def pauses(self, film):
+        f = json.loads((film / "film.json").read_text(encoding="utf-8"))
+        f["total"] = FakeSteps.totals.pop(0)
+        (film / "film.json").write_text(json.dumps(f), encoding="utf-8")
+
+
+class Words(Base):
+    """The script step: the note's asks about the spoken words and the film's length."""
+    def setUp(self):
+        super().setUp()
+        f = self.film
+        (f / "film.json").write_text(json.dumps({"voice": "scratch", "order": TIMING["ORDER"], "line": {"hook": "n01", "mid": "n02", "end": "n03"}, "total": 42}), encoding="utf-8")
+        (f / "narration").mkdir()
+        lines = [{"id": "n01", "scene": "hook", "text": "कौन थे पाँच प्यारे?"}, {"id": "n02", "scene": "mid", "text": TENT}, {"id": "n03", "scene": "end", "text": "वाहेगुरु जी की फ़तेह।"}]
+        (f / "narration" / "lines.json").write_text(json.dumps({"lines": lines}, ensure_ascii=False), encoding="utf-8")
+        (f / "narration" / "words.json").write_text(json.dumps({"n01": {"dur": 9}, "n02": {"dur": 19}, "n03": {"dur": 10}}), encoding="utf-8")
+        (f / "voice").mkdir()
+        for l in lines:
+            (f / "voice" / f"{l['id']}.mp3").write_text("old", encoding="utf-8")
+            (f / "voice" / f"{l['id']}.scratch").write_text("scratch", encoding="utf-8")
+        (f / "scenes" / "mid.mjs").write_text("const [S, w] = open('mid'); S.at(w('तंबू')); S.at(w('गए')); w('#s-x', 3);\n", encoding="utf-8")
+        (self.tmp / "script").mkdir()
+        (self.tmp / "script" / "narration.txt").write_text(f"# Hook\nकौन थे पाँच प्यारे? <break time=\"1.5s\" />\n\n{TENT}\n\nवाहेगुरु जी की फ़तेह।\n", encoding="utf-8")
+        (f / "script.sha1").write_text("old\n", encoding="utf-8")
+        FakeSteps.timed = []
+        self.folder = self.request("x")
+
+    def step(self, replies, totals, **kw):
+        FakeSteps.totals = list(totals)
+        with mock.patch.object(ea.claude_cli, "run", side_effect=[{"text": r} for r in replies]) as call, mock.patch.object(va, "Steps", FakeSteps):
+            out = ea.script_step(self.film, self.folder, "the line should be guruji ke sath andar gaye [2] and make it 0:40", cfg=CFG, **kw)
+        return out, call
+
+    def test_a_changed_line_is_voiced_timed_and_written_everywhere(self):
+        (said, changed, target), call = self.step([json.dumps({"lines": {"n02": INSIDE}, "target": None, "target_point": None}, ensure_ascii=False) + "\nP1 DONE"], [41])
+        self.assertEqual(changed, {"n02": (TENT, INSIDE)})
+        self.assertIsNone(target)
+        self.assertIn("P1 DONE", said)
+        self.assertEqual(call.call_args.kwargs["tools"], [])
+        self.assertIn("the animation waits for: तंबू, गए", call.call_args.args[0])
+        lines = json.loads((self.film / "narration" / "lines.json").read_text(encoding="utf-8"))["lines"]
+        self.assertEqual([l["text"] for l in lines][1], INSIDE)
+        self.assertEqual((self.film / "voice" / "n02.mp3").read_text(encoding="utf-8"), INSIDE)
+        self.assertEqual((self.film / "voice" / "n01.mp3").read_text(encoding="utf-8"), "old")          # only the changed line is voiced again
+        self.assertEqual(FakeSteps.timed, [["n02"]])                                                      # and timed again
+        self.assertEqual((self.folder / "before" / "voice" / "n02.mp3").read_text(encoding="utf-8"), "old")
+        self.assertIn(TENT, (self.folder / "before" / "lines.json").read_text(encoding="utf-8"))
+        self.assertEqual(json.loads((self.film / "work" / "mid" / "scene.json").read_text(encoding="utf-8"))["line"], INSIDE)
+        text = (self.tmp / "script" / "narration.txt").read_text(encoding="utf-8")
+        self.assertEqual(text, f"# Hook\nकौन थे पाँच प्यारे? <break time=\"1.5s\" />\n\n{INSIDE}\n\nवाहेगुरु जी की फ़तेह।\n")
+        self.assertEqual([b["text"] for b in va.split_beats(text)], [l["text"] for l in lines])         # the video agent reads the same lines
+        self.assertEqual((self.film / "script.sha1").read_text(encoding="utf-8").strip(), va.hashlib.sha1(text.encode("utf-8")).hexdigest())
+
+    def test_a_length_is_checked_on_the_voiced_film_and_cut_again(self):
+        first = json.dumps({"lines": {"n02": "गुरु उसे ले गए।"}, "target": 40, "target_point": 2}, ensure_ascii=False) + "\nP2 DONE"
+        second = json.dumps({"lines": {"n03": "फ़तेह।"}, "target": 40}, ensure_ascii=False)
+        (said, changed, target), call = self.step([first, second], [41, 39])
+        self.assertEqual(target, 40)
+        self.assertEqual(set(changed), {"n02", "n03"})
+        self.assertIn("The film is now 41 s; the note asks for 40 s at most", call.call_args_list[1].args[0])
+        self.assertIn("P2 DONE", said)
+
+    def test_a_length_still_missed_after_the_rounds_is_not_done(self):
+        cut = lambda t: json.dumps({"lines": {"n02": t}, "target": 40, "target_point": 2}, ensure_ascii=False) + "\nP2 DONE"
+        (said, _, _), call = self.step([cut("गुरु ले गए।"), cut("ले गए।")], [44, 43], rounds=2)
+        self.assertEqual(call.call_count, 2)
+        self.assertEqual(ea.checklist("[1] a\n[2] b", [], said)[1], {"text": "[2] b", "done": False, "why": "the film is 0:43, 3 s over"})
+
+    def test_a_note_with_nothing_about_the_words_changes_nothing(self):
+        (said, changed, target), call = self.step(['{"lines": {}, "target": null, "target_point": null}'], [])
+        self.assertEqual((changed, target, call.call_count), ({}, None, 1))
+        self.assertEqual((self.film / "voice" / "n02.mp3").read_text(encoding="utf-8"), "old")
+
+    def test_a_recorded_voice_is_kept_and_the_new_lines_wait_for_a_take(self):
+        f = json.loads((self.film / "film.json").read_text(encoding="utf-8"))
+        (self.film / "film.json").write_text(json.dumps({**f, "voice": "elevenlabs"}), encoding="utf-8")
+        (said, changed, _), _ = self.step([json.dumps({"lines": {"n02": INSIDE}}, ensure_ascii=False) + "\nP1 DONE"], [])
+        self.assertEqual(changed, {})
+        self.assertIn("P1 NOT DONE: the voice is a recorded take", said)
+        self.assertIn(INSIDE, (self.folder / "new-lines.txt").read_text(encoding="utf-8"))
+        self.assertEqual((self.film / "voice" / "n02.mp3").read_text(encoding="utf-8"), "old")
+
+    def test_a_film_without_lines_asks_nothing(self):
+        (self.film / "narration" / "lines.json").unlink()
+        with mock.patch.object(ea.claude_cli, "run") as call:
+            self.assertEqual(ea.script_step(self.film, self.folder, "x", cfg=CFG), ("", {}, None))
+        call.assert_not_called()
+
+    def test_lost_cues_are_the_words_the_new_line_no_longer_says(self):
+        scene = self.film / "scenes" / "mid.mjs"
+        self.assertEqual(ea.cues(scene), [("तंबू", 1), ("गए", 1)])
+        self.assertEqual(ea.lost_cues(scene, INSIDE), [("तंबू", 1)])
+        self.assertEqual(ea.lost_cues(scene, "तंबू में गए।"), [])
+
+    def test_the_length_asked_for_is_no_moment_of_the_film(self):
+        self.assertEqual(list(ea.by_scene(self.film, [], "make it 0:40 and fix 0:12", 40)), ["mid"])
+
+    def test_the_changed_scene_is_told_its_new_words_and_others_are_not(self):
+        with mock.patch.object(ea, "script_step", return_value=("P1 DONE", {"n02": (TENT, INSIDE)}, None)):
+            self.request("the line should be guruji ke sath andar gaye", [ref(1, 1, "hook")])
+            out, session, problems, _ = self.go()
+        self.assertEqual((out["status"], out["scenes"], out["words"]), ("done", ["hook", "mid"], {"n02": INSIDE}))
+        prompts = {c.args[2]: c.args[0] for c in session.call_args_list}
+        self.assertIn(f'It says now: "{INSIDE}"', prompts["mid"])           # तंबू is gone from mid's line: it gets a session
+        self.assertIn("do not change the scene's length", prompts["hook"])
+        self.assertTrue((self.film / "edits" / "001" / "before" / "mid.mjs").is_file())
+        self.assertEqual(out["items"], [{"text": "the line should be guruji ke sath andar gaye", "done": True, "why": ""}])
+
+    def test_a_changed_scene_whose_cues_all_remain_is_only_rebuilt(self):
+        with mock.patch.object(ea, "script_step", return_value=("", {"n02": (TENT, "गुरु उसे तंबू में ले गए, चुपचाप।")}, None)):
+            self.request("x", [ref(1, 1, "hook")])
+            out, session, *_ = self.go(problems=mock.Mock(side_effect=[["mid: shot B ends after the scene"], []]))
+        self.assertEqual(out["scenes"], ["hook", "mid"])
+        self.assertEqual([c.args[2] for c in session.call_args_list], ["hook", "hook", "mid"])   # an edit for hook, then a fix round for both
+
 
 class Running(Base):
     def test_an_edit_changes_the_scene_rebuilds_renders_and_ends_done(self):
