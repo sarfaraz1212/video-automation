@@ -232,6 +232,15 @@ class Words(Base):
         self.assertEqual(ea.lost_cues(scene, INSIDE), [("तंबू", 1)])
         self.assertEqual(ea.lost_cues(scene, "तंबू में गए।"), [])
 
+    def test_a_shot_that_started_on_a_word_now_gone_starts_on_the_word_at_its_place(self):
+        sb = {"scenes": [{"id": "mid", "line": "n02", "shots": [{"name": "A"}, {"name": "B", "at": {"w": "उसे", "d": -0.1}},
+                                                                {"name": "C", "at": {"w": "तंबू", "d": -0.2}}, {"name": "D", "at": {"w": "गए"}}]}]}
+        (self.film / "storyboard.json").write_text(json.dumps(sb, ensure_ascii=False), encoding="utf-8")
+        moved = ea.reanchor(self.film, {"n02": TENT}, {"n02": "गुरु उसे अंदर ले गए।"})
+        self.assertEqual(moved, ["mid C: तंबू -> अंदर"])
+        shots = json.loads((self.film / "storyboard.json").read_text(encoding="utf-8"))["scenes"][0]["shots"]
+        self.assertEqual([s.get("at") for s in shots], [None, {"w": "उसे", "d": -0.1}, {"w": "अंदर", "d": -0.2}, {"w": "गए"}])
+
     def test_the_length_asked_for_is_no_moment_of_the_film(self):
         self.assertEqual(list(ea.by_scene(self.film, [], "make it 0:40 and fix 0:12", 40)), ["mid"])
 

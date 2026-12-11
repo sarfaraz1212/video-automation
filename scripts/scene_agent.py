@@ -319,6 +319,9 @@ The contract and the bar are in `{PROMPT.as_posix()}`; the plan is `{(film_dir /
 {f'The build and its checks found:{found}' if problems else ''}
 {f'A vision model looked at the frames and found:{seen}' if fails else ''}
 
+The scene's length and its word times come from the voice, and a new take (the ElevenLabs voice after the scratch one, or changed words) reads
+at its own pace: the scene may now be shorter or longer than when it was written. Fit every shot to the new words and S.dur; a time typed
+for the old length is a bug, so tie it to a word or to S.dur instead.
 Fix the cause of each one without removing a shot, a person, a text or a sound to get green. Then build until it prints 0 problems: `{build}`
 Do not render or open still images.
 Change no file outside `{film_dir.as_posix()}`. Reply DONE and one line."""

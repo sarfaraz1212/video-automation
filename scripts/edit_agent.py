@@ -204,6 +204,44 @@ def _narration_txt(run_dir, film_dir, lines):
         take.write_text(va.one_take(lines), encoding="utf-8")
 
 
+def reanchor(film_dir, old, new):
+    """The shot plan (storyboard.json) starts shots on words: {line id: (old text, new text)}. A shot whose word the new line no longer says
+    starts on the word at the same place in the new line, after the shot before it. Returns ["s01 D: और -> सिर"]; the take path
+    (scene_data, storyboard_check) would stop on a missing word."""
+    path = Path(film_dir) / "storyboard.json"
+    if not path.is_file():
+        return []
+    sb, moved = _json(path), []
+
+    def index(words, w, nth):
+        hits = [i for i, x in enumerate(words) if x == _norm(w)]
+        return hits[nth - 1] if len(hits) >= nth else None
+
+    for scene in sb.get("scenes", []):
+        if scene.get("line") not in new:
+            continue
+        said = [w for w in new[scene["line"]].split() if _norm(w)]
+        was, now = [_norm(w) for w in old[scene["line"]].split()], [_norm(w) for w in said]
+        last = -1
+        for shot in scene.get("shots", []):
+            at = shot.get("at")
+            if not isinstance(at, dict) or not now:
+                continue
+            i = index(now, at.get("w", ""), int(at.get("nth", 1)))
+            if i is None:
+                j = index(was, at.get("w", ""), int(at.get("nth", 1)))
+                i = max(last + 1, round((j if j is not None else 0) / max(1, len(was)) * len(now)))
+                if i >= len(now):
+                    continue                             # no word left after the shot before: the build reports it
+                word = now[i]
+                shot["at"] = {**{k: v for k, v in at.items() if k != "nth"}, "w": word, **({"nth": now[:i + 1].count(word)} if now[:i].count(word) else {})}
+                moved.append(f"{scene['id']} {shot.get('name', shot.get('id', '?'))}: {at.get('w')} -> {word}")
+            last = i
+    if moved:
+        path.write_text(json.dumps(sb, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return moved
+
+
 def revoice(film_dir, folder, new, put=lambda **kw: None):
     """New words for these lines: lines.json, the scratch voice of each, its word timing, the film's total, the shot plan's line, narration.txt.
     What was there before goes to edits/<id>/before/ once."""
@@ -211,13 +249,15 @@ def revoice(film_dir, folder, new, put=lambda **kw: None):
     film_dir = Path(film_dir)
     before = Path(folder) / "before"
     (before / "voice").mkdir(parents=True, exist_ok=True)
-    for name in ("narration/lines.json", "narration/words.json", "film.json"):
+    for name in ("narration/lines.json", "narration/words.json", "film.json", "storyboard.json"):
         if (film_dir / name).is_file() and not (before / Path(name).name).is_file():
             shutil.copy2(film_dir / name, before / Path(name).name)
     data = _json(film_dir / "narration" / "lines.json")
+    old = {l["id"]: l["text"] for l in data["lines"] if l["id"] in new}
     for line in data["lines"]:
         if line["id"] in new:
             line["text"] = new[line["id"]]
+    reanchor(film_dir, old, new)
     (film_dir / "narration" / "lines.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for lid in new:
         clip = film_dir / "voice" / f"{lid}.mp3"
