@@ -21,3 +21,13 @@
 - Many files in the working tree were already modified by the user before this work (some with CRLF line endings, `.gitattributes` has `-text`). Each step's commit holds only this work's hunks; the user's other changes stay uncommitted.
 - Queue lock lives in the local admin SQLite file (`VP_ADMIN_SQLITE` or `pipeline/tmp/admin-local.db`). A film inside the TMP folder is scratch (tests) and takes no ticket.
 - PyMuPDF is installed for the system Python only, not in `api\.venv` (matters for step 5: run extraction with the `python` from env.json).
+
+## Review of steps 1-2 (code-review, 2026-12-15): open points, not fixed
+- Fixed: a repeated request for a queued film no longer overwrites that film's make-film.json.
+- Cancelling the running job kills the whole owner process (video_agent or edit_agent), and an edit's status.json is not updated, so it shows "rendering" until its 2 h stale limit. Needs a decision: stop only the render children, or also write the edit/run status.
+- A live holder frozen longer than 90 s (sleep, hibernate) is marked failed while its render may continue, so a second render can start. Raise STALE or kill the process on reaping if this matters.
+- An edit re-render of a film whose first render is still queued or running fails with "stopped at its queue step" (spec: one job per film).
+- No Retry button yet (failed jobs only appear in `recent` of GET /render-queue); no queue message on the run page; `render_jobs` DDL lives in render_queue.py, not schema.sql.
+- The TMP-folder scratch exemption in make_film is mine (keeps test fakes out of the real queue); real renders inside pipeline/tmp would skip the lock.
+- Book videos can still be opened at /dashboard/videos/<id> and /new from the Book workspace (lists are filtered, direct pages are not).
+- Docs not updated: prompts/process/reusable-code.md and build-and-render.md do not yet mention render_queue.py.

@@ -159,7 +159,8 @@ def make_film(film_dir, draft=False, runner=run_cmd, cfg=None, measure=None, ski
     except (render_queue.AlreadyQueued, render_queue.Cancelled, render_queue.Interrupted) as e:
         res = {"film": None, "raw": None, "project": None, "failed": "queue", "steps": [{"name": "queue", "ok": False, "seconds": 0, "detail": {"error": str(e)}}]}
         log(f"[queue] FAILED: {e}")
-        (film / "make-film.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+        if not isinstance(e, render_queue.AlreadyQueued):    # a repeated request must not overwrite the record of the render that is queued or running
+            (film / "make-film.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
         return res
 
 

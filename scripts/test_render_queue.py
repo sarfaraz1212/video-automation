@@ -183,7 +183,7 @@ class MakeFilm(QueueCase):
         res = self.film(queue=self.db)
         self.assertEqual(res["failed"], "queue")
         self.assertEqual(self.times, [])
-        self.assertEqual(json.loads((Path(self.flow.film) / "make-film.json").read_text(encoding="utf-8"))["failed"], "queue")
+        self.assertFalse((Path(self.flow.film) / "make-film.json").exists())   # the earlier render's record is left alone
 
     def test_a_film_cancelled_while_it_waits_is_not_made(self):
         holder, _ = self.spawn("holder", hold=3)
@@ -193,6 +193,7 @@ class MakeFilm(QueueCase):
         threading.Timer(0.5, lambda: rq.cancel(self.status_of(film)["id"], self.db)).start()
         res = self.film(queue=self.db)
         self.assertEqual((res["failed"], self.times), ("queue", []))
+        self.assertEqual(json.loads((Path(self.flow.film) / "make-film.json").read_text(encoding="utf-8"))["failed"], "queue")
 
     def test_a_scratch_film_in_the_tmp_folder_takes_no_ticket(self):
         from unittest import mock
