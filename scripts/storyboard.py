@@ -103,6 +103,58 @@ def fill(template, values):
     return template
 
 
+MARK = "# Output contract"
+
+
+def words_table(film_dir):
+    """Every line's words with their times, its scene, where the scene starts and its length: the planner worked these out with Bash scripts
+    (~10 turns) before the audit of 2026-12-15. "" when the film has no film.json or words.json yet."""
+    film_dir = Path(film_dir)
+    try:
+        film = json.loads((film_dir / "film.json").read_text(encoding="utf-8"))
+        words = json.loads((film_dir / "narration" / "words.json").read_text(encoding="utf-8"))
+        times = dw.scene_times(film, words)
+        rows = []
+        for sid in film["order"]:
+            lid = film["line"][sid]
+            start, length = times[sid]
+            said = " ".join(f"{w['w']}@{w['t']:.2f}" for w in words[lid]["words"])
+            rows.append(f"- `{lid}` (scene `{sid}`, starts at {start:.2f} s of the film, {length:.2f} s long): {said}")
+        return "\n".join(rows)
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""
+
+
+def blocks_table(root=ROOT):
+    """The kit's blocks by group, each with what it draws (cut to 90 characters), from kit/blocks.json: the planner read the whole 44k file."""
+    by = {}
+    for name, e in json.loads((root / "kit" / "blocks.json").read_text(encoding="utf-8"))["blocks"].items():
+        d = " ".join((e.get("draws") or "").split())
+        d = "" if d.endswith("see its source") else d[:90]
+        pending = " (pending approval)" if e.get("status") not in (None, "approved") else ""
+        by.setdefault(e.get("group", "other"), []).append(f"`{name}`" + (f" {d}" if d else "") + pending)
+    return "\n".join(f"- {g}: " + "; ".join(v) for g, v in sorted(by.items()))
+
+
+def on_hand(film_dir):
+    """The section put before the output contract: what the planner used to compute or dig out itself."""
+    table = words_table(film_dir)
+    return "\n\n".join([
+        "# On hand (computed by the pipeline from the inputs above: use these, do not work them out again)",
+        "## Word times (input 3)",
+        "Each line: its id, its scene, where the scene starts in the film and its length, then every word as word@seconds into the line's own "
+        "voice clip. A shot's `at` names one of these words. Do not open words.json or write a script to read it."
+        if table else "No word times yet: read input 3.",
+        table,
+        "## The kit's blocks (input 7), by group: the name, then what it draws",
+        "Name blocks exactly as written here. Open a block card only to settle what a block can show; never read `kit/blocks.json` whole.",
+        blocks_table(),
+        "## The check",
+        "Run the check command (step 5): it prints each problem and what is wrong. Do not open `storyboard_check.py` or any other script to learn "
+        "the rules; they are in The bar.",
+    ])
+
+
 def build_prompt(film_dir, out, brief=None, script=None, research=(), cfg=None, film_id="film"):
     cfg = cfg or envcfg.load()
     film_dir = Path(film_dir)
@@ -111,11 +163,14 @@ def build_prompt(film_dir, out, brief=None, script=None, research=(), cfg=None, 
     cards = ", ".join(f"`{(ROOT / 'prompts' / 'library' / e['card']).as_posix()}`" for e in lib if any(sc._mentions(said, n) for n in e["names"])) or "none match"
     examples = "; ".join(f"`{a.as_posix()}` (its lines: `{b.as_posix()}/narration/lines.json`)" for a, b in examples_for(film_dir))
     none = lambda v, why: f"`{Path(v).as_posix()}`" if v else why
-    return spec.spec_block(film_dir.parent) + fill(PROMPT.read_text(encoding="utf-8"), {
+    text = fill(PROMPT.read_text(encoding="utf-8"), {
         "brief": none(brief, "(none)"), "script": none(script, "(none: plan from the lines)"),
         "research": ", ".join(f"`{Path(r).as_posix()}`" for r in research) or "(none: claim nothing the lines do not say)",
         "film": film_dir.as_posix(), "root": ROOT.as_posix(), "cards": cards, "examples": examples, "out": Path(out).as_posix(),
         "film_id": film_id, "check": check_command(film_dir, out, research, cfg)[1], "notes": notes(brief)})
+    if MARK not in text:
+        raise RuntimeError(f"agents/storyboard.md lost its '{MARK}' heading: the on-hand section has nowhere to go")
+    return spec.spec_block(film_dir.parent) + text.replace(MARK, on_hand(film_dir) + "\n\n" + MARK, 1)
 
 
 def notes(brief):

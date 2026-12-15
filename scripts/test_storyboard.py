@@ -116,6 +116,20 @@ class Write(Base):
         self.assertTrue(conf["total"] > 100)
         self.assertEqual([p for p in r["problems"] if p.startswith("battle:")], [], "the pauses the battles need were fitted")
 
+    def test_the_planner_gets_word_times_and_the_blocks_in_the_prompt(self):
+        p = st.build_prompt(self.film, self.film / "sb.json")
+        part = p[:p.index("# Output contract")]
+        self.assertIn("- `n01_hook` (scene `hook`, starts at 0.00 s of the film", part)
+        self.assertIn("भारत@0.06", part)
+        self.assertIn("`denseRanks`", part)
+        self.assertIn("Do not open `storyboard_check.py`", part)
+        self.assertNotIn("{{", p)
+
+    def test_with_no_word_times_yet_the_planner_is_sent_to_the_file(self):
+        (self.film / "narration" / "words.json").unlink()
+        self.assertEqual(st.words_table(self.film), "")
+        self.assertIn("No word times yet: read input 3.", st.build_prompt(self.film, self.film / "sb.json"))
+
 
 class Plan(Base):
     def test_every_plain_cut_inside_a_scene_is_listed_for_the_kit(self):
