@@ -129,6 +129,11 @@ class Narrator(unittest.TestCase):
         self.fake.heard = lambda text, seed: text.lower().replace(",", "").replace(".", "")
         self.assertEqual([s["attempts"] for s in self.narrate()["segments"]], [1, 1])
 
+    def test_hindi_is_accepted_when_the_speech_to_text_spells_one_word_differently(self):
+        self.fake.heard = lambda text, seed: text.replace("crowd", "crowds")          # 1 word of 11 differs
+        self.assertEqual(self.narrate([SEGMENTS[1]], language="Hindi")["segments"][0]["attempts"], 1)
+        self.assertEqual(self.narrate([SEGMENTS[1]], language="English")["segments"][0]["attempts"], 3)
+
     def test_voicestudio_not_running_fails_with_that_message(self):
         with self.assertRaises(voice.VoiceError) as caught:
             voice.narrate(SEGMENTS, self.tmp, url="http://127.0.0.1:9", profile="p1", seed=11)
@@ -137,6 +142,25 @@ class Narrator(unittest.TestCase):
     def test_a_take_over_the_limit_is_refused(self):
         with self.assertRaises(voice.TooLong):
             self.narrate(limit=3)
+
+
+class Speech(unittest.TestCase):
+    def test_the_span_is_where_the_loud_part_is(self):
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(RATE)
+            w.writeframes(b"\x00\x00" * int(RATE * 0.5) + b"\x00\x40" * int(RATE * 1.0) + b"\x00\x00" * int(RATE * 0.3))
+        path = Path(tempfile.mkdtemp()) / "x.wav"
+        path.write_bytes(buf.getvalue())
+        a, b = voice.speech_span(path)
+        self.assertAlmostEqual(a, 0.5, delta=0.03)
+        self.assertAlmostEqual(b, 1.5, delta=0.03)
+
+    def test_hindi_words_match_with_or_without_the_dot_under_a_letter(self):
+        self.assertEqual(voice.words("सबसे तेज़ तरीका, सब कुछ?"), voice.words("सबसे तेज तरीका सब कुछ"))
+        self.assertEqual(len(voice.words("क्या होगा अगर")), 3)
 
 
 if __name__ == "__main__":

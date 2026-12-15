@@ -7,6 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from . import builder
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import envcfg  # noqa: E402
@@ -74,6 +76,9 @@ def render_clip(folder, files, wav, cfg=None, runner=make_film.run_cmd, inspect=
         _write(project / name, text)
     (project / "assets" / "voice").mkdir(parents=True, exist_ok=True)
     (project / "assets" / "voice" / "take.wav").write_bytes(Path(wav).read_bytes())
+    if builder.DEVANAGARI in files["index.html"]:
+        (project / "assets" / "fonts").mkdir(parents=True, exist_ok=True)
+        (project / "assets" / "fonts" / Path(builder.DEVANAGARI).name).write_bytes((Path(__file__).parent / "fonts" / Path(builder.DEVANAGARI).name).read_bytes())
     _write(folder / "NON-COMMERCIAL-VOICE.txt", f"The narration of this film is a {MARK}: VoiceStudio's voice model is licensed for non-commercial use only. Do not publish this film.\n")
     total = json.loads(files["timeline.json"])["duration"]
 

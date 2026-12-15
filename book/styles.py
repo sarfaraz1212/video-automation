@@ -58,6 +58,16 @@ STYLES = {
                 "skins": ["#f4c7a1", "#d49a6a", "#9a6b45"], "hair": ["#201e42", "#5b3a29", "#111111"], "cloth": ["#ef476f", "#06d6a0", "#118ab2", "#ffd166"],
                 "bld": ["#118ab2", "#ef476f", "#06d6a0", "#8d6ccf", "#ffd166"], "win": "#ffe9a8", "paper": "#f3eefc", "accent": "#ffd166"},
     },
+    "ink-wash": {
+        "transition": "fade",
+        "label": "Ink wash, drawn stroke by stroke",
+        "draw": True,
+        "shape": "round", "stroke": {"w": 6, "color": "#1c1a18"}, "filter": "brush", "texture": "paper-soft", "ease": "sine.inOut",
+        "font": "EB Garamond", "caption": {"fill": "#1c1a18", "weight": 800, "back": "rgba(244,239,228,0.92)"},
+        "pal": {"sky": "#f4efe4", "sky2": "#faf7f0", "ground": "#e2dccd", "ground2": "#d3ccba", "sun": "#b3282d", "ink": "#1c1a18",
+                "skins": ["#efe3d0", "#d8c7ac", "#b9a68b"], "hair": ["#1c1a18", "#3a3733", "#55504a"], "cloth": ["#6b6862", "#9a958b", "#3a3733", "#b3282d"],
+                "bld": ["#8a867d", "#b4afa4", "#5f5c56", "#a19c91", "#c9c4b8"], "win": "#f4efe4", "paper": "#faf7f0", "accent": "#b3282d"},
+    },
 }
 
-ORDER = list(STYLES)
+ORDER = [k for k in STYLES if k != "ink-wash"]      # the six Style clips (spec step 3); ink-wash is a seventh style, chosen with book_style

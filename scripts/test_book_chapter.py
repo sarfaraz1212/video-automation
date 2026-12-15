@@ -22,7 +22,7 @@ TMP = envcfg.load()["env"]["TMP"]   # once: loading the config is slow
 
 def make_script(n=8):
     purposes = ["hook"] + ["point"] * (n - 3) + ["example", "conclusion"]
-    return {"title": "Never outshine", "segments": [{"id": f"s{i + 1:02d}", "narration": " ".join(f"alpha{i}beta{k}" for k in range(30)), "purpose": purposes[i], "visual": "a person at a desk"} for i in range(n)]}
+    return {"title": "Never outshine", "segments": [{"id": f"s{i + 1:02d}", "narration": " ".join(f"alpha{i}beta{k}" + ("." if i == 0 and k == 7 else "") for k in range(30)), "purpose": purposes[i], "visual": "a person at a desk"} for i in range(n)]}
 
 
 def make_plan(script):
@@ -33,7 +33,7 @@ def make_plan(script):
 class Fakes:
     """The model, the voice and the renderer, with a record of every call."""
     def __init__(self):
-        self.asked, self.narrated, self.rendered = [], [], []
+        self.asked, self.narrated, self.rendered, self.prompts, self.narrate_kw = [], [], [], [], []
         self.script = make_script()
         self.script_replies = None
         self.too_long = 0              # how many narrations come back over the limit
@@ -42,6 +42,7 @@ class Fakes:
     def ask(self, label):
         def ask(prompt):
             self.asked.append(label)
+            self.prompts.append(prompt)
             if label == "analysis":
                 return json.dumps(ANALYSIS)
             if label == "script":
@@ -52,6 +53,7 @@ class Fakes:
 
     def narrate(self, segments, folder, url, profile, seed, **kw):
         self.narrated.append(list(segments))
+        self.narrate_kw.append(kw)
         if self.too_long:
             self.too_long -= 1
             e = voice.TooLong("too long")
@@ -126,6 +128,18 @@ class Create(Case):
         cv = self.q("SELECT * FROM chapter_videos WHERE run_id = ?", rid)[0]
         self.assertEqual((cv["book_id"], cv["chapter_n"], cv["version"], cv["extraction_version"]), ("bk1", 5, 1, 1))
         self.assertEqual(len(self.q("SELECT * FROM chapter_video_stages WHERE run_id = ?", rid)), len(chapter.NAMES))
+
+    def test_the_language_is_chosen_per_video_and_goes_to_the_script_and_the_voice(self):
+        hi = chapter.create(self.db, "bk1", 5, runs=self.runs, style="flat-vector", language="Hindi")
+        self.assertEqual(json.loads((self.runs / hi / "request.json").read_text(encoding="utf-8"))["language"], "Hindi")
+        self.go(hi)
+        self.assertIn("Devanagari", next(p for p in self.fk.prompts if "narration script" in p or "Write the narration" in p))
+        self.assertEqual(json.loads((self.runs / hi / "script.json").read_text(encoding="utf-8"))["language"], "Hindi")
+        self.approve(hi)
+        self.go(hi)
+        self.assertEqual(self.fk.narrate_kw[-1]["language"], "Hindi")
+        with self.assertRaises(ValueError):
+            chapter.create(self.db, "bk1", 5, runs=self.runs, style="flat-vector", language="Klingon")
 
     def test_regenerating_makes_a_new_version_and_keeps_the_old_one(self):
         a, b = self.new(), self.new()

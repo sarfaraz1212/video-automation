@@ -17,13 +17,14 @@ CHAPTER: {title}
 {text}
 """
 
-SCRIPT = """Write the narration script of a short explainer video (about {seconds} seconds, about {words} words spoken) of this book chapter.
+SCRIPT = """Write the narration script of a short explainer video (about {seconds} seconds, about {words} words spoken), narrated in {language} of this book chapter.
 
 Rules:
-- Original spoken English, in your own words. Never copy {copy} or more words in a row from the chapter; it is an explainer, not a substitute for the book.
+- {language_rule} Original spoken narration, in your own words. Never copy {copy} or more words in a row from the chapter; it is an explainer, not a substitute for the book.
 - Keep the author's meaning. Do not invent facts. If an example is marked illustrative, never present it as history.
-- Structure: a hook first, then context and points that build on each other, then a conclusion. Between {lo} and {hi} segments. Each segment is one idea of 1 to 3 sentences, easy to say aloud.
-- For every segment give a visual concept: one plain sentence saying what the viewer sees (people, a place, a map, a growing city, an idea as a light bulb) while it is spoken. The pictures are animated cartoon-style people and places, never real photos or text.
+- The hook is ONE short punchy sentence (at most 14 words): a surprising question or a bold claim that makes the viewer stay. It is also shown on screen as the headline.
+- Structure: a hook first, then context and points that build on each other, then a conclusion. Between {lo} and {hi} segments. Each segment is one idea of 1 to 3 sentences, easy to say aloud. Keep sentences short, so the words on screen can follow the voice one at a time.
+- For every segment give a visual concept (always in English): one plain sentence saying what the viewer sees (people, a place, a map, a growing city, an idea as a light bulb) while it is spoken. The pictures are animated cartoon-style people and places, never real photos or text.
 
 Reply with ONE JSON object and nothing else:
 {{"title": "a short title for the video",

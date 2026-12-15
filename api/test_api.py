@@ -1705,8 +1705,8 @@ class ChapterVideoTests(unittest.TestCase):
         self.dbenv.stop()
         BookTests.tearDown(self)
 
-    def generate(self, n=2):
-        return self.client.post(f"/books/{self.book['id']}/chapters/{n}/video")
+    def generate(self, n=2, **body):
+        return self.client.post(f"/books/{self.book['id']}/chapters/{n}/video", json=body or None)
 
     def stop_pipeline(self, run_id):
         """What the pipeline process leaves behind when it stops at a gate, at a stale stage or at the end: no beat, and the run row ok."""
@@ -1728,6 +1728,14 @@ class ChapterVideoTests(unittest.TestCase):
         self.assertEqual([v["id"] for v in self.client.get("/videos?workspace=book").json()], [run_id])
         self.assertEqual(self.client.get("/videos").json(), [])                       # never in the Sikh list
         self.assertEqual(self.client.get(f"/books/{self.book['id']}/chapters").json()[1]["video"]["run_id"], run_id)
+
+    def test_the_language_of_the_video_is_chosen_when_it_is_generated(self):
+        r = self.generate(language="Hindi")
+        self.assertEqual(r.status_code, 202, r.text)
+        request = json.loads((Path(self.tmp.name) / "runs" / r.json()["run_id"] / "request.json").read_text(encoding="utf-8"))
+        self.assertEqual(request["language"], "Hindi")
+        self.stop_pipeline(r.json()["run_id"])
+        self.assertEqual(self.generate(3, language="Klingon").status_code, 422)
 
     def test_a_chapter_video_is_made_one_at_a_time_and_only_of_a_real_chapter(self):
         self.assertEqual(self.generate().status_code, 202)

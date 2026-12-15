@@ -192,10 +192,14 @@ def delete_book(book_id: str, videos: bool = False) -> dict[str, Any]:
     return {"ok": True}
 
 
+class GenerateIn(BaseModel):
+    language: str = "English"
+
+
 @protected.post("/books/{book_id}/chapters/{n}/video", status_code=202)
-def generate_chapter_video(book_id: str, n: int) -> dict[str, Any]:
+def generate_chapter_video(book_id: str, n: int, body: GenerateIn | None = None) -> dict[str, Any]:
     """Makes a new version of this Chapter's video (nothing is made unless asked). Needs a chosen style; one Chapter video is made at a time."""
-    return books.generate(get_db(), book_id, n)
+    return books.generate(get_db(), book_id, n, body.language if body else "English")
 
 
 class ApprovalIn(BaseModel):

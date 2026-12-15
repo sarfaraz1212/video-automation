@@ -41,11 +41,56 @@ class Project(unittest.TestCase):
         audio = next(a for t, a in Tags(html).tags if t == "audio")
         self.assertEqual((audio["id"], audio["src"], float(audio["data-start"]), float(audio["data-duration"])), ("vo", "assets/voice/take.wav", builder.LEAD, 20.0))
 
-    def test_one_caption_per_segment_shown_while_it_is_said(self):
-        caps = clips(builder.build("woodblock", TAKE)["index.html"], "caption")
-        self.assertEqual([float(c["data-start"]) for c in caps], [round(builder.LEAD + s["start"], 3) for s in TAKE["segments"]])
-        for c, s in zip(caps, TAKE["segments"]):
-            self.assertGreaterEqual(float(c["data-start"]) + float(c["data-duration"]), builder.LEAD + s["end"])
+    def test_only_the_word_being_said_is_on_screen(self):
+        html = builder.build("woodblock", TAKE)["index.html"]
+        words = clips(html, "word")
+        spoken = [w for s in TAKE["segments"] for w in s["text"].split()]
+        self.assertEqual(len(words), len(spoken))
+        for a, b in zip(words, words[1:]):       # a word is never up while the next is: no two words at once
+            self.assertLessEqual(float(a["data-start"]) + float(a["data-duration"]), float(b["data-start"]) + 1e-6)
+        first = {s["id"]: s for s in TAKE["segments"]}
+        for seg, k in (("s02", 7),):             # the first word of segment 2 starts with its speech
+            self.assertAlmostEqual(float(words[k]["data-start"]), builder.LEAD + first[seg]["start"], places=2)
+
+    def test_the_words_follow_where_the_speech_really_is(self):
+        take = {**TAKE, "segments": [{**s, "speech": [s["start"] + 0.5, s["end"] - 0.5]} for s in TAKE["segments"]]}
+        words = clips(builder.build("flat-vector", take)["index.html"], "word")
+        self.assertAlmostEqual(float(words[0]["data-start"]), builder.LEAD + 0.5, places=2)
+
+    def test_the_hook_line_is_shown_over_the_opening_segment(self):
+        html = builder.build("flat-vector", TAKE)["index.html"]
+        hook = clips(html, "hook")
+        self.assertEqual(len(hook), 1)
+        self.assertEqual((float(hook[0]["data-start"]), round(float(hook[0]["data-start"]) + float(hook[0]["data-duration"]), 2)), (builder.LEAD, round(builder.LEAD + 4.0 + 0.25, 2)))
+        self.assertIn("Every city begins as a quiet idea.", html)
+
+    def test_each_scene_animation_is_its_own_stretched_timeline_placed_at_the_scene(self):
+        html = builder.build("flat-vector", TAKE)["index.html"]
+        self.assertEqual(len(re.findall(r"const st\d+ = gsap.timeline\(\);", html)), 4)
+        self.assertIn("tl.add(st2, 4.75);", html)                     # a 4.6 s scene is not stretched: it plays as written
+        longer = {**TAKE, "duration": 40.0, "segments": [{**s, "start": s["start"] * 2, "end": s["end"] * 2} for s in TAKE["segments"]]}
+        self.assertRegex(builder.build("flat-vector", longer)["index.html"], r"st1\.timeScale\(0\.7\d*\);")   # a 9 s scene is stretched by a third
+
+    def test_the_ink_wash_style_draws_every_inked_line_with_a_pen_and_the_other_styles_do_not(self):
+        html = builder.build("ink-wash", TAKE)["index.html"]
+        self.assertEqual(len(re.findall(r"getTotalLength", html)), 4)                 # one draw-on per Scene
+        self.assertIn('class="dr1"', html)
+        self.assertNotRegex(html, r'stroke-dasharray="14 12"[^>]*class="dr')            # a dashed route is left alone
+        self.assertRegex(html, r'class="dr\d"[^>]*stroke-dasharray="14 12"|stroke-dasharray="14 12"(?![^>]*dr)')
+        self.assertNotIn("getTotalLength", builder.build("flat-vector", TAKE)["index.html"])
+
+    def test_the_speaker_gives_a_beat_on_every_word(self):
+        html = builder.build("flat-vector", TAKE)["index.html"]
+        self.assertEqual(html.count('-body",{scaleY:1},{scaleY:1.022'), sum(len(s["text"].split()) for s in TAKE["segments"]))
+
+    def test_a_hindi_take_is_marked_and_uses_a_devanagari_font(self):
+        take = {**TAKE, "language": "Hindi", "segments": [{**TAKE["segments"][0], "text": "क्या होगा अगर सब खो जाए?"}]}
+        html = builder.build("flat-vector", take)["index.html"]
+        self.assertIn('<html lang="hi"', html)
+        self.assertIn("@font-face", html)
+        self.assertIn(builder.DEVANAGARI, html)
+        self.assertNotIn("@font-face", builder.build("flat-vector", TAKE)["index.html"])      # English needs no extra font
+        self.assertEqual([c for c in re.findall(r'class="clip word"[^>]*><span>([^<]*)', html)], ["क्या", "होगा", "अगर", "सब", "खो", "जाए"])
 
     def test_the_scenes_follow_each_other_in_order_with_no_gap_and_end_with_the_film(self):
         files = builder.build("paper-cut", TAKE)

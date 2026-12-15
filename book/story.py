@@ -5,10 +5,15 @@ import json
 import re
 import uuid
 
-WORDS_PER_SECOND = 2.6      # measured on the narrator's takes with a margin: a script that fits by this count fits the real audio
+LANGUAGES = ("English", "Hindi")
+WORDS_PER_SECOND = {"English": 2.6, "Hindi": 2.7}   # measured on the narrator's takes with a margin: a script that fits by this count fits the real audio
 PAUSE = 0.35                # fixed pause between segments (book/voice.py)
 TARGET_SECONDS, HARD_LIMIT = 150, 179
-TARGET_WORDS = round(TARGET_SECONDS * WORDS_PER_SECOND)
+HOOK_WORDS = 18             # the hook is one punchy opening sentence
+
+
+def target_words(language="English"):
+    return round(TARGET_SECONDS * WORDS_PER_SECOND[language])
 MIN_SEGMENTS, MAX_SEGMENTS = 6, 16
 COPY_WORDS = 12             # a run this long copied word for word from the chapter is a large verbatim passage
 PURPOSES = ("hook", "context", "point", "example", "takeaway", "conclusion")
@@ -18,12 +23,12 @@ TRANSITIONS = ("slide", "wipe", "fade")
 
 
 def words(text):
-    return re.findall(r"[\w']+", (text or "").lower())
+    return re.findall(r"[\w\u0900-\u097F']+", (text or "").lower())
 
 
-def estimate_seconds(script):
+def estimate_seconds(script, language=None):
     segs = script["segments"]
-    return round(sum(len(words(s.get("narration"))) for s in segs) / WORDS_PER_SECOND + PAUSE * max(0, len(segs) - 1), 2)
+    return round(sum(len(words(s.get("narration"))) for s in segs) / WORDS_PER_SECOND[language or script.get("language") or "English"] + PAUSE * max(0, len(segs) - 1), 2)
 
 
 def parse_json(text):
@@ -54,7 +59,7 @@ def check_analysis(a):
     return errs
 
 
-def check_script(s, chapter_text):
+def check_script(s, chapter_text, language="English"):
     errs = []
     segs = s.get("segments") if isinstance(s, dict) else None
     if not isinstance(segs, list) or not str(s.get("title") or "").strip():
@@ -77,10 +82,12 @@ def check_script(s, chapter_text):
             errs.append(f"{sid}: visual is missing")
     if segs and isinstance(segs[0], dict) and segs[0].get("purpose") != "hook":
         errs.append("the first segment must be the hook")
+    elif segs and isinstance(segs[0], dict) and len(words(re.split(r"(?<=[.?!।])\s", str(segs[0].get("narration") or "").strip())[0])) > HOOK_WORDS:
+        errs.append(f"the hook's first sentence is over {HOOK_WORDS} words: make it one short punchy line")
     if segs and isinstance(segs[-1], dict) and segs[-1].get("purpose") not in ("conclusion", "takeaway"):
         errs.append("the last segment must be the conclusion")
-    if all(isinstance(g, dict) for g in segs) and estimate_seconds(s) > HARD_LIMIT:
-        errs.append(f"the script runs about {estimate_seconds(s):.0f} s: the limit is {HARD_LIMIT} s, aim for {TARGET_SECONDS} s ({TARGET_WORDS} words)")
+    if all(isinstance(g, dict) for g in segs) and estimate_seconds(s, language) > HARD_LIMIT:
+        errs.append(f"the script runs about {estimate_seconds(s, language):.0f} s: the limit is {HARD_LIMIT} s, aim for {TARGET_SECONDS} s ({target_words(language)} words)")
     return errs
 
 
@@ -91,10 +98,10 @@ def assign_ids(script):
     return script
 
 
-def trim(script, limit=HARD_LIMIT):
+def trim(script, limit=HARD_LIMIT, language=None):
     """The script without its last example segments until it fits `limit` seconds; None when it still does not fit, or there is nothing to drop."""
     segs = list(script["segments"])
-    while estimate_seconds({"segments": segs}) > limit:
+    while estimate_seconds({"segments": segs}, language or script.get("language")) > limit:
         drop = next((i for i in range(len(segs) - 1, -1, -1) if segs[i]["purpose"] == "example"), None)
         if drop is None:
             return None

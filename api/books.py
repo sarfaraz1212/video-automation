@@ -190,7 +190,7 @@ def _owned(db, run_id: str) -> dict:
     return {**rows[0], "run_status": db.query("SELECT status FROM runs WHERE id = ?", [run_id])[0]["status"]}
 
 
-def generate(db, book_id: str, n: int) -> dict:
+def generate(db, book_id: str, n: int, language: str = "English") -> dict:
     get(db, book_id)
     style = chosen_style()
     if not style:
@@ -204,7 +204,7 @@ def generate(db, book_id: str, n: int) -> dict:
     if db.query("SELECT 1 AS x FROM runs WHERE workspace = 'book' AND status = 'running'"):
         raise HTTPException(status_code=409, detail="Another Chapter video is being made. Chapters are made one at a time.")
     try:
-        run_id = chapter.create(_dbfile(), book_id, n, runs=_runs(), style=style)
+        run_id = chapter.create(_dbfile(), book_id, n, runs=_runs(), style=style, language=language)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e)) from None
     _start(db, run_id)

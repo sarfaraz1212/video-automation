@@ -66,6 +66,10 @@ def _save(path, data):
     Path(path).write_bytes(json.dumps(data, ensure_ascii=False, indent=1).encode("utf-8"))
 
 
+LANGUAGE_RULE = {"English": "Write in plain spoken English.",
+                 "Hindi": "Write in natural spoken Hindi in Devanagari script, in simple everyday words (not bookish Sanskritised Hindi). No Latin letters except where a name has no Devanagari form; write numbers in words."}
+
+
 def runs_dir():
     return Path(os.environ.get("VP_PIPELINE_DIR") or ROOT / "pipeline") / "runs"
 
@@ -85,7 +89,9 @@ def check(db, book_id, n):
         raise ValueError(f"chapter {n} ({ch['title']}) is {ch['kind']} matter: no video is made of it")
 
 
-def create(db, book_id, n, runs=None, style=None):
+def create(db, book_id, n, runs=None, style=None, language="English"):
+    if language not in story.LANGUAGES:
+        raise ValueError(f"unknown language {language!r}: {', '.join(story.LANGUAGES)}")
     if not style:
         raise ValueError("no style is chosen yet: choose one from the six Style clips (env.json book_style)")
     if style not in STYLES:
@@ -110,7 +116,7 @@ def create(db, book_id, n, runs=None, style=None):
     finally:
         con.close()
     stages.init(db, run_id, NAMES)
-    _save(runs / run_id / "request.json", {"run_id": run_id, "book_id": book_id, "chapter_n": n, "version": version, "style": style, "created": now})
+    _save(runs / run_id / "request.json", {"run_id": run_id, "book_id": book_id, "chapter_n": n, "version": version, "style": style, "language": language, "created": now})
     return run_id
 
 
@@ -126,6 +132,7 @@ def build_stages(db, run_id, folder, deps):
     req = lambda: _json(folder / "request.json")
     chap = lambda: _json(folder / "chapter.json")
     script = lambda: _json(folder / "script.json")
+    lang = lambda: req().get("language") or "English"
     voice_dir = folder / "voice"
 
     def load(ctx):
@@ -150,17 +157,17 @@ def build_stages(db, run_id, folder, deps):
     def script_stage(ctx):
         c, a = chap(), _json(folder / "analysis.json")
         a.pop("attempts", None)
-        prompt = briefs.SCRIPT.format(seconds=story.TARGET_SECONDS, words=story.TARGET_WORDS, copy=story.COPY_WORDS, lo=story.MIN_SEGMENTS, hi=story.MAX_SEGMENTS,
+        prompt = briefs.SCRIPT.format(seconds=story.TARGET_SECONDS, words=story.target_words(lang()), language=lang(), language_rule=LANGUAGE_RULE[lang()], copy=story.COPY_WORDS, lo=story.MIN_SEGMENTS, hi=story.MAX_SEGMENTS,
                                       analysis=json.dumps(a, ensure_ascii=False, indent=1), title=f"{c['title']} {c['subtitle']}".strip(), text=c["text"])
-        obj, tries = story.ask_json(deps.ask("script"), prompt, lambda o: story.check_script(o, c["text"]))
+        obj, tries = story.ask_json(deps.ask("script"), prompt, lambda o: story.check_script(o, c["text"], lang()))
         obj = story.assign_ids(obj)
-        _save(folder / "script.json", {**obj, "estimate_s": story.estimate_seconds(obj), "attempts": tries, "language": "English"})
+        _save(folder / "script.json", {**obj, "estimate_s": story.estimate_seconds(obj, lang()), "attempts": tries, "language": lang()})
         return "script.json"
 
     def script_check(ctx):
         s, c = script(), chap()
-        errs = story.check_script(s, c["text"])
-        _save(folder / "script-check.json", {"ok": not errs, "errors": errs, "estimate_s": story.estimate_seconds(s), "limit_s": story.HARD_LIMIT})
+        errs = story.check_script(s, c["text"], lang())
+        _save(folder / "script-check.json", {"ok": not errs, "errors": errs, "estimate_s": story.estimate_seconds(s, lang()), "limit_s": story.HARD_LIMIT})
         if errs:
             raise ValueError("the script fails its check: " + "; ".join(errs))
         return "script-check.json"
@@ -177,19 +184,19 @@ def build_stages(db, run_id, folder, deps):
         s = script()
         for attempt in (1, 2):
             try:
-                take = deps.narrate([g["narration"] for g in s["segments"]], voice_dir, cfg["voicestudio_url"], cfg["book_narrator_profile"], SEED)
+                take = deps.narrate([g["narration"] for g in s["segments"]], voice_dir, cfg["voicestudio_url"], cfg["book_narrator_profile"], SEED, language=lang())
                 break
             except voice.TooLong as e:
                 if attempt == 2:
                     raise RuntimeError(f"the narration is still over {story.HARD_LIMIT} s after one trim: {e}") from None
-                fit = story.estimate_seconds(s) * story.HARD_LIMIT / e.seconds * 0.97
+                fit = story.estimate_seconds(s, lang()) * story.HARD_LIMIT / e.seconds * 0.97
                 cut = story.trim(s, fit)
                 if cut is None:
                     raise RuntimeError(f"the narration is {e.seconds:.0f} s, over {story.HARD_LIMIT} s, and no example segment is left to drop: shorten the script") from None
                 shutil.copyfile(folder / "script.json", folder / "script.before-trim.json")
                 for i, g in enumerate(cut["segments"], 1):
                     g["id"] = f"s{i:02d}"                                 # the ids run on again; each Scene ID stays with its segment
-                _save(folder / "script.json", {**cut, "estimate_s": story.estimate_seconds(cut), "trimmed": True})
+                _save(folder / "script.json", {**cut, "estimate_s": story.estimate_seconds(cut, lang()), "trimmed": True})
                 s = script()
         bad = [g["id"] for g in take["segments"] if g.get("status") != "ok"]
         _save(voice_dir / "take.json", {**take, "unmatched_segments": bad})

@@ -5,14 +5,18 @@ Timing comes from the take (book/voice.py: segments with start/end in seconds, n
 FADE seconds under the new one while the style's transition (slide, wipe or fade) brings the new one in. Nothing is random, nothing is fetched.
 """
 import json
+import re
 
-from . import art
+from . import art, captions
 from .styles import STYLES
 
 LEAD, TAIL, FADE = 0.4, 0.8, 0.35
 KINDS = ("idea", "map", "city", "share")
 GSAP = "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"
+DEVANAGARI = "assets/fonts/NotoSansDevanagari.ttf"   # Noto Sans Devanagari (SIL Open Font Licence), shipped in book/fonts: the renderer has no Hindi font of its own
 SHOULDER = {"transformOrigin": "50% 0%"}
+SPEAKERS = {"idea": ("a",), "map": ("a",), "city": ("p0",), "share": ("a",), "talk": ("a", "b"), "walk": ("a",)}   # who moves with the words, by layout
+CHOREOGRAPHY = 7.0     # seconds a layout's own animation is written for; a longer Scene stretches it (by 2.2 at most) so it goes on as long as the voice does
 
 
 def r3(v):
@@ -167,6 +171,22 @@ SCENES = {"idea": scene_idea, "map": scene_map, "city": scene_city, "share": sce
 
 
 # ---------------------------------------------------------------- the project
+DRAWABLE = re.compile(r'<(path|rect|circle|ellipse|polygon|polyline|line)\b(?![^>]*stroke-dasharray)([^>]*\sstroke="[^"]+"[^>]*)>')   # a dashed line (a route, a road) keeps its dashes
+
+
+def _drawable(svg, n):
+    return DRAWABLE.sub(lambda m: f'<{m.group(1)} class="dr{n}"{m.group(2)}>', svg)
+
+
+def _draw_on(n, dur):
+    """Every inked line of Scene n is drawn by a pen, one after the other over the first part of the Scene, and its colour washes in just after the pen."""
+    span = r3(min(3.6, 0.45 * dur))
+    return [f'document.querySelectorAll(".dr{n}").forEach((e) => {{ const L = e.getTotalLength(); e.style.strokeDasharray = L; e.dataset.len = L; }});',
+            f'{{ const q = gsap.utils.toArray(".dr{n}"), each = {span} / Math.max(1, q.length);'
+            f'st{n}.fromTo(q, {{strokeDashoffset: (i, e) => +e.dataset.len}}, {{strokeDashoffset: 0, duration: 0.7, ease: "none", stagger: each}}, 0.2);'
+            f'st{n}.fromTo(q, {{fillOpacity: 0}}, {{fillOpacity: 1, duration: 0.6, ease: "none", stagger: each}}, 0.55); }}']
+
+
 def _transition(S, sid, t0, kind=None):
     """The new Scene comes in over the old one during FADE seconds."""
     k = kind or S["transition"]
@@ -209,25 +229,35 @@ def build(style, take, tl=None):
     segs = take["segments"]
     total, spec = (tl["duration"], [{**sc, "text": sc.get("text", "")} for sc in tl["scenes"]]) if tl else _default_spec(take)
     scenes_html, caps_html, js = [], [], []
+    spoken = _spoken(segs)
     for i, sc in enumerate(spec):
         n, sid = i + 1, sc["id"]
         t0, t1 = sc["start"], sc["end"]
         shown = t1 - t0 + (FADE if i < len(spec) - 1 else 0)
-        body, lines = SCENES[sc["layout"]](S, n, t0, t1 - t0, sc.get("cast"))
+        k = min(2.2, max(1.0, (t1 - t0) / CHOREOGRAPHY))
+        body, lines = SCENES[sc["layout"]](S, n, 0, (t1 - t0) / k, sc.get("cast"))
+        if S.get("draw"):
+            body = _drawable(body, n)
         cam = f'<g id="{sid}-cam">{art.background(S)}<g{art.fx(S)}>{body}</g></g>{art.overlay(S)}'
         scenes_html.append(f'<div id="{sid}" class="clip scene" data-start="{r3(t0)}" data-duration="{r3(shown)}" data-track-index="1" data-track-kind="graphics">'
                            f'<svg id="{sid}-in" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">{cam}</svg></div>')
         js.append(f'tl.fromTo("#{sid}-cam",{_camera(sc.get("camera"), i, shown, sid)},{r3(t0)});')
-        js.extend(lines)
+        js.append(f"const st{n} = gsap.timeline();")           # the layout's animation, written from 0 and stretched to the Scene, then placed where the Scene starts
+        js.extend(re.sub(r"\btl\.", f"st{n}.", line) for line in lines)
+        if S.get("draw"):
+            js.extend(_draw_on(n, (t1 - t0) / k))
+        js.append(f"st{n}.timeScale({r3(1 / k)});tl.add(st{n}, {r3(t0)});")
+        js.extend(_pulses(n, sc["layout"], [(w, a) for w, a, _ in spoken if t0 <= a < t1]))
         if i:
             js.append(_transition(S, sid, t0, sc.get("transition")))
-    for i, seg in enumerate(segs):
-        n = i + 1
-        cs = r3(LEAD + seg["start"])
-        cd = r3(max(seg["end"] - seg["start"], 1.0) + 0.3)
-        caps_html.append(f'<div id="cap{n}" class="clip caption" data-start="{cs}" data-duration="{cd}" data-track-index="3" data-track-kind="captions"><span id="cap{n}-t">{_esc(seg["text"])}</span></div>')
-        js.append(f'tl.from("#cap{n}-t",{{opacity:0,y:24,duration:0.3,ease:"power2.out"}},{cs});tl.to("#cap{n}-t",{{opacity:0,duration:0.2,ease:"none"}},{r3(cs + cd - 0.25)});')
-    html = _page(S, style, total, "\n".join(scenes_html), "\n".join(caps_html), take["duration"], "\n".join(js))
+    for k, (word, a, b) in enumerate(spoken):
+        caps_html.append(f'<div id="w{k}" class="clip word" data-start="{a}" data-duration="{r3(b - a)}" data-track-index="3" data-track-kind="captions"><span>{_esc(word)}</span></div>')
+        js.append(f'tl.from("#w{k} span",{{opacity:0,scale:0.7,duration:0.12,ease:"back.out(2.2)"}},{a});')
+    if segs:
+        h0, h1 = LEAD, r3(LEAD + (segs[0].get("speech") or [0, segs[0]["end"]])[1] + 0.25)
+        caps_html.append(f'<div id="hook" class="clip hook" data-start="{h0}" data-duration="{r3(h1 - h0)}" data-track-index="4" data-track-kind="graphics"><span>{_esc(captions.hook(segs[0]["text"]))}</span></div>')
+        js.append(f'tl.from("#hook span",{{opacity:0,y:-50,duration:0.5,ease:"power3.out"}},{h0});')
+    html = _page(S, style, total, "\n".join(scenes_html), "\n".join(caps_html), take["duration"], "\n".join(js), take.get("language", "English"))
     meta = {"id": f"book-style-{style}", "name": f"book-style-{style}", "createdAt": "2026-12-15T00:00:00.000Z"}
     pkg = {"name": f"book-style-{style}", "private": True, "type": "module"}
     scenes_json = tl["scenes"] if tl else [{"id": sc["id"], "kind": sc["layout"], "segment": sc["segment"], "start": r3(sc["start"]), "end": r3(sc["end"]), "text": sc["text"]} for sc in spec]
@@ -240,26 +270,51 @@ def build(style, take, tl=None):
     return files
 
 
+def _spoken(segs):
+    """Every spoken word with the film time it starts and ends: [(word, start, end)], from where each segment's speech really is."""
+    out = []
+    for seg in segs:
+        a, b = seg.get("speech") or (seg["start"], seg["end"])
+        out += [(w, r3(LEAD + s), r3(LEAD + e)) for w, s, e in captions.times(seg["text"], a, b)]
+    return out
+
+
+def _pulses(n, layout, words):
+    """The speaking person gives a small beat on each word: the animation goes with the voice. In a talk the second half belongs to the second person."""
+    who = SPEAKERS[layout]
+    out = []
+    for j, (_, a) in enumerate(words):
+        who_now = who[min(len(who) - 1, j * len(who) // len(words))]
+        out.append(f'tl.fromTo("#s{n}{who_now}-body",{{scaleY:1}},{{scaleY:1.022,duration:0.09,yoyo:true,repeat:1,ease:"sine.inOut",transformOrigin:"50% 100%",immediateRender:false}},{a});')
+    return out
+
+
 def _esc(t):
     return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def _page(S, style, total, scenes, caps, voice_len, js):
+def _page(S, style, total, scenes, caps, voice_len, js, language="English"):
     cap = S["caption"]
+    hindi = language == "Hindi"
+    font = f'"{S["font"]}", "Noto Sans Devanagari", sans-serif' if hindi else f'"{S["font"]}", sans-serif'
+    face = f'@font-face {{{{ font-family: "Noto Sans Devanagari"; src: url("{DEVANAGARI}"); font-weight: 100 900; }}}}' if hindi else ""
     return f"""<!doctype html>
-<html lang="en" data-resolution="portrait">
+<html lang="{"hi" if language == "Hindi" else "en"}" data-resolution="portrait">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=1080, height=1920" />
 <script src="{GSAP}"></script>
 <style>
+{face}
 * {{ margin: 0; padding: 0; box-sizing: border-box; }}
 html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: {S["pal"]["sky"]}; }}
 #root {{ width: 1080px; height: 1920px; position: relative; overflow: hidden; }}
 .scene {{ position: absolute; inset: 0; overflow: hidden; }}
 .scene svg {{ position: absolute; left: 0; top: 0; }}
-.caption {{ position: absolute; left: 108px; right: 108px; bottom: 330px; text-align: center; font-family: "{S["font"]}", sans-serif; font-size: 56px; line-height: 1.22; font-weight: {cap["weight"]}; color: {cap["fill"]}; }}
-.caption span {{ display: inline-block; padding: 16px 30px; border-radius: 20px; background: {cap["back"]}; }}
+.word {{ position: absolute; left: 60px; right: 60px; bottom: 330px; text-align: center; font-family: {font}; font-size: 124px; line-height: 1.1; font-weight: {cap["weight"]}; color: {cap["fill"]}; }}
+.word span {{ display: inline-block; padding: 14px 44px; border-radius: 26px; background: {cap["back"]}; }}
+.hook {{ position: absolute; left: 70px; right: 70px; top: 190px; text-align: center; font-family: {font}; font-size: 66px; line-height: 1.18; font-weight: {cap["weight"]}; color: {cap["fill"]}; }}
+.hook span {{ display: inline-block; padding: 22px 36px; border-radius: 30px; background: {cap["back"]}; border-bottom: 10px solid {S["pal"]["accent"]}; }}
 </style>
 </head>
 <body>

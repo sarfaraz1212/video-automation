@@ -19,10 +19,15 @@ const fail = (err: unknown, fallback: string): { ok: false; error: string } => {
 };
 
 /** Makes a new version of one Chapter's video. Only on request; the API refuses without a chosen style or while another one is being made. */
-export async function generateChapterVideo(bookId: string, n: number): Promise<Result<{ runId: string }>> {
+export async function generateChapterVideo(
+  bookId: string,
+  n: number,
+  language: string,
+): Promise<Result<{ runId: string }>> {
   try {
     const r = await api<{ run_id: string }>(`/books/${encodeURIComponent(bookId)}/chapters/${n}/video`, {
       method: "POST",
+      body: JSON.stringify({ language }),
     });
     revalidatePath(`/dashboard/books/${bookId}`);
     return { ok: true, runId: r.run_id };

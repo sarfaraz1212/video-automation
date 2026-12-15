@@ -41,6 +41,9 @@ def defs(S):
     elif f == "wash":     # pigment that bleeds past its edge
         out.append('<filter id="fx" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="5" result="n"/>'
                    '<feDisplacementMap in="SourceGraphic" in2="n" scale="26" result="d"/><feGaussianBlur in="d" stdDeviation="2.2"/></filter>')
+    elif f == "brush":    # a brush line that wavers a little and bleeds a little
+        out.append('<filter id="fx" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="9" result="n"/>'
+                   '<feDisplacementMap in="SourceGraphic" in2="n" scale="9" result="d"/><feGaussianBlur in="d" stdDeviation="0.9"/></filter>')
     elif f == "carve":    # rough edges cut with a knife
         out.append('<filter id="fx" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="11" result="n"/>'
                    '<feDisplacementMap in="SourceGraphic" in2="n" scale="9"/></filter>')

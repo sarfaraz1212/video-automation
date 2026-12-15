@@ -13,7 +13,10 @@ CHAPTER = ("Never outshine the master. Always make those above you feel comforta
 
 
 def seg(i, purpose="point", words=40, text=None):
-    return {"id": f"s{i:02d}", "narration": text or " ".join(f"word{i}x{k}" for k in range(words)), "purpose": purpose, "visual": "a person at a desk"}
+    ws = [f"word{i}x{k}" for k in range(words)]
+    if purpose == "hook":
+        ws[7] += "."                  # the hook is a short first sentence
+    return {"id": f"s{i:02d}", "narration": text or " ".join(ws), "purpose": purpose, "visual": "a person at a desk"}
 
 
 def script(n=8, **kw):
@@ -27,12 +30,19 @@ GOOD_ANALYSIS = {"central_idea": "Do not make your superiors feel threatened.", 
 class Estimates(unittest.TestCase):
     def test_seconds_come_from_the_word_count_and_the_fixed_pauses(self):
         s = script(4, words=26)               # 104 words, 3 pauses
-        self.assertAlmostEqual(story.estimate_seconds(s), 104 / story.WORDS_PER_SECOND + 3 * 0.35, places=2)
+        self.assertAlmostEqual(story.estimate_seconds(s), 104 / story.WORDS_PER_SECOND["English"] + 3 * 0.35, places=2)
+
+    def test_hindi_is_counted_by_its_own_rate_and_its_words_are_whole_words(self):
+        s = script(4, words=27)
+        s["segments"][0]["narration"] = "क्या होगा अगर सब कुछ खो जाए? " + "शब्द " * 23
+        self.assertEqual(len(story.words("क्या होगा अगर")), 3)
+        self.assertLess(story.estimate_seconds(s, "Hindi"), story.estimate_seconds(s, "English"))
+        self.assertEqual(story.check_script(script(8, words=48), CHAPTER, "Hindi"), [])
 
     def test_a_script_over_the_limit_is_invalid_and_the_target_is_about_150_seconds(self):
         self.assertTrue(any("179" in e for e in story.check_script(script(8, words=100), CHAPTER)))
         self.assertEqual(story.check_script(script(8, words=48), CHAPTER), [])
-        self.assertTrue(140 <= story.TARGET_WORDS / story.WORDS_PER_SECOND <= 160)
+        self.assertTrue(140 <= story.target_words() / story.WORDS_PER_SECOND["English"] <= 160)
 
 
 class Script(unittest.TestCase):
@@ -55,6 +65,13 @@ class Script(unittest.TestCase):
         s = script()
         s["segments"][-1]["purpose"] = "point"
         self.assertTrue(any("conclusion" in e for e in story.check_script(s, CHAPTER)))
+
+    def test_the_hook_is_one_short_line(self):
+        s = script()
+        s["segments"][0]["narration"] = " ".join(["word"] * 30) + ". Then more."
+        self.assertTrue(any("hook" in e and "18" in e for e in story.check_script(s, CHAPTER)))
+        s["segments"][0]["narration"] = "What if the fastest way to lose everything is to impress the wrong person? " + " ".join(["word"] * 40)
+        self.assertEqual([e for e in story.check_script(s, CHAPTER) if "hook" in e], [])
 
     def test_a_long_passage_copied_from_the_chapter_is_rejected(self):
         s = script()
