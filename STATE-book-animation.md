@@ -25,6 +25,12 @@
 ## Waiting for the user
 - Nothing blocks. Not decided yet: the publishing voice (spec Q25). Every Book film carries "non-commercial voice" and must not be published.
 
+## Code review of steps 3, 5, 6 (2026-12-15) - open points, none fixed yet
+- Spec gaps: no heading-pattern detection (table of contents plus model fallback only); Chapter table has no script/render status columns or "View script / View render details"; segments carry no per-segment duration or validation flags; language is fixed to English (one speaking rate); orphaned frames are not shown in the panel (only in status.json); timeline check covers audio and segment ids, not assets; output check has no sync-tolerance test; only one trim route (drops example segments); over-length is found after all narration is made.
+- Choices to confirm: style flat-vector was picked by me ("You pick"); Law 1 test script approved by me; one Chapter video at a time across the Book workspace; PDF de-dup by hash; MIN_WORDS 250.
+- Coupling: `book/render.py` imports `make_film` for loudness helpers; `book/builder.py` writes the Sikh-layout `timing.json`/`build-data.json`; `api/edits.py` picks the Book agent by `timeline.json`, not by the run's workspace; `make_film.py` has a small AlreadyQueued guard beyond the lock; `builder.py` loads GSAP from a CDN URL (check offline rendering); isolation test scans `book/*.py` only.
+- Tidy: MARK defined twice; `_json/_save/_con` duplicated; dead `extraction_version` branch in `chapter.load`; style default "flat-vector" hard-coded in the edit agent.
+
 ## Notes
 - Many files in the working tree were already modified by the user before this work (some with CRLF line endings, `.gitattributes` has `-text`). Each step's commit holds only this work's hunks; the user's other changes stay uncommitted.
 - Queue lock lives in the local admin SQLite file (`VP_ADMIN_SQLITE` or `pipeline/tmp/admin-local.db`). A film inside the TMP folder is scratch (tests) and takes no ticket.
