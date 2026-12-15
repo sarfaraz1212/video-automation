@@ -7,16 +7,17 @@
 
 - Step 2 DONE: `runs.workspace` (default 'sikh', added by `ensure_schema` at startup, safe to repeat), Book tables (`books`, `book_chapters`, `chapter_videos`, `chapter_video_stages`), `GET /videos` and `GET /stats` take `?workspace=` (default sikh), `GET /books`; panel: workspace cookie + switcher in the sidebar header, Book sidebar/Overview/Books pages, Render queue status in the sidebar (polls the API, Cancel). Tests: `WorkspaceTests` in api/test_api.py (5). The panel was typechecked (tsc) and linted (biome) but NOT built or opened in a browser: `npm run build` in admin would overwrite the .next the running panel serves, so run it yourself when ready.
 
+- Step 3 DONE: narrator = VoiceStudio designed voice (not a clone), profile `85a08f9a` (seed 11, locked), in env.json as `book_narrator_profile` (+ `voicestudio_url`). The user said "pick any"; I took sample a (seed 11). Package `book/`: `voice.py` (narration through VoiceStudio, each segment read back by its speech-to-text, retried on a new seed), `styles.py` (six styles as data), `art.py` (SVG characters with faces/hands/clothes, buildings, map, bulb), `builder.py` (HyperFrames project from the take and a style: 4 Scenes, captions, audio, `timeline.json`), `render.py` (a "book" ticket in the Render queue, check, render, loudness -14.5 LUFS, validation), `clips.py` (run: `python -X utf8 -m book.clips [style ...]`). Tests: `scripts/test_book_voice.py` (7), `test_book_builder.py` (8), `test_book_render.py` (9), `test_book_clips.py` (6), `test_book_isolation.py` (1: nothing under book/ names Sikh material). After step 3: API 97 OK, scripts 510, n8n 160, kit/tools 57, all green (kit node suite skipped with --quick); the suites did not touch the queue file.
+- The six Style clips are in `pipeline/runs/book-style-<style>/video/renders/final.mp4` (flat-vector, paper-cut, graphic-novel, watercolour, woodblock, low-poly), each 19.7 s, 1080x1920, -14.7 LUFS / true peak -1.3, with the shared sample narration (`pipeline/tmp/book-styles/take.wav`). Each is registered as a run in workspace book (status ok) and has `NON-COMMERCIAL-VOICE.txt`: the voice is a non-commercial voice, so none of them may be published. Checked with numbers only (hyperframes check, ffprobe, frame statistics: frames differ between scenes and between styles); I did not look at any frame or play any audio.
+
 ## In progress
-- Step 3: narrator voice candidates made; waiting for the user's pick (see below). No profile has been created in VoiceStudio yet. The six Style clips come after the pick.
+- Nothing. Stopped at step 4.
 
 ## Next
-- Step 4: stop until the user names a style.
-- Steps 5 and 6 after that.
+- Step 5 (PDF upload, extraction, Chapter table), then step 6, once a style is named.
 
 ## Waiting for the user
-- GATE (step 3, voice): VoiceStudio is up at http://127.0.0.1:3900 (OmniVoice 0.6.1, RTX 4060). Three candidate narrator samples are in `pipeline\tmp\book-voice\`: `narrator-a-seed11.wav`, `narrator-b-seed23.wav`, `narrator-c-seed37.wav`. Same sentence, same design (`male, middle-aged, low pitch, american accent`, English, from POST /design/describe), different seeds, so only the timbre differs. Each is about 7.7 s, 24 kHz mono, and VoiceStudio's speech-to-text read back the whole sentence for all three. Nothing was played. Listen and tell me which one (a, b or c) is the narrator. Then I create the designed profile with that seed (kind=design, not a clone, Maahir and Demo Voice untouched), check it regenerates the same words, lock it, put its profile id in env.json, and build the six Style clips.
-- GATE (step 4): after the clips, stop until you name a style.
+- GATE (step 4): watch the six clips and name one style: flat-vector, paper-cut, graphic-novel, watercolour, woodblock or low-poly. Steps 5 and 6 do not start before that.
 
 ## Notes
 - Many files in the working tree were already modified by the user before this work (some with CRLF line endings, `.gitattributes` has `-text`). Each step's commit holds only this work's hunks; the user's other changes stay uncommitted.
