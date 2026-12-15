@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { type AssetGroup, getAssets } from "@/lib/api";
+import { getWorkspace } from "@/lib/workspace.server";
 
+import { BookLibrary } from "../_components/book-views";
 import { AssetLibrary } from "./_components/asset-library";
 
 export const metadata: Metadata = {
@@ -10,6 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
+  if ((await getWorkspace()) === "book") return <BookLibrary />;
   let groups: AssetGroup[];
   try {
     groups = (await getAssets()).groups;

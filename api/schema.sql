@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS runs (
   stage TEXT NOT NULL DEFAULT 'brief saved',
   status TEXT NOT NULL DEFAULT 'ok',
   folder TEXT,
-  warnings_json TEXT NOT NULL DEFAULT '[]'
+  warnings_json TEXT NOT NULL DEFAULT '[]',
+  workspace TEXT NOT NULL DEFAULT 'sikh'
 );
 
 CREATE TABLE IF NOT EXISTS sources (
@@ -104,6 +105,58 @@ CREATE TABLE IF NOT EXISTS run_scripts (
   script_json TEXT NOT NULL,
   approved INTEGER NOT NULL DEFAULT 0,
   updated TEXT NOT NULL
+);
+
+-- Book Animation workspace. A Chapter video is a run (runs.workspace = 'book'), one run per version. The pdf stays on disk: only its path and hash are kept.
+CREATE TABLE IF NOT EXISTS books (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  filename TEXT NOT NULL DEFAULT '',
+  pdf_path TEXT,
+  pdf_hash TEXT,
+  pages INTEGER,
+  status TEXT NOT NULL DEFAULT 'uploaded',
+  extraction_version INTEGER NOT NULL DEFAULT 0,
+  error TEXT,
+  created TEXT NOT NULL,
+  updated TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS book_chapters (
+  book_id TEXT NOT NULL,
+  extraction_version INTEGER NOT NULL,
+  n INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  subtitle TEXT NOT NULL DEFAULT '',
+  page_from INTEGER NOT NULL,
+  page_to INTEGER NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'chapter',
+  text TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'ok',
+  note TEXT NOT NULL DEFAULT '',
+  PRIMARY KEY (book_id, extraction_version, n)
+);
+
+CREATE TABLE IF NOT EXISTS chapter_videos (
+  run_id TEXT PRIMARY KEY,
+  book_id TEXT,
+  chapter_n INTEGER,
+  extraction_version INTEGER,
+  version INTEGER NOT NULL DEFAULT 1,
+  created TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS chapter_video_stages (
+  run_id TEXT NOT NULL,
+  stage TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  artifact TEXT,
+  started TEXT,
+  finished TEXT,
+  seconds REAL,
+  error TEXT,
+  retries INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (run_id, stage)
 );
 
 CREATE TABLE IF NOT EXISTS usage_log (

@@ -18,7 +18,9 @@ import {
   type N8nStatus,
   type Stats,
 } from "@/lib/api";
+import { getWorkspace } from "@/lib/workspace.server";
 
+import { BookOverview } from "../_components/book-views";
 import { ConnectionInfo } from "./_components/connection-info";
 import { ModelsChecklist } from "./_components/models-checklist";
 import { N8nErrorInfo } from "./_components/n8n-error-info";
@@ -30,6 +32,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
+  if ((await getWorkspace()) === "book") return <BookOverview />;
   let stats: Stats;
   let n8n: N8nStatus | null = null;
   let accounts: Connections | null = null;

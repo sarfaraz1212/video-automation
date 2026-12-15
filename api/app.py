@@ -27,7 +27,7 @@ import posts
 import render_queue   # scripts/ is on sys.path since edits was imported
 import social_host
 from brief import DEFAULT_LENGTH_S, FALLBACK_LENGTH_S, PLATFORMS, build_brief
-from store import delete_run, ensure_schema, get_events, get_facts, get_library, get_run, get_sources, list_library, list_runs, stats, upsert_run
+from store import delete_run, ensure_schema, get_events, get_facts, get_library, get_run, get_sources, list_books, list_library, list_runs, stats, upsert_run
 
 app = FastAPI(title="video-automation admin", version="0.1.0")
 app.add_middleware(
@@ -144,13 +144,19 @@ def models_status() -> dict[str, Any]:
 
 
 @protected.get("/stats")
-def get_stats() -> dict[str, Any]:
-    return stats(get_db())
+def get_stats(workspace: Literal["sikh", "book"] = "sikh") -> dict[str, Any]:
+    return stats(get_db(), workspace)
 
 
 @protected.get("/videos")
-def videos() -> list[dict[str, Any]]:
-    return list_runs(get_db())
+def videos(workspace: Literal["sikh", "book"] = "sikh") -> list[dict[str, Any]]:
+    return list_runs(get_db(), workspace)
+
+
+@protected.get("/books")
+def books() -> list[dict[str, Any]]:
+    """The Book Animation workspace's library: every uploaded Book."""
+    return list_books(get_db())
 
 
 @protected.get("/videos/{run_id}")

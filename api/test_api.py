@@ -1483,5 +1483,64 @@ class RenderQueueTests(unittest.TestCase):
         self.assertEqual(TestClient(api.app).post("/render-queue/1/cancel").status_code, 401)
 
 
+class WorkspaceTests(unittest.TestCase):
+    """Sikh History and Book Animation share one database; each Workspace lists only its own rows."""
+
+    def setUp(self):
+        api.set_db(SqliteDB())
+        auth.ensure_default_admin(api.get_db())
+        self.client = TestClient(api.app)
+        token = self.client.post("/auth/login", json={"email": auth.DEFAULT_EMAIL, "password": auth.DEFAULT_PASSWORD}).json()["token"]
+        self.client.headers["Authorization"] = f"Bearer {token}"
+
+    def tearDown(self):
+        api.set_db(None)
+
+    def run_in(self, rid, workspace=None):
+        brief = build_brief(topic=rid, references=[], platform="YouTube Shorts", voice="scratch", length_s=60, run_id=rid)
+        upsert_run(api.get_db(), {**brief, "workspace": workspace} if workspace else brief)
+
+    def test_a_database_made_before_workspaces_gets_the_column_and_every_old_run_is_sikh(self):
+        from store import ensure_schema
+        db = SqliteDB()
+        upsert_run(db, build_brief(topic="old", references=[], platform="YouTube Shorts", voice="scratch", length_s=60, run_id="old-1"))
+        db.query("ALTER TABLE runs DROP COLUMN workspace")   # a database made before workspaces existed
+        for _ in range(2):  # twice: it must be safe to repeat
+            ensure_schema(db)
+            self.assertEqual(db.query("SELECT workspace FROM runs WHERE id = 'old-1'"), [{"workspace": "sikh"}])
+
+    def test_each_workspace_lists_only_its_own_videos_and_sikh_is_the_default(self):
+        self.run_in("s1")
+        self.run_in("s2", "sikh")
+        self.run_in("b1", "book")
+        ids = lambda q: sorted(v["id"] for v in self.client.get("/videos" + q).json())
+        self.assertEqual((ids(""), ids("?workspace=sikh"), ids("?workspace=book")), (["s1", "s2"], ["s1", "s2"], ["b1"]))
+        self.assertEqual(self.client.get("/videos?workspace=other").status_code, 422)
+
+    def test_the_overview_counts_only_the_workspace_asked_for(self):
+        self.run_in("s1")
+        self.run_in("b1", "book")
+        self.run_in("b2", "book")
+        self.assertEqual([self.client.get(f"/stats?workspace={w}").json()["runs"] for w in ("sikh", "book")], [1, 2])
+        self.assertEqual(self.client.get("/stats").json()["runs"], 1)
+
+    def test_the_book_tables_exist_and_the_book_library_lists_its_books(self):
+        db = api.get_db()
+        for table in ("books", "book_chapters", "chapter_videos", "chapter_video_stages"):
+            self.assertEqual(db.query(f"SELECT COUNT(*) AS n FROM {table}"), [{"n": 0}], table)
+        self.assertEqual(self.client.get("/books").json(), [])
+        db.query("INSERT INTO books (id, title, filename, status, created, updated) VALUES ('b1', 'The 48 Laws of Power', 'laws.pdf', 'uploaded', '2026-12-15', '2026-12-15')")
+        self.assertEqual([(b["id"], b["title"], b["status"]) for b in self.client.get("/books").json()], [("b1", "The 48 Laws of Power", "uploaded")])
+        self.assertEqual(TestClient(api.app).get("/books").status_code, 401)
+
+    def test_deleting_a_video_removes_its_chapter_video_rows(self):
+        self.run_in("b1", "book")
+        db = api.get_db()
+        db.query("INSERT INTO chapter_videos (run_id, book_id, chapter_n, version, created) VALUES ('b1', 'bk', 3, 1, '2026-12-15')")
+        db.query("INSERT INTO chapter_video_stages (run_id, stage) VALUES ('b1', 'analysis')")
+        self.assertEqual(self.client.delete("/videos/b1").status_code, 200)
+        self.assertEqual([db.query(f"SELECT COUNT(*) AS n FROM {t}")[0]["n"] for t in ("chapter_videos", "chapter_video_stages")], [0, 0])
+
+
 if __name__ == "__main__":
     unittest.main()

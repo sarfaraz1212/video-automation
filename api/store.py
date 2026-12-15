@@ -46,8 +46,12 @@ def decode_library(row: dict) -> dict:
     return d
 
 
-def list_runs(db: QueryDB) -> list[dict]:
-    return [decode_run(r) for r in db.query("SELECT * FROM runs ORDER BY created DESC")]
+def list_runs(db: QueryDB, workspace: str = "sikh") -> list[dict]:
+    return [decode_run(r) for r in db.query("SELECT * FROM runs WHERE workspace = ? ORDER BY created DESC", [workspace])]
+
+
+def list_books(db: QueryDB) -> list[dict]:
+    return list(db.query("SELECT * FROM books ORDER BY created DESC"))
 
 
 def get_run(db: QueryDB, run_id: str) -> dict | None:
@@ -56,7 +60,7 @@ def get_run(db: QueryDB, run_id: str) -> dict | None:
 
 
 # every table that holds rows for one run; usage_log is left alone, it is the record of what the plan was charged
-RUN_TABLES = ("sources", "facts", "artifacts", "events", "run_steps", "run_scripts", "run_research", "run_cuts", "run_videos")
+RUN_TABLES = ("sources", "facts", "artifacts", "events", "run_steps", "run_scripts", "run_research", "run_cuts", "run_videos", "chapter_videos", "chapter_video_stages")
 
 
 def delete_run(db: QueryDB, run_id: str) -> bool:
@@ -94,8 +98,8 @@ def upsert_run(db: QueryDB, brief: dict) -> dict:
         [{"name": n, "length_s": lengths.get(n, brief.get("length_s"))} for n in names], ensure_ascii=False
     )
     db.query(
-        "INSERT INTO runs (id, created, topic, refs_json, length_s, platform, platforms_json, model, ratio, width, height, voice, stage, status, folder, warnings_json)"
-        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+        "INSERT INTO runs (id, created, topic, refs_json, length_s, platform, platforms_json, model, ratio, width, height, voice, stage, status, folder, warnings_json, workspace)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
         " ON CONFLICT(id) DO UPDATE SET topic=excluded.topic, refs_json=excluded.refs_json, length_s=excluded.length_s,"
         " platform=excluded.platform, platforms_json=excluded.platforms_json, model=excluded.model, ratio=excluded.ratio, width=excluded.width, height=excluded.height, voice=excluded.voice,"
         " folder=excluded.folder, warnings_json=excluded.warnings_json",
@@ -116,6 +120,7 @@ def upsert_run(db: QueryDB, brief: dict) -> dict:
             brief.get("status") or "ok",
             brief.get("folder") or "",
             warnings,
+            brief.get("workspace") or "sikh",
         ],
     )
     existing = db.query("SELECT 1 AS ok FROM events WHERE run_id = ?", [brief["id"]])
@@ -161,13 +166,13 @@ def upsert_library(db: QueryDB, entry: dict) -> None:
     )
 
 
-def stats(db: QueryDB) -> dict:
-    runs = db.query("SELECT COUNT(*) AS n FROM runs")[0]["n"]
-    library = db.query("SELECT COUNT(*) AS n FROM library_entries")[0]["n"]
-    stages = db.query("SELECT stage, COUNT(*) AS n FROM runs GROUP BY stage ORDER BY n DESC")
+def stats(db: QueryDB, workspace: str = "sikh") -> dict:
+    runs = db.query("SELECT COUNT(*) AS n FROM runs WHERE workspace = ?", [workspace])[0]["n"]
+    library = db.query("SELECT COUNT(*) AS n FROM " + ("books" if workspace == "book" else "library_entries"))[0]["n"]   # a Workspace's library: Sikh cards, or Books
+    stages = db.query("SELECT stage, COUNT(*) AS n FROM runs WHERE workspace = ? GROUP BY stage ORDER BY n DESC", [workspace])
     recent = db.query(
         "SELECT e.run_id, e.ts, e.stage, e.message, r.topic FROM events e"
-        " LEFT JOIN runs r ON r.id = e.run_id ORDER BY e.id DESC LIMIT 8"
+        " LEFT JOIN runs r ON r.id = e.run_id WHERE COALESCE(r.workspace, 'sikh') = ? ORDER BY e.id DESC LIMIT 8", [workspace]
     )
     return {
         "runs": runs,
@@ -188,6 +193,8 @@ def ensure_schema(db: QueryDB) -> None:
         db.query("ALTER TABLE runs ADD COLUMN platforms_json TEXT NOT NULL DEFAULT '[]'")
     if "model" not in have:
         db.query("ALTER TABLE runs ADD COLUMN model TEXT NOT NULL DEFAULT 'sonnet'")
+    if "workspace" not in have:   # every video made before the Book Animation workspace is Sikh History
+        db.query("ALTER TABLE runs ADD COLUMN workspace TEXT NOT NULL DEFAULT 'sikh'")
     if "until" not in {r["name"] for r in db.query("PRAGMA table_info(run_steps)")}:
         db.query("ALTER TABLE run_steps ADD COLUMN until TEXT")
     if "open_questions_json" not in {r["name"] for r in db.query("PRAGMA table_info(run_research)")}:

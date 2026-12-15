@@ -10,6 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { ApiError, type AuthUser, getMe } from "@/lib/api";
 import { LOGIN_PATH } from "@/lib/session";
+import { getWorkspace } from "@/lib/workspace.server";
 import { getPreference } from "@/server/server-actions";
 
 import { AccountSwitcher } from "./_components/header/account-switcher";
@@ -41,6 +42,7 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
   const user = { id: String(me.id), name: me.name, email: me.email, role: me.role, avatar: "" };
   const cookieStore = await cookies();
   const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
+  const workspace = await getWorkspace();
   const [variant, collapsible] = await Promise.all([
     getPreference("sidebar_variant"),
     getPreference("sidebar_collapsible"),
@@ -55,7 +57,7 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
         } as React.CSSProperties
       }
     >
-      <AppSidebar variant={variant} collapsible={collapsible} user={user} />
+      <AppSidebar variant={variant} collapsible={collapsible} user={user} workspace={workspace} />
       <SidebarInset
         className={cn(
           "[html[data-content-layout=centered]_&>*]:mx-auto",

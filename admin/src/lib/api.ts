@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 
 import { SESSION_COOKIE } from "@/lib/session";
+import type { Workspace } from "@/lib/workspace";
 
 export const API_URL = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
@@ -88,6 +89,8 @@ export type EventRow = {
 
 export type Stats = {
   runs: number;
+  /** Sikh library cards, or Books in the Book Animation Workspace */
+  library: number;
   by_stage: Record<string, number>;
   recent: { run_id: string; ts: string; stage: string | null; message: string | null; topic: string | null }[];
 };
@@ -216,8 +219,35 @@ export type ModelsStatus = {
   checked_at: string;
 };
 export const getModelsStatus = () => api<ModelsStatus>("/models/status");
-export const getStats = () => api<Stats>("/stats");
-export const getVideos = () => api<VideoRun[]>("/videos");
+export const getStats = (workspace: Workspace = "sikh") => api<Stats>(`/stats?workspace=${workspace}`);
+export const getVideos = (workspace: Workspace = "sikh") => api<VideoRun[]>(`/videos?workspace=${workspace}`);
+
+export type Book = {
+  id: string;
+  title: string;
+  filename: string;
+  pages: number | null;
+  status: string;
+  extraction_version: number;
+  error: string | null;
+  created: string;
+};
+export const getBooks = () => api<Book[]>("/books");
+
+export type RenderJob = {
+  id: number;
+  film: string;
+  workspace: Workspace;
+  status: "queued" | "running" | "succeeded" | "failed" | "cancelled";
+  started: number | null;
+  error: string | null;
+  /** queued jobs only: 1 is next */
+  position?: number;
+  message?: string;
+};
+export type RenderQueue = { running: RenderJob | null; queued: RenderJob[]; recent: RenderJob[] };
+export const getRenderQueue = () => api<RenderQueue>("/render-queue");
+export const cancelRenderJob = (id: number) => api<RenderJob>(`/render-queue/${id}/cancel`, { method: "POST" });
 export const getVideo = (id: string) => api<VideoRun>(`/videos/${encodeURIComponent(id)}`);
 
 export type Asset = {

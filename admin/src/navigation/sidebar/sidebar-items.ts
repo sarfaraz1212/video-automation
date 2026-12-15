@@ -1,4 +1,13 @@
-import { Clapperboard, LayoutDashboard, Library, Link2, type LucideIcon, Newspaper, Plus } from "lucide-react";
+import {
+  BookOpen,
+  Clapperboard,
+  LayoutDashboard,
+  Library,
+  Link2,
+  type LucideIcon,
+  Newspaper,
+  Plus,
+} from "lucide-react";
 
 export type NavBadge = "new" | "updated" | "soon";
 
@@ -37,6 +46,19 @@ export interface NavGroup {
   label?: string;
   items: NavMainItem[];
 }
+
+/** The Book Animation Workspace: its own pages (the same addresses, they read the Workspace cookie). */
+export const bookSidebarItems: NavGroup[] = [
+  {
+    id: 1,
+    label: "Book Animation",
+    items: [
+      { id: "overview", title: "Overview", url: "/dashboard/default", icon: LayoutDashboard },
+      { id: "books", title: "Books", url: "/dashboard/library", icon: BookOpen },
+      { id: "videos", title: "Videos", url: "/dashboard/videos", icon: Clapperboard },
+    ],
+  },
+];
 
 export const sidebarItems: NavGroup[] = [
   {

@@ -15,17 +15,24 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { APP_CONFIG } from "@/config/app-config";
-import { sidebarItems } from "@/navigation/sidebar/sidebar-items";
+import type { Workspace } from "@/lib/workspace";
+import { bookSidebarItems, sidebarItems } from "@/navigation/sidebar/sidebar-items";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
 import { NavMain } from "./nav-main";
 import { NavUser } from "./nav-user";
+import { RenderQueueStatus } from "./render-queue-status";
 import { SupportCard } from "./support-card";
+import { WorkspaceSwitcher } from "./workspace-switcher";
 
 export function AppSidebar({
   user,
+  workspace,
   ...props
-}: React.ComponentProps<typeof Sidebar> & { readonly user: { name: string; email: string; avatar: string } }) {
+}: React.ComponentProps<typeof Sidebar> & {
+  readonly user: { name: string; email: string; avatar: string };
+  readonly workspace: Workspace;
+}) {
   const { sidebarVariant, sidebarCollapsible, isSynced } = usePreferencesStore(
     useShallow((s) => ({
       sidebarVariant: s.values.sidebar_variant,
@@ -50,9 +57,11 @@ export function AppSidebar({
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
+        <WorkspaceSwitcher workspace={workspace} />
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={sidebarItems} />
+        <NavMain items={workspace === "book" ? bookSidebarItems : sidebarItems} />
+        <RenderQueueStatus />
       </SidebarContent>
       <SidebarFooter>
         <SupportCard />

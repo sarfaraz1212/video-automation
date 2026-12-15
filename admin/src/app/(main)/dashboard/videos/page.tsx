@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getVideos } from "@/lib/api";
+import { getWorkspace } from "@/lib/workspace.server";
 
 import { DeleteVideoButton } from "./_components/delete-video-button";
 
@@ -26,9 +27,10 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
+  const workspace = await getWorkspace();
   let videos;
   try {
-    videos = await getVideos();
+    videos = await getVideos(workspace);
   } catch {
     return (
       <Card>
@@ -47,12 +49,14 @@ export default async function Page() {
           <h1 className="text-xl font-medium tracking-tight">Videos</h1>
           <p className="text-muted-foreground text-sm">From D1. Nothing here starts a render.</p>
         </div>
-        <Button asChild>
-          <Link href="/dashboard/videos/new">
-            <Plus className="size-4" />
-            New video
-          </Link>
-        </Button>
+        {workspace === "sikh" ? (
+          <Button asChild>
+            <Link href="/dashboard/videos/new">
+              <Plus className="size-4" />
+              New video
+            </Link>
+          </Button>
+        ) : null}
       </div>
       <Card>
         <CardHeader>
