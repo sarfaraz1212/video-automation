@@ -23,7 +23,6 @@ import { NavMain } from "./nav-main";
 import { NavUser } from "./nav-user";
 import { RenderQueueStatus } from "./render-queue-status";
 import { SupportCard } from "./support-card";
-import { WorkspaceSwitcher } from "./workspace-switcher";
 
 export function AppSidebar({
   user,
@@ -57,10 +56,9 @@ export function AppSidebar({
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
-        <WorkspaceSwitcher workspace={workspace} />
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={workspace === "book" ? bookSidebarItems : sidebarItems} />
+        <NavMain workspace={workspace} items={workspace === "book" ? bookSidebarItems : sidebarItems} />
         <RenderQueueStatus />
       </SidebarContent>
       <SidebarFooter>
