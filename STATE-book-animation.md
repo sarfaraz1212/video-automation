@@ -8,14 +8,15 @@
 - Step 2 DONE: `runs.workspace` (default 'sikh', added by `ensure_schema` at startup, safe to repeat), Book tables (`books`, `book_chapters`, `chapter_videos`, `chapter_video_stages`), `GET /videos` and `GET /stats` take `?workspace=` (default sikh), `GET /books`; panel: workspace cookie + switcher in the sidebar header, Book sidebar/Overview/Books pages, Render queue status in the sidebar (polls the API, Cancel). Tests: `WorkspaceTests` in api/test_api.py (5). The panel was typechecked (tsc) and linted (biome) but NOT built or opened in a browser: `npm run build` in admin would overwrite the .next the running panel serves, so run it yourself when ready.
 
 ## In progress
-- Step 3 not started: blocked on the gate below.
+- Step 3: narrator voice candidates made; waiting for the user's pick (see below). No profile has been created in VoiceStudio yet. The six Style clips come after the pick.
 
 ## Next
 - Step 4: stop until the user names a style.
 - Steps 5 and 6 after that.
 
 ## Waiting for the user
-- GATE before step 3 (2026-12-15): VoiceStudio does not answer at http://127.0.0.1:3900 (nothing listens on that port, and the `voicestudio` MCP server failed to connect at session start). Open the VoiceStudio app, then say so and I carry on: design the male English narrator voice (not a clone, never Maahir or the demo profiles), save three samples to `pipeline\tmp\book-voice\`, and stop until you approve one. Then the six Style clips, then stop until you name a style.
+- GATE (step 3, voice): VoiceStudio is up at http://127.0.0.1:3900 (OmniVoice 0.6.1, RTX 4060). Three candidate narrator samples are in `pipeline\tmp\book-voice\`: `narrator-a-seed11.wav`, `narrator-b-seed23.wav`, `narrator-c-seed37.wav`. Same sentence, same design (`male, middle-aged, low pitch, american accent`, English, from POST /design/describe), different seeds, so only the timbre differs. Each is about 7.7 s, 24 kHz mono, and VoiceStudio's speech-to-text read back the whole sentence for all three. Nothing was played. Listen and tell me which one (a, b or c) is the narrator. Then I create the designed profile with that seed (kind=design, not a clone, Maahir and Demo Voice untouched), check it regenerates the same words, lock it, put its profile id in env.json, and build the six Style clips.
+- GATE (step 4): after the clips, stop until you name a style.
 
 ## Notes
 - Many files in the working tree were already modified by the user before this work (some with CRLF line endings, `.gitattributes` has `-text`). Each step's commit holds only this work's hunks; the user's other changes stay uncommitted.
