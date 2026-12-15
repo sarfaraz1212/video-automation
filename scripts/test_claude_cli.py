@@ -196,6 +196,29 @@ class Run(unittest.TestCase):
         self.assertAlmostEqual(cc.total_cost(self.log), 0.4)
         self.assertAlmostEqual(cc.total_cost(self.log, label_prefix="a"), 0.15)
 
+    def test_a_resumed_session_logs_only_what_this_round_cost(self):
+        n = self.d / "n.txt"
+        env = self.fake(f"import json, pathlib\np = pathlib.Path({str(n)!r}); k = int(p.read_text()) + 1 if p.exists() else 1; p.write_text(str(k))\n"
+                        "print(json.dumps({'type': 'result', 'is_error': False, 'result': 'ok', 'session_id': 's1', 'total_cost_usd': [0.64, 0.94][k - 1], 'usage': {}}))\n")
+        first = cc.run("round 1", cwd=self.d, env=env, cfg=CFG, usage_log=self.log)
+        second = cc.run("round 2", cwd=self.d, env=env, cfg=CFG, usage_log=self.log, resume="s1")
+        self.assertEqual(first["cost"], 0.64)
+        self.assertAlmostEqual(second["cost"], 0.30)
+        rows = [json.loads(x) for x in self.log.read_text(encoding="utf-8").splitlines()]
+        self.assertAlmostEqual(rows[1]["total_cost_usd"], 0.30)
+        self.assertEqual((rows[1]["session_cost_usd"], rows[1]["session_id"]), (0.94, "s1"))
+        self.assertAlmostEqual(cc.total_cost(self.log), 0.94, msg="the log adds up to what the session really cost")
+
+    def test_a_stand_in_with_no_log_of_its_own_writes_nothing(self):
+        env = self.fake("import json\nprint(json.dumps({'type': 'result', 'is_error': False, 'result': 'ok', 'total_cost_usd': 0, 'usage': {}}))\n")
+        old = cc.usage_log_path
+        cc.usage_log_path = lambda env=None: self.log      # where the real log would be
+        try:
+            cc.run("x", cwd=self.d, env=env, cfg=CFG)
+        finally:
+            cc.usage_log_path = old
+        self.assertFalse(self.log.exists(), "a test's stand-in call reached the real usage log")
+
 
 if __name__ == "__main__":
     unittest.main()

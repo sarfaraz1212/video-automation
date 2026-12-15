@@ -160,6 +160,21 @@ def _one_at_a_time(lock_path, cwd, label):
     return f
 
 
+def _cost_so_far(log, session_id):
+    """What the last logged call of this session reported as its total: `claude --resume` reports the whole session's cost so far,
+    not this call's, so the next call logs only the difference. None when the session has no logged call."""
+    if not session_id or not log or not log.is_file():
+        return None
+    for line in reversed(log.read_text(encoding="utf-8", errors="replace").splitlines()):
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if e.get("session_id") == session_id and e.get("ok"):
+            return e.get("session_cost_usd", e.get("total_cost_usd"))
+    return None
+
+
 def run(prompt, *, role="writer", cwd=None, tools=("Read",), add_dirs=(), permission_mode=None, timeout=1800, label="", env=None, cfg=None, usage_log=None, model=None,
         resume=None):
     """Runs one Claude session and returns {text, raw, cost, usage, session_id, seconds}. `resume` (a session_id) carries on that session. Raises RuntimeError on a non-zero exit, a timeout or an error result."""
@@ -172,6 +187,8 @@ def run(prompt, *, role="writer", cwd=None, tools=("Read",), add_dirs=(), permis
     args, stdin = command(prompt, role=role, tools=tools, add_dirs=add_dirs, permission_mode=permission_mode, env=env, cfg=cfg, model=model, resume=resume)
     log = Path(usage_log) if usage_log else usage_log_path(env)
     held = _one_at_a_time(log.with_suffix(".lock"), cwd, label)    # never two Claude sessions at once (the lock sits by the usage log)
+    if env.get("VP_CLAUDE_CMD") and not usage_log and not env.get("VP_CLAUDE_USAGE_LOG"):
+        log = None    # a test's stand-in with no log of its own: its fake rows must not reach the real log (watch_pipeline reads its last line)
     entry = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "label": label, "role": role, "model": model_for(role, env, cfg, model), "effort": effort_for(env, cfg), "ok": False}
     t0 = time.time()
     try:
@@ -187,14 +204,17 @@ def run(prompt, *, role="writer", cwd=None, tools=("Read",), add_dirs=(), permis
             p = parse(r.stdout)
         except RuntimeError as e:
             raise _limit(str(e)) or e
-        entry.update(ok=True, total_cost_usd=p["cost"], usage=p["usage"])
-        return {**p, "raw": r.stdout, "seconds": round(time.time() - t0, 1)}
+        before = _cost_so_far(log, resume) if resume else None
+        cost = round(p["cost"] - before, 6) if p["cost"] is not None and before is not None and p["cost"] >= before else p["cost"]
+        entry.update(ok=True, total_cost_usd=cost, session_cost_usd=p["cost"], session_id=p["session_id"], usage=p["usage"])
+        return {**p, "cost": cost, "raw": r.stdout, "seconds": round(time.time() - t0, 1)}
     except RuntimeError as e:
         entry["error"] = str(e)[:300]
         raise
     finally:
         entry["seconds"] = round(time.time() - t0, 1)
-        _log(log, entry)
+        if log:
+            _log(log, entry)
         _release(held)
 
 
