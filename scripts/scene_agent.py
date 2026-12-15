@@ -289,6 +289,107 @@ def kit_lines(blocks, root=ROOT):
     return "\n\n".join(out)
 
 
+# ---------------------------------------------------------------- on hand: what the writer used to dig for
+# Writers spent ~40% of their turns grepping kit/rig.mjs, kit/engine.mjs and this film's earlier files for names and arguments (audit,
+# 2026-12-15). Both are extracted here, from the files themselves, so the page is never out of date.
+VERBS = "wave blink nod swing swingL elbow jog jogT gallop bob flutter flick cloak cheer arms fire move rot show hide face brow".split()   # as in agents/scene-writer.md
+RIG_BLOCKS = ("toon", "man", "heroRide", "jawan")
+DIGEST_MAX = 24000      # characters; the biggest film on this PC needs 16.4k
+MARK = "# Output contract"
+
+
+def rig_sheet(root=ROOT):
+    """The rig on one page: poses, figure kinds, palette keys, headwear, glowFace and the motion verbs with their arguments."""
+    rig = (root / "kit" / "rig.mjs").read_text(encoding="utf-8")
+    engine = (root / "kit" / "engine.mjs").read_text(encoding="utf-8")
+    poses = re.findall(r"^\s+(\w+): \(\) =>", re.search(r"export const P = \{(.*?)\n\};", rig, re.S).group(1), re.M)
+    kinds = re.findall(r"(\w+):", re.search(r"const TALL = \{([^}]*)\}", rig).group(1)) + re.findall(r"kind === '(\w+)'", rig)
+    sizes = re.search(r"export const RIG = \{[^}]*\}", rig).group(0)
+    glow = re.search(r"export function glowFace\(([^)]*)\)\s*\{\s*//\s*(.*)", rig)
+    verbs = []
+    for v in VERBS:
+        m = re.search(r"const " + v + r" = \(([^)]*)\) =>(.*)", engine)
+        if not m:
+            raise ValueError(f"kit/engine.mjs has no motion verb {v}: update VERBS in scene_agent.py")
+        moves = re.search(r"\+ '([-. ][\w.]+)'", m.group(2))
+        verbs.append(f"  - `{v}({m.group(1)})`" + (f" moves `<id>{moves.group(1)}`" if moves else ""))
+    ref = [l for l in kit_page(root).read_text(encoding="utf-8").splitlines() if (m := re.match(r"- `(?:const )?(\w+)", l)) and m.group(1) in RIG_BLOCKS]
+    keys = ", ".join(sorted(set(re.findall(r"\bpal\.(\w+)", rig))))
+    hw = ", ".join(sorted(set(re.findall(r"hw === '(\w+)'", rig))))
+    beard = ", ".join(sorted(set(re.findall(r"beardType === '(\w+)'", rig)))) or "see PAL"
+    return "\n".join([
+        "## The rig (from kit/rig.mjs and kit/engine.mjs)",
+        *ref,
+        *([f"- `glowFace({glow.group(1)})`: {glow.group(2).strip()}"] if glow else []),
+        f"- Poses `P.<name>()` (arms are [shoulder, elbow, held item]): {', '.join(poses)}",
+        f"- `FIG(kind, k)` kinds: {', '.join(dict.fromkeys(kinds))}. Sizes: `{sizes}`",
+        f"- Keys a person's palette may set: {keys}",
+        f"- `hw` (headwear) the rig draws: {hw}; `beardType`: {beard}",
+        "- Motion verbs in `S.J(...)` (t is scene time, d a duration, p / sc / sel a selector such as '#s01-z'):",
+        *verbs,
+    ])
+
+
+def _file_digest(path, rel, head_max=20):
+    """A file of this film as the writer needs it: its leading // comment (what it draws, its ids, its call shape) and its exports."""
+    text = path.read_text(encoding="utf-8")
+    head = []
+    for line in text.splitlines():
+        if line.startswith("//"):
+            head.append(line)
+            if len(head) >= head_max:
+                head.append("// … (more in the file)")
+                break
+        elif line.strip() and not line.startswith("import"):
+            break
+    calls = []
+    for m in re.finditer(r"^export (?:function (\w+)\s*\(([^)]*)\)|const (\w+) = (?:\(([^)]*)\)|(\w+)) =>|const (\w+)\s*=|\{([^}]*)\})", text, re.M):
+        if m.group(1):
+            calls.append(f"`{m.group(1)}({m.group(2)})`")
+        elif m.group(3):
+            calls.append(f"`{m.group(3)}({m.group(4) if m.group(4) is not None else m.group(5)})`")
+        elif m.group(6):
+            calls.append(f"`const {m.group(6)}`")
+        else:
+            calls += [f"`{n.strip()}`" for n in m.group(7).split(",") if n.strip()]
+    return "\n".join([f"### `{rel}`", *head, "Exports: " + (", ".join(calls) or "none")])
+
+
+def film_digest(film_dir, sid):
+    """This film's own drawings (cast.mjs, the other scenes' new/*.mjs) and what each scene written so far imports; "" when there are none."""
+    film_dir = Path(film_dir)
+    parts = []
+    if (film_dir / "cast.mjs").is_file():
+        parts.append(_file_digest(film_dir / "cast.mjs", "../cast.mjs", head_max=40))
+    for f in sorted((film_dir / "new").glob("*.mjs")):
+        if not f.name.endswith(".test.mjs") and f.stem != sid:
+            parts.append(_file_digest(f, f"../new/{f.name}"))
+    used = []
+    for f in sorted((film_dir / "scenes").glob("*.mjs")):
+        if f.stem != sid:
+            imports = re.findall(r"^import \{([^}]*)\} from '([^']+)'", f.read_text(encoding="utf-8"), re.M)
+            used.append(f"- `scenes/{f.name}`: " + "; ".join(f"{src}: {', '.join(n.strip() for n in names.split(',') if n.strip())}" for names, src in imports))
+    if used:
+        parts.append("### What the scenes written so far import\n" + "\n".join(used))
+    text = "\n\n".join(parts)
+    return text if len(text) <= DIGEST_MAX else text[:DIGEST_MAX].rsplit("\n", 1)[0] + "\n… (cut here: Grep `export` in the film's new/ folder for the rest)"
+
+
+def on_hand(film_dir, sid, root=ROOT):
+    """The section put before the output contract: the film so far and the rig, so the writer need not open those files."""
+    digest = film_digest(film_dir, sid)
+    return "\n\n".join([
+        "# On hand: this film so far and the rig (read this instead of opening those files)",
+        "Extracted from the files themselves just before this session. It replaces opening `cast.mjs`, the other scenes' `new/*.mjs` and "
+        "`scenes/*.mjs`, `kit/rig.mjs` and `kit/engine.mjs` to learn what exists and how to call it: reuse what is listed by importing it by name. "
+        "Open one of them only to copy a detail this page does not give (for example the exact view of an earlier map shot), and then Grep for "
+        "the name and Read only those lines (offset and limit), never the whole file.",
+        "## This film's own drawings so far",
+        digest or "None yet: this scene is the first to add any.",
+        rig_sheet(root),
+    ])
+
+
 def write_prompt(film_dir, sid, data, cfg):
     film_dir = Path(film_dir).resolve()
     row = row_for(data["kind"])
@@ -307,6 +408,9 @@ def write_prompt(film_dir, sid, data, cfg):
     text = PROMPT.read_text(encoding="utf-8")
     for k, v in values.items():
         text = text.replace("{{" + k + "}}", str(v))
+    if MARK not in text:
+        raise RuntimeError(f"agents/scene-writer.md lost its '{MARK}' heading: the on-hand section has nowhere to go")
+    text = text.replace(MARK, on_hand(film_dir, sid) + "\n\n" + MARK, 1)
     return spec.spec_block(film_dir.parent) + text
 
 
@@ -454,6 +558,7 @@ def draw_cast(film_dir, env=None, cfg=None):
               "need": "\n".join(f"- {n['kind']} `{n['id']}`: {n['note']} (scenes {', '.join(n['scenes'])})" for n in need)}
     for k, v in values.items():
         text = text.replace("{{" + k + "}}", v)
+    text += "\n\n" + rig_sheet()   # the rig on one page: the cast writer grepped kit/rig.mjs for these
     node = f'"{Path(cfg["node"]).as_posix()}"'
     r = claude_cli.run(text, role="writer", cwd=film_dir, tools=["Read", "Write", "Edit", "Glob", "Grep", f"Bash({node} --test:*)"],
                        add_dirs=[ROOT / "kit", ROOT / "prompts", ROOT / "agents"], permission_mode="acceptEdits", timeout=3600,

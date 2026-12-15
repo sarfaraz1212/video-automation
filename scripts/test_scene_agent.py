@@ -126,6 +126,38 @@ class Parts(Base):
         self.assertNotIn("on-the-map", sa.items_for({"kind": "map", "blocks": []}))
         self.assertNotIn("transition-smooth", sa.items_for({"kind": "fight", "blocks": ["groundFight"]}))
 
+    def test_the_rig_sheet_names_every_motion_verb_pose_and_figure_kind(self):
+        sheet = sa.rig_sheet()
+        for v in sa.VERBS:
+            self.assertIn(f"`{v}(", sheet)
+        for word in ("swordDown", "offer", "hero", "jawan", "glowFace(svg, id)", "pagriPlain", "`toon(p, pal, o)`", "moves `<id>-RA`"):
+            self.assertIn(word, sheet)
+
+    def test_the_writer_sees_this_films_own_drawings_without_opening_them(self):
+        (self.film / "new").mkdir()
+        (self.film / "new" / "hook.mjs").write_text("// hut   a mud hut, base on y\nimport { r2 } from '../kit.mjs';\nexport function hut(id, x, y, k = 1) { return ''; }\nexport const HUES = { a: 1 };\n", encoding="utf-8")
+        (self.film / "new" / "hook.test.mjs").write_text("export function notMe() {}\n", encoding="utf-8")
+        (self.film / "new" / "wazir.mjs").write_text("export function mine() {}\n", encoding="utf-8")
+        (self.film / "cast.mjs").write_text("// the hero, drawn once\nexport function hero(id, k, o = {}) { return ''; }\n", encoding="utf-8")
+        (self.film / "scenes").mkdir()
+        (self.film / "scenes" / "hook.mjs").write_text("import { sky, man } from '../kit.mjs';\nimport { hut } from '../new/hook.mjs';\nexport default function () {}\n", encoding="utf-8")
+        text = sa.write_prompt(self.film, "wazir", sa.scene_data(self.film, "wazir"), sa.envcfg.load())
+        part = text[:text.index("# Output contract")]
+        for want in ("### `../new/hook.mjs`", "// hut   a mud hut, base on y", "`hut(id, x, y, k = 1)`", "`const HUES`",
+                     "### `../cast.mjs`", "`hero(id, k, o = {})`", "- `scenes/hook.mjs`: ../kit.mjs: sky, man; ../new/hook.mjs: hut", "## The rig"):
+            self.assertIn(want, part)
+        self.assertNotIn("notMe", text)                   # a test file is not a drawing
+        self.assertNotIn("`mine()`", text)                # this scene's own file is the one being rewritten
+
+    def test_a_film_with_nothing_drawn_yet_says_so_and_a_huge_one_is_cut(self):
+        text = sa.write_prompt(self.film, "wazir", sa.scene_data(self.film, "wazir"), sa.envcfg.load())
+        self.assertIn("None yet: this scene is the first to add any.", text)
+        (self.film / "new").mkdir()
+        for i in range(60):
+            (self.film / "new" / f"x{i:02d}.mjs").write_text("".join(f"export function f{i}_{j}(id, x, y, k = 1) {{}}\n" for j in range(40)), encoding="utf-8")
+        self.assertLessEqual(len(sa.film_digest(self.film, "wazir")), sa.DIGEST_MAX + 200)
+        self.assertIn("… (cut here", sa.film_digest(self.film, "wazir"))
+
 
 class Loop(Base):
     def hooks(self, builds, looks):
