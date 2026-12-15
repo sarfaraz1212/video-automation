@@ -97,6 +97,18 @@ class Prompt(Base):
         self.assertIn("scenes/mid.mjs", text)
         self.assertIn("the plan is", text)
 
+    def test_a_note_on_one_frame_is_in_the_prompt_next_to_that_frame_only(self):
+        refs = [{**ref(2, 14, "mid"), "scene_t": 4.0, "shot": "A", "edit": "001", "note": "the sky is too bright"}, {**ref(3, 15, "mid"), "scene_t": 5.0, "shot": "A", "edit": "001"}]
+        text = ea.edit_prompt(self.film, "mid", "change [2]", refs, CFG)
+        line2 = next(x for x in text.splitlines() if x.startswith("- [2]"))
+        line3 = next(x for x in text.splitlines() if x.startswith("- [3]"))
+        self.assertIn('Their note on this frame: """the sky is too bright"""', line2)
+        self.assertNotIn("Their note on this frame", line3)
+
+    def test_an_edit_with_no_frame_notes_gets_the_same_prompt_as_before(self):
+        refs = [{**ref(2, 14, "mid"), "scene_t": 4.0, "shot": "A", "edit": "001"}]
+        self.assertNotIn("Their note on this frame", ea.edit_prompt(self.film, "mid", "change [2]", refs, CFG))
+
     def test_the_spec_leads_the_edit_prompt_and_an_edit_is_written_into_it(self):
         self.assertNotIn("THE USER'S SPEC", ea.edit_prompt(self.film, "mid", "x", [], CFG))
         self.assertFalse(ea.spec.append_change(self.film.parent, "x"))   # no spec: nothing is written

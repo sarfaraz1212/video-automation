@@ -581,6 +581,30 @@ class EditTests(unittest.TestCase):
         self.assertEqual(body["refs"][0]["url"], f"/api/videos/{self.rid}/edits/001/frames/frame-1.jpg")
         self.assertEqual(body["watched"], "a-draft.mp4")
 
+    def test_each_frame_keeps_its_own_note_and_an_edit_without_frame_notes_is_stored_as_before(self):
+        r, _ = self.post([{"n": 1, "t": 19.5, "image": self.url(), "note": "  brighter  "}, {"n": 2, "t": 3, "image": self.url(self.PNG, "png")}], text="see the frames")
+        self.assertEqual(r.status_code, 202, r.text)
+        saved = self.json.loads((self.video / "edits" / "001" / "request.json").read_text(encoding="utf-8"))
+        self.assertEqual([(x["n"], x.get("note"), x["scene"]) for x in saved["refs"]], [(1, "brighter", "mid"), (2, None, "hook")])   # frame 2 has no note key at all
+        self.assertEqual([x.get("note") for x in r.json()["refs"]], ["brighter", None])
+        plain, _ = self.post([{"n": 1, "t": 19.5, "image": self.url()}])
+        self.assertEqual(plain.status_code, 409)                                  # the first edit is still queued
+        (self.video / "edits" / "001" / "status.json").write_text(self.json.dumps({"status": "done"}), encoding="utf-8")
+        plain, _ = self.post([{"n": 1, "t": 19.5, "image": self.url()}])
+        self.assertEqual(self.json.loads((self.video / "edits" / "002" / "request.json").read_text(encoding="utf-8"))["refs"][0].keys(), {"n": 0, "t": 0, "scene": 0, "scene_t": 0, "shot": 0, "image": 0}.keys())
+
+    def test_a_note_over_1000_characters_is_refused(self):
+        self.assertEqual(self.post([{"n": 1, "t": 1, "image": self.url(), "note": "x" * 1001}])[0].status_code, 422)
+
+    def test_a_book_video_is_edited_by_the_book_agent_and_a_sikh_one_by_the_sikh_agent(self):
+        (self.video / "edits" / "001").mkdir(parents=True)
+        with mock.patch.object(self.edits.subprocess, "Popen") as popen:
+            self.edits.launch(self.video, "001")
+            self.assertIn("edit_agent.py", " ".join(map(str, popen.call_args.args[0])))
+            (self.video / "project" / "timeline.json").write_text("{}", encoding="utf-8")        # a Book project has its own timeline file
+            self.edits.launch(self.video, "001")
+            self.assertEqual(popen.call_args.args[0][-4:-2], ["-m", "book.edit_agent"])
+
     def test_bad_input_is_refused(self):
         too_big = self.url(self.JPEG + b"0" * (3 * 1024 * 1024))
         for refs in ([{"n": 1, "t": 1, "image": "data:image/jpeg;base64,!!!not base64"}],
@@ -1653,6 +1677,133 @@ class BookTests(unittest.TestCase):
 
     def test_the_book_endpoints_need_a_login(self):
         self.assertEqual(TestClient(api.app).post("/books", content=b"%PDF-1").status_code, 401)
+
+
+class ChapterVideoTests(unittest.TestCase):
+    """A Chapter video from the panel's side: Generate (only with a chosen style, one at a time), the stages, the script gate, Retry and confirmation. The pipeline process is not started: launch is recorded."""
+
+    def setUp(self):
+        BookTests.setUp(self)
+        # the pipeline process and the API share one SQLite file: this class runs on a file, not on the in-memory database
+        self.dbfile = os.path.join(self.tmp.name, "admin.db")
+        self.dbenv = mock.patch.dict(os.environ, {"VP_ADMIN_SQLITE": self.dbfile})
+        self.dbenv.start()
+        api.set_db(SqliteDB(self.dbfile))
+        auth.ensure_default_admin(api.get_db())
+        self.launched = []
+        self.style = mock.patch.object(self.books, "chosen_style", lambda: self.chosen)
+        self.chosen = "flat-vector"
+        self.style.start()
+        self.launch = mock.patch.object(self.books, "launch", lambda run_id, confirm=False: self.launched.append((run_id, confirm)))
+        self.launch.start()
+        self.book = BookTests.upload(self).json()
+
+    def tearDown(self):
+        self.launch.stop()
+        self.style.stop()
+        api.get_db().con.close()                       # the file is deleted with the temp folder: close it first
+        self.dbenv.stop()
+        BookTests.tearDown(self)
+
+    def generate(self, n=2):
+        return self.client.post(f"/books/{self.book['id']}/chapters/{n}/video")
+
+    def stop_pipeline(self, run_id):
+        """What the pipeline process leaves behind when it stops at a gate, at a stale stage or at the end: no beat, and the run row ok."""
+        (Path(self.tmp.name) / "runs" / run_id / "pipeline.json").write_text(json.dumps({"pid": 1, "beat": 9e12, "running": False}), encoding="utf-8")
+        api.get_db().query("UPDATE runs SET status = 'ok' WHERE id = ?", [run_id])
+
+    def test_generate_is_refused_until_a_style_is_chosen(self):
+        self.chosen = None
+        r = self.generate()
+        self.assertEqual(r.status_code, 409)
+        self.assertIn("style", r.json()["detail"])
+        self.assertEqual(self.launched, [])
+
+    def test_generate_makes_a_book_run_for_that_chapter_and_starts_its_pipeline(self):
+        r = self.generate()
+        self.assertEqual(r.status_code, 202, r.text)
+        run_id = r.json()["run_id"]
+        self.assertEqual(self.launched, [(run_id, False)])
+        self.assertEqual([v["id"] for v in self.client.get("/videos?workspace=book").json()], [run_id])
+        self.assertEqual(self.client.get("/videos").json(), [])                       # never in the Sikh list
+        self.assertEqual(self.client.get(f"/books/{self.book['id']}/chapters").json()[1]["video"]["run_id"], run_id)
+
+    def test_a_chapter_video_is_made_one_at_a_time_and_only_of_a_real_chapter(self):
+        self.assertEqual(self.generate().status_code, 202)
+        self.assertEqual(self.generate(3).status_code, 409)                           # the first one is still running
+        self.assertEqual(self.generate(1).status_code, 422)                           # front matter
+        self.assertEqual(self.generate(99).status_code, 422)
+        self.assertEqual(self.client.post("/books/zzz/chapters/2/video").status_code, 404)
+
+    def test_the_detail_shows_every_stage_with_its_status_and_what_the_script_was_built_from(self):
+        run_id = self.generate().json()["run_id"]
+        folder = Path(self.tmp.name) / "runs" / run_id
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "analysis.json").write_text(json.dumps({"central_idea": "Idea"}), encoding="utf-8")
+        (folder / "script.json").write_text(json.dumps({"title": "T", "segments": [{"id": "s01", "scene_id": "sc-1", "narration": "Hello."}]}), encoding="utf-8")
+        d = self.client.get(f"/chapter-videos/{run_id}").json()
+        self.assertEqual([s["stage"] for s in d["stages"]][:3], ["load", "analysis", "script"])
+        self.assertEqual({"status", "seconds", "error", "retries", "artifact"} <= set(d["stages"][0]), True)
+        self.assertEqual((d["analysis"]["central_idea"], d["script"]["segments"][0]["scene_id"]), ("Idea", "sc-1"))
+        self.assertEqual((d["chapter"]["title"], d["version"], d["voice_mark"]), ("Law 1", 1, "non-commercial voice"))
+        self.assertIsNone(d["render_url"])
+        self.assertEqual(self.client.get("/chapter-videos/nope").status_code, 404)
+
+    def test_the_final_film_is_offered_when_it_exists(self):
+        run_id = self.generate().json()["run_id"]
+        final = Path(self.tmp.name) / "runs" / run_id / "video" / "renders" / "final.mp4"
+        final.parent.mkdir(parents=True)
+        final.write_bytes(b"mp4")
+        self.assertEqual(self.client.get(f"/chapter-videos/{run_id}").json()["render_url"], f"/api/videos/{run_id}/renders/final.mp4")
+
+    def test_a_run_whose_process_died_is_shown_failed_at_its_stage_with_a_retry(self):
+        run_id = self.generate().json()["run_id"]
+        db = api.get_db()
+        db.query("UPDATE chapter_video_stages SET status = 'running' WHERE run_id = ? AND stage = 'analysis'", [run_id])
+        (Path(self.tmp.name) / "runs" / run_id / "pipeline.json").write_text(json.dumps({"pid": 1, "beat": 1.0, "running": True}), encoding="utf-8")
+        d = self.client.get(f"/chapter-videos/{run_id}").json()
+        self.assertEqual(d["state"], "failed")
+        stage = next(s for s in d["stages"] if s["stage"] == "analysis")
+        self.assertEqual(stage["status"], "failed")
+        self.assertIn("interrupted", stage["error"])
+        self.assertEqual(self.generate(3).status_code, 202)                           # the dead run no longer blocks the next one
+
+    def test_approving_the_script_records_it_and_starts_the_rest_and_rejecting_does_not(self):
+        run_id = self.generate().json()["run_id"]
+        self.stop_pipeline(run_id)
+        self.launched.clear()
+        self.assertEqual(self.client.post(f"/chapter-videos/{run_id}/approval", json={"approved": False}).status_code, 200)
+        self.assertEqual(self.launched, [])
+        self.assertEqual(self.client.post(f"/chapter-videos/{run_id}/approval", json={"approved": True}).status_code, 200)
+        self.assertEqual(self.launched, [(run_id, False)])
+        self.assertTrue(json.loads((Path(self.tmp.name) / "runs" / run_id / "approval.json").read_text(encoding="utf-8"))["approved"])
+
+    def test_retry_puts_one_stage_back_and_marks_the_later_finished_ones_stale_until_confirmed(self):
+        run_id = self.generate().json()["run_id"]
+        db = api.get_db()
+        db.query("UPDATE chapter_video_stages SET status = 'done' WHERE run_id = ? AND stage IN ('load', 'analysis', 'script', 'script-check')", [run_id])
+        self.stop_pipeline(run_id)
+        self.launched.clear()
+        self.assertEqual(self.client.post(f"/chapter-videos/{run_id}/stages/analysis/retry").status_code, 202)
+        got = {s["stage"]: s["status"] for s in self.client.get(f"/chapter-videos/{run_id}").json()["stages"]}
+        self.assertEqual((got["load"], got["analysis"], got["script"], got["script-check"]), ("done", "pending", "stale", "stale"))
+        self.assertEqual(self.launched, [(run_id, False)])
+        self.stop_pipeline(run_id)                                                    # the retried stage ran and the pipeline stopped at the first stale one
+        self.assertEqual(self.client.post(f"/chapter-videos/{run_id}/confirm").status_code, 202)
+        self.assertEqual(self.launched[-1], (run_id, True))
+        self.assertEqual(self.client.post(f"/chapter-videos/{run_id}/stages/nonsense/retry").status_code, 404)
+
+    def test_a_running_pipeline_is_not_started_twice(self):
+        run_id = self.generate().json()["run_id"]
+        self.launched.clear()
+        self.assertEqual(self.client.post(f"/chapter-videos/{run_id}/stages/load/retry").status_code, 409)
+        self.assertEqual(self.launched, [])
+
+    def test_these_endpoints_need_a_login(self):
+        c = TestClient(api.app)
+        self.assertEqual(c.post("/books/x/chapters/1/video").status_code, 401)
+        self.assertEqual(c.get("/chapter-videos/x").status_code, 401)
 
 
 if __name__ == "__main__":

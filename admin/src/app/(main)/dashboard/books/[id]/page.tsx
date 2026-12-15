@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ApiError, getBook, getBookChapters, getBookStyle } from "@/lib/api";
 
 import { BookActions } from "../_components/book-actions";
+import { GenerateChapter } from "../_components/generate-chapter";
 
 export const metadata: Metadata = {
   title: "Book",
@@ -82,6 +83,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                   <TableHead>Kind</TableHead>
                   <TableHead>Extraction</TableHead>
                   <TableHead>Video</TableHead>
+                  <TableHead />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -103,12 +105,22 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     </TableCell>
                     <TableCell>
                       {c.video ? (
-                        <Link className="underline" href={`/dashboard/videos/${c.video.run_id}`}>
+                        <Link className="underline" href={`/dashboard/books/video/${c.video.run_id}`}>
                           v{c.video.version} · {c.video.stage ?? c.video.status}
                         </Link>
                       ) : (
                         <span className="text-muted-foreground">none</span>
                       )}
+                    </TableCell>
+                    <TableCell>
+                      {["chapter", "intro", "appendix"].includes(c.kind) && book.status === "ready" ? (
+                        <GenerateChapter
+                          bookId={book.id}
+                          n={c.n}
+                          hasVideo={c.video !== null}
+                          styleChosen={style.style !== null}
+                        />
+                      ) : null}
                     </TableCell>
                   </TableRow>
                 ))}

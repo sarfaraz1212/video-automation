@@ -251,6 +251,40 @@ export type BookChapter = {
 };
 export const getBookChapters = (id: string) => api<BookChapter[]>(`/books/${encodeURIComponent(id)}/chapters`);
 export const getBookStyle = () => api<{ style: string | null }>("/book-style");
+export type ChapterStage = {
+  stage: string;
+  status: "pending" | "running" | "done" | "failed" | "stale" | "waiting";
+  artifact: string | null;
+  seconds: number | null;
+  error: string | null;
+  retries: number;
+};
+export type ChapterVideo = {
+  run: { id: string; title: string | null; status: string; stage: string; length_s: number | null; created: string };
+  book_id: string | null;
+  chapter_n: number | null;
+  version: number;
+  state: "failed" | "waiting" | "running" | "stale" | "done" | "idle";
+  stages: ChapterStage[];
+  chapter: { title?: string | null; subtitle?: string | null; pages?: number[] | null; words?: number | null };
+  analysis: {
+    central_idea: string;
+    concepts: string[];
+    examples: { text: string; illustrative: boolean }[];
+    takeaways: string[];
+  } | null;
+  script: {
+    title: string;
+    estimate_s?: number;
+    segments: { id: string; scene_id: string; narration: string; purpose: string; visual: string }[];
+  } | null;
+  plan: { scenes: { segment: string; layout: string; camera: string }[] } | null;
+  approval: { approved: boolean } | null;
+  render_url: string | null;
+  voice_mark: string;
+};
+export const getChapterVideo = (id: string) => api<ChapterVideo>(`/chapter-videos/${encodeURIComponent(id)}`);
+
 /** The PDF goes up as the raw body (the API needs no multipart library) */
 export const uploadBook = (filename: string, body: ArrayBuffer) =>
   api<Book>(`/books?filename=${encodeURIComponent(filename)}`, {

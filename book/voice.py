@@ -88,7 +88,9 @@ def narrate(segments, folder, url, profile, seed, language="English", engine="om
         frames.append(data)
         t += seconds
     if t > limit:
-        raise TooLong(f"the narration is {t:.1f} s long: the limit is {limit} s")
+        e = TooLong(f"the narration is {t:.1f} s long: the limit is {limit} s")
+        e.seconds = round(t, 3)
+        raise e
     file = folder / "take.wav"
     with wave.open(str(file), "wb") as w:
         w.setnchannels(params[0])

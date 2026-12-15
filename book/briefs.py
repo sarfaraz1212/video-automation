@@ -1,0 +1,59 @@
+"""The three Book-only instructions a Chapter video sends to the model (analysis, script, scene plan). Each asks for one JSON object and nothing else;
+book/story.py checks the reply and asks once more, naming what was wrong, when it does not fit.
+"""
+
+ANALYSIS = """You are preparing a short narrated animated explainer of ONE chapter of a book. Read the chapter text below and analyse it. Use only what the chapter says.
+
+Reply with ONE JSON object and nothing else:
+{{"central_idea": "one sentence: the chapter's main claim",
+  "concepts": ["3 to 6 short key ideas, each a phrase or a sentence"],
+  "examples": [{{"text": "an example or story the chapter uses, in one sentence", "illustrative": true or false}}],
+  "takeaways": ["2 to 4 practical takeaways the author wants the reader to keep"]}}
+
+"illustrative" is true when the example is a made-up or hypothetical illustration, and false when the chapter presents it as something that really happened.
+Do not invent facts that are not in the chapter.
+
+CHAPTER: {title}
+{text}
+"""
+
+SCRIPT = """Write the narration script of a short explainer video (about {seconds} seconds, about {words} words spoken) of this book chapter.
+
+Rules:
+- Original spoken English, in your own words. Never copy {copy} or more words in a row from the chapter; it is an explainer, not a substitute for the book.
+- Keep the author's meaning. Do not invent facts. If an example is marked illustrative, never present it as history.
+- Structure: a hook first, then context and points that build on each other, then a conclusion. Between {lo} and {hi} segments. Each segment is one idea of 1 to 3 sentences, easy to say aloud.
+- For every segment give a visual concept: one plain sentence saying what the viewer sees (people, a place, a map, a growing city, an idea as a light bulb) while it is spoken. The pictures are animated cartoon-style people and places, never real photos or text.
+
+Reply with ONE JSON object and nothing else:
+{{"title": "a short title for the video",
+  "segments": [{{"id": "s01", "narration": "...", "purpose": "hook | context | point | example | takeaway | conclusion", "visual": "..."}}]}}
+Segment ids run s01, s02, s03 ... in order. The first purpose is "hook", the last is "conclusion".
+
+ANALYSIS OF THE CHAPTER:
+{analysis}
+
+CHAPTER: {title}
+{text}
+"""
+
+PLAN = """Plan the animation of this narrated explainer, one scene per script segment, in the same order.
+
+The artwork is built from a fixed set of layouts; pick the one that best fits what the viewer should see:
+- idea: a person with a thought bubble and a glowing light bulb (a new idea, an insight)
+- map: a person unrolling a map while a crowd walks in (planning, strategy, gathering)
+- city: buildings rising and people walking between them (growth, society, power structures)
+- share: two people passing an idea from one to the other (teaching, influence, persuasion)
+- talk: two people facing each other, speaking in turn (conversation, negotiation, conflict)
+- walk: one person walking past a skyline to an idea (a journey, a decision, a consequence)
+
+Define 2 to 4 recurring characters once (the same person looks the same in every scene they appear in). Each has skin (0, 1 or 2), hair (0, 1 or 2) and cloth (0, 1, 2 or 3), and optionally glasses and bun (true or false).
+Each scene casts role "a" (always) and optionally role "b" with a character id. camera is one of push, pull, pan-left, pan-right (vary it). transition is null (the film's style decides) or one of slide, wipe, fade.
+
+Reply with ONE JSON object and nothing else:
+{{"characters": [{{"id": "c1", "name": "who they are", "skin": 0, "hair": 0, "cloth": 0, "glasses": false, "bun": false}}],
+  "scenes": [{{"segment": "s01", "layout": "idea", "cast": {{"a": "c1", "b": "c2"}}, "camera": "push", "transition": null, "note": "what happens in the scene"}}]}}
+
+SCRIPT SEGMENTS:
+{segments}
+"""

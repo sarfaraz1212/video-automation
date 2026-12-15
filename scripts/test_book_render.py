@@ -19,6 +19,8 @@ CFG = {"node": "node", "hyperframes": "cli.js", "ffmpeg": "ffmpeg", "ffprobe": "
 GOOD = {"duration": 21.2, "audio": True, "spread": 120.0}
 
 
+TMP = envcfg.load()["env"]["TMP"]   # once: loading the config is slow
+
 class Fake:
     """The runner: records each command and answers like the tool would."""
     def __init__(self, check_errors=0, make_raw=True):
@@ -44,7 +46,7 @@ class Fake:
 
 class RenderCase(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="bk-", dir=envcfg.load()["env"]["TMP"]))
+        self.tmp = Path(tempfile.mkdtemp(prefix="bk-", dir=TMP))
         self.db = str(self.tmp / "q.db")
         self.wav = self.tmp / "take.wav"
         self.wav.write_bytes(b"RIFFwav")

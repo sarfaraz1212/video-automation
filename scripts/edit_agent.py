@@ -419,7 +419,8 @@ def edit_prompt(film_dir, sid, text, refs, cfg, spoken=None):
     film_dir = Path(film_dir).resolve()
     (_, build), _ = sa.commands(film_dir, sid, cfg)
     frames ="".join(f"\n- [{r['n']}] at film time {_at(r['t'])} (scene time {r.get('scene_t', 0):.1f} s, shot {r.get('shot') or '?'}): the frame they captured is "
-                     f"`{(film_dir / 'edits' / r['edit'] / r['image']).as_posix()}`; Read it." for r in refs)
+                     f"`{(film_dir / 'edits' / r['edit'] / r['image']).as_posix()}`; Read it."
+                    + (f' Their note on this frame: """{r["note"]}"""' if r.get("note") else "") for r in refs)
     plan = film_dir / "work" / sid / "scene.json"   # an imported film (Zorawar v6) has no shot plan
     return spec.spec_block(film_dir.parent) + f"""A viewer watched a vertical history film and asked for a change. Change the scene file `{(film_dir / 'scenes' / f'{sid}.mjs').as_posix()}` (edit it in place).
 The contract and the bar are in `{sa.PROMPT.as_posix()}`{f"; the plan is `{plan.as_posix()}`" if plan.is_file() else ""}.

@@ -39,6 +39,7 @@ class RefIn(BaseModel):
     n: int = Field(ge=1, le=50)
     t: float = Field(ge=0)
     image: str
+    note: str = Field(default="", max_length=1000)   # this frame's own instruction; the edit's text stays the note for the whole edit
 
 
 class EditIn(BaseModel):
@@ -98,8 +99,10 @@ def launch(video: Path, edit_id: str) -> None:
     """Starts the edit agent detached from the API, so a restart of the API does not stop it."""
     # CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW: a hidden console its children (claude, node, ffmpeg) share; DETACHED_PROCESS would give each child a window of its own
     flags = 0x00000200 | 0x08000000 if os.name == "nt" else 0
+    # a Book Animation project has a timeline.json of its own: it is edited by its own agent, never by the one with the Sikh prompts
+    agent = ["-m", "book.edit_agent"] if (video / "project" / "timeline.json").is_file() else [str(ROOT / "scripts" / "edit_agent.py")]
     with (video / "edits" / edit_id / "edit.log").open("ab") as log:
-        subprocess.Popen([envcfg.load()["python"], "-X", "utf8", "-B", str(ROOT / "scripts" / "edit_agent.py"), str(video), edit_id],
+        subprocess.Popen([envcfg.load()["python"], "-X", "utf8", "-B", *agent, str(video), edit_id],
                          cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, creationflags=flags)
 
 
@@ -133,7 +136,7 @@ def create(db, run_id: str, body: EditIn) -> dict:
     for r, (raw, ext) in zip(body.refs, images):
         scene, scene_t, shot = edit_agent.locate(video, r.t)
         (folder / f"frame-{r.n}.{ext}").write_bytes(raw)
-        refs.append({"n": r.n, "t": r.t, "scene": scene, "scene_t": scene_t, "shot": shot, "image": f"frame-{r.n}.{ext}"})
+        refs.append({"n": r.n, "t": r.t, "scene": scene, "scene_t": scene_t, "shot": shot, "image": f"frame-{r.n}.{ext}", **({"note": r.note.strip()} if r.note.strip() else {})})
     _write(folder / "request.json", {"id": edit_id, "text": body.text, "created": datetime.now().isoformat(timespec="seconds"), "render": body.render, "refs": refs})
     _write(folder / "status.json", {"status": "queued", "step": "queued", "message": "", "scenes": [], "render": None, "started": None, "finished": None})
     try:

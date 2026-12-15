@@ -19,6 +19,12 @@ def r3(v):
     return round(v, 3)
 
 
+def look(cast, role, **default):
+    """The look of a role in a scene: the plan's character when there is one, else the default of the layout."""
+    got = (cast or {}).get(role) or {}
+    return {**default, **{k: got[k] for k in ("skin", "hair", "cloth", "glasses", "bun") if k in got}}
+
+
 def _at(x, y, inner, scale=1.0, flip=False):
     sx = -scale if flip else scale
     return f'<g transform="translate({x} {y}) scale({sx} {scale})">{inner}</g>'
@@ -44,10 +50,10 @@ def _life(js, cid, t0, dur):
 
 
 # ---------------------------------------------------------------- the four scenes: (svg of the art, GSAP lines)
-def scene_idea(S, n, t0, dur):
+def scene_idea(S, n, t0, dur, cast=None):
     a, bub, bulb, tw = f"s{n}a", f"s{n}bub", f"s{n}bulb", f"s{n}tw"
     p, e = S["pal"], S["ease"]
-    svg = (_at(380, 1330, art.character(S, a, skin=1, hair=0, cloth=0, glasses=True), 1.05)
+    svg = (_at(380, 1330, art.character(S, a, **look(cast, "a", skin=1, hair=0, cloth=0, glasses=True)), 1.05)
            + f'<g id="{bub}"><ellipse cx="700" cy="760" rx="210" ry="150" fill="{p["paper"]}"{art.ink(S)}/>'
              f'<circle cx="560" cy="920" r="26" fill="{p["paper"]}"{art.ink(S)}/><circle cx="500" cy="990" r="16" fill="{p["paper"]}"{art.ink(S)}/></g>'
            + art.tower(S, tw, 700, 840) + art.bulb(S, bulb, 700, 430))
@@ -60,14 +66,14 @@ def scene_idea(S, n, t0, dur):
     return svg, js
 
 
-def scene_map(S, n, t0, dur):
+def scene_map(S, n, t0, dur, cast=None):
     a, b, m = f"s{n}a", f"s{n}b", f"s{n}map"
     e = S["ease"]
     crowd = [(f"s{n}c{i}", 1380 + i * 120, 1290 + (i % 2) * 40) for i in range(3)]
     svg = (art.paper_map(S, m, 330, 780, 420, 300)
            + "".join(_at(x, y, art.character(S, c, skin=i, hair=i + 1, cloth=i + 2), 0.55) for i, (c, x, y) in enumerate(crowd))
-           + _at(250, 1340, art.character(S, a, skin=0, hair=1, cloth=1, bun=True), 1.05)
-           + _at(830, 1340, art.character(S, b, skin=2, hair=0, cloth=3), 1.05, flip=True))
+           + _at(250, 1340, art.character(S, a, **look(cast, "a", skin=0, hair=1, cloth=1, bun=True)), 1.05)
+           + _at(830, 1340, art.character(S, b, **look(cast, "b", skin=2, hair=0, cloth=3)), 1.05, flip=True))
     js = [f'tl.from("#{m}",{{scaleX:0,svgOrigin:"330 930",duration:1.1,ease:"{e}"}},{r3(t0 + 0.4)});',
           f'tl.to("#{a}-armR",{{rotation:-100,duration:0.7,ease:"{e}",transformOrigin:"50% 0%"}},{r3(t0 + 1.0)});',
           f'tl.to("#{b}-armR",{{rotation:-100,duration:0.7,ease:"{e}",transformOrigin:"50% 0%"}},{r3(t0 + 1.4)});']
@@ -81,13 +87,13 @@ def scene_map(S, n, t0, dur):
     return svg, js
 
 
-def scene_city(S, n, t0, dur):
+def scene_city(S, n, t0, dur, cast=None):
     e = S["ease"]
     xs = [(-40, 200, 480), (170, 150, 640), (330, 190, 420), (530, 160, 720), (700, 200, 520), (910, 190, 600)]
     svg = "".join(art.building(S, f"s{n}b{i}", x, w, h, i) for i, (x, w, h) in enumerate(xs))
     road = (f'<path id="s{n}road" d="M-200 1380 C200 1330 600 1430 1300 1360" fill="none" stroke="{S["pal"]["ink"]}" stroke-opacity="0.55" stroke-width="12" stroke-dasharray="40 26" stroke-linecap="round"/>')
     people = [(f"s{n}p{i}", -200 - i * 260, 1450 + (i % 2) * 40) for i in range(2)]
-    svg += road + "".join(_at(x, y, art.character(S, c, skin=i + 1, hair=i, cloth=i + 1), 0.8) for i, (c, x, y) in enumerate(people))
+    svg += road + "".join(_at(x, y, art.character(S, c, **look(cast, "a" if i == 0 else "b", skin=i + 1, hair=i, cloth=i + 1)), 0.8) for i, (c, x, y) in enumerate(people))
     js = []
     for i in range(len(xs)):
         js.append(f'tl.from("#s{n}b{i}",{{scaleY:0,svgOrigin:"{xs[i][0] + xs[i][1] / 2} 1240",duration:0.9,ease:"{e}"}},{r3(t0 + 0.3 + i * 0.4)});')
@@ -100,12 +106,12 @@ def scene_city(S, n, t0, dur):
     return svg, js
 
 
-def scene_share(S, n, t0, dur):
+def scene_share(S, n, t0, dur, cast=None):
     a, b = f"s{n}a", f"s{n}b"
     e = S["ease"]
     svg = (art.building(S, f"s{n}bg0", -20, 200, 380, 1) + art.building(S, f"s{n}bg1", 860, 220, 460, 2)
-           + _at(300, 1340, art.character(S, a, skin=1, hair=0, cloth=2), 1.1)
-           + _at(780, 1340, art.character(S, b, skin=0, hair=2, cloth=0, glasses=True), 1.1, flip=True)
+           + _at(300, 1340, art.character(S, a, **look(cast, "a", skin=1, hair=0, cloth=2)), 1.1)
+           + _at(780, 1340, art.character(S, b, **look(cast, "b", skin=0, hair=2, cloth=0, glasses=True)), 1.1, flip=True)
            + art.bulb(S, f"s{n}idea", 300, 780)
            + "".join(art.bulb(S, f"s{n}k{i}", 200 + i * 220, 560) for i in range(4)))
     js = [f'tl.from("#s{n}idea",{{scale:0,svgOrigin:"300 800",duration:0.6,ease:"elastic.out(1,0.5)"}},{r3(t0 + 0.4)});',
@@ -119,13 +125,51 @@ def scene_share(S, n, t0, dur):
     return svg, js
 
 
-SCENES = {"idea": scene_idea, "map": scene_map, "city": scene_city, "share": scene_share}
+def scene_talk(S, n, t0, dur, cast=None):
+    """Two people facing each other; each in turn gestures and a speech bubble opens above the one speaking."""
+    a, b = f"s{n}a", f"s{n}b"
+    e, p = S["ease"], S["pal"]
+    bub = lambda i, x: (f'<g id="s{n}t{i}"><ellipse cx="{x}" cy="700" rx="130" ry="84" fill="{p["paper"]}"{art.ink(S)}/>'
+                        f'<circle cx="{x - 44}" cy="700" r="11" fill="{p["ink"]}"/><circle cx="{x}" cy="700" r="11" fill="{p["ink"]}"/><circle cx="{x + 44}" cy="700" r="11" fill="{p["ink"]}"/></g>')
+    svg = (art.building(S, f"s{n}bg", 380, 320, 520, 3)
+           + _at(270, 1340, art.character(S, a, **look(cast, "a", skin=1, hair=0, cloth=0, glasses=True)), 1.1)
+           + _at(810, 1340, art.character(S, b, **look(cast, "b", skin=0, hair=1, cloth=1)), 1.1, flip=True)
+           + bub(0, 300) + bub(1, 780))
+    js = []
+    half = max(1.2, dur / 2)
+    for i, (who, x) in enumerate(((a, 300), (b, 780))):
+        t = t0 + 0.4 + i * half
+        js.append(f'tl.from("#s{n}t{i}",{{scale:0,svgOrigin:"{x} 760",duration:0.4,ease:"back.out(1.7)"}},{r3(t)});'
+                  f'tl.to("#s{n}t{i}",{{opacity:0,duration:0.25,ease:"none"}},{r3(t + half - 0.45)});'
+                  f'tl.to("#{who}-armR",{{rotation:-95,duration:0.5,ease:"{e}",yoyo:true,repeat:3,transformOrigin:"50% 0%"}},{r3(t + 0.2)});')
+    _life(js, a, t0, dur)
+    _life(js, b, t0, dur)
+    return svg, js
+
+
+def scene_walk(S, n, t0, dur, cast=None):
+    """One person walks in front of a skyline and stops, hand raised, at a glowing idea."""
+    a = f"s{n}a"
+    e = S["ease"]
+    xs = [(60, 180, 520), (300, 160, 380), (520, 200, 600), (760, 170, 440)]
+    svg = ("".join(art.building(S, f"s{n}k{i}", x, w, h, i) for i, (x, w, h) in enumerate(xs))
+           + _at(-80, 1400, art.character(S, a, **look(cast, "a", skin=2, hair=1, cloth=2)), 1.1)
+           + art.bulb(S, f"s{n}idea", 800, 760))
+    go = max(1.5, dur - 2.2)
+    js = [f'tl.to("#{a}-body",{{x:{(560 + 80) / 1.1:.0f},duration:{go:.2f},ease:"none"}},{r3(t0 + 0.2)});']
+    _walk(js, a, t0 + 0.2, go)
+    js += [f'tl.from("#s{n}idea",{{scale:0,svgOrigin:"800 790",duration:0.7,ease:"elastic.out(1,0.5)"}},{r3(t0 + 0.2 + go)});',
+           f'tl.to("#{a}-armR",{{rotation:-140,duration:0.7,ease:"{e}",transformOrigin:"50% 0%"}},{r3(t0 + 0.4 + go)});']
+    return svg, js
+
+
+SCENES = {"idea": scene_idea, "map": scene_map, "city": scene_city, "share": scene_share, "talk": scene_talk, "walk": scene_walk}
 
 
 # ---------------------------------------------------------------- the project
-def _transition(S, sid, t0):
+def _transition(S, sid, t0, kind=None):
     """The new Scene comes in over the old one during FADE seconds."""
-    k = S["transition"]
+    k = kind or S["transition"]
     if k == "slide":
         return f'tl.from("#{sid}-in",{{x:1080,duration:{FADE},ease:"power2.out"}},{r3(t0)});'
     if k == "wipe":
@@ -133,39 +177,67 @@ def _transition(S, sid, t0):
     return f'tl.from("#{sid}-in",{{opacity:0,duration:{FADE},ease:"none"}},{r3(t0)});'
 
 
-def build(style, take):
-    S = STYLES[style]
+def _camera(kind, i, shown, sid):
+    """The camera of a Scene: (from, to) vars of the tween on its camera group."""
+    if kind is None:      # the Style clips: a slow push that drifts left and right in turn
+        a, b = {"scale": 1, "x": 0}, {"scale": 1.07, "x": -24 if i % 2 else 24}
+    elif kind == "pull":
+        a, b = {"scale": 1.1, "x": 0}, {"scale": 1, "x": 0}
+    elif kind == "pan-left":
+        a, b = {"scale": 1.06, "x": 40}, {"scale": 1.06, "x": -40}
+    elif kind == "pan-right":
+        a, b = {"scale": 1.06, "x": -40}, {"scale": 1.06, "x": 40}
+    else:
+        a, b = {"scale": 1, "x": 0}, {"scale": 1.08, "x": 0}
+    f = lambda d: ",".join(f"{k}:{v}" for k, v in d.items())
+    return f'{{{f(a)}}},{{{f(b)},svgOrigin:"540 960",duration:{r3(shown)},ease:"none"}}'
+
+
+def _default_spec(take):
+    """The Style clips: Scene n starts when segment n does, and the layouts follow each other in turn."""
     segs = take["segments"]
     total = r3(LEAD + take["duration"] + TAIL)
     starts = [0.0] + [r3(LEAD + s["start"]) for s in segs[1:]]
     ends = starts[1:] + [total]
-    cap = S["caption"]
+    return total, [{"id": f"sc{i + 1}", "layout": KINDS[i % len(KINDS)], "segment": seg["id"], "start": starts[i], "end": ends[i], "text": seg["text"], "cast": None, "camera": None, "transition": None}
+                   for i, seg in enumerate(segs)]
+
+
+def build(style, take, tl=None):
+    """tl: a timeline from timeline.assemble (a Chapter video); None builds the Style clip from the take alone."""
+    S = STYLES[style]
+    segs = take["segments"]
+    total, spec = (tl["duration"], [{**sc, "text": sc.get("text", "")} for sc in tl["scenes"]]) if tl else _default_spec(take)
     scenes_html, caps_html, js = [], [], []
-    timeline = []
-    for i, seg in enumerate(segs):
-        n, sid = i + 1, f"sc{i + 1}"
-        kind = KINDS[i % len(KINDS)]
-        t0, t1 = starts[i], ends[i]
-        shown = t1 - t0 + (FADE if i < len(segs) - 1 else 0)
-        body, lines = SCENES[kind](S, n, t0, t1 - t0)
-        cam = (f'<g id="{sid}-cam">{art.background(S)}<g{art.fx(S)}>{body}</g></g>{art.overlay(S)}')
+    for i, sc in enumerate(spec):
+        n, sid = i + 1, sc["id"]
+        t0, t1 = sc["start"], sc["end"]
+        shown = t1 - t0 + (FADE if i < len(spec) - 1 else 0)
+        body, lines = SCENES[sc["layout"]](S, n, t0, t1 - t0, sc.get("cast"))
+        cam = f'<g id="{sid}-cam">{art.background(S)}<g{art.fx(S)}>{body}</g></g>{art.overlay(S)}'
         scenes_html.append(f'<div id="{sid}" class="clip scene" data-start="{r3(t0)}" data-duration="{r3(shown)}" data-track-index="1" data-track-kind="graphics">'
                            f'<svg id="{sid}-in" viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">{cam}</svg></div>')
-        js.append(f'tl.fromTo("#{sid}-cam",{{scale:1,x:0}},{{scale:1.07,x:{-24 if i % 2 else 24},svgOrigin:"540 960",duration:{r3(shown)},ease:"none"}},{r3(t0)});')
+        js.append(f'tl.fromTo("#{sid}-cam",{_camera(sc.get("camera"), i, shown, sid)},{r3(t0)});')
         js.extend(lines)
         if i:
-            js.append(_transition(S, sid, t0))
+            js.append(_transition(S, sid, t0, sc.get("transition")))
+    for i, seg in enumerate(segs):
+        n = i + 1
         cs = r3(LEAD + seg["start"])
         cd = r3(max(seg["end"] - seg["start"], 1.0) + 0.3)
         caps_html.append(f'<div id="cap{n}" class="clip caption" data-start="{cs}" data-duration="{cd}" data-track-index="3" data-track-kind="captions"><span id="cap{n}-t">{_esc(seg["text"])}</span></div>')
         js.append(f'tl.from("#cap{n}-t",{{opacity:0,y:24,duration:0.3,ease:"power2.out"}},{cs});tl.to("#cap{n}-t",{{opacity:0,duration:0.2,ease:"none"}},{r3(cs + cd - 0.25)});')
-        timeline.append({"id": sid, "kind": kind, "segment": seg["id"], "start": r3(t0), "end": r3(t1), "text": seg["text"]})
     html = _page(S, style, total, "\n".join(scenes_html), "\n".join(caps_html), take["duration"], "\n".join(js))
     meta = {"id": f"book-style-{style}", "name": f"book-style-{style}", "createdAt": "2026-12-15T00:00:00.000Z"}
     pkg = {"name": f"book-style-{style}", "private": True, "type": "module"}
-    return {"index.html": html, "timeline.json": json.dumps({"style": style, "duration": total, "scenes": timeline}, indent=2, ensure_ascii=False),
-            "hyperframes.json": json.dumps({"$schema": "https://hyperframes.heygen.com/schema/hyperframes.json", "paths": {"blocks": "compositions", "components": "compositions/components", "assets": "assets"}}, indent=2),
-            "meta.json": json.dumps(meta, indent=2), "package.json": json.dumps(pkg, indent=2)}
+    scenes_json = tl["scenes"] if tl else [{"id": sc["id"], "kind": sc["layout"], "segment": sc["segment"], "start": r3(sc["start"]), "end": r3(sc["end"]), "text": sc["text"]} for sc in spec]
+    files = {"index.html": html, "timeline.json": json.dumps({"style": style, "duration": total, "scenes": scenes_json}, indent=2, ensure_ascii=False),
+             "hyperframes.json": json.dumps({"$schema": "https://hyperframes.heygen.com/schema/hyperframes.json", "paths": {"blocks": "compositions", "components": "compositions/components", "assets": "assets"}}, indent=2),
+             "meta.json": json.dumps(meta, indent=2), "package.json": json.dumps(pkg, indent=2)}
+    if tl:   # what the editor reads to turn a time into a Scene: the same files it reads for any film
+        files["timing.json"] = json.dumps({"TOTAL": total, "ORDER": [sc["id"] for sc in spec], "OFF": {sc["id"]: r3(sc["start"]) for sc in spec}})
+        files["build-data.json"] = json.dumps({"scenes": [{"id": sc["id"], "shots": []} for sc in spec]})
+    return files
 
 
 def _esc(t):

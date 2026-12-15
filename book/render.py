@@ -56,12 +56,12 @@ def validate(found, total):
     return None
 
 
-def render_clip(folder, files, wav, cfg=None, runner=make_film.run_cmd, inspect=inspect, measure=None, db=None, log=print, draft=False):
+def render_clip(folder, files, wav, cfg=None, runner=make_film.run_cmd, inspect=inspect, measure=None, db=None, log=print, draft=False, final_name="final.mp4"):
     """One clip from its project files and its narration take. Returns {ok, failed, error, final, voice_mark, ...}; never raises for a failed step."""
     cfg = cfg or envcfg.load()
-    folder = Path(folder)
+    folder = Path(folder).resolve()      # the CLI runs with the project as its working folder: a relative path would not find itself
     project, renders = folder / "video" / "project", folder / "video" / "renders"
-    raw, final = renders / "raw.mp4", renders / "final.mp4"
+    raw, final = renders / final_name.replace("final", "raw", 1), renders / final_name       # an edit renders to a new file of its own: the film it changes stays
     env = envcfg.child_env(cfg)
     measure = measure or (lambda p: make_film.measure_loudness(p, cfg))
     res = {"ok": False, "failed": None, "error": None, "final": str(final), "voice_mark": MARK}

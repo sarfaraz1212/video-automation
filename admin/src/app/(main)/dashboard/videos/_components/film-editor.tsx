@@ -13,7 +13,15 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea";
 
 type Render = { name: string; url: string; size: number; mtime: number };
-type EditRef = { n: number; t: number; scene: string; scene_t: number; shot: string | null; url: string };
+type EditRef = {
+  n: number;
+  t: number;
+  scene: string;
+  scene_t: number;
+  shot: string | null;
+  url: string;
+  note?: string;
+};
 type Edit = {
   id: string;
   text: string;
@@ -26,7 +34,7 @@ type Edit = {
   items?: { text: string; done: boolean | null; why: string }[];
   voice?: { lines: { id: string; text: string }[]; text: string };
 };
-type Draft = { n: number; t: number; image: string };
+type Draft = { n: number; t: number; image: string; note: string };
 // the Web Speech API is not in TypeScript's DOM types
 type Recognition = {
   lang: string;
@@ -243,7 +251,7 @@ export function FilmEditor({ runId }: { runId: string }) {
     canvas.height = Math.round(v.videoHeight * scale);
     canvas.getContext("2d")?.drawImage(v, 0, 0, canvas.width, canvas.height);
     const n = Math.max(0, ...drafts.map((d) => d.n)) + 1;
-    setDrafts([...drafts, { n, t: v.currentTime, image: canvas.toDataURL("image/jpeg", 0.85) }]);
+    setDrafts([...drafts, { n, t: v.currentTime, image: canvas.toDataURL("image/jpeg", 0.85), note: "" }]);
     const at = box.current?.selectionStart ?? text.length;
     const to = box.current?.selectionEnd ?? at;
     setText(`${text.slice(0, at)} [${n}] ${text.slice(to)}`);
@@ -263,7 +271,11 @@ export function FilmEditor({ runId }: { runId: string }) {
       const res = await fetch(api, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text: text.trim(), render: current || null, refs: drafts }),
+        body: JSON.stringify({
+          text: text.trim(),
+          render: current || null,
+          refs: drafts.map(({ note, ...d }) => (note.trim() ? { ...d, note: note.trim() } : d)),
+        }),
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { detail?: unknown };
@@ -385,6 +397,15 @@ export function FilmEditor({ runId }: { runId: string }) {
                         [{d.n}] {mmss(d.t)}
                       </span>
                     </button>
+                    <input
+                      type="text"
+                      value={d.note}
+                      maxLength={1000}
+                      placeholder="A note for this frame"
+                      aria-label={`Note for frame ${d.n}`}
+                      onChange={(e) => setDrafts(drafts.map((x) => (x.n === d.n ? { ...x, note: e.target.value } : x)))}
+                      className="mt-1 block w-40 rounded-md border bg-transparent px-2 py-1 text-xs"
+                    />
                     <Button
                       type="button"
                       size="icon-xs"
@@ -464,6 +485,7 @@ export function FilmEditor({ runId }: { runId: string }) {
                           {/* biome-ignore lint/performance/noImgElement: a frame served by the panel's proxy route */}
                           <img src={r.url} alt={`Frame ${r.n}`} className="h-14 rounded-md border" />[{r.n}] {mmss(r.t)}{" "}
                           · {r.scene}
+                          {r.note ? <span className="block max-w-40 whitespace-pre-wrap">“{r.note}”</span> : null}
                         </div>
                       ))}
                     </div>

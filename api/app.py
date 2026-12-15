@@ -192,6 +192,38 @@ def delete_book(book_id: str, videos: bool = False) -> dict[str, Any]:
     return {"ok": True}
 
 
+@protected.post("/books/{book_id}/chapters/{n}/video", status_code=202)
+def generate_chapter_video(book_id: str, n: int) -> dict[str, Any]:
+    """Makes a new version of this Chapter's video (nothing is made unless asked). Needs a chosen style; one Chapter video is made at a time."""
+    return books.generate(get_db(), book_id, n)
+
+
+class ApprovalIn(BaseModel):
+    approved: bool
+
+
+@protected.get("/chapter-videos/{run_id}")
+def chapter_video(run_id: str) -> dict[str, Any]:
+    return books.video_detail(get_db(), run_id)
+
+
+@protected.post("/chapter-videos/{run_id}/approval")
+def approve_script(run_id: str, body: ApprovalIn) -> dict[str, Any]:
+    """The one pause: approve the validated script (voice and animation work starts) or reject it (the run stays waiting)."""
+    return books.approval(get_db(), run_id, body.approved)
+
+
+@protected.post("/chapter-videos/{run_id}/stages/{stage}/retry", status_code=202)
+def retry_chapter_stage(run_id: str, stage: str) -> dict[str, Any]:
+    return books.retry_stage(get_db(), run_id, stage)
+
+
+@protected.post("/chapter-videos/{run_id}/confirm", status_code=202)
+def confirm_chapter_video(run_id: str) -> dict[str, Any]:
+    """Runs the stages a retry marked stale."""
+    return books.confirm(get_db(), run_id)
+
+
 @protected.get("/book-style")
 def book_style() -> dict[str, Any]:
     """The Style the Chapter videos use, chosen from the six Style clips; null disables Generate."""

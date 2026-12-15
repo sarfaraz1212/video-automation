@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { Clapperboard } from "lucide-react";
 import type { Metadata } from "next";
@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApiError, getVideo } from "@/lib/api";
+import { getWorkspace } from "@/lib/workspace.server";
 
 import { PipelinePanel } from "../_components/pipeline-panel";
 import { PublishCard } from "../_components/publish-card";
@@ -19,6 +20,7 @@ export const metadata: Metadata = {
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if ((await getWorkspace()) === "book") redirect(`/dashboard/books/video/${id}`); // a Chapter video has its own page: stages, script, approval
   let video;
   try {
     video = await getVideo(id);

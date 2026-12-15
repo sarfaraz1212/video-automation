@@ -15,11 +15,14 @@ from book import clips
 from book.styles import ORDER
 
 
+TMP = envcfg.load()["env"]["TMP"]   # once: loading the config is slow
+
 class Clips(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="bc-", dir=envcfg.load()["env"]["TMP"]))
+        self.tmp = Path(tempfile.mkdtemp(prefix="bc-", dir=TMP))
         self.db = self.tmp / "admin.db"
         con = sqlite3.connect(self.db)
+        con.execute("PRAGMA synchronous = OFF")   # a throwaway file: the schema has ~40 tables, each created with its own fsync
         con.executescript((ROOT / "api" / "schema.sql").read_text(encoding="utf-8"))
         con.commit()
         con.close()
