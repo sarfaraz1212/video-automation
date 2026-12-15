@@ -24,6 +24,7 @@ import n8n
 import pipeline
 import voice
 import posts
+import render_queue   # scripts/ is on sys.path since edits was imported
 import social_host
 from brief import DEFAULT_LENGTH_S, FALLBACK_LENGTH_S, PLATFORMS, build_brief
 from store import delete_run, ensure_schema, get_events, get_facts, get_library, get_run, get_sources, list_library, list_runs, stats, upsert_run
@@ -395,6 +396,20 @@ def answer_interview(run_id: str, body: AnswersIn) -> dict[str, Any]:
         except pipeline.NotConnected as e:
             raise HTTPException(status_code=503, detail=f"The answers are saved, but the run did not start: {e}. Press Continue when n8n is up.")
     return {"ok": True, "round": n, "started": started}
+
+
+@protected.get("/render-queue")
+def render_queue_state() -> dict[str, Any]:
+    """The one Render queue (both Workspaces): the running job, the queued ones with their position, and the last finished."""
+    return render_queue.snapshot()
+
+
+@protected.post("/render-queue/{job_id}/cancel")
+def render_queue_cancel(job_id: int) -> dict[str, Any]:
+    job = render_queue.cancel(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail=f"no render job {job_id}")
+    return job
 
 
 @protected.get("/platforms")

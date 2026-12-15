@@ -542,7 +542,7 @@ def run(film_dir, edit_id, render=True, env=None, cfg=None, log=print):
             put(step="rendering")
             film = make_film.make_film(film_dir, draft=True, suffix=f"-edit-{edit_id}", runner=no_check, cfg=cfg, log=log,
                                        skip_sync=any(film_dir.glob("voice/*.draft")))
-            if film["failed"] in ("build", "check", "render"):   # a loudness or sync miss keeps the film (user, 2026-12-11)
+            if film["failed"] in ("build", "check", "render", "queue"):   # a loudness or sync miss keeps the film (user, 2026-12-11)
                 raise RuntimeError(f"the render stopped at its {film['failed']} step")
         items = checklist(text, notes.values(), said)
         put(status="done", step="done", render=film and Path(film["film"]).name, items=items,

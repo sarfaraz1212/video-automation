@@ -1427,5 +1427,61 @@ class PostsTests(unittest.TestCase):
         self.assertEqual(TestClient(api.app).get("/posts").status_code, 401)
 
 
+class RenderQueueTests(unittest.TestCase):
+    """The panel reads the Render queue and cancels from it; the lock itself is tested in scripts/test_render_queue.py with real processes."""
+
+    def setUp(self):
+        import tempfile
+
+        import render_queue
+
+        self.rq = render_queue
+        self.tmp = tempfile.TemporaryDirectory()
+        self.db = str(Path(self.tmp.name) / "admin.db")
+        self.env = mock.patch.dict(os.environ, {"VP_ADMIN_SQLITE": self.db})   # the queue's file: the same one the pipeline processes use
+        self.env.start()
+        api.set_db(SqliteDB())
+        auth.ensure_default_admin(api.get_db())
+        self.client = TestClient(api.app)
+        token = self.client.post("/auth/login", json={"email": auth.DEFAULT_EMAIL, "password": auth.DEFAULT_PASSWORD}).json()["token"]
+        self.client.headers["Authorization"] = f"Bearer {token}"
+
+    def tearDown(self):
+        self.env.stop()
+        self.tmp.cleanup()
+        api.set_db(None)
+
+    def jobs(self):
+        running, _ = self.rq.enqueue("running-film", "sikh", self.db)
+        self.rq.wait(running["id"], self.db, poll=0.01)
+        return running, [self.rq.enqueue(name, ws, self.db)[0] for name, ws in (("first", "book"), ("second", "sikh"))]
+
+    def test_the_running_job_and_the_queued_ones_with_their_positions(self):
+        running, queued = self.jobs()
+        body = self.client.get("/render-queue").json()
+        self.assertEqual((body["running"]["film"], body["running"]["workspace"]), ("running-film", "sikh"))
+        self.assertEqual([(j["film"], j["position"], j["message"]) for j in body["queued"]],
+                         [("first", 1, "Queued — waiting for the current render to finish"), ("second", 2, "Queued — waiting for the current render to finish")])
+
+    def test_cancelling_a_queued_job_moves_the_ones_behind_it_up(self):
+        running, queued = self.jobs()
+        r = self.client.post(f"/render-queue/{queued[0]['id']}/cancel")
+        self.assertEqual((r.status_code, r.json()["status"]), (200, "cancelled"))
+        body = self.client.get("/render-queue").json()
+        self.assertEqual([(j["film"], j["position"]) for j in body["queued"]], [("second", 1)])
+        self.assertEqual([j["status"] for j in body["recent"]], ["cancelled"])
+
+    def test_cancelling_the_running_job_frees_the_lock_for_the_next(self):
+        running, queued = self.jobs()
+        self.assertEqual(self.client.post(f"/render-queue/{running['id']}/cancel").json()["status"], "cancelled")
+        self.rq.wait(queued[0]["id"], self.db, poll=0.01)
+        self.assertEqual(self.client.get("/render-queue").json()["running"]["film"], "first")
+
+    def test_an_unknown_job_is_404_and_the_queue_needs_a_login(self):
+        self.assertEqual(self.client.post("/render-queue/999/cancel").status_code, 404)
+        self.assertEqual(TestClient(api.app).get("/render-queue").status_code, 401)
+        self.assertEqual(TestClient(api.app).post("/render-queue/1/cancel").status_code, 401)
+
+
 if __name__ == "__main__":
     unittest.main()

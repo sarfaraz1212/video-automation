@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import envcfg
+import render_queue
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET_LUFS = -14.5
@@ -140,8 +141,29 @@ def measure_loudness(path, cfg=None):
     return parse_ebur128(r.stderr)
 
 
-def make_film(film_dir, draft=False, runner=run_cmd, cfg=None, measure=None, skip_sync=False, log=print, clock=time.monotonic, ratio=None, suffix=""):
+def make_film(film_dir, draft=False, runner=run_cmd, cfg=None, measure=None, skip_sync=False, log=print, clock=time.monotonic, ratio=None, suffix="", queue=None):
+    """One film, start to finish, through the global Render queue: it takes a ticket, waits for its turn (one render at a time across every Workspace)
+    and holds the lock for the whole call. A film that already has a ticket, or whose ticket was cancelled, is not made: failed is "queue".
+    queue: the queue's SQLite file; None means the admin database. A film inside the TMP folder is scratch (a test's or a trial's) and takes no ticket."""
     cfg = cfg or envcfg.load()
+    film = Path(film_dir).resolve()
+    tmp = (cfg.get("env") or {}).get("TMP")
+    if not queue and tmp and Path(tmp).resolve() in film.parents:
+        return _make_film(film_dir, draft, runner, cfg, measure, skip_sync, log, clock, ratio, suffix)
+    try:
+        with render_queue.lock(str(film), "sikh", queue, log) as job:
+            res = _make_film(film_dir, draft, runner, cfg, measure, skip_sync, log, clock, ratio, suffix)
+            if res["failed"]:
+                job["error"] = f"stopped at {res['failed']}"
+            return res
+    except (render_queue.AlreadyQueued, render_queue.Cancelled, render_queue.Interrupted) as e:
+        res = {"film": None, "raw": None, "project": None, "failed": "queue", "steps": [{"name": "queue", "ok": False, "seconds": 0, "detail": {"error": str(e)}}]}
+        log(f"[queue] FAILED: {e}")
+        (film / "make-film.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+        return res
+
+
+def _make_film(film_dir, draft, runner, cfg, measure, skip_sync, log, clock, ratio, suffix):
     film = Path(film_dir).resolve()
     meta = json.loads((film / "film.json").read_text(encoding="utf-8"))
     env = envcfg.child_env(cfg)

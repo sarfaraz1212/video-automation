@@ -339,7 +339,7 @@ def _collect(done):
     if done.get("failed_step"):
         problems.append(f"render: stopped at {done['failed_step']} (video/make-film.json)")
     video = done.get("film") or ""
-    made = done.get("failed_step") not in ("build", "check", "render")   # a loudness or sync miss keeps the film (user, 2026-12-11); a failed render may leave an old file
+    made = done.get("failed_step") not in ("build", "check", "render", "queue")   # a loudness or sync miss keeps the film (user, 2026-12-11); a failed render may leave an old file
     video = video if video and made and Path(video).is_file() else ""
     open_count = (done.get("self_review") or {}).get("fails", 0)
     if open_count:
