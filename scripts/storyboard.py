@@ -7,6 +7,7 @@ The writer may run the check itself. Whatever it still gets wrong goes back to a
 reported, never hidden. Then film.json gets what the plan decides (pauses, haze colours, chosen cuts, the shot names).
 """
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -126,11 +127,14 @@ def words_table(film_dir):
 
 
 def blocks_table(root=ROOT):
-    """The kit's blocks by group, each with what it draws (cut to 90 characters), from kit/blocks.json: the planner read the whole 44k file."""
+    """The kit's blocks by group, each with what it draws (cut to about 90 characters), from kit/blocks.json: the planner read the whole 44k file."""
     by = {}
     for name, e in json.loads((root / "kit" / "blocks.json").read_text(encoding="utf-8"))["blocks"].items():
-        d = " ".join((e.get("draws") or "").split())
-        d = "" if d.endswith("see its source") else d[:90]
+        d = " ".join(re.sub(r"[-=]{3,}", " ", e.get("draws") or "").split())     # no comment dividers from the sources
+        if d.endswith("see its source"):
+            d = ""
+        elif len(d) > 90:
+            d = d[:90].rsplit(" ", 1)[0] + "…"
         pending = " (pending approval)" if e.get("status") not in (None, "approved") else ""
         by.setdefault(e.get("group", "other"), []).append(f"`{name}`" + (f" {d}" if d else "") + pending)
     return "\n".join(f"- {g}: " + "; ".join(v) for g, v in sorted(by.items()))
