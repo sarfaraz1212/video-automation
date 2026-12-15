@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 import accounts
 import assets
 import auth
+import books
 import bridge
 import edits
 import facts
@@ -154,9 +155,47 @@ def videos(workspace: Literal["sikh", "book"] = "sikh") -> list[dict[str, Any]]:
 
 
 @protected.get("/books")
-def books() -> list[dict[str, Any]]:
+def book_library() -> list[dict[str, Any]]:
     """The Book Animation workspace's library: every uploaded Book."""
     return list_books(get_db())
+
+
+@protected.post("/books")
+async def upload_book(request: Request, filename: str = Query(min_length=1, max_length=300)) -> dict[str, Any]:
+    """A Book PDF as the raw request body (no multipart: the panel posts it as application/pdf). The Chapters are extracted in the background."""
+    return books.upload(get_db(), filename, await request.body())
+
+
+@protected.get("/books/{book_id}")
+def book(book_id: str) -> dict[str, Any]:
+    return books.get(get_db(), book_id)
+
+
+@protected.get("/books/{book_id}/chapters")
+def book_chapters(book_id: str) -> list[dict[str, Any]]:
+    return books.chapters(get_db(), book_id)
+
+
+@protected.get("/books/{book_id}/pdf")
+def book_pdf(book_id: str) -> FileResponse:
+    return FileResponse(books.get(get_db(), book_id)["pdf_path"], media_type="application/pdf")
+
+
+@protected.post("/books/{book_id}/reprocess", status_code=202)
+def reprocess_book(book_id: str) -> dict[str, Any]:
+    return books.reprocess(get_db(), book_id)
+
+
+@protected.delete("/books/{book_id}")
+def delete_book(book_id: str, videos: bool = False) -> dict[str, Any]:
+    books.remove(get_db(), book_id, videos)
+    return {"ok": True}
+
+
+@protected.get("/book-style")
+def book_style() -> dict[str, Any]:
+    """The Style the Chapter videos use, chosen from the six Style clips; null disables Generate."""
+    return {"style": books.chosen_style()}
 
 
 @protected.get("/videos/{run_id}")

@@ -1,7 +1,11 @@
+import Link from "next/link";
+
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getBooks, getStats } from "@/lib/api";
+
+import { UploadBook } from "../books/_components/upload-book";
 
 const unreachable = (
   <Card>
@@ -51,9 +55,12 @@ export async function BookLibrary() {
   }
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <h1 className="text-xl font-medium tracking-tight">Books</h1>
-        <p className="text-muted-foreground text-sm">Every uploaded Book and where its Chapters stand.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-medium tracking-tight">Books</h1>
+          <p className="text-muted-foreground text-sm">Every uploaded Book and where its Chapters stand.</p>
+        </div>
+        <UploadBook />
       </div>
       <Card>
         <CardContent>
@@ -72,7 +79,11 @@ export async function BookLibrary() {
               <TableBody>
                 {books.map((b) => (
                   <TableRow key={b.id}>
-                    <TableCell className="font-medium">{b.title}</TableCell>
+                    <TableCell className="font-medium">
+                      <Link className="hover:underline" href={`/dashboard/books/${b.id}`}>
+                        {b.title}
+                      </Link>
+                    </TableCell>
                     <TableCell className="text-muted-foreground">{b.filename}</TableCell>
                     <TableCell>{b.pages ?? "—"}</TableCell>
                     <TableCell>

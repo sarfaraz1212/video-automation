@@ -1542,5 +1542,118 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual([db.query(f"SELECT COUNT(*) AS n FROM {t}")[0]["n"] for t in ("chapter_videos", "chapter_video_stages")], [0, 0])
 
 
+class BookTests(unittest.TestCase):
+    """Uploading a Book PDF stores it, extracts its Chapters once (the extractor is a fake here; scripts/test_book_extract.py covers the real one) and lists them."""
+
+    def setUp(self):
+        import tempfile
+        import books
+        self.books = books
+        self.tmp = tempfile.TemporaryDirectory(dir=os.environ.get("TMP"))
+        self.env = mock.patch.dict(os.environ, {"VP_PIPELINE_DIR": self.tmp.name})
+        self.env.start()
+        self.runs = []
+        self.chapters = [{"n": 1, "title": "Front matter", "subtitle": "", "page_from": 1, "page_to": 3, "kind": "front", "text": "", "status": "ok", "note": ""},
+                         {"n": 2, "title": "Law 1", "subtitle": "Never Outshine", "page_from": 4, "page_to": 9, "kind": "chapter", "text": "words " * 400, "status": "ok", "note": ""},
+                         {"n": 3, "title": "Law 2", "subtitle": "Conceal", "page_from": 10, "page_to": 12, "kind": "chapter", "text": "more words " * 300, "status": "uncertain", "note": "check"}]
+        self.result = {"ok": True, "method": "toc", "pages": 12, "chapters": self.chapters, "errors": []}
+        self.patches = [mock.patch.object(books, "EXTRACT", lambda pdf: self.runs.append(Path(pdf)) or self.result), mock.patch.object(books, "spawn", lambda fn: fn())]
+        for p in self.patches:
+            p.start()
+        api.set_db(SqliteDB())
+        auth.ensure_default_admin(api.get_db())
+        self.client = TestClient(api.app)
+        token = self.client.post("/auth/login", json={"email": auth.DEFAULT_EMAIL, "password": auth.DEFAULT_PASSWORD}).json()["token"]
+        self.client.headers["Authorization"] = f"Bearer {token}"
+
+    def tearDown(self):
+        for p in self.patches:
+            p.stop()
+        self.env.stop()
+        self.tmp.cleanup()
+        api.set_db(None)
+
+    def upload(self, name="The Laws ( PDFDrive.com ).pdf", data=b"%PDF-1.4 fake body"):
+        return self.client.post("/books", params={"filename": name}, content=data, headers={"Content-Type": "application/pdf"})
+
+    def test_an_uploaded_pdf_is_stored_extracted_once_and_its_chapters_are_listed(self):
+        r = self.upload()
+        self.assertEqual(r.status_code, 200, r.text)
+        book = r.json()
+        self.assertEqual((book["title"], book["status"], book["extraction_version"], book["pages"]), ("The Laws", "ready", 1, 12))
+        self.assertEqual(len(self.runs), 1)
+        self.assertEqual(self.client.get(f"/books/{book['id']}/pdf").content, b"%PDF-1.4 fake body")
+        rows = self.client.get(f"/books/{book['id']}/chapters").json()
+        self.assertEqual([(c["n"], c["title"], c["page_from"], c["page_to"], c["kind"], c["status"]) for c in rows],
+                         [(1, "Front matter", 1, 3, "front", "ok"), (2, "Law 1", 4, 9, "chapter", "ok"), (3, "Law 2", 10, 12, "chapter", "uncertain")])
+        self.assertNotIn("text", rows[0])
+        self.assertEqual(rows[1]["chars"], len("words " * 400))
+        self.assertIsNone(rows[1]["video"])
+        self.client.get(f"/books/{book['id']}/chapters")
+        self.assertEqual(len(self.runs), 1)       # choosing a Chapter never reprocesses the PDF
+
+    def test_a_file_that_is_not_a_pdf_is_refused(self):
+        self.assertEqual(self.upload(data=b"not a pdf").status_code, 422)
+        self.assertEqual(self.upload(name="a.txt").status_code, 422)
+        self.assertEqual(self.client.get("/books").json(), [])
+
+    def test_the_same_pdf_uploaded_again_is_the_same_book(self):
+        a, b = self.upload().json(), self.upload(name="again.pdf").json()
+        self.assertEqual(a["id"], b["id"])
+        self.assertEqual(len(self.client.get("/books").json()), 1)
+        self.assertEqual(len(self.runs), 1)
+
+    def test_a_scanned_pdf_fails_the_book_with_the_extractor_s_message(self):
+        self.result = {"ok": False, "method": None, "pages": 6, "chapters": [], "errors": ["this PDF has no text layer (it looks scanned) and OCR is not installed"]}
+        book = self.upload().json()
+        self.assertEqual(book["status"], "failed")
+        self.assertIn("OCR is not installed", book["error"])
+        self.assertEqual(self.client.get(f"/books/{book['id']}/chapters").json(), [])
+
+    def test_reprocessing_makes_a_new_extraction_version_and_keeps_the_old_rows(self):
+        book = self.upload().json()
+        self.chapters[1]["title"] = "Law 1 (fixed)"
+        again = self.client.post(f"/books/{book['id']}/reprocess").json()
+        self.assertEqual(again["extraction_version"], 2)
+        self.assertEqual(self.client.get(f"/books/{book['id']}/chapters").json()[1]["title"], "Law 1 (fixed)")
+        self.assertEqual(api.get_db().query("SELECT COUNT(*) AS n FROM book_chapters WHERE extraction_version = 1")[0]["n"], 3)
+
+    def test_a_chapter_shows_its_latest_video_and_the_style_that_is_chosen(self):
+        book = self.upload().json()
+        db = api.get_db()
+        db.query("INSERT INTO runs (id, created, workspace, status, stage) VALUES ('v1', '2026-12-15', 'book', 'ok', 'finalize')")
+        db.query("INSERT INTO runs (id, created, workspace, status, stage) VALUES ('v2', '2026-12-16', 'book', 'running', 'voice')")
+        db.query("INSERT INTO chapter_videos (run_id, book_id, chapter_n, extraction_version, version, created) VALUES ('v1', ?, 2, 1, 1, '2026-12-15')", [book["id"]])
+        db.query("INSERT INTO chapter_videos (run_id, book_id, chapter_n, extraction_version, version, created) VALUES ('v2', ?, 2, 1, 2, '2026-12-16')", [book["id"]])
+        video = self.client.get(f"/books/{book['id']}/chapters").json()[1]["video"]
+        self.assertEqual((video["run_id"], video["version"], video["status"], video["stage"], video["versions"]), ("v2", 2, "running", "voice", 2))
+        with mock.patch.object(self.books, "chosen_style", lambda: "flat-vector"):
+            self.assertEqual(self.client.get("/book-style").json(), {"style": "flat-vector"})
+
+    def test_deleting_a_book_removes_its_pdf_and_chapters_and_keeps_its_videos_unless_asked(self):
+        book = self.upload().json()
+        db = api.get_db()
+        db.query("INSERT INTO runs (id, created, workspace, status, stage) VALUES ('v1', '2026-12-15', 'book', 'ok', 'finalize')")
+        db.query("INSERT INTO chapter_videos (run_id, book_id, chapter_n, extraction_version, version, created) VALUES ('v1', ?, 2, 1, 1, '2026-12-15')", [book["id"]])
+        pdf = Path(db.query("SELECT pdf_path FROM books")[0]["pdf_path"])
+        self.assertTrue(pdf.exists())
+        self.assertEqual(self.client.delete(f"/books/{book['id']}").status_code, 200)
+        self.assertFalse(pdf.exists())
+        self.assertEqual([db.query(f"SELECT COUNT(*) AS n FROM {t}")[0]["n"] for t in ("books", "book_chapters")], [0, 0])
+        self.assertEqual(db.query("SELECT book_id FROM chapter_videos")[0]["book_id"], None)    # the video survives, detached
+        self.assertEqual(len(self.client.get("/videos?workspace=book").json()), 1)
+        book2 = self.upload(data=b"%PDF-1.4 other").json()
+        db.query("UPDATE chapter_videos SET book_id = ? WHERE run_id = 'v1'", [book2["id"]])
+        self.assertEqual(self.client.delete(f"/books/{book2['id']}", params={"videos": "true"}).status_code, 200)
+        self.assertEqual(self.client.get("/videos?workspace=book").json(), [])
+
+    def test_a_book_that_is_not_there_is_404(self):
+        for call in (self.client.get("/books/zzz/chapters"), self.client.get("/books/zzz/pdf"), self.client.post("/books/zzz/reprocess"), self.client.delete("/books/zzz")):
+            self.assertEqual(call.status_code, 404)
+
+    def test_the_book_endpoints_need_a_login(self):
+        self.assertEqual(TestClient(api.app).post("/books", content=b"%PDF-1").status_code, 401)
+
+
 if __name__ == "__main__":
     unittest.main()

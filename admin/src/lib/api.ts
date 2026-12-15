@@ -234,6 +234,35 @@ export type Book = {
 };
 export const getBooks = () => api<Book[]>("/books");
 
+export const getBook = (id: string) => api<Book>(`/books/${encodeURIComponent(id)}`);
+
+export type BookChapter = {
+  n: number;
+  title: string;
+  subtitle: string;
+  page_from: number;
+  page_to: number;
+  kind: "front" | "intro" | "chapter" | "appendix" | "back";
+  status: string;
+  note: string;
+  chars: number;
+  /** The latest Chapter video of this Chapter, and how many versions there are */
+  video: { run_id: string; version: number; status: string | null; stage: string | null; versions: number } | null;
+};
+export const getBookChapters = (id: string) => api<BookChapter[]>(`/books/${encodeURIComponent(id)}/chapters`);
+export const getBookStyle = () => api<{ style: string | null }>("/book-style");
+/** The PDF goes up as the raw body (the API needs no multipart library) */
+export const uploadBook = (filename: string, body: ArrayBuffer) =>
+  api<Book>(`/books?filename=${encodeURIComponent(filename)}`, {
+    method: "POST",
+    body,
+    headers: { "content-type": "application/pdf" },
+  });
+export const reprocessBook = (id: string) =>
+  api<Book>(`/books/${encodeURIComponent(id)}/reprocess`, { method: "POST" });
+export const deleteBook = (id: string, videos: boolean) =>
+  api<{ ok: boolean }>(`/books/${encodeURIComponent(id)}?videos=${videos}`, { method: "DELETE" });
+
 export type RenderJob = {
   id: number;
   film: string;

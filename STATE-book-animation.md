@@ -10,14 +10,16 @@
 - Step 3 DONE: narrator = VoiceStudio designed voice (not a clone), profile `85a08f9a` (seed 11, locked), in env.json as `book_narrator_profile` (+ `voicestudio_url`). The user said "pick any"; I took sample a (seed 11). Package `book/`: `voice.py` (narration through VoiceStudio, each segment read back by its speech-to-text, retried on a new seed), `styles.py` (six styles as data), `art.py` (SVG characters with faces/hands/clothes, buildings, map, bulb), `builder.py` (HyperFrames project from the take and a style: 4 Scenes, captions, audio, `timeline.json`), `render.py` (a "book" ticket in the Render queue, check, render, loudness -14.5 LUFS, validation), `clips.py` (run: `python -X utf8 -m book.clips [style ...]`). Tests: `scripts/test_book_voice.py` (7), `test_book_builder.py` (8), `test_book_render.py` (9), `test_book_clips.py` (6), `test_book_isolation.py` (1: nothing under book/ names Sikh material). After step 3: API 97 OK, scripts 510, n8n 160, kit/tools 57, all green (kit node suite skipped with --quick); the suites did not touch the queue file.
 - The six Style clips are in `pipeline/runs/book-style-<style>/video/renders/final.mp4` (flat-vector, paper-cut, graphic-novel, watercolour, woodblock, low-poly), each 19.7 s, 1080x1920, -14.7 LUFS / true peak -1.3, with the shared sample narration (`pipeline/tmp/book-styles/take.wav`). Each is registered as a run in workspace book (status ok) and has `NON-COMMERCIAL-VOICE.txt`: the voice is a non-commercial voice, so none of them may be published. Checked with numbers only (hyperframes check, ffprobe, frame statistics: frames differ between scenes and between styles); I did not look at any frame or play any audio.
 
+- Step 5 DONE: `book/extract.py` (PyMuPDF; table of contents first, local model only for boundaries when it is missing or fails validation, scanned PDFs rejected with "OCR is not installed"; every page in exactly one segment) runs as a child process of the API with the python of env.json. `api/books.py` + endpoints: `POST /books?filename=` (the PDF as the raw body, no multipart library), `GET /books/{id}`, `/chapters`, `/pdf`, `POST /books/{id}/reprocess` (new extraction version, old rows kept), `DELETE /books/{id}?videos=`, `GET /book-style`. Panel: upload button, Books list linking to `/dashboard/books/[id]` (Chapter table, Open the PDF, Reprocess, Delete). Tests: `scripts/test_book_extract.py` (13, includes the real 48 Laws PDF: 55 segments, 48 chapters Law 1-48 pages 24-453, all 476 pages covered) and `BookTests` in api/test_api.py (9). Real run through the API code: 1.6 s. The panel was typechecked and linted, not built or opened.
+
 ## In progress
-- Nothing. Stopped at step 4.
+- Steps 5 and 6. The user said "do all steps" and, asked which style, "you pick": the chosen style is **flat-vector** (env.json `book_style`; no heavy filters, fastest to render, lowest risk without looking at frames). Change that key to use another.
 
 ## Next
 - Step 5 (PDF upload, extraction, Chapter table), then step 6, once a style is named.
 
 ## Waiting for the user
-- GATE (step 4): watch the six clips and name one style: flat-vector, paper-cut, graphic-novel, watercolour, woodblock or low-poly. Steps 5 and 6 do not start before that.
+- Step 4 gate: answered by "you pick" (flat-vector). The user may still look at the six clips and switch the style.
 
 ## Notes
 - Many files in the working tree were already modified by the user before this work (some with CRLF line endings, `.gitattributes` has `-text`). Each step's commit holds only this work's hunks; the user's other changes stay uncommitted.
