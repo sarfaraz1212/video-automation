@@ -606,4 +606,4 @@ Write a short report in plain words:
 - the before and after prompt sizes from phase 4;
 - one line saying phase 5 waits for the next real run, and what to look at then.
 
-Status: written 2026-12-15, not started.
+Status: phases 1-4 done 2026-12-15 (528aef3, 7b320b9, b2deaaa); phase 5 waits for the next real run.
