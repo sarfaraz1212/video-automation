@@ -514,10 +514,10 @@ export function horse(id, x, y, k, coat = '#2a1a14', mane = '#0f0a08', tack = '#
     </g></g>`;
 }
 // a soldier on horseback (horse id <id>-h): k is the rider's jawan scale; the horse follows the height table
-export function sawar(id, x, y, k, flip, type, weapon = 'sword', coat) {
+export function sawar(id, x, y, k, flip, type, weapon = 'sword', coat, jo = {}) {
   const c = coat || ['#f2eee6', '#6a4a2a', '#3a2418'][Math.abs(Math.round(x)) % 3];
   return `<g transform="translate(${r1(x)},${r1(y)}) scale(${r3(flip ? -k : k)},${r3(k)})"><g id="${id}">
-      <g id="${id}-r">${jawan(`${id}-j`, -12, -147, 1, false, type, weapon, { pose: weapon === 'sword' ? -150 : undefined, noShadow: true })}</g>
+      <g id="${id}-r">${jawan(`${id}-j`, -12, -147, 1, false, type, weapon, { pose: weapon === 'sword' ? -150 : undefined, noShadow: true, ...jo })}</g>
       ${horse(`${id}-h`, 0, 0, RIG.horse, c, c === '#f2eee6' ? '#c8c0b0' : '#0f0a08')}
       <path d="M0,-214 L42,-146 L28,-78" fill="none" stroke="${OL}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,-214 L42,-146 L28,-78" fill="none" stroke="${JT[type].trou}" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
       <ellipse cx="40" cy="-70" rx="19" ry="9" fill="#3a2418" class="ol" style="stroke-width:3"/>

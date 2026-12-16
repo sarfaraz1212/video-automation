@@ -15,18 +15,20 @@ const DARK = '#1e120c';
 const REG = new Map(); // per-element facts needed later (arrow lengths, swarm centroids)
 
 // ---------------- units ----------------
-// kind: infantry (X) | cavalry (one diagonal) | guns (dot) | supplies (bar) | light (small square, X)
+// kind: infantry (X) | cavalry (one diagonal) | guns (dot) | supplies (bar) | light (small square, X) | elephants (head and trunk) | archers (bow)
 export function unit(id, side, kind, x, y, rot = 0, k = 1) {
   const c = LEGEND[side], light = kind === 'light', w = light ? 60 : 150, h = light ? 60 : 96, hw = w / 2, hh = h / 2;
   const sym = kind === 'cavalry' ? `M${-hw},${hh} L${hw},${-hh}`
     : kind === 'supplies' ? `M${-hw},${r1(hh * 0.45)} L${hw},${r1(hh * 0.45)}`
-    : kind === 'guns' ? '' : `M${-hw},${-hh} L${hw},${hh} M${-hw},${hh} L${hw},${-hh}`;
+    : kind === 'guns' ? '' : kind === 'elephants' ? 'M2,-4 Q34,-6 30,18 Q28,32 46,28'
+    : kind === 'archers' ? 'M-14,-32 Q38,0 -14,32 Z'
+    : `M${-hw},${-hh} L${hw},${hh} M${-hw},${hh} L${hw},${-hh}`;
   REG.set(id, { x, y, rot, k });
   return `<g id="${id}" data-k="board" transform="translate(${x},${y}) rotate(${rot})"><g id="${id}-k" transform="scale(${k})"><g id="${id}-sh">
     <rect x="${-hw + 8}" y="${-hh + 10}" width="${w}" height="${h}" rx="5" fill="rgba(30,16,8,0.28)"/>
     <rect x="${-hw}" y="${-hh}" width="${w}" height="${h}" rx="5" fill="${c.fill}" stroke="${OL}" stroke-width="6"/>
     ${c.edge ? `<rect x="${-hw + 8}" y="${-hh + 8}" width="${w - 16}" height="${h - 16}" fill="none" stroke="${c.edge}" stroke-width="6"/>` : ''}
-    ${sym ? `<path d="${sym}" stroke="${DARK}" stroke-width="${light ? 5 : 6}" fill="none"/>` : `<circle r="${r1(hh * 0.36)}" fill="${DARK}"/>`}
+    ${sym ? `<path d="${sym}" stroke="${DARK}" stroke-width="${light ? 5 : 6}" fill="none"/>` : `<circle r="${r1(hh * 0.36)}" fill="${DARK}"/>`}${kind === 'elephants' ? `<circle cx="-10" cy="-4" r="22" fill="${DARK}"/>` : ''}
   </g></g></g>`;
 }
 const tr = (x, y, r) => `translate(${r1(x)},${r1(y)}) rotate(${r1(r)})`;
