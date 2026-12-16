@@ -275,3 +275,32 @@ blocks.py check: 0 problems. prompts_check: 0 problems (the stale code excerpts 
 `blocks.py sheets` redraws every sheet; only the 5 new ones were kept.
 Edited, left uncommitted (held the user's work): kit/blocks.json, kit/blocks/{overrides,scan-config,draw-args,sheet-kinds}.json, the dirty cards, kit/REFERENCE.md, the prompts above.
 Suite: 991 tests, 3 failing (the 3 failing before).
+
+## Step 6: the script writer writes the order of battle (done)
+
+Edited (held the user's work, left uncommitted): n8n/scripts/script_agent.py, n8n/scripts/test_script_agent.py.
+Suite: 993 tests, 3 failing (the 3 failing before).
+
+## Step 7: research looks for the order of battle (done)
+
+Edited (held the user's work, left uncommitted): n8n/scripts/find_sources.py, n8n/scripts/test_find_sources.py.
+Suite: 994 tests, 3 failing (the 3 failing before).
+
+## Step 8: prompts (done)
+
+prompts/battles/maps-and-battles.md (section 12, code list), prompts/story/script.md ("A detailed battle"), agents/storyboard.md (field, phase/onBoard, detailed mode, the bar), agents/scene-writer.md (battleBoard).
+prompts_check: 0 problems; the generic-names guard passes. script.md was clean at step 0 and is committed; the other three are left uncommitted.
+
+## Step 9: all green; waiting for the user's own battle film (done)
+
+run_all_tests.py: n8n 163, scripts 668, kit/tools 57, kit node 106. 994 tests, 3 failing: the same 3 as at step 0 (942 tests then). Zorawar build output identical to step 0.
+blocks.py check 0 problems, prompts_check 0 problems.
+Extra check: a lineup and a contact board were built with the real engine and shim and seeked in headless Chrome: no page errors, pop-in, arrows, blocks, clash, camera and counter work.
+Not checked: a whole film made by the pipeline (the script, research, storyboard and scene writers were only tested with the fake Claude). The next step is a real battle film from the panel; it makes Claude calls, so it is the user's to start.
+
+Left uncommitted (they already held the user's work; commit them together, the committed cards and code expect them):
+- scripts/storyboard_check.py, scripts/storyboard.py, scripts/test_storyboard_check.py
+- n8n/scripts/script_agent.py, test_script_agent.py, find_sources.py, test_find_sources.py
+- agents/storyboard.md, agents/scene-writer.md
+- prompts/battles/maps-and-battles.md, prompts/people/soldiers.md
+- kit/blocks.json, kit/blocks/overrides.json, scan-config.json, draw-args.json, sheet-kinds.json, armies.md, flags-and-small-things.md, soldiers.md, kit/REFERENCE.md

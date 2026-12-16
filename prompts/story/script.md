@@ -31,6 +31,12 @@ For every new film. Voice and cutting are in `audio\voice.md`; respect and death
 - **Length:** the story decides; stay at 2:59 or less for an upload copy. Zorawar v3 is exactly 178.000 s. When trimming, **drop whole sections** and keep the strongest night or council scene (Razz kept the Nowshera night council and dropped Multan).
 - A passage of many days gets a sun-and-moon visual (`buildings\places-and-props.md`).
 
+### A detailed battle
+When a battle is told in detail (every battle film, or the film's climax), tell it in this order: the lineup (where, who, how many, who leads) → moves and answers → the turning point → the collapse or the last stand → the toll and what it decided.
+- One step is a paragraph or two sentences, in time order, and says who moved where and what it did to the other side, so a board can show it.
+- A number only with a written source.
+- The order of battle (sides, units, terrain, steps) goes in `script/battles.json`.
+
 ## 3b. Tension in a Short
 From shorts-kit (`docs/soul/01-voice-and-structure.md` §3c): a script that passes every check can still be flat. These are what it must **have**.
 - **The hook asks; it does not give the answer.** The question of the whole film is held until the evidence is in.
