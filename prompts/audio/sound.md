@@ -42,9 +42,9 @@ For every new film. Voice and cutting are in `audio\voice.md`.
 
 **Blocks:** 
 
-**Code** (`scripts/make_film.py:69-72`, zorawar-v6): the gain that brings the film to -14.5 LUFS, and whether the limiter is needed for the true peak
+**Code** (`scripts/make_film.py:70-73`, zorawar-v6): the gain that brings the film to -14.5 LUFS, and whether the limiter is needed for the true peak
 
-<!-- src: scripts/make_film.py:69-72 -->
+<!-- src: scripts/make_film.py:70-73 -->
 ```js
 def plan_gain(lufs, tp, target=TARGET_LUFS, ceiling=CEILING_DBTP):
     """The gain in dB that brings the film to the target, and whether the limiter is needed to keep the true peak under the ceiling."""

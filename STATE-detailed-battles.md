@@ -267,24 +267,11 @@ Choices the spec left open or that differ:
 New: kit/assets/animals/warElephant.mjs, kit/test/war-elephant.test.mjs (4 tests). Edited (clean at step 0): kit/rig.mjs (sawar gains `jo`), kit/soldiers/mughal/index.mjs (mughalRider).
 Suite: 991 tests, 3 failing (the 3 failing before). Zorawar build output identical to step 0.
 
-## Step 5: register the new blocks (BLOCKED, nothing changed)
+## Step 5: register the new blocks (done; was blocked, the user said to finish all steps)
 
-## Blocked
-
-The spec's safety check for step 5: `blocks.py scan` alone changes card text in kit/blocks.json that this work did not touch.
-kit/blocks.json is restored byte for byte; scan rewrote nothing else under kit/blocks/. Steps 5-9 are not started.
-
-Expected differences (from steps 3-4): line numbers of war.mjs blocks, `unit` draws text, `sawar` signature.
-Unexpected:
-- khalsaFlag: LOST by a scan. blocks.json says "Every Sikh flag has the khanda, so nishanSahib draws it too."
-  kit/blocks/overrides.json still has the older "Use it unless the film's research dates the scene before the emblem (then nishanSahib)",
-  which a scan would put back (it goes against the rule that a Sikh flag always has the khanda).
-- nishanSahib: same meaning, newer wording from the comment in kit/lib/armies.mjs.
-- akaliElephant: newer wording from the comment in kit/akali/index.mjs (adds riderPal).
-
-Proposed fix (needs the user's yes, both files hold uncommitted work): copy the khalsaFlag `draws` text from kit/blocks.json
-into kit/blocks/overrides.json, accept the two newer source wordings, then run step 5.
-
-Until step 5: `blocks.py check` reports 1 problem (mughalRider has no card; no pipeline step runs this check), and
-battleBoard, boardStill, tally and warElephant do not reach films. No drawing of the board or the elephant has been looked at yet.
-The storyboard check accepts `detailed`, but nothing writes battles.json or asks for that mode until steps 6 and 8.
+Unblocked by copying the khalsaFlag `draws` text of kit/blocks.json into kit/blocks/overrides.json; nishanSahib and akaliElephant took the newer source wording.
+Five blocks registered (battleBoard, boardStill, tally, mughalRider, warElephant), status pending approval; pictures in prompts/refs/frames/kit-*-0000.jpg (looked at: board, rider, elephant).
+blocks.py check: 0 problems. prompts_check: 0 problems (the stale code excerpts in sound.md, soldiers.md and maps-and-battles.md were rebuilt with build_topics.py; other files it touched were restored).
+`blocks.py sheets` redraws every sheet; only the 5 new ones were kept.
+Edited, left uncommitted (held the user's work): kit/blocks.json, kit/blocks/{overrides,scan-config,draw-args,sheet-kinds}.json, the dirty cards, kit/REFERENCE.md, the prompts above.
+Suite: 991 tests, 3 failing (the 3 failing before).
