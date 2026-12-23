@@ -120,7 +120,7 @@ The rest of `space/timeline.py`, reference F.
 **Check:** `scripts/test_space_scenes.py` proves with a fake model: a good reply is saved; a bad reply is sent back with its faults named; the third bad reply fails the stage (hard fault) or is kept with a warning (soft fault); a Scene whose inputs have not changed is not asked for again; a custom Body is written once and shared by all its Scenes. Then one run with **real calls** on the fixture plan: Sonnet writes both Scenes and they pass the checks.
 
 ### Task 8. The stages wired together
-`space/video.py`, references C and L. Commands: `new`, `run`, `testcard`.
+`space/video.py`, references C and L. Commands: `new`, `run`, `approve`, `feedback`, `retry`, `testcard`.
 
 **Check:** `scripts/test_space_video.py` proves with fakes: a run stops at the approval gate; answers with a note send the plan back to Opus; answers that are all "Keep it" repeat only the fact check; an approval given to an older plan does not count; a stage killed half way resumes at that stage and redoes no finished one; a silent film never calls VoiceStudio; a voiced film carries the non-commercial mark and a silent one does not. `scripts/test_space_isolation.py` is green (reference B).
 
@@ -154,7 +154,7 @@ References L and M.
 4. They answer questions or write a note, and the plan is revised and shown again. Or they approve, which is possible once no question is open.
 5. The film is made without further stops, plays on the page, and opens in the existing editor for notes on captured frames.
 
-The same from a terminal: `python -X utf8 -m space.video new "<idea>" [--no-voice] [--language Hindi] [--seconds 60]`, and `run <run_id> [--confirm]`.
+The same from a terminal: `python -X utf8 -m space.video new "<idea>" [--no-voice] [--language Hindi] [--seconds 60]`, and `run <run_id> [--confirm]`; also `approve <run_id>`, `feedback <run_id> [--answer ID=TEXT]... [--note TEXT]` and `retry <run_id> [stage]`.
 
 ## B. Decisions and reasons
 
@@ -323,7 +323,7 @@ Reply with ONE JSON object in this shape and nothing else:
 <<TEMPLATE>>
 ```
 
-`<<TEMPLATE>>` is the JSON of reference D plus its table of values. `<<VOICE>>` is "a narrator reads the sentences" or "no voice: the sentences are read on screen, so keep them short".
+`<<TEMPLATE>>` is the JSON of reference D plus its table of values and a short list of the checker's rules (with the word limits filled in). `<<WORDS>>` is 85% of the count for a silent film, because reading time and pauses are added to every sentence. `<<VOICE>>` is "a narrator reads the sentences" or "no voice: the sentences are read on screen, so keep them short".
 
 **REVISE** is PLAN followed by:
 

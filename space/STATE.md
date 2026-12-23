@@ -14,6 +14,11 @@
 - Task 4. space/check.py (static_errors, probe, judge, film_check); test_space_check runs the real probe in about 20 s: the test card has no fault; a cut-short texture, `rotation.y += 0.01`, Math.random(), a Scene that throws, a black Scene, a subject out of frame, a still Scene (soft) and a Moon at half size each fail naming their Scene. The testcard command now stops on a hard fault or a hyperframes check error.
 - After task 4: test card again 1080x1920, 30 fps, 6.000 s, two renders identical (180 frames); all 27 gallery projects pass film_check (soft "hardly moves" only: orbit, fly, custom, starlit); run_all_tests.py --quick 920 tests, only the 2 baseline failures.
 
+- Task 5. space/plan.py (check_plan, assign_ids, known), space/facts.py (verify), space/briefs.py, space/fixtures/plan.json (request seconds 30). test_space_plan (every rule of reference D has a failing example), test_space_facts. Real pages: all 6 fixture facts `verified`.
+- Task 6. timeline.make_take (voiced or silent). test_space_timeline: 7 tests, both takes. The test card Scenes rebuilt on a silent Take of the fixture plan: 32.47 s MP4 with audio, film check without fault.
+- Task 7. space/scenes.py (ask_code, write_scene, write_body, turntable), SCENE and BODY prompts. test_space_scenes (fakes). Real run: claude-sonnet-5-6 medium wrote both fixture Scenes at the first try (25 s and 12 s), no warning, film check clean, stills looked at: right.
+- Task 8. space/video.py: stages wired, commands new/run/approve/feedback/retry/testcard. test_space_video (10 tests, fakes), test_space_isolation. testcard rendered again through it.
+
 ## Baseline (Task 0, 2026-12-23, before any Space code)
 - run_all_tests.py --quick: 892 tests, 2 failing: scripts/test_research_agent.py (Depth.test_short_is_lighter_in_every_way), scripts/test_battle_plan.py (Generic.test_no_real_battle_is_named_in_code_or_prompts).
 - api/test_api.py: 123 tests, all OK.
@@ -35,11 +40,20 @@
 - The test card's sky is the 2k picture, whose stars look soft; a film uses the 8k one from the catalogue.
 - Uranus: look at it from a camera well to one side, or its rings are a line (API.md says so).
 
+- Task 7/8: builder.build takes `voice=` (a Scene is probed in its own folder, <run>/try/<scene id>/); check.static_errors(code, None) checks a custom Body.
+- A silent film's plan is asked for 85% of the words (reading time and pauses are added per sentence); the checker's 80% to 115% is unchanged.
+- The PLAN template carries the checker's rules, so that Opus is told them before it replies. Opus's raw reply is kept as <run>/plan.reply.txt.
+- BUILDERS for the plan leaves out rings: they come with saturn and uranus (the Scene writer is told, with the camera advice).
+- The film's assets always hold the 8k stars.
+- A film-check hard fault that names one Scene drops its record, so `retry <run> scenes` writes it again (`retry` of film-check alone would fail the same way).
+- Seen in the real Scenes: the Moon passed partly behind the scale note (the writer put it above 22% of the height). No check looks for this.
+
 ## Edited, not committed
 - (none; .gitignore was clean and is committed)
 
 ## Next
-- Task 5. (Tasks 0 to 4 are done; another session continues here.)
+- The first film (the managing session): `python -X utf8 -m space.video new "<idea>" --no-voice --seconds 90`, then `approve <run_id>` (or `feedback <run_id> --answer q1="..." --note "..."` until no question is open), then `run <run_id>`. A failed stage: `retry <run_id>`. The plan call is real Opus xhigh and has not been made yet.
+- Then Task 9 (API and panel). Tasks 0 to 8 are done.
 
 ## Waiting for the user
 - Nothing.

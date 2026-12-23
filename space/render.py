@@ -1,5 +1,7 @@
 """Renders a built Space film through the Render queue, sets its loudness when it has a voice, and validates the file. Follows book/render.py."""
+import json
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -11,6 +13,16 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import envcfg  # noqa: E402
 import make_film  # noqa: E402
 import render_queue  # noqa: E402
+
+
+def size(path, cfg=None):
+    """(width, height, frames a second) of the film's video stream."""
+    cfg = cfg or envcfg.load()
+    p = subprocess.run([cfg["ffprobe"], "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,r_frame_rate", "-of", "json", str(path)],
+                       capture_output=True, text=True, env=envcfg.child_env(cfg))
+    s = (json.loads(p.stdout or "{}").get("streams") or [{}])[0]
+    num, _, den = str(s.get("r_frame_rate", "0/1")).partition("/")
+    return s.get("width"), s.get("height"), round(int(num) / int(den or 1), 3)
 
 
 def render_film(folder, timeline, cfg=None, runner=make_film.run_cmd, inspect=inspect, measure=None, db=None, log=print, final_name="final.mp4"):
