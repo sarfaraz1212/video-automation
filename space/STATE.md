@@ -61,3 +61,8 @@
 
 ## Settled with the user
 - First film: the 8 planets only (no Pluto or Ceres), no voice.
+
+## First film (2026-12-23)
+- Run sp-3704c0bd: 8 planets and a spaceship, silent, 100.55 s, 1080x1920 30 fps, output-check ok, no warnings. pipeline/runs/sp-3704c0bd/video/renders/final.mp4.
+- Approved by the managing session with the recommended answers, because the user said "just build it".
+- After the first render the custom axis-rod body was trimmed by hand (its orbiting sparks read as broken ships), then film-check onwards ran again.
