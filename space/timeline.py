@@ -1,11 +1,12 @@
-"""The Take of a silent Space film and timeline.json: the one place that knows when each Scene, sentence and word happens."""
+"""The Take of a Space film (voiced or silent) and timeline.json: the one place that knows when each Scene, sentence and word happens."""
 import json
 import wave
 from pathlib import Path
 
+from book import voice
 from book.story import WORDS_PER_SECOND, words
 
-LEAD, TAIL, PAUSE, RATE = 0.3, 0.8, 0.35, 48000
+LEAD, TAIL, PAUSE, RATE, SEED = 0.3, 0.8, 0.35, 48000, 11
 MAX_SECONDS = 179
 TAGS = {"English": {"sizes": "Sizes to scale, distances not", "true": "Sizes and distances to scale", "none": "Not to scale", "what_if": "What if", "illustration": "Illustration"},
         "Hindi": {"sizes": "आकार सही अनुपात में, दूरियाँ नहीं", "true": "आकार और दूरियाँ सही अनुपात में", "none": "अनुपात में नहीं", "what_if": "मान लीजिए", "illustration": "काल्पनिक चित्र"}}
@@ -36,6 +37,19 @@ def silent_take(sentences, folder, language="English"):
     take = {"file": str(folder / "take.wav"), "duration": r3(t), "language": language, "silent": True, "segments": segments}
     (folder / "take.json").write_text(json.dumps(take, ensure_ascii=False, indent=1), encoding="utf-8")
     return take
+
+
+def make_take(plan, request, folder, cfg, narrate=voice.narrate):
+    """The film's Take in `folder`: VoiceStudio reads each sentence as one segment, so its times are exact; a silent film gets a silent Take."""
+    sentences = [s["text"] for scene in plan["scenes"] for s in scene["sentences"]]
+    language = request["language"]
+    if not request["voice"]:
+        return silent_take(sentences, folder, language)
+    profile = (cfg.get("book_narrator_profile_hindi") if language == "Hindi" else None) or cfg["book_narrator_profile"]
+    try:
+        return narrate(sentences, folder, cfg["voicestudio_url"], profile, SEED, language=language)
+    except voice.TooLong as e:
+        raise RuntimeError(f"{e}: send the plan back with a note to shorten it") from None
 
 
 def assemble(plan, take, illustrations=()):
