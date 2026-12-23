@@ -60,6 +60,18 @@ export const bookSidebarItems: NavGroup[] = [
   },
 ];
 
+export const spaceSidebarItems: NavGroup[] = [
+  {
+    id: 1,
+    label: "Space Videos",
+    items: [
+      { id: "overview", title: "Overview", url: "/dashboard/default", icon: LayoutDashboard },
+      { id: "new-video", title: "New video", url: "/dashboard/space/new", icon: Plus },
+      { id: "videos", title: "Videos", url: "/dashboard/videos", icon: Clapperboard },
+    ],
+  },
+];
+
 export const sidebarItems: NavGroup[] = [
   {
     id: 1,

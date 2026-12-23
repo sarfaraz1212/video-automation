@@ -19,6 +19,7 @@
 - Task 7. space/scenes.py (ask_code, write_scene, write_body, turntable), SCENE and BODY prompts. test_space_scenes (fakes). Real run: claude-sonnet-5-6 medium wrote both fixture Scenes at the first try (25 s and 12 s), no warning, film check clean, stills looked at: right.
 - Task 8. space/video.py: stages wired, commands new/run/approve/feedback/retry/testcard. test_space_video (10 tests, fakes), test_space_isolation. testcard rendered again through it.
 - After task 8: run_all_tests.py --quick 952 tests, only the 2 baseline failures.
+- Task 9. api/spaces.py, the six endpoints, api/test_space_api.py (13 tests, one reads the finished run sp-3704c0bd through GET /space-videos from a copy: done, 10 Scenes, no open question, no warning). `import spaces` works with the API's Python. Panel: Space workspace, sidebar, overview, /dashboard/space/new and /dashboard/space/<id>, src/server/space-actions.ts. tsc: 0 errors before and after. biome: my files clean; default/page.tsx and videos/[id]/page.tsx keep the errors they had before. The panel is NOT built: the user builds and restarts.
 
 ## Baseline (Task 0, 2026-12-23, before any Space code)
 - run_all_tests.py --quick: 892 tests, 2 failing: scripts/test_research_agent.py (Depth.test_short_is_lighter_in_every_way), scripts/test_battle_plan.py (Generic.test_no_real_battle_is_named_in_code_or_prompts).

@@ -28,7 +28,7 @@ python -I -X utf8 scripts\run_all_tests.py --quick
 
 | Files | What you may do |
 |---|---|
-| `space/`, `api/space.py`, `api/test_space_api.py`, `scripts/test_space_*.py`, `admin/src/app/(main)/dashboard/space/`, `admin/src/server/space-actions.ts`, `admin/src/app/(main)/dashboard/_components/space-views.tsx` | Create them. They are yours. |
+| `space/`, `api/spaces.py`, `api/test_space_api.py`, `scripts/test_space_*.py`, `admin/src/app/(main)/dashboard/space/`, `admin/src/server/space-actions.ts`, `admin/src/app/(main)/dashboard/_components/space-views.tsx` | Create them. They are yours. |
 | `api/app.py`, `api/store.py`, `api/edits.py`, `admin/src/lib/api.ts`, `admin/src/lib/workspace.ts`, `admin/src/navigation/sidebar/sidebar-items.ts`, `admin/src/app/(main)/dashboard/_components/sidebar/app-sidebar.tsx` and `render-queue-status.tsx`, the pages `default`, `library`, `videos/[id]` under `dashboard/`, `.gitignore`, `GLOSSARY.md` | Make only the small edits named in reference L and M. |
 | Everything else, above all `book/`, `kit/`, `agents/`, `prompts/`, `n8n/`, `scripts/` | Read or import. Leave unchanged. |
 
@@ -127,7 +127,7 @@ The rest of `space/timeline.py`, reference F.
 ### Task 9. API and panel
 References L and M.
 
-**Check:** `api/test_space_api.py` is green. `python -c "import sys; sys.path.insert(0,'api'); import space"` works with the API's own Python. In `admin`, `npx tsc --noEmit` shows no error that was not there before, and `npx biome check` on the files you touched is clean. Leave `npm run build` to the user, because it replaces the files the running panel serves: write in STATE that they must build and restart.
+**Check:** `api/test_space_api.py` is green. `python -c "import sys; sys.path.insert(0,'api'); import spaces"` works with the API's own Python. In `admin`, `npx tsc --noEmit` shows no error that was not there before, and `npx biome check` on the files you touched is clean. Leave `npm run build` to the user, because it replaces the files the running panel serves: write in STATE that they must build and restart.
 
 ### Task 10. Editing a finished film
 `space/edit_agent.py`, reference N.
@@ -596,7 +596,7 @@ A **hard** fault that is left after three tries fails the stage, with Retry. A *
 
 A Claude usage limit raises `LimitReached` with a clear message. The stage fails, and Retry continues at the Scene it had reached.
 
-**`api/space.py`** follows the Chapter video half of `api/books.py`: detached launch with `-m space.video run <id>`, heartbeat, healing of dead runs, and one Space video at a time (409).
+**`api/spaces.py`** (not `space.py`, which would hide the `space` package inside the API) follows the Chapter video half of `api/books.py`: detached launch with `-m space.video run <id>`, heartbeat, healing of dead runs, and one Space video at a time (409).
 
 | Endpoint in `api/app.py` | Does |
 |---|---|

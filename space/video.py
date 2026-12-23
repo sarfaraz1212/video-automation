@@ -170,6 +170,9 @@ def feedback(db, run_id, answers=None, note="", runs=None):
         stage = "plan"
         _save(folder / "feedback.json", [*_json(folder / "feedback.json", []), {"at": _now(), "answers": [{"id": k, "question": asked[k]["question"], "answer": v} for k, v in answers.items()], "note": note}])
     stages.retry(db, run_id, stage, NAMES)
+    for row in stages.status(db, run_id, NAMES)[NAMES.index(stage) + 1:]:      # a stage that failed on the old plan must not stay failed
+        if row["status"] == "failed":
+            stages.retry(db, run_id, row["stage"], NAMES)
     return stage
 
 
@@ -419,6 +422,7 @@ def main(argv, db=None):
     for name in ("run", "approve", "feedback", "retry"):
         sub.add_parser(name).add_argument("run_id")
     sub.choices["run"].add_argument("--confirm", action="store_true")
+    sub.choices["run"].add_argument("--launched", action="store_true", help=argparse.SUPPRESS)      # by the API, which has already beaten for this run
     sub.choices["retry"].add_argument("stage", nargs="?", choices=NAMES)
     sub.choices["feedback"].add_argument("--answer", action="append", default=[], metavar="ID=TEXT")
     sub.choices["feedback"].add_argument("--note", default="")
@@ -443,7 +447,8 @@ def main(argv, db=None):
             feedback(db, run_id, dict(x.split("=", 1) for x in a.answer), a.note)
         if a.command == "retry":
             retry(db, run_id, a.stage)
-        _idle(_folder(run_id, None))
+        if not getattr(a, "launched", False):
+            _idle(_folder(run_id, None))
         out = run(db, run_id, confirm=confirm)
     except ValueError as e:
         print(e)

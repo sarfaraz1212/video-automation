@@ -9,6 +9,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -131,6 +132,32 @@ class Pipeline(Case):
         assets_ = json.loads((self.tmp / rid / "assets.json").read_text(encoding="utf-8"))
         self.assertIn("stars", assets_["catalogue"])
         self.assertIn("stars", (self.tmp / rid / "credits.txt").read_text(encoding="utf-8"))
+
+    def test_a_note_after_a_failed_voice_makes_the_film_again(self):
+        rid = self.new(voiced=True)
+        self.go(rid)
+        self.approve(rid)
+
+        def too_long(*a, **kw):
+            raise RuntimeError("the narration is over 179 s: send the plan back with a note to shorten it")
+        good, self.fakes.narrate = self.fakes.narrate, too_long
+        self.assertEqual(self.go(rid), {"state": "failed", "stage": "voice"})
+        self.fakes.narrate = good
+        video.feedback(self.db, rid, {}, "Shorten it.", self.tmp)
+        self.fakes.plan["title"] = "A shorter visit"
+        self.assertEqual(self.go(rid, confirm=True)["state"], "waiting")
+        self.approve(rid)
+        self.assertEqual(self.go(rid)["state"], "done")
+
+    def test_the_run_the_api_launches_does_not_take_the_api_s_beat_for_another_process(self):
+        rid = self.new()
+        stages.beat(self.tmp / rid, True)
+        ran = []
+        with contextlib.redirect_stdout(io.StringIO()), unittest.mock.patch.object(video, "runs_dir", lambda: self.tmp), \
+                unittest.mock.patch.object(video, "run", lambda *a, **kw: ran.append(a) or {"state": "waiting", "stage": "approval"}), unittest.mock.patch.object(video, "summary", lambda *a: ""):
+            self.assertEqual(video.main(["run", rid], self.db), 2)
+            self.assertEqual(video.main(["run", rid, "--launched"], self.db), 0)
+        self.assertEqual(len(ran), 1)
 
     def test_an_approval_of_an_older_plan_does_not_count(self):
         rid = self.new()

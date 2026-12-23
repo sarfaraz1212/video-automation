@@ -16,13 +16,15 @@ import {
 } from "@/components/ui/sidebar";
 import { APP_CONFIG } from "@/config/app-config";
 import type { Workspace } from "@/lib/workspace";
-import { bookSidebarItems, sidebarItems } from "@/navigation/sidebar/sidebar-items";
+import { bookSidebarItems, sidebarItems, spaceSidebarItems } from "@/navigation/sidebar/sidebar-items";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
 import { NavMain } from "./nav-main";
 import { NavUser } from "./nav-user";
 import { RenderQueueStatus } from "./render-queue-status";
 import { SupportCard } from "./support-card";
+
+const ITEMS = { sikh: sidebarItems, book: bookSidebarItems, space: spaceSidebarItems };
 
 export function AppSidebar({
   user,
@@ -58,7 +60,7 @@ export function AppSidebar({
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain workspace={workspace} items={workspace === "book" ? bookSidebarItems : sidebarItems} />
+        <NavMain workspace={workspace} items={ITEMS[workspace]} />
         <RenderQueueStatus />
       </SidebarContent>
       <SidebarFooter>
