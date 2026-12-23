@@ -31,3 +31,4 @@ one-go/calibration/tmp/
 api/.admin_secret
 __pycache__/
 pipeline/data/
+space/assets/files/

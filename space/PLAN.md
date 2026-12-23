@@ -136,7 +136,7 @@ References L and M.
 
 ### Task 11. Acceptance
 1. Run the fixture plan through the whole pipeline with real Sonnet calls and no voice, by placing it as a finished `plan` stage. Kill the process while it writes the second Scene, press Retry, and confirm that the first Scene is not written again.
-2. One **real Opus call**, which plans the user's first film. The session that started you runs this step, because it is the one that talks to the user: `python -X utf8 -m space.video new "<the user's idea>" --seconds 90`. It must stop at the approval gate by itself. Every sentence has a beat that could be filmed, and every number has a status. The run then waits for the user; nothing is rendered from it before they approve.
+2. One **real Opus call**, which plans the user's first film. The session that started you runs this step, because it is the one that talks to the user: `python -X utf8 -m space.video new "<the user's idea>" --no-voice --seconds 90`. It must stop at the approval gate by itself. Every sentence has a beat that could be filmed, and every number has a status. The run then waits for the user; nothing is rendered from it before they approve.
 3. If VoiceStudio answers at `http://127.0.0.1:3900`, make one voiced test card. If not, write in STATE that voice is proven with fakes only.
 4. Update `GLOSSARY.md` (three Workspaces; the words of Part 1 that are new) and finish STATE.
 

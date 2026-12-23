@@ -1,0 +1,86 @@
+{
+ "workspace": "space",
+ "duration": 6.0,
+ "title": "Test card",
+ "silent": true,
+ "language": "English",
+ "look": {
+  "mood": "calm",
+  "palette": [
+   "#0b1020"
+  ],
+  "stars": 0.5,
+  "bloom": 0.3
+ },
+ "scenes": [
+  {
+   "id": "sc-00000001",
+   "order": 1,
+   "start": 0,
+   "end": 3,
+   "duration": 3,
+   "purpose": "hook",
+   "scale": "single",
+   "distances": [],
+   "subject": "mars",
+   "bodies": [
+    "mars"
+   ],
+   "set": "Mars alone at the origin, radius 1. Sunlight from the right.",
+   "camera": "Starts 8 radii away and glides to 6.",
+   "transition": "cut",
+   "tags": [],
+   "sentences": [
+    {
+     "id": "s01",
+     "text": "This is Mars.",
+     "start": 0.3,
+     "end": 2.6,
+     "speech": [
+      0.3,
+      2.6
+     ],
+     "beat": "The camera glides toward Mars while it turns.",
+     "label": null
+    }
+   ],
+   "instructions": []
+  },
+  {
+   "id": "sc-00000002",
+   "order": 2,
+   "start": 3,
+   "end": 6,
+   "duration": 3,
+   "purpose": "conclusion",
+   "scale": "sizes",
+   "distances": [],
+   "subject": "earth",
+   "bodies": [
+    "earth",
+    "moon"
+   ],
+   "set": "Earth at the origin, radius 1. The Moon above it. Sunlight from the left.",
+   "camera": "Starts 8.5 radii away and glides to 7.5.",
+   "transition": "dip",
+   "tags": [
+    "Sizes to scale, distances not"
+   ],
+   "sentences": [
+    {
+     "id": "s02",
+     "text": "Earth and its Moon.",
+     "start": 3.2,
+     "end": 5.4,
+     "speech": [
+      3.2,
+      5.4
+     ],
+     "beat": "The Moon moves in beside Earth from the right.",
+     "label": "27% as wide"
+    }
+   ],
+   "instructions": []
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "catalogue": {
+  "mars": {
+   "files": {
+    "map": "2k_mars.jpg"
+   },
+   "urls": {
+    "map": "https://www.solarsystemscope.com/textures/download/2k_mars.jpg"
+   },
+   "radius_km": 3389.5,
+   "tilt_deg": 25.2
+  },
+  "earth": {
+   "files": {
+    "map": "2k_earth_daymap.jpg"
+   },
+   "urls": {
+    "map": "https://www.solarsystemscope.com/textures/download/2k_earth_daymap.jpg"
+   },
+   "radius_km": 6371.0084,
+   "tilt_deg": 23.4
+  },
+  "moon": {
+   "files": {
+    "map": "2k_moon.jpg"
+   },
+   "urls": {
+    "map": "https://www.solarsystemscope.com/textures/download/2k_moon.jpg"
+   },
+   "radius_km": 1737.4,
+   "tilt_deg": 6.7
+  },
+  "stars": {
+   "files": {
+    "map": "2k_stars_milky_way.jpg"
+   },
+   "urls": {
+    "map": "https://www.solarsystemscope.com/textures/download/2k_stars_milky_way.jpg"
+   }
+  }
+ },
+ "custom": {}
+}
