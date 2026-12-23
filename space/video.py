@@ -13,10 +13,7 @@ def testcard(folder=ROOT / "pipeline" / "runs" / "space-testcard"):
     """Fixture files in, a 6 second silent MP4 out."""
     tl = json.loads((FIXTURE / "timeline.json").read_text(encoding="utf-8"))
     used = json.loads((FIXTURE / "assets.json").read_text(encoding="utf-8"))
-    for entry in used["catalogue"].values():
-        for key, name in entry["files"].items():
-            if not (assets.FILES / name).is_file():
-                assets.download(entry["urls"][key], assets.FILES / name)
+    assets.fetch(used["catalogue"].values())
     errors = timeline.validate(tl)
     if errors:
         raise SystemExit("; ".join(errors))

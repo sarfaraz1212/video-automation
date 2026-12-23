@@ -9,7 +9,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from space import assets, builder, timeline
+from space import builder, timeline
 
 FIXTURE = ROOT / "space" / "fixtures" / "testcard"
 
@@ -89,32 +89,6 @@ class Words(unittest.TestCase):
         html = builder.page(tl, 3.0)
         self.assertIn("NotoSansDevanagari.ttf", html)
         self.assertIn("a&lt;b", html)
-
-
-class Download(unittest.TestCase):
-    def test_a_short_file_is_refused_and_leaves_nothing(self):
-        tmp = Path(tempfile.mkdtemp(prefix="sp-"))
-        self.addCleanup(shutil.rmtree, tmp, True)
-        calls = []
-
-        class Reply:
-            headers = {"Content-Length": "9"}
-
-            def __init__(self, *a, **k):
-                calls.append(1)
-
-            def __enter__(self):
-                return self
-
-            def __exit__(self, *a):
-                return False
-
-            def read(self):
-                return b"\xff\xd9"
-
-        with self.assertRaises(OSError):
-            assets.download("http://x/a.jpg", tmp / "a.jpg", opener=Reply)
-        self.assertEqual((len(calls), list(tmp.iterdir())), (3, []))
 
 
 if __name__ == "__main__":

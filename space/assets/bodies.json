@@ -1,0 +1,562 @@
+{
+ "mercury": {
+  "equatorial_radius_km": {
+   "value": 2440.53,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "radius_km": {
+   "value": 2439.4,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "mass_e24kg": {
+   "value": 0.330103,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "rotation_d": {
+   "value": 58.6462,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "orbit_y": {
+   "value": 0.2408467,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "gravity_ms2": {
+   "value": 3.7,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "escape_kms": {
+   "value": 4.25,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "sun_distance_e6km": {
+   "value": 57.9,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "tilt_deg": {
+   "value": 0.034,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "mean_temp_c": {
+   "value": 167,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "moons": {
+   "value": 0,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  }
+ },
+ "venus": {
+  "equatorial_radius_km": {
+   "value": 6051.8,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "radius_km": {
+   "value": 6051.8,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "mass_e24kg": {
+   "value": 4.86731,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "rotation_d": {
+   "value": -243.018,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "orbit_y": {
+   "value": 0.61519726,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "gravity_ms2": {
+   "value": 8.87,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "escape_kms": {
+   "value": 10.36,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "sun_distance_e6km": {
+   "value": 108.2,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "tilt_deg": {
+   "value": 177.4,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "mean_temp_c": {
+   "value": 464,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "moons": {
+   "value": 0,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  }
+ },
+ "earth": {
+  "equatorial_radius_km": {
+   "value": 6378.1366,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "radius_km": {
+   "value": 6371.0084,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "mass_e24kg": {
+   "value": 5.97217,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "rotation_d": {
+   "value": 0.99726968,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "orbit_y": {
+   "value": 1.0000174,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "gravity_ms2": {
+   "value": 9.8,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "escape_kms": {
+   "value": 11.19,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "sun_distance_e6km": {
+   "value": 149.6,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "tilt_deg": {
+   "value": 23.4,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "mean_temp_c": {
+   "value": 15,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "moons": {
+   "value": 1,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  }
+ },
+ "mars": {
+  "equatorial_radius_km": {
+   "value": 3396.19,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "radius_km": {
+   "value": 3389.5,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "mass_e24kg": {
+   "value": 0.641691,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "rotation_d": {
+   "value": 1.02595676,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "orbit_y": {
+   "value": 1.8808476,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "gravity_ms2": {
+   "value": 3.71,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "escape_kms": {
+   "value": 5.03,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "sun_distance_e6km": {
+   "value": 228,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "tilt_deg": {
+   "value": 25.2,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "mean_temp_c": {
+   "value": -65,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "moons": {
+   "value": 2,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  }
+ },
+ "jupiter": {
+  "equatorial_radius_km": {
+   "value": 71492,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "radius_km": {
+   "value": 69911,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "mass_e24kg": {
+   "value": 1898.125,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "rotation_d": {
+   "value": 0.41354,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "orbit_y": {
+   "value": 11.862615,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "gravity_ms2": {
+   "value": 24.79,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "escape_kms": {
+   "value": 60.2,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "sun_distance_e6km": {
+   "value": 778.5,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "tilt_deg": {
+   "value": 3.1,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "mean_temp_c": {
+   "value": -110,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "moons": {
+   "value": 95,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  }
+ },
+ "saturn": {
+  "equatorial_radius_km": {
+   "value": 60268,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "radius_km": {
+   "value": 58232,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "mass_e24kg": {
+   "value": 568.317,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "rotation_d": {
+   "value": 0.44401,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "orbit_y": {
+   "value": 29.447498,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "gravity_ms2": {
+   "value": 10.44,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "escape_kms": {
+   "value": 36.09,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "sun_distance_e6km": {
+   "value": 1432,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "tilt_deg": {
+   "value": 26.7,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "mean_temp_c": {
+   "value": -140,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "moons": {
+   "value": 274,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  }
+ },
+ "uranus": {
+  "equatorial_radius_km": {
+   "value": 25559,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "radius_km": {
+   "value": 25362,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "mass_e24kg": {
+   "value": 86.8099,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "rotation_d": {
+   "value": -0.71833,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "orbit_y": {
+   "value": 84.016846,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "gravity_ms2": {
+   "value": 8.87,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "escape_kms": {
+   "value": 21.38,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "sun_distance_e6km": {
+   "value": 2867,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "tilt_deg": {
+   "value": 97.8,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "mean_temp_c": {
+   "value": -195,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "moons": {
+   "value": 28,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  }
+ },
+ "neptune": {
+  "equatorial_radius_km": {
+   "value": 24764,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "radius_km": {
+   "value": 24622,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "mass_e24kg": {
+   "value": 102.4092,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "rotation_d": {
+   "value": 0.67125,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "orbit_y": {
+   "value": 164.79132,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "gravity_ms2": {
+   "value": 11.15,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "escape_kms": {
+   "value": 23.56,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "sun_distance_e6km": {
+   "value": 4515,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "tilt_deg": {
+   "value": 28.3,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "mean_temp_c": {
+   "value": -200,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "moons": {
+   "value": 16,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  }
+ },
+ "ceres": {
+  "equatorial_radius_km": {
+   "value": 482.1,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "radius_km": {
+   "value": 469.7,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "mass_e24kg": {
+   "value": 0.000938416,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "rotation_d": {
+   "value": 0.37809042,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "orbit_y": {
+   "value": 4.61,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "gravity_ms2": {
+   "value": 0.27,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "escape_kms": {
+   "value": 0.51,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  }
+ },
+ "pluto": {
+  "equatorial_radius_km": {
+   "value": 1188.3,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "radius_km": {
+   "value": 1188.3,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "mass_e24kg": {
+   "value": 0.0130246,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "rotation_d": {
+   "value": -6.3872,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "orbit_y": {
+   "value": 247.92065,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "gravity_ms2": {
+   "value": 0.62,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "escape_kms": {
+   "value": 1.21,
+   "source": "https://ssd.jpl.nasa.gov/planets/phys_par.html"
+  },
+  "sun_distance_e6km": {
+   "value": 5906.4,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "tilt_deg": {
+   "value": 119.5,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "mean_temp_c": {
+   "value": -225,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "moons": {
+   "value": 5,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  }
+ },
+ "moon": {
+  "tilt_deg": {
+   "value": 6.7,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "mean_temp_c": {
+   "value": -20,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "moons": {
+   "value": 0,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "equatorial_radius_km": {
+   "value": 1737.5,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "mass_e24kg": {
+   "value": 0.073,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "rotation_d": {
+   "value": 27.32,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "orbit_y": {
+   "value": 0.0747,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "gravity_ms2": {
+   "value": 1.6,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "escape_kms": {
+   "value": 2.4,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+  },
+  "radius_km": {
+   "value": 1737.4,
+   "source": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+  }
+ },
+ "io": {
+  "radius_km": {
+   "value": 1821.49,
+   "source": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+  }
+ },
+ "europa": {
+  "radius_km": {
+   "value": 1560.8,
+   "source": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+  }
+ },
+ "ganymede": {
+  "radius_km": {
+   "value": 2631.2,
+   "source": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+  }
+ },
+ "callisto": {
+  "radius_km": {
+   "value": 2410.3,
+   "source": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+  }
+ },
+ "enceladus": {
+  "radius_km": {
+   "value": 252.1,
+   "source": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+  }
+ },
+ "titan": {
+  "radius_km": {
+   "value": 2574.76,
+   "source": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+  }
+ },
+ "triton": {
+  "radius_km": {
+   "value": 1352.6,
+   "source": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+  }
+ },
+ "charon": {
+  "radius_km": {
+   "value": 606,
+   "source": "https://ssd.jpl.nasa.gov/sats/phys_par/"
+  }
+ },
+ "sun": {
+  "mass_e24kg": {
+   "value": 1988400,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html"
+  },
+  "radius_km": {
+   "value": 695700,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html"
+  },
+  "gravity_ms2": {
+   "value": 274,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html"
+  },
+  "escape_kms": {
+   "value": 617.6,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html"
+  },
+  "rotation_d": {
+   "value": 25.38,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html"
+  },
+  "tilt_deg": {
+   "value": 7.25,
+   "source": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html"
+  }
+ }
+}

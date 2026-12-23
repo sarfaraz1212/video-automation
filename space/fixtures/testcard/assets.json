@@ -8,7 +8,12 @@
     "map": "https://www.solarsystemscope.com/textures/download/2k_mars.jpg"
    },
    "radius_km": 3389.5,
-   "tilt_deg": 25.2
+   "tilt_deg": 25.2,
+   "id": "mars",
+   "licence": "CC BY 4.0",
+   "sha256": {
+    "map": "2d187f3e77a98eaa8cea5f4cc722f633c122ef170b9e94ace6b5fb6cbc3f8e01"
+   }
   },
   "earth": {
    "files": {
@@ -18,7 +23,12 @@
     "map": "https://www.solarsystemscope.com/textures/download/2k_earth_daymap.jpg"
    },
    "radius_km": 6371.0084,
-   "tilt_deg": 23.4
+   "tilt_deg": 23.4,
+   "id": "earth",
+   "licence": "CC BY 4.0",
+   "sha256": {
+    "map": "767ee1dc6eb3802699bfccf6f264880f8acd0b80de3191cd24984fe279b07b7c"
+   }
   },
   "moon": {
    "files": {
@@ -28,7 +38,12 @@
     "map": "https://www.solarsystemscope.com/textures/download/2k_moon.jpg"
    },
    "radius_km": 1737.4,
-   "tilt_deg": 6.7
+   "tilt_deg": 6.7,
+   "id": "moon",
+   "licence": "CC BY 4.0",
+   "sha256": {
+    "map": "2764ba6535ea0481a062846ee033cc7a909dae05b31a8fd13f3e98f3a7fd92bd"
+   }
   },
   "stars": {
    "files": {
@@ -36,6 +51,11 @@
    },
    "urls": {
     "map": "https://www.solarsystemscope.com/textures/download/2k_stars_milky_way.jpg"
+   },
+   "id": "stars",
+   "licence": "CC BY 4.0",
+   "sha256": {
+    "map": "ec2240e6f3784d962ab81609b228bfd470e87c86d1fed5e99134d4cd3de24239"
    }
   }
  },
