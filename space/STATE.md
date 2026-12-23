@@ -52,6 +52,9 @@
 - The film's assets always hold the 8k stars.
 - A film-check hard fault that names one Scene drops its record, so `retry <run> scenes` writes it again (`retry` of film-check alone would fail the same way).
 - Seen in the real Scenes: the Moon passed partly behind the scale note (the writer put it above 22% of the height). No check looks for this.
+- Task 9: the API file is api/spaces.py, not api/space.py, which would hide the `space` package inside the API (PLAN.md fixed).
+- `run <id> --launched` (hidden) is how the API starts a run: it has already written the heartbeat, which the CLI would otherwise take for another process.
+- Feedback also resets a stage that had failed after the gate (a voice over 179 s), is refused while there is no plan yet, and through the API is refused for a finished film.
 
 ## Edited, not committed
 These held the user's own changes before, so the Space edits in them are left uncommitted. Space Videos does not work from a clean checkout without them.
