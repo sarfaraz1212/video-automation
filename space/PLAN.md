@@ -504,7 +504,7 @@ NASA's logos need NASA's permission, and a film must not suggest that NASA endor
 | File | Content |
 |---|---|
 | `index.html` | the Appendix's page with this film's words, labels, tags and Scene imports, and `<audio id="vo" class="clip" src="assets/voice/take.wav" data-start="0.3" data-duration="<take>" data-track-index="2">` |
-| `lib/` | `director.js`, `space.js`, and from `space/node_modules/three`: `build/three.module.js`, `build/three.core.js`, and `examples/jsm/` files `postprocessing/{EffectComposer,Pass,RenderPass,ShaderPass,MaskPass,UnrealBloomPass,OutputPass}.js`, `shaders/{CopyShader,LuminosityHighPassShader,OutputShader}.js`, `loaders/GLTFLoader.js`, `utils/{BufferGeometryUtils,SkeletonUtils}.js`, placed under `lib/addons/` |
+| `lib/` | `director.js`, `space.js`, and from `space/node_modules/three`: `build/three.module.js`, `build/three.core.js`, and `examples/jsm/` files `postprocessing/{EffectComposer,Pass,RenderPass,ShaderPass,MaskPass,UnrealBloomPass,OutputPass}.js`, `shaders/{CopyShader,LuminosityHighPassShader,OutputShader}.js`, `loaders/GLTFLoader.js`, `loaders/DRACOLoader.js`, `utils/{BufferGeometryUtils,SkeletonUtils}.js`, and `libs/draco/gltf/` (the NASA models are Draco-compressed), placed under `lib/addons/` |
 | `lib/data.js` | `export default {timeline, catalogue}`, with only the catalogue entries this film uses |
 | `scenes/<id>.js`, `bodies/<id>.js` | the Scene and custom Body modules |
 | `assets/files/`, `assets/voice/take.wav` | textures, models, sound |

@@ -12,6 +12,7 @@
   - blackhole: black centre, thin bright ring, tilted disc, far side bent over the top. nebula: soft filament clouds with pin stars (first version was blobby, redone; still the weakest look). galaxy: two spiral arms, small calm core. belt: lumpy lit rocks around a star. orbit: thin clean circle. comet: rocky core, coma, blue straight tail and curved dust tail pointing from the sun.
   - stars: sharp points of natural brightness over a faint Milky Way. fly + voyager: the probe passes in front of Mars on a smooth curve. model voyager, cassini, hubble, webb, parker: clean, no NASA logo seen. custom: the test gizmo (gold box on a stick), as written.
 - Task 4. space/check.py (static_errors, probe, judge, film_check); test_space_check runs the real probe in about 20 s: the test card has no fault; a cut-short texture, `rotation.y += 0.01`, Math.random(), a Scene that throws, a black Scene, a subject out of frame, a still Scene (soft) and a Moon at half size each fail naming their Scene. The testcard command now stops on a hard fault or a hyperframes check error.
+- After task 4: test card again 1080x1920, 30 fps, 6.000 s, two renders identical (180 frames); all 27 gallery projects pass film_check (soft "hardly moves" only: orbit, fly, custom, starlit); run_all_tests.py --quick 920 tests, only the 2 baseline failures.
 
 ## Baseline (Task 0, 2026-12-23, before any Space code)
 - run_all_tests.py --quick: 892 tests, 2 failing: scripts/test_research_agent.py (Depth.test_short_is_lighter_in_every_way), scripts/test_battle_plan.py (Generic.test_no_real_battle_is_named_in_code_or_prompts).
@@ -31,6 +32,8 @@
 - probe.mjs also returns `differ` (the film times that drew another picture), so a fault names its Scene; it samples max(12, 3 x Scenes) times. director.js puts "scene <id>:" before an error from a Scene's code. judge() takes the bodies' real radii as a third argument.
 - A probe error that no Scene raises (a damaged texture is only a WebGL warning) names every Scene that was probed.
 - A Scene's subject must be a registered body: a belt or an orbit the plan names is registered with k.body (API.md says so).
+- The test card's sky is the 2k picture, whose stars look soft; a film uses the 8k one from the catalogue.
+- Uranus: look at it from a camera well to one side, or its rings are a line (API.md says so).
 
 ## Edited, not committed
 - (none; .gitignore was clean and is committed)
