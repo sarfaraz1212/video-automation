@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import assets, builder, render, timeline
+from . import assets, builder, check, render, timeline
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "testcard"
@@ -18,7 +18,12 @@ def testcard(folder=ROOT / "pipeline" / "runs" / "space-testcard"):
     if errors:
         raise SystemExit("; ".join(errors))
     timeline.silent_wav(folder / "voice" / "take.wav", tl["scenes"][-1]["sentences"][-1]["end"] - timeline.LEAD)
-    builder.build(folder, tl, FIXTURE / "scenes", used)
+    project = builder.build(folder, tl, FIXTURE / "scenes", used)
+    found = check.film_check(project, tl, {i: e["radius_km"] for i, e in used["catalogue"].items() if "radius_km" in e})
+    if not found["ok"]:
+        raise SystemExit("film check: " + json.dumps([f for f in found["faults"] if f["kind"] == "hard"] + found["errors"], ensure_ascii=False))
+    for f in found["faults"]:
+        print("warning:", f["message"])
     res = render.render_film(folder, tl)
     if not res["ok"]:
         raise SystemExit(f"{res['failed']}: {res['error']}")

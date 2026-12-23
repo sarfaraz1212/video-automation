@@ -85,7 +85,7 @@ A thin circle around the origin in the x-z plane. `{radius: 2, tilt: 0 (degrees)
 ## For shapes of your own
 
 ### `body(id, object, radius)`
-Registers a THREE object you built, with its radius in its own units, under the plan's id, and adds it to the scene. Returns it. `k.body('dial', mesh, 1)`
+Registers a THREE object you built (or one from `belt` or `orbit`, when the plan names it as a body), with its radius in its own units, under the plan's id, and adds it to the scene. Returns it. `k.body('dial', mesh, 1)`
 
 ### `onFrame(f)`
 Runs `f(t)` before every `update`. `k.onFrame((t) => { mesh.rotation.y = t; })`

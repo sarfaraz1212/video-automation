@@ -11,6 +11,11 @@ const W = 1080, H = 1920, DIP = 0.25;
 const makers = {};
 export const scene = (id, make) => { makers[id] = make; };
 
+// an error from a Scene's code says which Scene
+const named = (s, f) => {
+  try { return f(); } catch (e) { throw new Error(`scene ${s.id}: ${e.message}`); }
+};
+
 export async function start(custom = {}) {
   const canvas = document.getElementById('gl');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
@@ -21,7 +26,7 @@ export async function start(custom = {}) {
   const store = await preload(data, renderer, custom);
   const built = timeline.scenes.map((s) => {
     const k = makeKit(s, timeline.look, store);
-    return { s, k, update: makers[s.id](k).update };
+    return { s, k, update: named(s, () => makers[s.id](k).update) };
   });
   const target = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType });
   // Drawn SS times too large and scaled down by the last pass: smooth edges. Multisampling is not used, the GPU resolves it differently from run to run.
@@ -38,7 +43,7 @@ export async function start(custom = {}) {
     const { s, k, update } = built[i], next = built[i + 1];
     const b = (n) => clamp01((t - s.sentences[n].start) / (s.sentences[n].end - s.sentences[n].start));
     for (const f of k.frames) f(t - s.start);
-    update(t - s.start, b);
+    named(s, () => update(t - s.start, b));
     k.scene.updateMatrixWorld(true);
     k.camera.updateMatrixWorld(true);
     for (const f of k.after) f();      // what needs the places update() has just set

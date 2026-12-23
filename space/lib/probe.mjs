@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [, , puppeteer, chrome, dir, from, to] = process.argv;
+const [, , puppeteer, chrome, dir, from, to, samples = 12] = process.argv;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.glb': 'model/gltf-binary' };
 const server = http.createServer(async (q, s) => {
   try {
@@ -16,7 +16,7 @@ const server = http.createServer(async (q, s) => {
 await new Promise((r) => { server.on('listening', r); });
 const { default: pp } = await import(pathToFileURL(puppeteer).href);
 const browser = await pp.launch({ executablePath: chrome, headless: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] });
-const out = { errors: [], gpu: null, sentences: [], sameInAnyOrder: null };
+const out = { errors: [], gpu: null, sentences: [], sameInAnyOrder: null, differ: [] };
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1080, height: 1920 });
@@ -28,12 +28,13 @@ try {
   await page.evaluate(() => window.__hf.buildReady.space);
   out.gpu = await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); return g.getParameter(g.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL); });
   out.sentences = await page.evaluate(() => window.__space.sentences());
-  out.sameInAnyOrder = await page.evaluate(async (a0, a1) => {
-    const ts = Array.from({ length: 12 }, (_, i) => a0 + ((i + 0.5) * (a1 - a0)) / 12), a = [], b = [];
+  out.differ = await page.evaluate(async (a0, a1, n) => {      // the film times that drew another picture the second time
+    const ts = Array.from({ length: n }, (_, i) => a0 + ((i + 0.5) * (a1 - a0)) / n), a = [], b = [];
     for (const t of ts) a.push(await window.__space.hash(t));
     for (const t of [...ts].reverse()) b.unshift(await window.__space.hash(t));
-    return a.join() === b.join();
-  }, Number(from), Number(to));
+    return ts.filter((t, i) => a[i] !== b[i]);
+  }, Number(from), Number(to), Number(samples));
+  out.sameInAnyOrder = out.differ.length === 0;
 } catch (e) { out.errors.push(String(e.message || e)); }
 console.log(JSON.stringify(out));
 await browser.close();
