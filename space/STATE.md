@@ -84,3 +84,10 @@ These held the user's own changes before, so the Space edits in them are left un
 - Run sp-3704c0bd: 8 planets and a spaceship, silent, 100.55 s, 1080x1920 30 fps, output-check ok, no warnings. pipeline/runs/sp-3704c0bd/video/renders/final.mp4.
 - Approved by the managing session with the recommended answers, because the user said "just build it".
 - After the first render the custom axis-rod body was trimmed by hand (its orbiting sparks read as broken ships), then film-check onwards ran again.
+
+## Second round (2026-12-23): Reel, chase view, no captions
+- User's asks: no captions; aesthetic text with no box; chase view like GTA; no overview, start at Mercury; under 3 minutes as a Reel; a "hold to speed up" hint on travel legs between planets (the 2x is Instagram's, nothing interactive is built). PLAN.md reference F and F2.
+- `k.chase`, `k.cruise`, travel Scenes (program-written, no model call), `timeline.TRAVEL` = 7 s, one `.say` per sentence (EB Garamond + Montserrat, shadow only), ship.js rebuilt. A Scene with a ship is refused without `k.chase` or if it touches `k.camera`.
+- Film: run sp-25649aa3, 163.17 s, silent, 16 Scenes (9 planned + 7 legs), all 23 facts verified, no open question, approved as printed. contact-sheet.jpg and travel-leg-frame.png are in the run folder.
+- Seen in the first render and fixed by rewriting those three Scenes with a viewer's note (scenes.ask_code): Uranus (an axis rod crossed the ship and text, rings became lines), Neptune (cloud streaks like stickers past the edge), the ending (night side read as a hoop).
+- No check looks for text over a bright planet or for odd shapes: look at the frames.
