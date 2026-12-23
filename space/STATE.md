@@ -5,6 +5,13 @@
 - Task 1. `python -X utf8 -m space.video testcard` -> pipeline/runs/space-testcard/video/renders/final.mp4: 1080x1920, 30 fps, 6.000 s, one video and one audio stream; two renders gave identical framemd5 (4 workers); render_jobs rows workspace "space" succeeded; hyperframes check: 0 errors, 1 warning. Tests: test_space_builder, test_space_render, test_space_timeline.
 - Task 2. catalogue.json (11 surfaces, 5 NASA models, sizes and SHA-256), bodies.json (read once from the four NASA/JPL pages), `python -X utf8 -m space.assets fetch`: 20 files present and matching, second run 0 downloaded (43 MB). test_space_assets. No Pluto/Ceres surface map was added (first film is the 8 planets).
 
+- Task 3. space/lib/space.js has every function of reference I; space/lib/API.md; test_space_library. One project per builder in pipeline/runs/space-gallery/ (stills in stills/), all with 0 probe errors, sameInAnyOrder true, not blank, subject on screen. What the stills showed:
+  - planet mercury / moon: grey cratered surface, sharp terminator. venus: cream cloud swirls, warm rim. earth: clouds, sea, blue air rim, city lights only on the night side. mars: canyons, thin dusty rim. jupiter: bands and red spot, flattened. neptune: deep blue, blue rim (the Solar System Scope picture is deeper blue than the real planet).
+  - saturn + rings: rings with the Cassini gap, planet's shadow on rings and rings' shadow on the planet. uranus + rings: pale cyan on its side with its thin ringlets (drawn wider than real).
+  - sun: granulated, bright corona, not white. star (no picture): blue-white with glow; plainer than the sun.
+  - blackhole: black centre, thin bright ring, tilted disc, far side bent over the top. nebula: soft filament clouds with pin stars (first version was blobby, redone; still the weakest look). galaxy: two spiral arms, small calm core. belt: lumpy lit rocks around a star. orbit: thin clean circle. comet: rocky core, coma, blue straight tail and curved dust tail pointing from the sun.
+  - stars: sharp points of natural brightness over a faint Milky Way. fly + voyager: the probe passes in front of Mars on a smooth curve. model voyager, cassini, hubble, webb, parker: clean, no NASA logo seen. custom: the test gizmo (gold box on a stick), as written.
+
 ## Baseline (Task 0, 2026-12-23, before any Space code)
 - run_all_tests.py --quick: 892 tests, 2 failing: scripts/test_research_agent.py (Depth.test_short_is_lighter_in_every_way), scripts/test_battle_plan.py (Generic.test_no_real_battle_is_named_in_code_or_prompts).
 - api/test_api.py: 123 tests, all OK.
@@ -16,12 +23,16 @@
 - hyperframes check is not inside render_film: film-check (check.py) runs it.
 - All five NASA models are Draco-compressed (hubble and parker also carry WebP textures), so the project ships three's DRACOLoader and decoder (Task 3).
 - The Moon has no sun_distance_e6km: the fact sheet's distance for it is from Earth.
+- director.js draws 2x too large and scales down (no MSAA): with MSAA 4 samples, any see-through layer (air, clouds, rings) gave 1-level pixel differences between two draws of the same time on this GPU, so sameInAnyOrder was false. Sizes in pixels are multiplied by SS in space.js.
+- preload gives custom Bodies and NASA models; per-frame work that needs the placed camera runs after update() (k.after).
+- ringed, flattened planets: rings() un-flattens its own plane; the air rim is worked out in the planet's own space.
+- A film with 8k Earth, Mars, Jupiter, Saturn and stars needs about 1 GB of video memory per render worker.
 
 ## Edited, not committed
 - (none; .gitignore was clean and is committed)
 
 ## Next
-- Task 3.
+- Task 4.
 
 ## Waiting for the user
 - Nothing.

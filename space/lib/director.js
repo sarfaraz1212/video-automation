@@ -5,7 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import data from './data.js';
-import { clamp01, makeKit, preload } from './space.js';
+import { SS, clamp01, makeKit, preload } from './space.js';
 
 const W = 1080, H = 1920, DIP = 0.25;
 const makers = {};
@@ -13,18 +13,21 @@ export const scene = (id, make) => { makers[id] = make; };
 
 export async function start(custom = {}) {
   const canvas = document.getElementById('gl');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
   renderer.setSize(W, H, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const { timeline } = data;
-  const store = await preload(data, renderer);
+  const store = await preload(data, renderer, custom);
   const built = timeline.scenes.map((s) => {
     const k = makeKit(s, timeline.look, store);
     return { s, k, update: makers[s.id](k).update };
   });
-  const target = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
+  const target = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType });
+  // Drawn SS times too large and scaled down by the last pass: smooth edges. Multisampling is not used, the GPU resolves it differently from run to run.
   const composer = new EffectComposer(renderer, target);
+  composer.setPixelRatio(SS);
+  composer.setSize(W, H);
   const pass = new RenderPass(built[0].k.scene, built[0].k.camera);
   composer.addPass(pass);
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), timeline.look.bloom, 0.6, 0.9));
@@ -38,6 +41,7 @@ export async function start(custom = {}) {
     update(t - s.start, b);
     k.scene.updateMatrixWorld(true);
     k.camera.updateMatrixWorld(true);
+    for (const f of k.after) f();      // what needs the places update() has just set
     const fadeIn = s.transition === 'dip' ? clamp01((t - s.start) / DIP) : 1;
     const fadeOut = next?.s.transition === 'dip' ? clamp01((s.end - t) / DIP) : 1;
     renderer.toneMappingExposure = Math.min(fadeIn, fadeOut);

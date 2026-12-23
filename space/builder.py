@@ -11,7 +11,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 THREE = HERE / "node_modules" / "three"
 ADDONS = ["postprocessing/" + n for n in ("EffectComposer", "Pass", "RenderPass", "ShaderPass", "MaskPass", "UnrealBloomPass", "OutputPass")] + \
-         ["shaders/" + n for n in ("CopyShader", "LuminosityHighPassShader", "OutputShader")] + ["loaders/GLTFLoader", "utils/BufferGeometryUtils", "utils/SkeletonUtils"]
+         ["shaders/" + n for n in ("CopyShader", "LuminosityHighPassShader", "OutputShader")] + ["loaders/GLTFLoader", "loaders/DRACOLoader", "utils/BufferGeometryUtils", "utils/SkeletonUtils"]
 PER_GROUP = 5      # words on screen at once in a silent film
 
 
@@ -102,6 +102,8 @@ def build(folder, timeline, scenes_dir, assets):
         put(THREE / "build" / name, f"lib/{name}")
     for name in ADDONS:
         put(THREE / "examples" / "jsm" / f"{name}.js", f"lib/addons/{name}.js")
+    for name in ("draco_wasm_wrapper.js", "draco_decoder.wasm"):      # NASA's models are Draco-compressed
+        put(THREE / "examples" / "jsm" / "libs" / "draco" / "gltf" / name, f"lib/addons/libs/draco/gltf/{name}")
     for s in timeline["scenes"]:
         put(Path(scenes_dir) / f"{s['id']}.js", f"scenes/{s['id']}.js")
     custom = assets.get("custom") or {}
