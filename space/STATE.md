@@ -18,6 +18,7 @@
 - Task 6. timeline.make_take (voiced or silent). test_space_timeline: 7 tests, both takes. The test card Scenes rebuilt on a silent Take of the fixture plan: 32.47 s MP4 with audio, film check without fault.
 - Task 7. space/scenes.py (ask_code, write_scene, write_body, turntable), SCENE and BODY prompts. test_space_scenes (fakes). Real run: claude-sonnet-5-6 medium wrote both fixture Scenes at the first try (25 s and 12 s), no warning, film check clean, stills looked at: right.
 - Task 8. space/video.py: stages wired, commands new/run/approve/feedback/retry/testcard. test_space_video (10 tests, fakes), test_space_isolation. testcard rendered again through it.
+- After task 8: run_all_tests.py --quick 952 tests, only the 2 baseline failures.
 
 ## Baseline (Task 0, 2026-12-23, before any Space code)
 - run_all_tests.py --quick: 892 tests, 2 failing: scripts/test_research_agent.py (Depth.test_short_is_lighter_in_every_way), scripts/test_battle_plan.py (Generic.test_no_real_battle_is_named_in_code_or_prompts).
