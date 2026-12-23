@@ -82,8 +82,9 @@ window.__hf.buildReady.space = start({{{bodies}}});
 """
 
 
-def build(folder, timeline, scenes_dir, assets):
-    """assets: {"catalogue": {id: entry}, "custom": {body id: path of its module}}. Returns the project folder, written from empty."""
+def build(folder, timeline, scenes_dir, assets, voice=None):
+    """assets: {"catalogue": {id: entry}, "custom": {body id: path of its module}}. Returns the project folder, written from empty.
+    voice: the Take to use when it is not folder/voice/take.wav (a single Scene is probed in a folder of its own)."""
     folder = Path(folder)
     project = folder / "video" / "project"
     shutil.rmtree(project, ignore_errors=True)
@@ -112,8 +113,9 @@ def build(folder, timeline, scenes_dir, assets):
     for entry in assets["catalogue"].values():
         for name in (entry.get("files") or {}).values():
             put(HERE / "assets" / "files" / name, f"assets/files/{name}")
-    put(folder / "voice" / "take.wav", "assets/voice/take.wav")
-    with wave.open(str(folder / "voice" / "take.wav")) as w:
+    voice = Path(voice or folder / "voice" / "take.wav")
+    put(voice, "assets/voice/take.wav")
+    with wave.open(str(voice)) as w:
         voice_seconds = r3(w.getnframes() / w.getframerate())
     if timeline.get("language") == "Hindi":
         put(ROOT / "book" / "fonts" / Path(DEVANAGARI).name, DEVANAGARI)

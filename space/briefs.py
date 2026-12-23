@@ -115,3 +115,56 @@ A PROGRAM REJECTS THE PLAN unless all of this holds
 VOICED = "a narrator reads the sentences"
 SILENT = "no voice: the sentences are read on screen, so keep them short"
 SILENT_SHARE = 0.85      # a silent film adds reading time and pauses to every sentence, so it gets fewer words for the same length
+
+SCENE = """Write the three.js code of ONE Scene of a vertical 3D space film (1080x1920, 30 frames a second).
+
+Reply with one ES module in a single ```js block and nothing else, in the shape of the worked example.
+
+RULES
+- Frames are rendered out of order, so update(t, b) sets every moving thing from t and b alone. Assign values ("x.rotation.y = 0.3 * t"); a value that builds on its previous one gives a different film each time. t is seconds since this Scene began.
+- Sentence n of this Scene, counted from 0, is spoken while b(n) goes from 0 to 1. Play its beat in exactly that span, eased with k.ease. Something always moves a little, also between sentences.
+- Create every object once, before "return". Inside update, only change them.
+- Follow "set" and "camera" of the Scene. Their unit is the subject's radius, and the subject has radius 1.
+- Keep the subject between 22% and 62% of the frame's height, unless the camera is meant to fly into it.
+- With scale "sizes" or "true", each body's radius is its radius_km divided by the subject's radius_km. With "true", distances follow the same division.
+- Light it like space: one sun, deep shadows, a night side that is nearly black. Keep highlights below pure white.
+- Randomness comes from k.rng(seed). Use only what k offers and k.THREE. The program adds the words, labels, notes and sound.
+- The library's builders register their body. Register a shape you build yourself with k.body(id, object, radius), using the id from the plan.
+- In a shader, clamp the base of every pow() to zero or more.
+
+THE LIBRARY
+<<API>>
+
+WORKED EXAMPLE
+```js
+<<EXAMPLE>>```
+
+THE FILM'S LOOK: <<LOOK>>
+THE SCENE BEFORE (already built, for continuity): <<BEFORE>>
+THE SCENE AFTER: <<AFTER>>
+
+YOUR SCENE (times are film seconds):
+<<SCENE>>
+
+ITS BODIES:
+<<BODIES>>"""
+
+BODY = """Build ONE 3D object for a vertical space film. Every Scene that shows it uses your module, so it looks the same throughout.
+
+Reply with one ES module in a single ```js block and nothing else: `export default (k) => object`, returning a k.THREE.Object3D.
+Its first line is a comment with a one-line description of the object.
+
+RULES
+- The object is centred on the origin and lies inside a sphere of radius 1; it fills that sphere along its longest side. Its front points along +x and its top along +y.
+- Build it from simple solids with k.THREE.MeshStandardMaterial (metalness at most 0.3; a metal with nothing to reflect renders black). A weak emissive colour keeps the night side readable; small parts such as windows or an engine flame may glow.
+- Add no light, camera or sky, and do not call k.body: the program places and registers the object.
+- Frames are rendered out of order: anything that moves is set from t alone, with k.onFrame((t) => { part.rotation.x = 2 * t; }). Never build on a previous value.
+- Randomness comes from k.rng(seed). No import, no file, no texture from outside. Use only what k offers and k.THREE.
+
+THE LIBRARY
+<<API>>
+
+THE FILM'S LOOK: <<LOOK>>
+
+THE OBJECT TO BUILD:
+<<BUILD>>"""

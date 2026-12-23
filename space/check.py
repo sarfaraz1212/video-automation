@@ -21,7 +21,7 @@ TOKEN = re.compile(r"""//[^\n]*|/\*.*?\*/|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*
 
 
 def static_errors(code, scene_id, cfg=None):
-    """What is wrong with a Scene module before it is ever run, each as a sentence; [] when it may be run."""
+    """What is wrong with a Scene module before it is ever run, each as a sentence; [] when it may be run. scene_id None: a custom Body module."""
     cfg = cfg or envcfg.load()
     with tempfile.TemporaryDirectory() as tmp:
         f = Path(tmp) / "scene.mjs"
@@ -30,11 +30,16 @@ def static_errors(code, scene_id, cfg=None):
     errs = [] if r.returncode == 0 else ["it is not valid JavaScript: " + " ".join(r.stderr.split("\n")[1:5])[-300:]]
     plain = TOKEN.sub(lambda m: " " if m[0].startswith("/") else m[0], code)        # no comments
     bare = TOKEN.sub(" ", code)                                                     # no comments, no strings
-    calls = re.findall(r"(?<![\w.])scene\s*\(\s*(['\"`])(.*?)\1", plain)
-    if [c[1] for c in calls] != [scene_id]:
-        errs.append(f"it must call scene('{scene_id}', ...) exactly once")
+    if scene_id is None:
+        if not re.search(r"^\s*export\s+default\b", plain, re.M):
+            errs.append("it must be a module with `export default (k) => object`")
+    else:
+        calls = re.findall(r"(?<![\w.])scene\s*\(\s*(['\"`])(.*?)\1", plain)
+        if [c[1] for c in calls] != [scene_id]:
+            errs.append(f"it must call scene('{scene_id}', ...) exactly once")
     imports = re.findall(r"^\s*(?:import|export)\b[^;\n]*?\bfrom\s*['\"]([^'\"]*)['\"]|^\s*import\s*['\"]([^'\"]*)['\"]", plain, re.M)
-    errs += [f"it may import only ../lib/director.js, not {a or b}" for a, b in imports if (a or b) != "../lib/director.js"]
+    allowed = None if scene_id is None else "../lib/director.js"
+    errs += [f"it may import {'only ' + allowed if allowed else 'nothing'}, not {a or b}" for a, b in imports if (a or b) != allowed]
     errs += [f"it may not use {m[0].strip()}" for p in BANNED if (m := re.search(p, bare))]
     return errs
 
