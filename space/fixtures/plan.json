@@ -1,0 +1,44 @@
+{
+ "title": "Mars and our Moon",
+ "promise": "The viewer learns that small worlds hold surprising things.",
+ "look": {"mood": "calm, clear, slow", "palette": ["#0b1020", "#e27b58", "#e8f1ff"], "stars": 0.5, "bloom": 0.3},
+ "bodies": [
+  {"id": "mars", "source": "known"},
+  {"id": "earth", "source": "known"},
+  {"id": "moon", "source": "known"}
+ ],
+ "facts": [
+  {"id": "f1", "claim": "Olympus Mons on Mars is the largest volcano in the solar system", "value": null, "unit": null, "kind": "measured", "body": null, "field": null, "formula": null,
+   "sources": [{"url": "https://science.nasa.gov/mars/facts/", "printed": "largest volcano in the solar system", "near": "Olympus Mons"}]},
+  {"id": "f2", "claim": "Mars has two moons", "value": 2, "unit": "moon", "kind": "measured", "body": "mars", "field": "moons", "formula": null,
+   "sources": [{"url": "https://science.nasa.gov/mars/facts/", "printed": "two small moons", "near": "Phobos"}]},
+  {"id": "f3", "claim": "Earth's mean radius is 6371 km", "value": 6371.0084, "unit": "km", "kind": "measured", "body": "earth", "field": "radius_km", "formula": null,
+   "sources": [{"url": "https://ssd.jpl.nasa.gov/planets/phys_par.html", "printed": "6371.0084", "near": "Earth"}]},
+  {"id": "f4", "claim": "The Moon's mean radius is 1737.4 km", "value": 1737.4, "unit": "km", "kind": "measured", "body": "moon", "field": "radius_km", "formula": null,
+   "sources": [{"url": "https://ssd.jpl.nasa.gov/sats/phys_par/", "printed": "1737.4", "near": "Moon"}]},
+  {"id": "f5", "claim": "The Moon is about 27 percent as wide as Earth", "value": 27.27, "unit": "%", "kind": "computed", "body": null, "field": null, "formula": "f4 / f3 * 100", "sources": []},
+  {"id": "f6", "claim": "The Moon is an average of 384,400 km from Earth", "value": 384400, "unit": "km", "kind": "measured", "body": null, "field": null, "formula": null,
+   "sources": [{"url": "https://science.nasa.gov/moon/facts/", "printed": "384,400 kilometers", "near": "The Moon is an average"}]}
+ ],
+ "scenes": [
+  {"scene_id": "sc-00000001", "scene": 1, "purpose": "hook", "what_if": false, "scale": "single", "distances": [], "subject": "mars", "bodies": ["mars"],
+   "set": "Mars alone at the origin, radius 1. Sunlight from the right, a little behind the camera. Two tiny grey rocks, radius 0.05, can circle it at 1.5 and 1.9 radii.",
+   "camera": "Starts 8 radii away, a little above the equator, and glides in to 6 radii, looking at the centre of Mars.",
+   "sentences": [
+    {"text": "Why is this small red planet home to such a giant?", "facts": [], "beat": "The camera glides toward Mars while the red planet turns slowly.", "label": null},
+    {"text": "Its volcano Olympus Mons is the largest in the solar system.", "facts": ["f1"], "beat": "Mars turns further so that new ground sweeps into the sunlight.", "label": {"text": "Olympus Mons", "fact": null}},
+    {"text": "Mars also keeps two small moons, Phobos and Deimos.", "facts": ["f2"], "beat": "Two tiny grey rocks swing into view and circle around Mars.", "label": {"text": "2 moons", "fact": "f2"}}
+   ],
+   "transition": "cut"},
+  {"scene_id": "sc-00000002", "scene": 2, "purpose": "conclusion", "what_if": false, "scale": "sizes", "distances": [], "subject": "earth", "bodies": ["earth", "moon"],
+   "set": "Earth at the origin, radius 1. The Moon, radius 0.2727, starts to its right and ends above it, about 1.5 radii from the centre of Earth. Sunlight from the left, a little behind the camera.",
+   "camera": "Starts 8.5 radii away and glides to 7.5, looking just above the centre of Earth.",
+   "sentences": [
+    {"text": "Our own Earth is much larger, and it has one large Moon.", "facts": ["f3"], "beat": "The Moon moves in beside the turning Earth from the right.", "label": null},
+    {"text": "The Moon is only about 27 percent as wide as Earth.", "facts": ["f4", "f5"], "beat": "The Moon rises along a curve until it hangs above Earth.", "label": {"text": "27% as wide", "fact": "f5"}},
+    {"text": "It circles us at an average distance of 384,400 kilometers.", "facts": ["f6"], "beat": "The camera draws back while the Moon keeps circling around Earth.", "label": {"text": "384,400 km", "fact": "f6"}}
+   ],
+   "transition": "dip"}
+ ],
+ "questions": []
+}
