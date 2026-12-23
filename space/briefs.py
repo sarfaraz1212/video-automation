@@ -1,6 +1,23 @@
 """The prompts of the Space pipeline. The <<NAME>> fields are filled with str.replace (the texts hold braces)."""
 
 
+EDIT = """
+
+THIS SCENE IS ALREADY BUILT AND RENDERED. A viewer watched the film and asked for changes to it.
+Change what their notes ask for and keep the rest of the picture as it is. Only this Scene's 3D can change. The narration, the words and labels on screen, the facts, the times and the length are fixed: they need a new video.
+If what is asked cannot be done by changing this Scene's code, reply with one line and nothing else: CANNOT: <reason>
+
+THE PRESENT CODE:
+```js
+<<CODE>>
+```
+
+THE VIEWER'S NOTE FOR THE WHOLE EDIT: <<NOTE>>
+THE FRAMES THEY CAPTURED IN THIS SCENE (open them with Read):
+<<FRAMES>>
+"""
+
+
 def fill(text, **fields):
     for name, value in fields.items():
         text = text.replace(f"<<{name}>>", str(value))

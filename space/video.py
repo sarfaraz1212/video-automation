@@ -187,6 +187,17 @@ def retry(db, run_id, stage=None, runs=None):
 
 
 # ---------------------------------------------------------------- the stages
+def film_assets(folder):
+    """What builder.build and the Scene writer need of a run's assets.json."""
+    a = _json(folder / "assets.json")
+    return {"catalogue": a["catalogue"], "custom": {i: folder / f for i, f in a["custom"].items()}, "voice": folder / "voice" / "take.wav"}
+
+
+def sizes(film, known):
+    """{body id: real mean radius in km} of the plan's bodies that have one."""
+    return {b["id"]: r for b in film["bodies"] if (r := plan.radius_km(b, known))}
+
+
 def build_stages(db, run_id, folder, deps):
     folder = Path(folder)
     cfg = deps.cfg
@@ -264,14 +275,6 @@ def build_stages(db, run_id, folder, deps):
     def plan_bodies():
         return {b["id"]: b for b in film()["bodies"]}
 
-    def film_assets():
-        a = _json(folder / "assets.json")
-        return {"catalogue": a["catalogue"], "custom": {i: folder / f for i, f in a["custom"].items()}, "voice": folder / "voice" / "take.wav"}
-
-    def sizes():
-        cat = known()
-        return {i: r for i, b in plan_bodies().items() if (r := plan.radius_km(b, cat))}
-
     def assets_stage(ctx):
         tl, mine, cat = tl_(), plan_bodies(), known()
         used = sorted({b for s in tl["scenes"] for b in s["bodies"]})
@@ -296,7 +299,7 @@ def build_stages(db, run_id, folder, deps):
         return "assets.json"
 
     def scenes_stage(ctx):
-        tl, have, mine, km = tl_(), film_assets(), plan_bodies(), sizes()
+        tl, have, mine, km = tl_(), film_assets(folder), plan_bodies(), sizes(film(), known())
         for i, s in enumerate(tl["scenes"]):
             ctx.log(f"[scenes] {i + 1} of {len(tl['scenes'])}: {s['id']}")
             scenes.write_scene(folder, tl, i, mine, have, km, writer(f"scene {s['id']}"), cfg, deps.probe)
@@ -304,8 +307,8 @@ def build_stages(db, run_id, folder, deps):
 
     def film_check_stage(ctx):
         tl = tl_()
-        project = builder.build(folder, tl, folder / "scenes", film_assets())
-        found = deps.film_check(project, tl, sizes(), cfg)
+        project = builder.build(folder, tl, folder / "scenes", film_assets(folder))
+        found = deps.film_check(project, tl, sizes(film(), known()), cfg)
         _save(folder / "film-check.json", found)
         if not found["ok"]:
             hard = [f for f in found["faults"] if f["kind"] == "hard"]

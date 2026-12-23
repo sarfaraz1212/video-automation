@@ -111,6 +111,20 @@ def scene_key(tl, i, plan_bodies, assets):
     return _sha(s, near, tl["look"], mine, api_text(), briefs.SCENE)
 
 
+def checker(folder, tl, i, assets, km, cfg, probe, seen):
+    """What `ask_code` asks of Scene i's code: the static rules, then a probe of this Scene alone. seen[code] keeps what the probe measured."""
+    s = tl["scenes"][i]
+
+    def run_checks(code):
+        static = check.static_errors(code, s["id"], cfg)
+        if static:
+            return static, []
+        faults, seen[code] = _try_out(Path(folder) / "try" / s["id"], {**tl, "scenes": [s]}, code, assets, km, cfg, probe)
+        return faults
+
+    return run_checks
+
+
 def write_scene(folder, tl, i, plan_bodies, assets, km, ask, cfg, probe=check.probe):
     """scenes/<id>.js and .json of Scene i. assets: {"catalogue", "custom", "voice": path of take.wav}. Returns the .json's content."""
     folder, s = Path(folder), tl["scenes"][i]
@@ -119,14 +133,7 @@ def write_scene(folder, tl, i, plan_bodies, assets, km, ask, cfg, probe=check.pr
     if old.get("key") == key and old.get("ok") and js.is_file():
         return old
     seen = {}
-
-    def run_checks(code):
-        static = check.static_errors(code, s["id"], cfg)
-        if static:
-            return static, []
-        faults, seen[code] = _try_out(folder / "try" / s["id"], {**tl, "scenes": [s]}, code, assets, km, cfg, probe)
-        return faults
-
+    run_checks = checker(folder, tl, i, assets, km, cfg, probe, seen)
     record.unlink(missing_ok=True)
     code, attempts, warnings = ask_code(ask, scene_prompt(tl, i, plan_bodies, assets), run_checks)
     _write(js, code)
