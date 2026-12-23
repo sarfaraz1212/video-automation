@@ -21,6 +21,8 @@
 - After task 8: run_all_tests.py --quick 952 tests, only the 2 baseline failures.
 - Task 9. api/spaces.py, the six endpoints, api/test_space_api.py (13 tests, one reads the finished run sp-3704c0bd through GET /space-videos from a copy: done, 10 Scenes, no open question, no warning). `import spaces` works with the API's Python. Panel: Space workspace, sidebar, overview, /dashboard/space/new and /dashboard/space/<id>, src/server/space-actions.ts. tsc: 0 errors before and after. biome: my files clean; default/page.tsx and videos/[id]/page.tsx keep the errors they had before. The panel is NOT built: the user builds and restarts.
 - Task 10. space/edit_agent.py (EDIT prompt in briefs.py), test_space_edit (fakes): only the pointed-at Scene changes, old code kept as <id>.before-edit-<edit>.js, new film final-edit-<id>.mp4, voice untouched, CANNOT ends with "This needs a new video". When some Scenes can be changed and others cannot, the possible ones are made and the message names the others. After a failed edit the project is built back from the old Scenes. The timeline and the Scene keys stay as they are, so `retry scenes` keeps an edited Scene. test_book_edit green; a Book project still launches book.edit_agent (test_space_api).
+- Task 11. Step 1 with real Sonnet on the fixture plan (test run sp-ee9ac48d): the process tree was killed while Scene 2 was being written; Retry wrote only Scene 2 (Scene 1's files unchanged), both at the first try, no warning; MP4 1080x1920, 30 fps, 32.47 s, output-check ok. (It was also killed once by accident during the render; Retry resumed there.) Then one edit of it through the real build, probe, film check and render with the model faked: done, final-edit-001.mp4. The test run was then removed from the panel's database and from pipeline/runs. Step 2 (real Opus) is sp-3704c0bd, not run again. Step 3: VoiceStudio did not answer on 127.0.0.1:3900, so voice is proven with fakes only. Step 4: GLOSSARY.md and this file.
+- Final: run_all_tests.py --quick 958 tests, only the 2 baseline failures; api/test_api.py 123 OK; api/test_space_api.py 13 OK; admin tsc 0 errors. sp-3704c0bd read through the API's code on the real database: done, 101 s, 10 Scenes, 20 facts, none open, no warning, all 11 stages done, render_url set.
 
 ## Baseline (Task 0, 2026-12-23, before any Space code)
 - run_all_tests.py --quick: 892 tests, 2 failing: scripts/test_research_agent.py (Depth.test_short_is_lighter_in_every_way), scripts/test_battle_plan.py (Generic.test_no_real_battle_is_named_in_code_or_prompts).
@@ -52,14 +54,25 @@
 - Seen in the real Scenes: the Moon passed partly behind the scale note (the writer put it above 22% of the height). No check looks for this.
 
 ## Edited, not committed
-- (none; .gitignore was clean and is committed)
+These held the user's own changes before, so the Space edits in them are left uncommitted. Space Videos does not work from a clean checkout without them.
+- api/app.py (the six endpoints, `import spaces`, "space" in two Literals)
+- api/store.py (library count 0 for space)
+- api/edits.py (launches space.edit_agent)
+- admin/src/lib/api.ts (SpaceVideo types and read)
+- admin/src/app/(main)/dashboard/default/page.tsx, library/page.tsx, videos/[id]/page.tsx (the Space branches)
+- GLOSSARY.md (never committed: untracked file of the user's)
 
 ## Next
-- The first film (the managing session): `python -X utf8 -m space.video new "<idea>" --no-voice --seconds 90`, then `approve <run_id>` (or `feedback <run_id> --answer q1="..." --note "..."` until no question is open), then `run <run_id>`. A failed stage: `retry <run_id>`. The plan call is real Opus xhigh and has not been made yet.
-- Then Task 9 (API and panel). Tasks 0 to 8 are done.
+- Nothing to build. All tasks of PLAN.md are done.
 
 ## Waiting for the user
-- Nothing.
+1. Review and commit the files above.
+2. In admin: `npm run build`, then restart the panel.
+3. Restart the API (port 8000 still runs the old code, so /space-videos answers 404 until then).
+4. Switch the Workspace to Space Videos. The first film is under Videos.
+- The panel pages have not been looked at in a browser (they need the build); they pass tsc and biome.
+- For a voiced film, open VoiceStudio first.
+- After a killed or crashed run, Retry from the terminal is refused for 90 s (the last heartbeat must go stale).
 
 ## Settled with the user
 - First film: the 8 planets only (no Pluto or Ceres), no voice.

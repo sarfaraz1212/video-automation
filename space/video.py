@@ -157,6 +157,8 @@ def feedback(db, run_id, answers=None, note="", runs=None):
     note = (note or "").strip()
     if not answers and not note:
         raise ValueError("give an answer or a note")
+    if not (folder / "plan.json").is_file():
+        raise ValueError("there is no plan to change yet: retry the plan stage")
     report = _json(folder / "facts.json", {})
     asked = {q["id"]: q for q in report.get("open", [])}
     if unknown := [k for k in answers if k not in asked]:

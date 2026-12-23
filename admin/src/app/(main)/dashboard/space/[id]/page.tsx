@@ -181,7 +181,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         </Card>
       ) : null}
 
-      {waiting || v.state === "failed" ? (
+      {waiting || (v.state === "failed" && v.plan) ? (
         <Card>
           <CardHeader>
             <CardTitle>{waiting ? "Your turn" : "Change the plan"}</CardTitle>

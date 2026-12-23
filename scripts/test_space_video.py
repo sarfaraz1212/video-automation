@@ -159,6 +159,10 @@ class Pipeline(Case):
             self.assertEqual(video.main(["run", rid, "--launched"], self.db), 0)
         self.assertEqual(len(ran), 1)
 
+    def test_a_note_before_there_is_a_plan_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "no plan"):
+            video.feedback(self.db, self.new(), {}, "Make it calm.", self.tmp)
+
     def test_an_approval_of_an_older_plan_does_not_count(self):
         rid = self.new()
         self.go(rid)
