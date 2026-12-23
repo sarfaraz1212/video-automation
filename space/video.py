@@ -333,7 +333,7 @@ def build_stages(db, run_id, folder, deps):
         errs = [e for e in [booking.validate(found, tl["duration"])] if e]
         if size != (1080, 1920, 30):
             errs.append(f"the film is {size[0]}x{size[1]} at {size[2]} fps, not 1080x1920 at 30")
-        if [s["id"] for s in tl["scenes"]] != [s["scene_id"] for s in film()["scenes"]]:
+        if [s["id"] for s in tl["scenes"] if s["purpose"] != "travel"] != [s["scene_id"] for s in film()["scenes"]]:
             errs.append("the scenes are not in the order of the plan")
         _save(folder / "output-check.json", {"ok": not errs, "errors": errs, "found": found, "size": size})
         if errs:

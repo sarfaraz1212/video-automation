@@ -42,7 +42,7 @@ class Fakes:
         if label.startswith("space body"):
             return "```js\n// a ship\nexport default (k) => new k.THREE.Group();\n```"
         sid = label.split()[-1]
-        return f"```js\nimport {{ scene }} from '../lib/director.js';\nscene('{sid}', () => ({{ update() {{}} }}));\n```"
+        return f"```js\nimport {{ scene }} from '../lib/director.js';\nscene('{sid}', (k) => {{ {"k.chase();" if "- ship:" in prompt else ""} return {{ update() {{}} }}; }});\n```"
 
     @property
     def scene_calls(self):

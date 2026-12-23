@@ -105,6 +105,11 @@ function patch(material, u) {
   };
 }
 
+// The view of a driving game: screen heights (0 top, 1 bottom) of the way ahead and of the ship, and the most the ship turns out of the view.
+const AHEAD = 0.36, LOW = 0.63, TURN = THREE.MathUtils.degToRad(22), HALF_FOV = Math.tan(THREE.MathUtils.degToRad(17.5));
+// Where a travel leg ends and the planet Scene after it begins, in planet radii. Uranus lies on its side: seen from the front its rings are a line.
+export const JOIN = { uranus: [5.2, 1.2, 6], other: [0, 0, 8] };
+
 const ATMOSPHERE = { earth: [0x5aa6ff, 0.9], venus: [0xf3d9a4, 0.45], 'venus-surface': [0xd98b4a, 0.5], mars: [0xd99a78, 0.3], jupiter: [0xd9c3a3, 0.18], saturn: [0xe3cf9f, 0.16], uranus: [0x9fe6ee, 0.4], neptune: [0x5f8dff, 0.55] };
 const FLAT = { jupiter: 0.935, saturn: 0.902 };      // polar radius over equatorial radius
 // [radius, width, opacity] in planet radii. Uranus's rings are a few km wide: drawn wider so that they can be seen.
@@ -486,6 +491,70 @@ export function makeKit(s, look, store) {
   k.custom = (id, { size = 1 } = {}) => {
     if (!store.custom?.[id]) throw new Error(`no custom Body "${id}" in this film`);
     return holder(id, store.custom[id](k), size / 2, size);
+  };
+  k.chase = (path, { id = 'ship', size = 0.25, distance = 4.8 } = {}) => {
+    const curve = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(...p)), false, 'centripetal');
+    const ship = k.custom(id, { size });
+    // a spot light, not a point light: the planets take pointLights[0] to be the sun
+    const lamp = new THREE.SpotLight(0xcfe0ff, 1.2, distance * size * 2.5, 0.35, 0.8, 0);
+    scene.add(lamp, lamp.target);
+    const heading = (x) => curve.getTangentAt(clamp01(x)).normalize(), UP = new THREE.Vector3(0, 1, 0);
+    const low = Math.atan((LOW - 0.5) * 2 * HALF_FOV), high = Math.atan((0.5 - AHEAD) * 2 * HALF_FOV);
+    return (x, t = 0, look) => {
+      const p = curve.getPointAt(clamp01(x)), now = heading(x), lag = heading(x - 0.06);
+      // the camera follows a little late, so the ship turns first; `look` keeps a place ahead
+      const F = look ? lag.clone().lerp(new THREE.Vector3(...look).sub(p).normalize(), 0.92).normalize() : lag;
+      const R = new THREE.Vector3().crossVectors(F, UP).normalize(), U = new THREE.Vector3().crossVectors(R, F);
+      const bank = Math.max(-0.5, Math.min(0.5, new THREE.Vector3().crossVectors(lag, heading(x + 0.04)).y * 2.5));
+      const H = now.clone(), off = F.angleTo(now);
+      if (off > TURN) {
+        const axis = new THREE.Vector3().crossVectors(F, now);
+        H.copy(F).applyAxisAngle(axis.lengthSq() > 1e-8 ? axis.normalize() : U, TURN);
+      }
+      const Z = new THREE.Vector3().crossVectors(H, UP).normalize(), Y = new THREE.Vector3().crossVectors(Z, H);
+      ship.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(H, Y, Z));
+      ship.rotateX(-bank + 0.035 * Math.sin(0.9 * t));
+      ship.position.copy(p).addScaledVector(R, size * 0.05 * Math.sin(1.1 * t)).addScaledVector(U, size * 0.035 * Math.sin(1.7 * t));
+      const d = distance * size, down = low + high;
+      camera.position.copy(p).addScaledVector(F, -d * Math.cos(down)).addScaledVector(U, d * Math.sin(down));
+      camera.up.copy(U).applyAxisAngle(F, -bank * 0.25);
+      camera.lookAt(F.clone().multiplyScalar(Math.cos(high)).addScaledVector(U, -Math.sin(high)).add(camera.position));
+      lamp.position.copy(camera.position);
+      lamp.target.position.copy(p);
+    };
+  };
+  k.cruise = (id, { from = 90, speed = 9 } = {}) => {
+    k.stars();
+    k.sunlight();
+    k.planet(id, { radius: 1, spin: 0.05 });
+    if (RINGS[id]) k.rings(id);
+    const end = new THREE.Vector3(...(JOIN[id] || JOIN.other)), near = end.length(), dir = end.clone().normalize();
+    const drive = k.chase([1, 0.5, 0].map((f) => dir.clone().multiplyScalar(near + (from - near) * f).toArray()));
+    // dust streaming past: short streaks along the camera's own view axis
+    const r = rng(11), dust = Array.from({ length: 420 }, () => ({ a: r() * 2 * Math.PI, q: 0.35 + 3.2 * r(), z: r() * 30, b: 0.25 + 0.75 * r() }));
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(dust.length * 6), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(dust.length * 6), 3));
+    const streaks = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    streaks.frustumCulled = false;
+    scene.add(streaks);
+    return (x, t) => {
+      // the distance shrinks by the same share each second, so the dot grows steadily and is still moving when it arrives
+      const d = from * (near / from) ** clamp01(x);
+      drive((from - d) / (from - near), t, [0, 0, 0]);
+      const pos = g.attributes.position, col = g.attributes.color, fade = clamp01(t / 0.8) * clamp01((k.duration - t) / 1.2);
+      dust.forEach((q, i) => {
+        const z = ((q.z + speed * t) % 30) - 29, b = q.b * fade * clamp01((z + 29) / 12);
+        const cx = q.q * Math.cos(q.a), cy = q.q * Math.sin(q.a);
+        pos.setXYZ(2 * i, cx, cy, z);
+        pos.setXYZ(2 * i + 1, cx, cy, z - 0.9);
+        col.setXYZ(2 * i, 0.55 * b, 0.7 * b, b);
+        col.setXYZ(2 * i + 1, 0, 0, 0);
+      });
+      pos.needsUpdate = col.needsUpdate = true;
+      streaks.position.copy(camera.position);
+      streaks.quaternion.copy(camera.quaternion);
+    };
   };
   return k;
 }

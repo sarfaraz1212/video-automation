@@ -7,9 +7,10 @@ from book import voice
 from book.story import WORDS_PER_SECOND, words
 
 LEAD, TAIL, PAUSE, RATE, SEED = 0.3, 0.8, 0.35, 48000, 11
-MAX_SECONDS = 179
-TAGS = {"English": {"sizes": "Sizes to scale, distances not", "true": "Sizes and distances to scale", "none": "Not to scale", "what_if": "What if", "illustration": "Illustration"},
-        "Hindi": {"sizes": "आकार सही अनुपात में, दूरियाँ नहीं", "true": "आकार और दूरियाँ सही अनुपात में", "none": "अनुपात में नहीं", "what_if": "मान लीजिए", "illustration": "काल्पनिक चित्र"}}
+MAX_SECONDS = 179      # an Instagram Reel: hard limit
+TRAVEL = 7.0           # silent flight to the next planet: held at 2x in Instagram it reads as a boost
+TAGS = {"English": {"sizes": "Sizes to scale, distances not", "true": "Sizes and distances to scale", "none": "Not to scale", "what_if": "What if", "illustration": "Illustration", "next": "Next", "hold": "Hold to speed up"},
+        "Hindi": {"sizes": "आकार सही अनुपात में, दूरियाँ नहीं", "true": "आकार और दूरियाँ सही अनुपात में", "none": "अनुपात में नहीं", "what_if": "मान लीजिए", "illustration": "काल्पनिक चित्र", "next": "आगे", "hold": "तेज़ करने के लिए दबाए रखें"}}
 
 
 def r3(v):
@@ -39,15 +40,52 @@ def silent_take(sentences, folder, language="English"):
     return take
 
 
+def legs(plan):
+    """The plan's Scenes (by index) that a ship film flies to: a new subject, except the ending."""
+    s = plan["scenes"]
+    return [i for i in range(1, len(s)) if "ship" in s[i]["bodies"] and s[i]["subject"] != s[i - 1]["subject"] and s[i]["purpose"] != "conclusion"]
+
+
+def add_travel(take, plan, folder):
+    """TRAVEL seconds of silence in take.wav before each Scene of `legs`; that Scene's first segment is marked "travel"."""
+    first, n = {}, 0
+    for i, sc in enumerate(plan["scenes"]):
+        first[i], n = n, n + len(sc["sentences"])
+    marks = [first[i] for i in legs(plan)]
+    if not marks:
+        return take
+    path = Path(folder) / "take.wav"
+    with wave.open(str(path)) as w:
+        params, frames = w.getparams(), w.readframes(w.getnframes())
+    step = params.nchannels * params.sampwidth
+    out, done = [], 0
+    for k in marks:
+        cut = round(take["segments"][k]["start"] * params.framerate) * step
+        out += [frames[done:cut], bytes(round(TRAVEL * params.framerate) * step)]
+        done = cut
+    with wave.open(str(path), "wb") as w:
+        w.setparams(params)
+        w.writeframes(b"".join([*out, frames[done:]]))
+    shift = 0.0
+    for j, seg in enumerate(take["segments"]):
+        if j in marks:
+            shift += TRAVEL
+            seg["travel"] = TRAVEL
+        seg["start"], seg["end"], seg["speech"] = r3(seg["start"] + shift), r3(seg["end"] + shift), [r3(x + shift) for x in seg["speech"]]
+    take["duration"] = r3(take["duration"] + shift)
+    (Path(folder) / "take.json").write_text(json.dumps(take, ensure_ascii=False, indent=1), encoding="utf-8")
+    return take
+
+
 def make_take(plan, request, folder, cfg, narrate=voice.narrate):
     """The film's Take in `folder`: VoiceStudio reads each sentence as one segment, so its times are exact; a silent film gets a silent Take."""
     sentences = [s["text"] for scene in plan["scenes"] for s in scene["sentences"]]
     language = request["language"]
     if not request["voice"]:
-        return silent_take(sentences, folder, language)
+        return add_travel(silent_take(sentences, folder, language), plan, folder)
     profile = (cfg.get("book_narrator_profile_hindi") if language == "Hindi" else None) or cfg["book_narrator_profile"]
     try:
-        return narrate(sentences, folder, cfg["voicestudio_url"], profile, SEED, language=language)
+        return add_travel(narrate(sentences, folder, cfg["voicestudio_url"], profile, SEED, language=language), plan, folder)
     except voice.TooLong as e:
         raise RuntimeError(f"{e}: send the plan back with a note to shorten it") from None
 
@@ -62,17 +100,26 @@ def assemble(plan, take, illustrations=()):
     scenes = []
     for i, sc in enumerate(plan["scenes"]):
         sentences = []
+        travel = 0
         for s in sc["sentences"]:
             h = next(heard)
+            travel = travel or h.get("travel", 0)
             sentences.append({"id": h["id"], "text": s["text"], "start": r3(LEAD + h["start"]), "end": r3(LEAD + h["end"]),
                               "speech": [r3(LEAD + x) for x in h["speech"]], "beat": s["beat"], "label": (s.get("label") or {}).get("text")})
         mine = [tags[sc["scale"]]] if sc["scale"] in tags else []
         mine += [tags["what_if"]] if sc.get("what_if") else []
         mine += [tags["illustration"]] if set(sc["bodies"]) & set(illustrations) else []
-        scenes.append({"id": sc["scene_id"], "order": i + 1, "start": sentences[0]["start"] if i else 0, "purpose": sc["purpose"], "scale": sc["scale"],
+        if travel:
+            planet = sc["subject"]
+            scenes.append({"id": "sc-go-" + sc["scene_id"][3:], "start": r3(sentences[0]["start"] - travel), "purpose": "travel", "scale": "none", "distances": [],
+                           "subject": planet, "bodies": [planet, "ship"], "set": f"A travel flight to {planet}, written by the program.",
+                           "camera": f"The chase view flies forward until {planet}, radius 1 at the origin, fills the way ahead.",
+                           "transition": "dip", "tags": [], "sentences": [], "instructions": [], "next": planet.replace("-", " ").title()})
+        scenes.append({"id": sc["scene_id"], "start": sentences[0]["start"] if i else 0, "purpose": sc["purpose"], "scale": sc["scale"],
                        "distances": [{"a": d["a"], "b": d["b"], "km": facts[d["fact"]]["value"]} for d in sc.get("distances", [])],
                        **{key: sc[key] for key in ("subject", "bodies", "set", "camera", "transition")}, "tags": mine, "sentences": sentences, "instructions": []})
     for i, s in enumerate(scenes):
+        s["order"] = i + 1
         s["end"] = scenes[i + 1]["start"] if i + 1 < len(scenes) else total
         s["duration"] = r3(s["end"] - s["start"])
     return {"workspace": "space", "duration": total, "title": plan["title"], "silent": bool(take.get("silent")), "language": language, "look": plan["look"], "scenes": scenes}

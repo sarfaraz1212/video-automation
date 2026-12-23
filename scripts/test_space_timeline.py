@@ -87,20 +87,13 @@ class BothTakes(unittest.TestCase):
             self.assertEqual(tl["scenes"][-1]["end"], tl["duration"])
         self.assertEqual((self.films["silent"]["silent"], self.films["voiced"]["silent"]), (True, False))
 
-    def test_captions_labels_and_tags(self):
-        for name, tl in self.films.items():
-            rows = re.findall(r'class="clip (\w+)" data-start="([\d.]+)" data-duration="([\d.]+)".*?<span>(.*?)</span>', builder.overlays(tl))
-            by = lambda kind: [(float(a), round(float(a) + float(d), 3), t) for c, a, d, t in rows if c == kind]
-            words, labels, tags = by("word"), by("label"), by("tag")
-            sizes = [len(t.split()) for _, _, t in words]
-            self.assertEqual(max(sizes), 1 if name == "voiced" else 5, name)
-            self.assertTrue(all(x[1] <= y[0] + 0.002 for x, y in zip(words, words[1:])), "one caption at a time")
-            a, b = tl["scenes"]
-            said = [n for n in a["sentences"] if n["label"]]
-            self.assertEqual([t for _, _, t in labels], ["Olympus Mons", "2 moons", "27% as wide", "384,400 km"])
-            self.assertEqual(labels[0][:2], (said[0]["start"], said[1]["start"]))
-            self.assertEqual(labels[1][:2], (said[1]["start"], a["end"]))
-            self.assertEqual(tags, [(b["start"], b["end"], "Sizes to scale, distances not")])
+    def test_the_text_of_each_sentence_carries_its_label_and_the_scale_note(self):
+        for tl in self.films.values():
+            html = builder.overlays(tl)
+            said = [n for s in tl["scenes"] for n in s["sentences"]]
+            self.assertEqual(html.count('class="clip say"'), len(said))
+            self.assertEqual(re.findall(r"<b>(.*?)</b>", html), ["Olympus Mons", "2 moons", "27% as wide", "384,400 km"])
+            self.assertEqual(html.count("<i>Sizes to scale, distances not</i>"), len(tl["scenes"][1]["sentences"]))
 
     def test_a_film_over_179_seconds_is_refused(self):
         long = {**self.FIXTURE, "scenes": [{**s, "scene_id": f"sc-{i}", "sentences": s["sentences"] * 9} for i, s in enumerate(self.FIXTURE["scenes"])]}
@@ -112,6 +105,26 @@ class BothTakes(unittest.TestCase):
             raise timeline.voice.TooLong("the narration is 200.0 s long")
         with self.assertRaisesRegex(RuntimeError, "shorten"):
             timeline.make_take(self.FIXTURE, {"voice": True, "language": "English"}, self.tmp, {"voicestudio_url": "u", "book_narrator_profile": "p"}, long)
+
+
+class Travel(unittest.TestCase):
+    def test_a_ship_film_gets_a_silent_flight_before_each_new_planet_but_not_before_the_ending(self):
+        tmp = Path(tempfile.mkdtemp(prefix="sp-"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        sc = lambda i, subject, purpose: {"scene_id": f"sc-0000000{i}", "purpose": purpose, "scale": "none", "subject": subject, "bodies": [subject, "ship"], "set": "s", "camera": "c",
+                                         "transition": "cut", "sentences": [{"text": "We fly on.", "beat": "b", "label": None}]}
+        plan = {"title": "t", "look": {}, "facts": [], "scenes": [sc(1, "mercury", "hook"), sc(2, "venus", "point"), sc(3, "earth", "point"), sc(4, "earth", "conclusion")]}
+        plain = timeline.assemble(plan, timeline.silent_take(["We fly on."] * 4, tmp))
+        take = timeline.make_take(plan, {"voice": False, "language": "English"}, tmp, {})
+        tl = timeline.assemble(plan, take)
+        self.assertEqual([(s["purpose"], s.get("next")) for s in tl["scenes"]],
+                         [("hook", None), ("travel", "Venus"), ("point", None), ("travel", "Earth"), ("point", None), ("conclusion", None)])
+        self.assertEqual(timeline.validate(tl), [])
+        self.assertEqual(round(tl["duration"] - plain["duration"], 2), 2 * timeline.TRAVEL)
+        self.assertEqual([s["duration"] for s in tl["scenes"] if s["purpose"] == "travel"], [timeline.TRAVEL] * 2)
+        with wave.open(take["file"]) as w:
+            self.assertAlmostEqual(w.getnframes() / w.getframerate(), take["duration"], 2)
+        self.assertLessEqual(timeline.MAX_SECONDS, 179)
 
 
 if __name__ == "__main__":

@@ -38,7 +38,8 @@ STEP 1, FACTS. Search the web and open the pages you rely on. Prefer nasa.gov, j
 - Use "estimate" or "debated" when scientists give a range or disagree, and let the narration say so ("about", "may").
 
 STEP 2, STORY.
-- The first sentence is the hook: at most 14 words, a surprising question or claim that the film then pays off. The last Scene answers it.
+- The first sentence is the hook: at most 14 words, a surprising claim or question about what is ahead in the first Scene. The last Scene is a short ending.
+- Never open on an overview of the solar system or of the whole set: the first frame is already flying toward the first subject.
 - One idea per sentence, at most 22 words, easy to say aloud. Each sentence follows from the one before.
 - Every sentence between the hook and the conclusion cites the facts it states. A sentence with a number always cites one.
 - An imagined Scene has "what_if": true, and its first sentence says so in words ("Imagine", "If").
@@ -46,8 +47,11 @@ STEP 2, STORY.
 STEP 3, PICTURES.
 - Give every sentence its own "beat": the one thing that visibly changes in 3D while that sentence is spoken, and that shows what it says. Good beats: "the camera drops from orbit to the cloud tops"; "Venus turns a quarter while the Sun circles behind it once". A beat is movement of a body, the camera or the light.
 - A Scene is one place and one continuous camera move with 1 to 3 sentences. Start a new Scene when the place changes.
+- There are no captions: each sentence is shown whole on screen as the text that explains what is happening, with the label as a short headline over it.
+- A SPACESHIP FILM: the spaceship has the body id "ship" and is in every Scene. Each Scene is seen like a driving game, from behind and above the ship: "camera" says only the path the ship flies, always forward (toward the planet, past it, around it), never a camera that leaves the ship or looks from far away. Rings seen edge-on or a full orbit still have the ship in front, seen from behind.
+- In a spaceship film the program adds a wordless travel flight between two Scenes with different subjects. Do not write travel Scenes or travel sentences; LENGTH above is the narration alone.
 - "set" gives each body's position and size in units of the subject's radius, and the direction of the sunlight. "camera" gives where it starts, where it ends and what it looks at, in the same units.
-- The frame is 9:16. Keep the subject in the middle, between 22% and 62% of the height: labels stand above it and captions below.
+- The frame is 9:16. The text stands at the top. Keep the subject between 28% and 62% of the height (with a ship, the planet ahead is at about 36% and the ship at 63%).
 - Make neighbouring Scenes differ in distance, direction or light: a wide view after a close one, a night side after a day side.
 - Be honest about size. Choose "scale" for each Scene; the program prints the matching note on screen.
 - A label is a number or a name worth remembering, at most 5 words. Use one where it helps and null elsewhere.
@@ -146,6 +150,7 @@ RULES
 - With scale "sizes" or "true", each body's radius is its radius_km divided by the subject's radius_km. With "true", distances follow the same division.
 - Light it like space: one sun, deep shadows, a night side that is nearly black. Keep highlights below pure white.
 - Randomness comes from k.rng(seed). Use only what k offers and k.THREE. The program adds the words, labels, notes and sound.
+- With a ship in the Scene: fly it with k.chase and never touch k.camera. Where "camera" asks for another view, keep the chase view and get the effect with the path and with `look`.
 - The library's builders register their body. Register a shape you build yourself with k.body(id, object, radius), using the id from the plan.
 - In a shader, clamp the base of every pow() to zero or more.
 
@@ -164,7 +169,8 @@ YOUR SCENE (times are film seconds):
 <<SCENE>>
 
 ITS BODIES:
-<<BODIES>>"""
+<<BODIES>>
+<<JOINS>>"""
 
 BODY = """Build ONE 3D object for a vertical space film. Every Scene that shows it uses your module, so it looks the same throughout.
 

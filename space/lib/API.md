@@ -35,6 +35,16 @@ Returns a function that gives the same series of numbers 0..1 for the same seed.
 ### `fly(points, x)`
 A point on a smooth curve through `points` (arrays `[x, y, z]` or Vector3), x from 0 (first) to 1 (last) at even speed. Returns a new Vector3. For cameras and craft. `k.camera.position.copy(k.fly([[0, 1, 9], [3, 0.5, 5], [0, 0, 4]], k.ease(t / k.duration)))`
 
+## A spaceship: the chase view
+
+A film with a spaceship is seen like a driving game: from behind and a little above the ship, which stays low in the middle and is seen from the back, with the way ahead above it. `chase` owns the ship and the camera. In such a Scene never set `k.camera` and never make the ship yourself: you only choose the path.
+
+### `chase(path, options)`
+Makes the ship (the Body `ship`, registered) and returns `drive(x, t, look)`; call it in `update`. `path` is 2 or more points `[x, y, z]` the ship flies through, `x` is 0 (first) to 1 (last) along it, `t` the Scene's seconds (for the floating), `look` an optional `[x, y, z]` to keep ahead in view, usually a planet's centre: it then stands above the ship, about a third of the way down the frame. `{size: 0.25 (the ship's length), distance: 4.8 (ship lengths the camera is behind)}`. The ship banks in curves and the camera follows a little late. Without `look` the camera looks along the path. Keep the path mostly level, and at least 1.6 radii from a planet's centre. Fly forward all the time: `x` grows at an even speed. `const drive = k.chase([[0, 0, 8], [1, 0.2, 4], [3, 0.4, 0]]); update(t) { drive(t / k.duration, t, [0, 0, 0]); }`
+
+### `cruise(id, options)`
+A whole travel leg to planet `id`, written by the program: stars, the ship in the chase view, streaming dust and the planet growing from a dot. Returns `go(x, t)`. `{from: 90, speed: 9}`. `const go = k.cruise('venus'); update(t) { go(t / k.duration, t); }`
+
 ## Every Scene
 
 ### `sunlight(options)`

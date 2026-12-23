@@ -38,7 +38,11 @@ export async function start(custom = {}) {
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), timeline.look.bloom, 0.6, 0.9));
   composer.addPass(new OutputPass());
 
+  // the words fade in and out, from film time alone like everything else
+  const texts = [...document.querySelectorAll('.say, .hint')].map((el) => ({ el: el.firstElementChild, a: +el.dataset.start, b: +el.dataset.start + +el.dataset.duration, pulse: el.classList.contains('hint') }));
+
   function at(t) {
+    for (const x of texts) x.el.style.opacity = clamp01((t - x.a) / 0.5) * clamp01((x.b - t) / 0.4) * (x.pulse ? 0.8 + 0.2 * Math.sin(5 * t) : 1);
     const i = Math.max(0, built.findLastIndex((x) => x.s.start <= t));
     const { s, k, update } = built[i], next = built[i + 1];
     const b = (n) => clamp01((t - s.sentences[n].start) / (s.sentences[n].end - s.sentences[n].start));

@@ -17,7 +17,7 @@ LOOK = {"mood": "calm", "palette": ["#0b1020"], "stars": 0.5, "bloom": 0.3}
 BODIES = {"ship": {"id": "ship", "source": "custom", "build": "a cone on a tube", "size_km": None}}
 
 
-def code(sid, note=""):
+def code(sid, note="k.chase();"):
     return f"```js\nimport {{ scene }} from '../lib/director.js';\nscene('{sid}', (k) => {{ {note} return {{ update() {{}} }}; }});\n```"
 
 
@@ -64,7 +64,7 @@ class Scenes(unittest.TestCase):
         got = self.write(model)
         self.assertEqual((got["ok"], got["attempts"], got["warnings"]), (True, 1, []))
         self.assertIn("scene('sc-00000001'", (self.tmp / "scenes" / "sc-00000001.js").read_text(encoding="utf-8"))
-        self.assertIn("k.custom('ship'", model.prompts[0])
+        self.assertIn("k.chase(", model.prompts[0])
         self.assertNotIn("<<", model.prompts[0])
         self.write(model)
         self.assertEqual(len(model.prompts), 1)
@@ -73,7 +73,7 @@ class Scenes(unittest.TestCase):
         self.assertEqual(len(model.prompts), 2)
 
     def test_a_bad_reply_is_sent_back_with_its_faults_named(self):
-        model = Model("no code", code("sc-00000001", "Math.random();"), code("sc-00000001"))
+        model = Model("no code", code("sc-00000001", "k.chase(); Math.random();"), code("sc-00000001"))
         self.assertEqual(self.write(model)["attempts"], 3)
         self.assertIn("exactly one ```js block", model.prompts[1])
         self.assertIn("may not use Math.random", model.prompts[2])
@@ -88,6 +88,22 @@ class Scenes(unittest.TestCase):
         got = self.write(Model(code("sc-00000001")), probe=probe(motion=0))
         self.assertEqual(got["attempts"], 3)
         self.assertIn("hardly moves", got["warnings"][0])
+
+    def test_a_ship_is_always_seen_by_the_chase_camera(self):
+        model = Model(code("sc-00000001", ""), code("sc-00000001", "k.chase(); k.camera.position.set(0, 0, 9);"), code("sc-00000001"))
+        self.assertEqual(self.write(model)["attempts"], 3)
+        self.assertIn("k.chase", model.prompts[1].split("rejected")[1])
+        self.assertIn("k.camera", model.prompts[2].split("rejected")[1])
+
+    def test_a_travel_leg_is_written_by_the_program_and_its_neighbours_are_told_the_joins(self):
+        leg = {**self.tl["scenes"][0], "id": "sc-go-00000002", "purpose": "travel", "sentences": [], "subject": "venus", "next": "Venus"}
+        self.tl["scenes"].insert(1, leg)
+        model = Model(code("sc-00000001"))
+        self.write(model, 1)
+        self.assertEqual(model.prompts, [])
+        self.assertIn("k.cruise('venus')", (self.tmp / "scenes" / "sc-go-00000002.js").read_text(encoding="utf-8"))
+        self.assertIn("leaves the frame", scenes.scene_prompt(self.tl, 0, BODIES, self.assets))
+        self.assertIn("[0, 0, 8]", scenes.scene_prompt(self.tl, 2, BODIES, self.assets))
 
     def test_a_custom_body_is_written_once_and_shared(self):
         model = Model(BODY_CODE)

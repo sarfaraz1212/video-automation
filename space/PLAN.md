@@ -112,7 +112,7 @@ Every function of reference I's table, in `space/lib/space.js`, and its descript
 ### Task 6. Voice, silent timing, words on screen
 The rest of `space/timeline.py`, reference F.
 
-**Check:** `scripts/test_space_timeline.py` proves, for a voiced and a silent Take: Scenes cover the film with no gap or overlap; each beat lies inside its Scene; captions show one word at a time with a voice and at most five words without one; every label and tag appears at its time; a film over 179 s is refused. Rebuild the test card with a silent Take made from the fixture plan, and it still renders.
+**Check:** `scripts/test_space_timeline.py` proves, for a voiced and a silent Take: Scenes cover the film with no gap or overlap; each beat lies inside its Scene; one text per sentence, no captions; every label and tag appears with its sentence; a film over 179 s is refused. Rebuild the test card with a silent Take made from the fixture plan, and it still renders.
 
 ### Task 7. The Scene writer
 `space/scenes.py`, and the SCENE and BODY prompts. References E, I, J.
@@ -293,7 +293,8 @@ STEP 1, FACTS. Search the web and open the pages you rely on. Prefer nasa.gov, j
 - Use "estimate" or "debated" when scientists give a range or disagree, and let the narration say so ("about", "may").
 
 STEP 2, STORY.
-- The first sentence is the hook: at most 14 words, a surprising question or claim that the film then pays off. The last Scene answers it.
+- The first sentence is the hook: at most 14 words, a surprising claim or question about what is ahead in the first Scene. The last Scene is a short ending.
+- Never open on an overview: the first frame is already flying toward the first subject.
 - One idea per sentence, at most 22 words, easy to say aloud. Each sentence follows from the one before.
 - Every sentence between the hook and the conclusion cites the facts it states. A sentence with a number always cites one.
 - An imagined Scene has "what_if": true, and its first sentence says so in words ("Imagine", "If").
@@ -302,7 +303,7 @@ STEP 3, PICTURES.
 - Give every sentence its own "beat": the one thing that visibly changes in 3D while that sentence is spoken, and that shows what it says. Good beats: "the camera drops from orbit to the cloud tops"; "Venus turns a quarter while the Sun circles behind it once". A beat is movement of a body, the camera or the light.
 - A Scene is one place and one continuous camera move with 1 to 3 sentences. Start a new Scene when the place changes.
 - "set" gives each body's position and size in units of the subject's radius, and the direction of the sunlight. "camera" gives where it starts, where it ends and what it looks at, in the same units.
-- The frame is 9:16. Keep the subject in the middle, between 22% and 62% of the height: labels stand above it and captions below.
+- The frame is 9:16. Keep the subject in the middle, between 22% and 62% of the height: with a ship, the text stands at the top, the planet ahead at about 36% and the ship at 63% (see F2; `briefs.py` has the full wording).
 - Make neighbouring Scenes differ in distance, direction or light: a wide view after a close one, a night side after a day side.
 - Be honest about size. Choose "scale" for each Scene; the program prints the matching note on screen.
 - A label is a number or a name worth remembering, at most 5 words. Use one where it helps and null elsewhere.
@@ -404,13 +405,21 @@ VoiceStudio's voice may not be used commercially. A voiced film carries `book.re
 
 `distances` holds `{"a", "b", "km"}` here, with the fact's value filled in. `validate()` refuses gaps, overlaps, a Scene of zero length, a sentence outside its Scene, a repeated ID, and a film over 179 s. Model it on `book/timeline.py`.
 
-**Words on screen** are HTML elements over the canvas, all with the plate of the Appendix's `index.html`. The plate is needed: **[tested]** white text straight on a planet fails the contrast check.
+**Text on screen** (changed 2026-12-23 at the user's request: no captions, no plate or box behind any text). HTML over the canvas, legible through type (EB Garamond and Montserrat, bundled with HyperFrames) and a soft shadow, faded in and out by `director.js` from film time, at the top of the Reel safe band (y 168 to 1330), never on the ship.
 
 | Element | Content | When |
 |---|---|---|
-| `.word` | `book.captions.times(...)` over the sentence's `speech` span; one word with a voice, groups of up to 5 words without | while spoken |
-| `.label` | the sentence's label | from its sentence's start until the Scene ends or the next label starts |
-| `.tag` | `sizes`: "Sizes to scale, distances not". `true`: "Sizes and distances to scale". `none`: "Not to scale". `what_if`: "What if". A body marked `illustration`: "Illustration". Several are joined with " · ". | the whole Scene |
+| `.say` | the sentence's label as a short headline, the whole sentence, and the Scene's tiny scale note (`sizes`: "Sizes to scale, distances not"; `true`: "Sizes and distances to scale"; `none`: "Not to scale"; `what_if`; `illustration`) | from the sentence's start until the next sentence or the Scene's end |
+| `.say` on a travel leg | "Next: <planet>" | the leg |
+| `.hint` | "Hold to speed up" with chevrons, right side, mid-height (clear of Instagram's buttons) | travel legs only |
+
+## F2. The chase view and travel legs (added 2026-12-23)
+
+- A film with a spaceship (body id `ship`) is seen like a driving game: `k.chase(path)` owns ship and camera (behind and a little above, ship at 63% of the height, the way ahead at 36%). The Scene writer only chooses the path; a ship Scene without `k.chase`, or one that touches `k.camera`, is refused.
+- No overview opening: the first frame is already flying to the first subject.
+- The film is an Instagram Reel: 179.0 s at most (hard). Before each Scene with a new subject (not the conclusion) the Take gets `timeline.TRAVEL` = 7 s of silence and the timeline a `travel` Scene, written by the program (`k.cruise(planet)`: the planet grows from a dot, dust streams past). No words but "Next: <planet>", so nothing is lost when a viewer holds to play at 2x. No interaction is built: the 2x is Instagram's own.
+- Joins: a leg ends where the planet Scene begins (planet radius 1 at the origin, path from [0,0,8], Uranus [5.2,1.2,6], default sunlight); a Scene before a leg flies on so that its planet leaves the frame, and the leg starts with a short dip.
+- The plan and its word count hold narration only. For eight planets ask for about 105 s; the legs add 49 s.
 
 Tags follow the film's language. For Hindi, copy `book/fonts/NotoSansDevanagari.ttf` into the project and declare it as `_page` in `book/builder.py` does.
 
@@ -535,6 +544,8 @@ Build from a clean folder every time, so that no file of an earlier version stay
 | `comet(id, {size, tail})` | a small core with a tail pointing away from the sun; marked `illustration` |
 | `model(id, {size})` | a NASA model scaled to `size`; a file that needs a decoder the project lacks is an error |
 | `custom(id, {size})` | the film's own Body |
+| `chase(path, {size, distance})` | the ship and the chase camera; returns `drive(x, t, look)` |
+| `cruise(id, {from, speed})` | a whole travel leg |
 
 Rules for the library:
 - All motion comes from `t`.

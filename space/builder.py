@@ -1,48 +1,49 @@
-"""Writes video/project/, the HyperFrames project of a Space film: the 3D page, its library, the Scenes and the words on screen."""
+"""Writes video/project/, the HyperFrames project of a Space film: the 3D page, its library, the Scenes and the text on screen."""
 import json
 import shutil
 import wave
 from pathlib import Path
 
-from book import captions
 from book.builder import DEVANAGARI, _esc
+
+from . import timeline
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 THREE = HERE / "node_modules" / "three"
 ADDONS = ["postprocessing/" + n for n in ("EffectComposer", "Pass", "RenderPass", "ShaderPass", "MaskPass", "UnrealBloomPass", "OutputPass")] + \
          ["shaders/" + n for n in ("CopyShader", "LuminosityHighPassShader", "OutputShader")] + ["loaders/GLTFLoader", "loaders/DRACOLoader", "utils/BufferGeometryUtils", "utils/SkeletonUtils"]
-PER_GROUP = 5      # words on screen at once in a silent film
 
 
 def r3(v):
     return round(v, 3)
 
 
-def _clip(cls, i, start, end, track, kind, text):
-    return f'<div id="{cls[0]}{i}" class="clip {cls}" data-start="{r3(start)}" data-duration="{r3(end - start)}" data-track-index="{track}" data-track-kind="{kind}"><span>{_esc(text)}</span></div>'
+def _clip(cls, i, start, end, track, inner):
+    return f'<div id="{cls[0]}{i}" class="clip {cls}" data-start="{r3(start)}" data-duration="{r3(end - start)}" data-track-index="{track}" data-track-kind="graphics"><div>{inner}</div></div>'
 
 
 def overlays(tl):
-    """The words, labels and tags as HTML elements over the canvas."""
-    words, labels, tags = [], [], []
+    """One text per sentence (its headline, the sentence, the tiny scale note), and on a travel leg the next planet and the hint. No captions."""
+    words = timeline.TAGS[tl.get("language", "English")]
+    says, hints = [], []
     for s in tl["scenes"]:
-        if s.get("tags"):
-            tags.append((s["start"], s["end"], " · ".join(s["tags"])))
-        named = [n for n in s["sentences"] if n.get("label")]
-        labels += [(n["start"], named[j + 1]["start"] if j + 1 < len(named) else s["end"], n["label"]) for j, n in enumerate(named)]
-        for n in s["sentences"]:
-            said = captions.times(n["text"], *n["speech"])
-            if tl["silent"]:
-                said = [(" ".join(w for w, _, _ in g), g[0][1], g[-1][2]) for g in (said[i:i + PER_GROUP] for i in range(0, len(said), PER_GROUP))]
-            words += [(a, b, w) for w, a, b in said]
-    rows = [("word", 3, "captions", words), ("label", 4, "graphics", labels), ("tag", 5, "graphics", tags)]
-    return "\n".join(_clip(cls, i, a, b, track, kind, text) for cls, track, kind, items in rows for i, (a, b, text) in enumerate(items))
+        note = f"<i>{_esc(' · '.join(s['tags']))}</i>" if s.get("tags") else ""
+        for j, n in enumerate(s["sentences"]):
+            head = f"<b>{_esc(n['label'])}</b>" if n.get("label") else ""
+            until = s["sentences"][j + 1]["start"] if j + 1 < len(s["sentences"]) else s["end"]
+            says.append((n["start"], until, f"{head}<span>{_esc(n['text'])}</span>{note}"))
+        if s.get("next"):
+            says.append((s["start"] + 0.4, s["end"], f"<b>{_esc(words['next'])}: {_esc(s['next'])}</b>"))
+            hints.append((s["start"] + 0.6, s["end"] - 0.3, f"<em>&#8250;&#8250;</em>{_esc(words['hold'])}"))
+    rows = [("say", 3, says), ("hint", 4, hints)]
+    return "\n".join(_clip(cls, i, a, b, track, inner) for cls, track, items in rows for i, (a, b, inner) in enumerate(items))
 
 
 def page(tl, voice_seconds, custom=()):
     hindi = tl.get("language") == "Hindi"
-    font = 'Inter, "Noto Sans Devanagari", sans-serif' if hindi else "Inter, sans-serif"
+    serif, sans = ('"EB Garamond", "Noto Sans Devanagari", serif', 'Montserrat, "Noto Sans Devanagari", sans-serif') if hindi else ('"EB Garamond", serif', "Montserrat, sans-serif")
+    spaced = "0" if hindi else "0.3em"      # letter spacing breaks Devanagari
     face = f'@font-face {{ font-family: "Noto Sans Devanagari"; src: url("{DEVANAGARI}"); font-weight: 100 900; }}\n' if hindi else ""
     imports = "".join(f"import './scenes/{s['id']}.js';\n" for s in tl["scenes"])
     imports += "".join(f"import b{i} from './bodies/{body}.js';\n" for i, body in enumerate(custom))
@@ -57,11 +58,13 @@ def page(tl, voice_seconds, custom=()):
 html, body {{ width: 1080px; height: 1920px; overflow: hidden; background: #000; }}
 #root {{ position: relative; width: 1080px; height: 1920px; overflow: hidden; }}
 #gl {{ position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }}
-.word, .label, .tag {{ position: absolute; left: 60px; right: 60px; text-align: center; font-family: {font}; font-weight: 700; color: #fff; }}
-.word {{ bottom: 600px; font-size: 84px; line-height: 1.15; }}
-.label {{ bottom: 1600px; font-size: 76px; line-height: 1.15; }}
-.tag {{ top: 340px; font-size: 34px; }}
-.word span, .label span, .tag span {{ display: inline-block; padding: 12px 36px; border-radius: 24px; background: #0b1020; }}
+.say, .hint {{ position: absolute; text-align: center; color: #fff; text-shadow: 0 2px 3px rgba(0,0,0,0.95), 0 0 14px rgba(0,0,0,0.9), 0 0 42px rgba(0,0,0,0.85); }}
+.say {{ left: 90px; right: 90px; top: 200px; }}
+.say b {{ display: block; font: 700 40px/1.3 {sans}; letter-spacing: {spaced}; text-transform: uppercase; color: #ffd9a0; margin-bottom: 18px; }}
+.say span {{ display: block; font: 400 60px/1.24 {serif}; text-wrap: balance; }}
+.say i {{ display: block; font: 400 22px/1.3 {sans}; letter-spacing: {spaced}; text-transform: uppercase; color: #c9d2e3; margin-top: 18px; }}
+.hint {{ right: 56px; top: 880px; width: 230px; font: 700 26px/1.5 {sans}; letter-spacing: 0.08em; text-transform: uppercase; }}
+.hint em {{ display: block; font: 400 84px/0.9 {serif}; color: #ffd9a0; }}
 </style>
 </head>
 <body>
@@ -82,7 +85,7 @@ window.__hf.buildReady.space = start({{{bodies}}});
 """
 
 
-def build(folder, timeline, scenes_dir, assets, voice=None):
+def build(folder, tl, scenes_dir, assets, voice=None):
     """assets: {"catalogue": {id: entry}, "custom": {body id: path of its module}}. Returns the project folder, written from empty.
     voice: the Take to use when it is not folder/voice/take.wav (a single Scene is probed in a folder of its own)."""
     folder = Path(folder)
@@ -105,7 +108,7 @@ def build(folder, timeline, scenes_dir, assets, voice=None):
         put(THREE / "examples" / "jsm" / f"{name}.js", f"lib/addons/{name}.js")
     for name in ("draco_wasm_wrapper.js", "draco_decoder.wasm"):      # NASA's models are Draco-compressed
         put(THREE / "examples" / "jsm" / "libs" / "draco" / "gltf" / name, f"lib/addons/libs/draco/gltf/{name}")
-    for s in timeline["scenes"]:
+    for s in tl["scenes"]:
         put(Path(scenes_dir) / f"{s['id']}.js", f"scenes/{s['id']}.js")
     custom = assets.get("custom") or {}
     for body, path in custom.items():
@@ -117,15 +120,15 @@ def build(folder, timeline, scenes_dir, assets, voice=None):
     put(voice, "assets/voice/take.wav")
     with wave.open(str(voice)) as w:
         voice_seconds = r3(w.getnframes() / w.getframerate())
-    if timeline.get("language") == "Hindi":
+    if tl.get("language") == "Hindi":
         put(ROOT / "book" / "fonts" / Path(DEVANAGARI).name, DEVANAGARI)
 
-    order = [s["id"] for s in timeline["scenes"]]
+    order = [s["id"] for s in tl["scenes"]]
     name = "space-" + folder.name
-    write("index.html", page(timeline, voice_seconds, list(custom)))
-    write("lib/data.js", "export default " + json.dumps({"timeline": timeline, "catalogue": assets["catalogue"]}, ensure_ascii=False) + ";\n")
-    write("timeline.json", json.dumps({**timeline, "workspace": "space"}, indent=2, ensure_ascii=False))
-    write("timing.json", json.dumps({"TOTAL": timeline["duration"], "ORDER": order, "OFF": {s["id"]: r3(s["start"]) for s in timeline["scenes"]}}))
+    write("index.html", page(tl, voice_seconds, list(custom)))
+    write("lib/data.js", "export default " + json.dumps({"timeline": tl, "catalogue": assets["catalogue"]}, ensure_ascii=False) + ";\n")
+    write("timeline.json", json.dumps({**tl, "workspace": "space"}, indent=2, ensure_ascii=False))
+    write("timing.json", json.dumps({"TOTAL": tl["duration"], "ORDER": order, "OFF": {s["id"]: r3(s["start"]) for s in tl["scenes"]}}))
     write("build-data.json", json.dumps({"scenes": [{"id": i, "shots": []} for i in order]}))
     write("hyperframes.json", json.dumps({"$schema": "https://hyperframes.heygen.com/schema/hyperframes.json",
                                           "paths": {"blocks": "compositions", "components": "compositions/components", "assets": "assets"}}, indent=2))

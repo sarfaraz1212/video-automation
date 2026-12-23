@@ -68,6 +68,8 @@ def _try_out(work, tl, code, assets, km, cfg, probe):
 
 def body_line(body_id, plan_bodies, assets):
     """What the writer is told about one body: what it is and the call that makes it."""
+    if body_id == "ship":
+        return "- ship: the film's spaceship. Fly it with k.chase(path), which makes it, registers it and owns the camera; you only choose the path."
     body = plan_bodies[body_id]
     entry = assets["catalogue"].get(body_id, {})
     radius = entry.get("radius_km") or (body.get("size_km") or 0) / 2
@@ -95,13 +97,36 @@ def _neighbour(tl, i):
     return json.dumps({"set": s["set"], "camera": s["camera"], "beats": [n["beat"] for n in s["sentences"]]}, ensure_ascii=False)
 
 
+def travel_code(s):
+    return f"""import {{ scene }} from '../lib/director.js';
+scene('{s['id']}', (k) => {{
+  const go = k.cruise('{s['subject']}');
+  return {{ update(t) {{ go(t / k.duration, t); }} }};
+}});
+"""
+
+
+def joins(tl, i):
+    """What a Scene is told about the travel flights before and after it."""
+    out = []
+    if i and tl["scenes"][i - 1]["purpose"] == "travel":
+        planet = tl["scenes"][i]["subject"]
+        at = "[5.2, 1.2, 6]" if planet == "uranus" else "[0, 0, 8]"
+        out.append(f"ARRIVAL: a travel flight hands over to this Scene. {planet} has radius 1 at [0, 0, 0], the k.chase path starts at {at} heading to it, look is [0, 0, 0] at t = 0, "
+                   "the ship's size is the default and the light is k.sunlight() with its defaults. Do not move the planet. Fly forward from the first frame.")
+    if i + 1 < len(tl["scenes"]) and tl["scenes"][i + 1]["purpose"] == "travel":
+        out.append("DEPARTURE: a travel flight follows. In the last 1.5 seconds the ship flies on past the planet into open space, so that the planet leaves the frame "
+                   "(end the path heading away into open space and ease `look` from the planet to a point far ahead on that heading, without a jump).")
+    return "\n".join(out)
+
+
 def scene_prompt(tl, i, plan_bodies, assets):
     s = tl["scenes"][i]
     mine = {k: s[k] for k in ("id", "purpose", "scale", "distances", "subject", "bodies", "set", "camera", "start", "end")}
     mine["sentences"] = [{"n": n, "text": x["text"], "start": x["start"], "end": x["end"], "beat": x["beat"], "label": x["label"]} for n, x in enumerate(s["sentences"])]
     return briefs.fill(briefs.SCENE, API=api_text(), EXAMPLE=EXAMPLE.read_text(encoding="utf-8"), LOOK=json.dumps(tl["look"], ensure_ascii=False),
                        BEFORE=_neighbour(tl, i - 1), AFTER=_neighbour(tl, i + 1), SCENE=json.dumps(mine, ensure_ascii=False, indent=1),
-                       BODIES="\n".join(body_line(b, plan_bodies, assets) for b in s["bodies"]))
+                       JOINS=joins(tl, i), BODIES="\n".join(body_line(b, plan_bodies, assets) for b in s["bodies"]))
 
 
 def scene_key(tl, i, plan_bodies, assets):
@@ -117,6 +142,11 @@ def checker(folder, tl, i, assets, km, cfg, probe, seen):
 
     def run_checks(code):
         static = check.static_errors(code, s["id"], cfg)
+        if "ship" in s["bodies"] and s["purpose"] != "travel" and not static:
+            if not re.search(r"\bk\.chase\(", code):
+                static.append("a film with a ship is seen from behind it: fly the ship with k.chase(path)")
+            if re.search(r"\bk\.camera\b", code):
+                static.append("k.chase owns the camera: do not use k.camera")
         if static:
             return static, []
         faults, seen[code] = _try_out(Path(folder) / "try" / s["id"], {**tl, "scenes": [s]}, code, assets, km, cfg, probe)
@@ -129,6 +159,11 @@ def write_scene(folder, tl, i, plan_bodies, assets, km, ask, cfg, probe=check.pr
     """scenes/<id>.js and .json of Scene i. assets: {"catalogue", "custom", "voice": path of take.wav}. Returns the .json's content."""
     folder, s = Path(folder), tl["scenes"][i]
     js, record = folder / "scenes" / f"{s['id']}.js", folder / "scenes" / f"{s['id']}.json"
+    if s["purpose"] == "travel":      # the program writes it: no model call
+        result = {"ok": True, "attempts": 0, "warnings": []}
+        _write(js, travel_code(s))
+        _write(record, json.dumps(result, ensure_ascii=False, indent=1))
+        return result
     key, old = scene_key(tl, i, plan_bodies, assets), _json(record)
     if old.get("key") == key and old.get("ok") and js.is_file():
         return old

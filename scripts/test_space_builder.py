@@ -1,5 +1,6 @@
 """Tests for space/builder.py (the HyperFrames project of a Space film). Run from E:\\video automation: python -I -X utf8 scripts\\test_space_builder.py"""
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -66,26 +67,43 @@ class Build(unittest.TestCase):
 
 
 class Words(unittest.TestCase):
-    def overlays(self, silent, text, labels=("first", None, "third")):
-        sentences = [{"id": f"s{i}", "text": text, "start": i * 4.0, "end": i * 4.0 + 3, "speech": [i * 4.0, i * 4.0 + 3], "label": label} for i, label in enumerate(labels)]
-        return builder.overlays({"silent": silent, "scenes": [{"start": 0, "end": 12, "tags": ["What if", "Illustration"], "sentences": sentences}]})
+    def overlays(self, labels=("Mercury", None), silent=True, text="one two three four five six seven."):
+        sentences = [{"id": f"s{i}", "text": text, "start": 0.3 + i * 4, "label": label} for i, label in enumerate(labels)]
+        return builder.overlays({"silent": silent, "language": "English", "scenes": [{"start": 0, "end": 9, "tags": ["Not to scale"], "sentences": sentences}]})
 
-    def test_silent_shows_at_most_five_words_and_voiced_one(self):
-        text = "one two three four five six seven."
-        silent = self.overlays(True, text, labels=(None,))
-        self.assertIn("<span>one two three four five</span>", silent)
-        self.assertIn("<span>six seven</span>", silent)
-        self.assertEqual(self.overlays(False, text, labels=(None,)).count('class="clip word"'), 7)
+    def test_one_whole_text_per_sentence_and_no_captions_voiced_or_silent(self):
+        for silent in (True, False):
+            html = self.overlays(silent=silent)
+            self.assertEqual(html.count('class="clip say"'), 2)
+            self.assertEqual(html.count("<span>one two three four five six seven.</span>"), 2)
+            self.assertNotIn("captions", html)
+            self.assertNotIn('class="clip hint"', html)
 
-    def test_a_label_stays_until_the_next_one_and_tags_cover_the_scene(self):
-        html = self.overlays(True, "a b.")
-        self.assertIn('id="l0" class="clip label" data-start="0.0" data-duration="8.0"', html)
-        self.assertIn('id="l1" class="clip label" data-start="8.0" data-duration="4.0"', html)
-        self.assertIn('data-start="0" data-duration="12" data-track-index="5" data-track-kind="graphics"><span>What if · Illustration</span>', html)
+    def test_it_stays_until_the_next_sentence_with_its_headline_and_tiny_note(self):
+        html = self.overlays()
+        self.assertIn('id="s0" class="clip say" data-start="0.3" data-duration="4.0"', html)
+        self.assertIn('id="s1" class="clip say" data-start="4.3" data-duration="4.7"', html)
+        self.assertEqual(html.count("<b>Mercury</b>"), 1)
+        self.assertEqual(html.count("<i>Not to scale</i>"), 2)
+
+    def test_a_travel_leg_shows_the_next_planet_and_the_hold_hint_only(self):
+        html = builder.overlays({"language": "English", "scenes": [{"start": 10, "end": 17, "tags": [], "sentences": [], "next": "Venus"}]})
+        self.assertIn("<b>Next: Venus</b>", html)
+        self.assertIn('class="clip hint"', html)
+        self.assertIn("Hold to speed up", html)
+        self.assertNotIn("<span>", html.split('class="clip hint"')[0])
+
+    def test_no_box_behind_any_text_and_it_stands_in_the_safe_band(self):
+        css = builder.page({"duration": 4, "language": "English", "scenes": []}, 3.0).split("<style>")[1].split("</style>")[0]
+        self.assertEqual(css.count("background"), 1)      # the page itself, black
+        self.assertNotIn("border-radius", css)
+        self.assertIn("text-shadow", css)
+        for name in ("say", "hint"):
+            self.assertTrue(168 <= int(re.search(r"\." + name + r" \{[^}]*top: (\d+)px", css)[1]) <= 1100, name)
 
     def test_hindi_declares_its_font_and_words_are_escaped(self):
-        tl = {"duration": 4, "silent": True, "language": "Hindi", "scenes": [{"id": "sc-1", "start": 0, "end": 4, "tags": [], "sentences": [
-            {"id": "s01", "text": "a<b.", "speech": [0, 3], "label": None}]}]}
+        tl = {"duration": 4, "language": "Hindi", "scenes": [{"id": "sc-1", "start": 0, "end": 4, "tags": [], "sentences": [
+            {"id": "s01", "text": "a<b.", "start": 0.3, "label": None}]}]}
         html = builder.page(tl, 3.0)
         self.assertIn("NotoSansDevanagari.ttf", html)
         self.assertIn("a&lt;b", html)

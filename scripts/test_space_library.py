@@ -16,7 +16,38 @@ JS = """import('./space.js').then(({ makeKit }) => {
 });"""
 
 
+CHASE = """import('./space.js').then(({ makeKit }) => {
+  const k = makeKit({ start: 0, end: 4, sentences: [] }, { stars: 0.5 }, { catalogue: {}, textures: {}, custom: { ship: (k) => new k.THREE.Group() } });
+  const drive = k.chase([[0, 0, 12], [0, 0, 6], [2, 0, 3]], { size: 0.25 });
+  const ship = k.bodies.get('ship').object, out = [];
+  const state = () => { k.camera.updateMatrixWorld(true); return JSON.stringify([k.camera.matrixWorld.elements, ship.position, ship.quaternion]); };
+  for (const [x, look] of [[0, [0, 0, 0]], [0.5, [0, 0, 0]], [1, [0, 0, 0]], [0.9, [-9, 0, 3]], [0.5, undefined]]) {
+    drive(x, 1, look);
+    const first = state();
+    const screen = (p) => { const q = p.clone().project(k.camera); return [(q.x + 1) / 2, (1 - q.y) / 2, q.z < 1]; };
+    const turned = new k.THREE.Vector3(1, 0, 0).applyQuaternion(ship.quaternion).angleTo(k.camera.getWorldDirection(new k.THREE.Vector3())) * 180 / Math.PI;
+    const r = { ship: screen(ship.position), ahead: look ? screen(new k.THREE.Vector3(...look)) : null, turned, above: k.camera.position.y - ship.position.y };
+    drive(0.2, 3); drive(x, 1, look);
+    out.push({ ...r, pure: first === state() });
+  }
+  console.log(JSON.stringify(out));
+});"""
+
+
 class Library(unittest.TestCase):
+    def test_the_chase_camera_sees_the_ship_from_behind_low_in_the_frame(self):
+        r = subprocess.run([envcfg.load()["node"], "-e", CHASE], cwd=ROOT / "space" / "lib", capture_output=True, text=True, encoding="utf-8", timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr[-800:])
+        for n, s in enumerate(json.loads(r.stdout)):
+            x, y, front = s["ship"]
+            self.assertTrue(front and s["pure"], (n, s))
+            self.assertTrue(0.38 < x < 0.62 and 0.56 < y < 0.70, (n, s))
+            self.assertLess(s["turned"], 40, (n, s))
+            self.assertGreater(s["above"], 0, (n, s))
+            if s["ahead"] and n < 3:
+                self.assertTrue(0.3 < s["ahead"][1] < 0.45, (n, s))
+
+
     def test_api_md_and_the_library_name_the_same_functions(self):
         r = subprocess.run([envcfg.load()["node"], "-e", JS], cwd=ROOT / "space" / "lib", capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(r.returncode, 0, r.stderr[-800:])
