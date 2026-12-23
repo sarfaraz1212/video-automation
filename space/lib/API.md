@@ -35,15 +35,26 @@ Returns a function that gives the same series of numbers 0..1 for the same seed.
 ### `fly(points, x)`
 A point on a smooth curve through `points` (arrays `[x, y, z]` or Vector3), x from 0 (first) to 1 (last) at even speed. Returns a new Vector3. For cameras and craft. `k.camera.position.copy(k.fly([[0, 1, 9], [3, 0.5, 5], [0, 0, 4]], k.ease(t / k.duration)))`
 
-## A spaceship: the chase view
+## Filming a planet close up
 
-A film with a spaceship is seen like a driving game: from behind and a little above the ship, which stays low in the middle and is seen from the back, with the way ahead above it. `chase` owns the ship and the camera. In such a Scene never set `k.camera` and never make the ship yourself: you only choose the path.
+### `view(position, at, target)`
+Puts the camera at `position` (array or Vector3), turned to `target` (default the origin), which then stands at screen height `at` (0 top, 1 bottom; default 0.5). Use it in `update` instead of `lookAt`. `k.view(k.swing([0, 0, 8], [2, 1, 3], k.ease(b(0))), 0.62)`
+
+### `over(id, lat, lon, distance)`
+The point `distance` from planet `id`'s centre, straight above that latitude and longitude of its picture, as the planet is turned now (set its rotation first). Returns a Vector3. `k.view(k.over('mars', -10, -72, 3), 0.6)`
+
+### `swing(a, b, x)`
+From position a (x = 0) to position b (x = 1) around the origin: the direction turns and the distance changes, so the camera never cuts through the planet. Returns a Vector3.
+
+## A spaceship: the travel flight
+
+The ship is seen only on the way between planets, from behind, in a flight the program writes. A Scene at a planet has no ship.
 
 ### `chase(path, options)`
 Makes the ship (the Body `ship`, registered) and returns `drive(x, t, look)`; call it in `update`. `path` is 2 or more points `[x, y, z]` the ship flies through, `x` is 0 (first) to 1 (last) along it, `t` the Scene's seconds (for the floating), `look` an optional `[x, y, z]` to keep ahead in view, usually a planet's centre: it then stands above the ship, about a third of the way down the frame. `{size: 0.25 (the ship's length), distance: 4.8 (ship lengths the camera is behind)}`. The ship banks in curves and the camera follows a little late. Without `look` the camera looks along the path. Keep the path mostly level, and at least 1.6 radii from a planet's centre. Fly forward all the time: `x` grows at an even speed. `const drive = k.chase([[0, 0, 8], [1, 0.2, 4], [3, 0.4, 0]]); update(t) { drive(t / k.duration, t, [0, 0, 0]); }`
 
 ### `cruise(id, options)`
-A whole travel leg to planet `id`, written by the program: stars, the ship in the chase view, streaming dust and the planet growing from a dot. Returns `go(x, t)`. `{from: 90, speed: 9}`. `const go = k.cruise('venus'); update(t) { go(t / k.duration, t); }`
+A whole travel leg to planet `id`, written by the program: stars, the ship coming into view from below, streaming dust, the planet growing from a dot; at the end the ship runs ahead out of sight and the camera settles on the planet. Returns `go(x, t)`. `{from: 90, speed: 9}`. `const go = k.cruise('venus'); update(t) { go(t / k.duration, t); }`
 
 ## Every Scene
 

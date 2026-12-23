@@ -48,10 +48,10 @@ STEP 3, PICTURES.
 - Give every sentence its own "beat": the one thing that visibly changes in 3D while that sentence is spoken, and that shows what it says. Good beats: "the camera drops from orbit to the cloud tops"; "Venus turns a quarter while the Sun circles behind it once". A beat is movement of a body, the camera or the light.
 - A Scene is one place and one continuous camera move with 1 to 3 sentences. Start a new Scene when the place changes.
 - There are no captions: each sentence is shown whole on screen as the text that explains what is happening, with the label as a short headline over it.
-- A SPACESHIP FILM: the spaceship has the body id "ship" and is in every Scene. Each Scene is seen like a driving game, from behind and above the ship: "camera" says only the path the ship flies, always forward (toward the planet, past it, around it), never a camera that leaves the ship or looks from far away. Rings seen edge-on or a full orbit still have the ship in front, seen from behind.
+- A SPACESHIP FILM: the spaceship has the body id "ship" and is in every Scene's "bodies", but it is seen only on the way. The program adds a travel flight that shows it from behind; at a planet the camera is alone, with a slow cinematic approach and close orbit over the planet's real surface. "set", "camera" and the beats speak of the planet and the camera, never of the ship.
 - In a spaceship film the program adds a wordless travel flight between two Scenes with different subjects. Do not write travel Scenes or travel sentences; LENGTH above is the narration alone.
 - "set" gives each body's position and size in units of the subject's radius, and the direction of the sunlight. "camera" gives where it starts, where it ends and what it looks at, in the same units.
-- The frame is 9:16. The text stands at the top. Keep the subject between 28% and 62% of the height (with a ship, the planet ahead is at about 36% and the ship at 63%).
+- The frame is 9:16. The text stands at the top. Keep the subject between 28% and 62% of the height (a spaceship film's close-ups put the planet lower, its centre at 55% to 70%).
 - Make neighbouring Scenes differ in distance, direction or light: a wide view after a close one, a night side after a day side.
 - Be honest about size. Choose "scale" for each Scene; the program prints the matching note on screen.
 - A label is a number or a name worth remembering, at most 5 words. Use one where it helps and null elsewhere.
@@ -150,7 +150,6 @@ RULES
 - With scale "sizes" or "true", each body's radius is its radius_km divided by the subject's radius_km. With "true", distances follow the same division.
 - Light it like space: one sun, deep shadows, a night side that is nearly black. Keep highlights below pure white.
 - Randomness comes from k.rng(seed). Use only what k offers and k.THREE. The program adds the words, labels, notes and sound.
-- With a ship in the Scene: fly it with k.chase and never touch k.camera. Where "camera" asks for another view, keep the chase view and get the effect with the path and with `look`.
 - The library's builders register their body. Register a shape you build yourself with k.body(id, object, radius), using the id from the plan.
 - In a shader, clamp the base of every pow() to zero or more.
 
@@ -171,6 +170,13 @@ YOUR SCENE (times are film seconds):
 ITS BODIES:
 <<BODIES>>
 <<JOINS>>"""
+
+CLOSE = """
+A PLANET CLOSE-UP. This overrides "set", "camera" and the beats wherever they speak of a ship, a chase view or a flight behind it: there is no spaceship in this Scene. Where a beat speaks of the ship, its wings or engines, show the same idea with the camera, the light and the planet.
+- The camera is the viewer: a slow, cinematic approach and close orbit over the planet's real surface (craters, cloud bands, canyons, storms, rings), showing what each sentence says as it is said. It moves in every frame and never jumps.
+- Film it with k.view(position, at): `at` is the screen height of the planet's centre. The words cover the top third, so keep `at` between 0.55 and 0.7. The disc's radius as a share of the frame's height: 8 radii away 0.2, 5.5 gives 0.29, 4 gives 0.41, 3 gives 0.56. Stay between 2.6 and 8 radii, mostly 3 to 5.5, so that the planet fills the frame below the words. The planet never leaves the frame, and the Scene never ends on bare stars.
+- A position above a real place is k.over(id, lat, lon, distance); go from one position to another with k.swing(a, b, x), never on a straight line.
+- What the sentence names must be lit and facing the camera: turn the sunlight to suit."""
 
 BODY = """Build ONE 3D object for a vertical space film. Every Scene that shows it uses your module, so it looks the same throughout.
 

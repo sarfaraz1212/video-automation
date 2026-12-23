@@ -108,7 +108,7 @@ function patch(material, u) {
 // The view of a driving game: screen heights (0 top, 1 bottom) of the way ahead and of the ship, and the most the ship turns out of the view.
 const AHEAD = 0.36, LOW = 0.63, TURN = THREE.MathUtils.degToRad(22), HALF_FOV = Math.tan(THREE.MathUtils.degToRad(17.5));
 // Where a travel leg ends and the planet Scene after it begins, in planet radii. Uranus lies on its side: seen from the front its rings are a line.
-export const JOIN = { uranus: [5.2, 1.2, 6], other: [0, 0, 8] };
+export const JOIN = { uranus: [5.2, 1.2, 6], saturn: [0, 2.8, 8], other: [0, 0, 8] };      // scenes.py holds the same
 
 const ATMOSPHERE = { earth: [0x5aa6ff, 0.9], venus: [0xf3d9a4, 0.45], 'venus-surface': [0xd98b4a, 0.5], mars: [0xd99a78, 0.3], jupiter: [0xd9c3a3, 0.18], saturn: [0xe3cf9f, 0.16], uranus: [0x9fe6ee, 0.4], neptune: [0x5f8dff, 0.55] };
 const FLAT = { jupiter: 0.935, saturn: 0.902 };      // polar radius over equatorial radius
@@ -204,6 +204,27 @@ export function makeKit(s, look, store) {
   k.fly = (pts, x) => {
     const v = pts.map((p) => (p.isVector3 ? p : new THREE.Vector3(...p)));
     return v.length < 2 ? v[0].clone() : new THREE.CatmullRomCurve3(v, false, 'centripetal').getPointAt(clamp01(x));
+  };
+  const vec = (p) => (p.isVector3 ? p.clone() : new THREE.Vector3(...p));
+  // the camera at `from`, turned to `target`, which then stands at screen height `at`
+  k.view = (from, at = 0.5, target = [0, 0, 0]) => {
+    camera.position.copy(vec(from));
+    camera.up.set(0, 1, 0);
+    camera.lookAt(vec(target));
+    camera.rotateX(Math.atan((at - 0.5) * 2 * HALF_FOV));
+  };
+  k.over = (id, lat, lon, distance) => {
+    const body = k.bodies.get(id).object, a = THREE.MathUtils.degToRad(lat), b = THREE.MathUtils.degToRad(lon);
+    body.updateMatrixWorld(true);
+    const centre = body.getWorldPosition(new THREE.Vector3());
+    // the same place on the sphere as on its picture: longitude 0 faces +x, east goes towards -z
+    const spot = body.localToWorld(new THREE.Vector3(Math.cos(a) * Math.cos(b), Math.sin(a), -Math.cos(a) * Math.sin(b)));
+    return spot.sub(centre).setLength(distance).add(centre);
+  };
+  k.swing = (a, b, x) => {
+    const from = vec(a), to = vec(b), turn = new THREE.Quaternion().setFromUnitVectors(from.clone().normalize(), to.clone().normalize());
+    const length = lerp(from.length(), to.length(), x);
+    return from.applyQuaternion(new THREE.Quaternion().slerp(turn, x)).setLength(length);
   };
   k.sunlight = ({ from = [5, 2, 4], intensity = 3, color = 0xffffff } = {}) => {
     const l = new THREE.DirectionalLight(color, intensity);
@@ -526,10 +547,16 @@ export function makeKit(s, look, store) {
   k.cruise = (id, { from = 90, speed = 9 } = {}) => {
     k.stars();
     k.sunlight();
-    k.planet(id, { radius: 1, spin: 0.05 });
+    const planet = k.planet(id, { radius: 1 });
+    // turning ends at zero, so that the close-up can begin from the built planet
+    k.onFrame((t) => {
+      planet.rotation.y = 0.05 * (t - k.duration);
+      if (entry(id).files.clouds) planet.children[0].rotation.y = 0.012 * (t - k.duration);
+    });
     if (RINGS[id]) k.rings(id);
     const end = new THREE.Vector3(...(JOIN[id] || JOIN.other)), near = end.length(), dir = end.clone().normalize();
     const drive = k.chase([1, 0.5, 0].map((f) => dir.clone().multiplyScalar(near + (from - near) * f).toArray()));
+    const ship = k.bodies.get('ship').object, full = ship.scale.x, gone = dir.clone().multiplyScalar(1.6);
     // dust streaming past: short streaks along the camera's own view axis
     const r = rng(11), dust = Array.from({ length: 420 }, () => ({ a: r() * 2 * Math.PI, q: 0.35 + 3.2 * r(), z: r() * 30, b: 0.25 + 0.75 * r() }));
     const g = new THREE.BufferGeometry();
@@ -542,6 +569,21 @@ export function makeKit(s, look, store) {
       // the distance shrinks by the same share each second, so the dot grows steadily and is still moving when it arrives
       const d = from * (near / from) ** clamp01(x);
       drive((from - d) / (from - near), t, [0, 0, 0]);
+      // the ship comes up into view from below, and at the end runs on ahead and out of sight
+      const back = 1 - ease(clamp01(t / 1.8)), on = clamp01((t - (k.duration - 2.6)) / 1.8);
+      ship.position.addScaledVector(new THREE.Vector3(0, -1, 0.35).applyQuaternion(camera.quaternion), 0.8 * back);
+      ship.position.lerp(gone, on * on);
+      ship.scale.setScalar(full * (1 - ease(on)));
+      ship.visible = on < 1;
+      // the camera settles on the pose the close-up starts from
+      const settle = ease(clamp01((t - (k.duration - 2.4)) / 2.4));
+      if (settle > 0) {
+        const still = new THREE.PerspectiveCamera();
+        still.position.copy(end);
+        still.lookAt(0, 0, 0);
+        camera.position.lerp(end, settle);
+        camera.quaternion.slerp(still.quaternion, settle);
+      }
       const pos = g.attributes.position, col = g.attributes.color, fade = clamp01(t / 0.8) * clamp01((k.duration - t) / 1.2);
       dust.forEach((q, i) => {
         const z = ((q.z + speed * t) % 30) - 29, b = q.b * fade * clamp01((z + 29) / 12);

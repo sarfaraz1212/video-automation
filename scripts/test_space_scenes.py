@@ -89,21 +89,26 @@ class Scenes(unittest.TestCase):
         self.assertEqual(got["attempts"], 3)
         self.assertIn("hardly moves", got["warnings"][0])
 
-    def test_a_ship_is_always_seen_by_the_chase_camera(self):
-        model = Model(code("sc-00000001", ""), code("sc-00000001", "k.chase(); k.camera.position.set(0, 0, 9);"), code("sc-00000001"))
-        self.assertEqual(self.write(model)["attempts"], 3)
-        self.assertIn("k.chase", model.prompts[1].split("rejected")[1])
-        self.assertIn("k.camera", model.prompts[2].split("rejected")[1])
+    def test_a_planet_close_up_has_no_ship(self):
+        self.tl["scenes"][0].update(subject="venus", bodies=["venus"], close=True)
+        run = scenes.checker(self.tmp, self.tl, 0, self.assets, {}, CFG, probe(), {})
+        for note in ("k.chase();", "k.custom('ship');"):
+            self.assertIn("no spaceship", run(f"import {{ scene }} from '../lib/director.js';\nscene('sc-00000001', (k) => {{ {note} return {{ update() {{}} }}; }});\n")[0][0])
 
     def test_a_travel_leg_is_written_by_the_program_and_its_neighbours_are_told_the_joins(self):
         leg = {**self.tl["scenes"][0], "id": "sc-go-00000002", "purpose": "travel", "sentences": [], "subject": "venus", "next": "Venus"}
+        self.tl["scenes"][1].update(subject="venus", bodies=["venus"], close=True)
         self.tl["scenes"].insert(1, leg)
         model = Model(code("sc-00000001"))
         self.write(model, 1)
         self.assertEqual(model.prompts, [])
         self.assertIn("k.cruise('venus')", (self.tmp / "scenes" / "sc-go-00000002.js").read_text(encoding="utf-8"))
-        self.assertIn("leaves the frame", scenes.scene_prompt(self.tl, 0, BODIES, self.assets))
-        self.assertIn("[0, 0, 8]", scenes.scene_prompt(self.tl, 2, BODIES, self.assets))
+        bodies = {**BODIES, "venus": {"id": "venus", "source": "known"}}
+        assets = {**self.assets, "catalogue": {"venus": {"what": "Venus", "kind": "planet"}}}
+        after = scenes.scene_prompt(self.tl, 2, bodies, assets)
+        self.assertIn("k.view([0, 0, 8], 0.5)", after)
+        self.assertIn("there is no spaceship", after)
+        self.assertNotIn("A CLOSE-UP", scenes.scene_prompt(self.tl, 0, BODIES, self.assets))
 
     def test_a_custom_body_is_written_once_and_shared(self):
         model = Model(BODY_CODE)

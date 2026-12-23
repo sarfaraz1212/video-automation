@@ -97,7 +97,7 @@ def assemble(plan, take, illustrations=()):
     facts = {f["id"]: f for f in plan.get("facts", [])}
     heard = iter(take["segments"])
     total = r3(LEAD + take["duration"] + TAIL)
-    scenes = []
+    scenes, flown = [], False
     for i, sc in enumerate(plan["scenes"]):
         sentences = []
         travel = 0
@@ -115,9 +115,14 @@ def assemble(plan, take, illustrations=()):
                            "subject": planet, "bodies": [planet, "ship"], "set": f"A travel flight to {planet}, written by the program.",
                            "camera": f"The chase view flies forward until {planet}, radius 1 at the origin, fills the way ahead.",
                            "transition": "dip", "tags": [], "sentences": [], "instructions": [], "next": planet.replace("-", " ").title()})
+            flown = True
         scenes.append({"id": sc["scene_id"], "start": sentences[0]["start"] if i else 0, "purpose": sc["purpose"], "scale": sc["scale"],
                        "distances": [{"a": d["a"], "b": d["b"], "km": facts[d["fact"]]["value"]} for d in sc.get("distances", [])],
                        **{key: sc[key] for key in ("subject", "bodies", "set", "camera", "transition")}, "tags": mine, "sentences": sentences, "instructions": []})
+        if "ship" in sc["bodies"] and sc["subject"] != "ship":      # the ship is seen only on the way: at a planet, a close-up without it
+            scenes[-1].update(bodies=[b for b in sc["bodies"] if b != "ship"], close=True)
+        if flown:      # the flight hands over in one move, no dip
+            scenes[-1]["transition"], flown = "cut", False
     for i, s in enumerate(scenes):
         s["order"] = i + 1
         s["end"] = scenes[i + 1]["start"] if i + 1 < len(scenes) else total

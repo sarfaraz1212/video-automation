@@ -15,6 +15,7 @@ import make_film  # noqa: E402
 
 PROBE = Path(__file__).resolve().parent / "lib" / "probe.mjs"
 BLANK, BLOWN, STILL, SMALL, TOLERANCE = 40, 200, 1.0, 0.03, 0.05      # the limits of reference J
+CLOSE = 0.3      # a close-up's planet: its least radius, of the frame's width
 BANNED = [r"Math\s*\.\s*random", r"\bDate\b", r"\bperformance\b", r"\brequestAnimationFrame\b", r"\bsetTimeout\b", r"\bsetInterval\b", r"\bfetch\b", r"\bXMLHttpRequest\b",
           r"\bimport\s*\(", r"\beval\b", r"\bFunction\s*\(", r"\bdocument\b", r"\bwindow\b", r"\bglobalThis\b", r"\bawait\b"]
 TOKEN = re.compile(r"""//[^\n]*|/\*.*?\*/|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*\"""", re.S)
@@ -90,6 +91,8 @@ def judge(result, timeline, km=None):
             dx, dy = max(0, -b["x"], b["x"] - 1), max(0, -b["y"], b["y"] - 1) * 1920 / 1080
             if not b["front"] or math.hypot(dx, dy) > b["r"]:
                 fault(sid, f"the subject {s['subject']} is outside the frame {at}")
+            elif s.get("close") and b["r"] < CLOSE:
+                fault(sid, f"a close-up shows {s['subject']} large: its radius is {b['r']:.3f} of the width {at}, at least {CLOSE} (stay within 8 radii)")
             elif b["r"] < SMALL:
                 fault(sid, f"the subject {s['subject']} is too small to see {at}: radius {b['r']:.3f} of the width, at least {SMALL}")
         if s["scale"] in ("sizes", "true"):

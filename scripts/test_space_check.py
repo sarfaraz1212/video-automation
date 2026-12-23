@@ -74,6 +74,14 @@ class Judge(unittest.TestCase):
         self.assertIn("distance from earth to moon", check.judge(seen(30), tl, km)[0]["message"])
 
 
+    def test_a_close_up_shows_the_planet_large(self):
+        tl = {"scenes": [{"id": "s", "start": 0, "subject": "mars", "scale": "none", "close": True, "sentences": [1]}]}
+        seen = lambda r: {"errors": [], "sameInAnyOrder": True, "differ": [], "sentences": [
+            {"scene": "s", "sentence": "s01", "dark": 0, "bright": 255, "mean": 30, "motion": 5, "bodies": {"mars": {"x": 0.5, "y": 0.6, "front": True, "r": r, "radius": 1, "at": [0, 0, 0]}}}]}
+        self.assertEqual(check.judge(seen(0.35), tl), [])
+        self.assertIn("close-up", check.judge(seen(0.2), tl)[0]["message"])
+
+
 class Probe(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

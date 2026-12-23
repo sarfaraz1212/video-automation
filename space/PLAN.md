@@ -303,7 +303,7 @@ STEP 3, PICTURES.
 - Give every sentence its own "beat": the one thing that visibly changes in 3D while that sentence is spoken, and that shows what it says. Good beats: "the camera drops from orbit to the cloud tops"; "Venus turns a quarter while the Sun circles behind it once". A beat is movement of a body, the camera or the light.
 - A Scene is one place and one continuous camera move with 1 to 3 sentences. Start a new Scene when the place changes.
 - "set" gives each body's position and size in units of the subject's radius, and the direction of the sunlight. "camera" gives where it starts, where it ends and what it looks at, in the same units.
-- The frame is 9:16. Keep the subject in the middle, between 22% and 62% of the height: with a ship, the text stands at the top, the planet ahead at about 36% and the ship at 63% (see F2; `briefs.py` has the full wording).
+- The frame is 9:16. Keep the subject in the middle, between 22% and 62% of the height: in a spaceship film the close-ups put the planet's centre lower, at 55% to 70% (see F2; `briefs.py` has the full wording).
 - Make neighbouring Scenes differ in distance, direction or light: a wide view after a close one, a night side after a day side.
 - Be honest about size. Choose "scale" for each Scene; the program prints the matching note on screen.
 - A label is a number or a name worth remembering, at most 5 words. Use one where it helps and null elsewhere.
@@ -413,12 +413,15 @@ VoiceStudio's voice may not be used commercially. A voiced film carries `book.re
 | `.say` on a travel leg | "Next: <planet>" | the leg |
 | `.hint` | "Hold to speed up" with chevrons, right side, mid-height (clear of Instagram's buttons) | travel legs only |
 
-## F2. The chase view and travel legs (added 2026-12-23)
+## F2. Travel flights and planet close-ups (added 2026-12-23)
 
-- A film with a spaceship (body id `ship`) is seen like a driving game: `k.chase(path)` owns ship and camera (behind and a little above, ship at 63% of the height, the way ahead at 36%). The Scene writer only chooses the path; a ship Scene without `k.chase`, or one that touches `k.camera`, is refused.
-- No overview opening: the first frame is already flying to the first subject.
-- The film is an Instagram Reel: 179.0 s at most (hard). Before each Scene with a new subject (not the conclusion) the Take gets `timeline.TRAVEL` = 7 s of silence and the timeline a `travel` Scene, written by the program (`k.cruise(planet)`: the planet grows from a dot, dust streams past). No words but "Next: <planet>", so nothing is lost when a viewer holds to play at 2x. No interaction is built: the 2x is Instagram's own.
-- Joins: a leg ends where the planet Scene begins (planet radius 1 at the origin, path from [0,0,8], Uranus [5.2,1.2,6], default sunlight); a Scene before a leg flies on so that its planet leaves the frame, and the leg starts with a short dip.
+- A film with a spaceship (body id `ship`) shows it only on the way. At a planet there is no ship: the camera is alone, with a slow cinematic approach and close orbit over the real surface. (This replaces the chase view in every Scene, at the user's request.)
+- No overview opening: the first frame is already close to the first subject.
+- The film is an Instagram Reel: 179.0 s at most (hard). Before each Scene with a new subject (not the conclusion) the Take gets `timeline.TRAVEL` = 7 s of silence and the timeline a `travel` Scene, written by the program (`k.cruise(planet)`: seen from behind, the ship comes up into view, the planet grows from a dot, dust streams past). No words but "Next: <planet>", so nothing is lost when a viewer holds to play at 2x. No interaction is built: the 2x is Instagram's own.
+- `timeline.assemble` takes `ship` out of every other Scene's bodies and marks it `close` (unless the ship is its subject). The plan's `set`, `camera` and beats are kept; the SCENE prompt gets `briefs.CLOSE`, which overrides what they say about a ship.
+- Camera helpers for close-ups: `k.view(position, at)` (the planet's centre at screen height `at`), `k.over(id, lat, lon, distance)`, `k.swing(a, b, x)`. `scenes.PLACES` says where the Great Red Spot, Valles Marineris and the like are on the pictures.
+- Joins: over the last 2.6 s of a leg the ship runs ahead and out of sight and the camera settles on `k.view(JOIN, 0.5)` (`JOIN` = [0,0,8], Saturn [0,2.8,8], Uranus [5.2,1.2,6]), planet rotation 0, default sunlight; the close-up starts from exactly that, with no dip. A close-up before a leg ends on the planet; the leg starts with a short dip.
+- Checks: a close-up that calls `k.chase`, `k.cruise` or `k.custom('ship')` is refused; its planet's radius must be at least 0.3 of the frame's width at every sentence (`check.CLOSE`), so it never ends on bare stars.
 - The plan and its word count hold narration only. For eight planets ask for about 105 s; the legs add 49 s.
 
 Tags follow the film's language. For Hindi, copy `book/fonts/NotoSansDevanagari.ttf` into the project and declare it as `_page` in `book/builder.py` does.
@@ -544,7 +547,8 @@ Build from a clean folder every time, so that no file of an earlier version stay
 | `comet(id, {size, tail})` | a small core with a tail pointing away from the sun; marked `illustration` |
 | `model(id, {size})` | a NASA model scaled to `size`; a file that needs a decoder the project lacks is an error |
 | `custom(id, {size})` | the film's own Body |
-| `chase(path, {size, distance})` | the ship and the chase camera; returns `drive(x, t, look)` |
+| `chase(path, {size, distance})` | the ship and the chase camera (used by the travel flight); returns `drive(x, t, look)` |
+| `view(position, at)`, `over(id, lat, lon, distance)`, `swing(a, b, x)` | the camera of a planet close-up (F2) |
 | `cruise(id, {from, speed})` | a whole travel leg |
 
 Rules for the library:

@@ -35,7 +35,7 @@ import render_queue  # noqa: E402
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "testcard"
 NAMES = ["plan", "fact-check", "approval", "voice", "timeline", "assets", "scenes", "film-check", "render", "output-check", "finalize"]
 PLAN_MODEL, PLAN_EFFORT = "claude-opus-5-6", "xhigh"
-WRITER_MODEL, WRITER_EFFORT = "claude-sonnet-5-6", "medium"
+WRITER_MODEL, WRITER_EFFORT = "claude-sonnet-5-6", "xhigh"
 MARK = booking.MARK
 DRAWN = ("blackhole", "nebula", "galaxy", "comet")       # builders that draw from imagination: their Scenes are tagged "Illustration"
 

@@ -9,6 +9,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import unittest.mock
 from pathlib import Path
 
@@ -60,7 +61,7 @@ class Fakes:
 
     def probe(self, project, start, end, cfg):
         tl = json.loads((Path(project) / "timeline.json").read_text(encoding="utf-8"))
-        body = {"x": 0.5, "y": 0.4, "front": True, "r": 0.2, "at": [0, 0, 0]}
+        body = {"x": 0.5, "y": 0.4, "front": True, "r": 0.35, "at": [0, 0, 0]}
         real = {"mars": 3389.5, "earth": 6371.0084, "moon": 1737.4}
         return {"errors": [], "sameInAnyOrder": True, "differ": [], "sentences": [
             {"scene": s["id"], "sentence": n["id"], "dark": 0, "bright": 200, "mean": 30, "motion": 5, "bodies": {b: {**body, "radius": real.get(b, 1)} for b in s["bodies"]}}
@@ -126,7 +127,7 @@ class Pipeline(Case):
         self.approve(rid)
         self.assertEqual(self.go(rid)["state"], "done")
         self.assertEqual(len(self.fakes.scene_calls), 2)
-        self.assertEqual({c[1:3] for c in self.fakes.calls if c[0].startswith("space scene")}, {("claude-sonnet-5-6", "medium")})
+        self.assertEqual({c[1:3] for c in self.fakes.calls if c[0].startswith("space scene")}, {("claude-sonnet-5-6", "xhigh")})
         row = self.row(rid)
         self.assertEqual((row["workspace"], row["status"], row["stage"], row["title"]), ("space", "ok", "done", FIXTURE["title"]))
         assets_ = json.loads((self.tmp / rid / "assets.json").read_text(encoding="utf-8"))
@@ -230,9 +231,11 @@ class Pipeline(Case):
         for s in self.fakes.plan["scenes"]:
             s["bodies"].append("ship")
             s["scale"] = "none"
-        rid = self.done()
+        with mock.patch.object(timeline, "legs", lambda plan: [1]):      # a flight leads to Scene 2, which is where the ship is seen
+            rid = self.done()
         self.assertEqual([c[0] for c in self.fakes.calls].count("space body ship"), 1)
-        self.assertTrue(all("k.custom('ship'" in c[3] for c in self.fakes.calls if c[0].startswith("space scene")))
+        prompts = [c[3] for c in self.fakes.calls if c[0].startswith("space scene")]
+        self.assertTrue(prompts and all("there is no spaceship" in p and "- ship:" not in p for p in prompts))
         self.assertTrue((self.tmp / "known" / "ship.js").is_file())
         self.assertIn("Not to scale", (self.tmp / rid / "timeline.json").read_text(encoding="utf-8"))
 

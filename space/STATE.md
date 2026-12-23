@@ -91,3 +91,10 @@ These held the user's own changes before, so the Space edits in them are left un
 - Film: run sp-25649aa3, 163.17 s, silent, 16 Scenes (9 planned + 7 legs), all 23 facts verified, no open question, approved as printed. contact-sheet.jpg and travel-leg-frame.png are in the run folder.
 - Seen in the first render and fixed by rewriting those three Scenes with a viewer's note (scenes.ask_code): Uranus (an axis rod crossed the ship and text, rings became lines), Neptune (cloud streaks like stickers past the edge), the ending (night side read as a hoop).
 - No check looks for text over a bright planet or for odd shapes: look at the frames.
+
+## Third round (2026-12-23): no ship at a planet
+- User's ask: hide the spaceship near a planet and show the planet in detail; show it again once off to the next. PLAN.md reference F2.
+- Built: `timeline.assemble` drops `ship` from planet Scenes (`close`); `k.view`, `k.over`, `k.swing`; `briefs.CLOSE`; `scenes.PLACES`; the travel leg flies the ship in and out and ends on the pose the close-up starts from; `check.CLOSE`. WRITER_EFFORT is xhigh. Mercury's map is now the 8k one.
+- Film: sp-25649aa3, 163.15 s, silent. Every planet Scene and custom Body written by claude-sonnet-5-6 at xhigh; the plan and its facts unchanged. After the first render Mercury, Mars, Uranus and the ending were rewritten with viewer's notes (scenes.ask_code). Earlier films: pipeline/tmp/space-planets-medium.mp4 (chase view) and space-planets-closeup-v1.mp4 (before the notes).
+- No check looks for drawn things or bright planets behind the words: look at the frames. Still seen: the ground of Venus, Earth and Jupiter's closest shot reach behind the text; Neptune's wisps look drawn on; Uranus's rings cross the words for the first moment of its Scene.
+- `book/stages.beat` can raise PermissionError on Windows while another process is reading pipeline.json, which ends the heartbeat thread (the run goes on). Do not poll that file.

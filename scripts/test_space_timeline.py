@@ -122,6 +122,9 @@ class Travel(unittest.TestCase):
         self.assertEqual(timeline.validate(tl), [])
         self.assertEqual(round(tl["duration"] - plain["duration"], 2), 2 * timeline.TRAVEL)
         self.assertEqual([s["duration"] for s in tl["scenes"] if s["purpose"] == "travel"], [timeline.TRAVEL] * 2)
+        # the ship is seen only on the way: every planet Scene is a close-up without it, entered without a dip after its flight
+        self.assertEqual([("ship" in s["bodies"], bool(s.get("close"))) for s in tl["scenes"]], [(False, True), (True, False), (False, True), (True, False), (False, True), (False, True)])
+        self.assertEqual([s["transition"] for s in tl["scenes"]], ["cut", "dip", "cut", "dip", "cut", "cut"])
         with wave.open(take["file"]) as w:
             self.assertAlmostEqual(w.getnframes() / w.getframerate(), take["duration"], 2)
         self.assertLessEqual(timeline.MAX_SECONDS, 179)

@@ -24,13 +24,13 @@
   "what": "Mercury",
   "kind": "planet",
   "files": {
-   "map": "2k_mercury.jpg"
+   "map": "8k_mercury.jpg"
   },
   "urls": {
-   "map": "https://www.solarsystemscope.com/textures/download/2k_mercury.jpg"
+   "map": "https://www.solarsystemscope.com/textures/download/8k_mercury.jpg"
   },
   "sha256": {
-   "map": "5a5c80607f643496bac9a631e71957def35ed788895f18b678ac849c2b38e48a"
+   "map": "5c8bd885ae3571c6ba2cd34b3446b9c6d767e314bf0ee8c1d5c147cadd388fc3"
   },
   "licence": "CC BY 4.0",
   "credit": "Solar System Scope, CC BY 4.0, https://www.solarsystemscope.com/textures/",
