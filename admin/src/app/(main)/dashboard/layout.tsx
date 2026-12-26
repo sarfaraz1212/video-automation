@@ -32,7 +32,7 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
         <div className="flex max-w-sm flex-col gap-3 text-center">
           <h1 className="text-lg font-medium tracking-tight">Can't reach the API</h1>
           <p className="text-muted-foreground text-sm">
-            You are still signed in. Start the API (<code className="text-foreground">npm run api</code>) or check the
+            You are still signed in. Start the API (<code className="text-foreground">npm start</code>) or check the
             D1 connection, then reload.
           </p>
         </div>
