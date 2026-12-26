@@ -1,7 +1,9 @@
 """Oddly Satisfying Videos (satisfying/): the stages with fakes for everything outside. No Claude, no network, no renderer, no real database.
 Run: python -I -X utf8 scripts\\test_satisfying_pipeline.py"""
+import array
 import hashlib
 import json
+import math
 import os
 import shutil
 import sqlite3
@@ -233,6 +235,18 @@ class Movement(unittest.TestCase):
                     happens.append(out["hits"])
             if kind != "slice":      # the knife always makes its 254 cuts, faster or slower
                 self.assertTrue(happens[0] < happens[1] < happens[2], happens)
+
+    def test_more_balls_sound_louder(self):
+        make = ROOT / "satisfying" / "lib" / "make.js"
+        for kind in ("tray", "board", "popcorn"):
+            with self.subTest(kind), tempfile.TemporaryDirectory() as tmp:
+                spec = Path(tmp) / "spec.json"
+                spec.write_text(json.dumps({"type": kind, "seconds": 30, "seed": 5}), encoding="utf-8")
+                subprocess.run([shutil.which("node"), str(make), str(spec), tmp], check=True, capture_output=True)
+                splits = json.loads((Path(tmp) / "film.json").read_text(encoding="utf-8"))["Tm"]
+                left = array.array("h", (Path(tmp) / "sound.wav").read_bytes()[44:])[::2]
+                loud = [math.sqrt(sum(v * v for v in left[int(t * 48000):int((t + .3) * 48000)]) / 14400) for t in (splits[1], splits[6], splits[-1])]
+                self.assertTrue(loud[0] < loud[1] < loud[2], loud)
 
     def test_same_seed_same_files_and_right_length(self):
         make = ROOT / "satisfying" / "lib" / "make.js"

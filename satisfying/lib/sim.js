@@ -8,6 +8,11 @@ export const outCubic = t => 1 - Math.pow(1 - clamp(t), 3);
 export const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const hash = (a, b, c, d = 0) => { let h = Math.imul(a + 11, 374761393) ^ Math.imul(b + 7, 668265263) ^ Math.imul(c + 3, 2147483647) ^ Math.imul(d + 5, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); h ^= h >>> 16; h = Math.imul(h, 2246822519); return ((h ^ h >>> 13) >>> 0) / 4294967296; };
 
+// ---------- landings: the sound follows how many things land together ----------
+// 1 ball is 26 dB under 16,384, and every doubling in between adds the same step
+export const weight = n => 10 ** (-1.3 * (1 - Math.min(1, Math.log2(n) / 14)));
+const drop = (t, n, m, v) => ({ t, k: 'drop', n, m, v: v * weight(n) });
+
 // ---------- bounce reveal: a ball inside a dark blob, every hit pushes the edge inward ----------
 export const REVEAL = { R: 334, N: 360, HOLD: 2.6, STRIDE: 364 };
 function reveal(seconds, seed) {
@@ -20,13 +25,13 @@ function reveal(seconds, seed) {
         const dt = 1 / FPS / 8; vy += 250 * dt; const sp = Math.hypot(vx, vy), want = (760 + 150 * fill) * pace; vx *= 1 + (want / sp - 1) * .05; vy *= 1 + (want / sp - 1) * .05; x += vx * dt; y += vy * dt;
         const d = Math.hypot(x, y), a = (Math.atan2(y, x) + TAU) % TAU, i = Math.min(N - 1, a / TAU * N | 0);
         if (d > Math.max(br * .8, 10) && d > r[i] - br * .9 && x * vx + y * vy > 0) {
-          const w = 10 + 5 * rnd(), dp = depth * (.8 + .4 * rnd()) * (1 + fill * .5), hit = [t, x, y];
-          for (let j = -60; j <= 60; j++) { const q = (i + j + N) % N; r[q] = Math.max(0, r[q] - dp * Math.exp(-.5 * (j / w) ** 2)); }
+          const w = 10 + 5 * rnd(), dp = depth * (.8 + .4 * rnd()) * (1 + fill * .5), hit = [t, x, y]; let lost = 0;
+          for (let j = -60; j <= 60; j++) { const q = (i + j + N) % N, was = r[q]; r[q] = Math.max(0, was - dp * Math.exp(-.5 * (j / w) ** 2)); lost += was * was - r[q] * r[q]; }
           let best = 0, ba = 0; // leave towards one of the roomier directions, so the ball never sticks in a thin petal
           for (let k = 0; k < 14; k++) { const c = rnd() * TAU, v = r[Math.min(N - 1, c / TAU * N | 0)] * (.55 + .45 * rnd()) * (Math.cos(c - a) < .75 ? 1 : .3); if (v > best) { best = v; ba = c; } }
           const tx = Math.cos(ba) * best * .8 - x, ty = Math.sin(ba) * best * .8 - y, tl = Math.hypot(tx, ty) || 1, nx = x / d, ny = y / d, vn = vx * nx + vy * ny, ux = vx - 2 * vn * nx, uy = vy - 2 * vn * ny, ul = Math.hypot(ux, uy);
           const qx = ux / ul * .35 + tx / tl * .65, qy = uy / ul * .35 + ty / tl * .65, ql = Math.hypot(qx, qy) || 1; vx = qx / ql * ul; vy = qy / ql * ul; const e = Math.max(4, Math.min(d, r[i] - br)); x = nx * e; y = ny * e;
-          hit.push(NOTES[rnd() * 5 | 0]); hits.push(hit);
+          hit.push(NOTES[rnd() * 5 | 0], 1 + Math.round(1500 * lost / (N * R * R))); hits.push(hit);
         } t += dt;
       }
       let A = 0; for (let i = 0; i < N; i++) A += r[i] * r[(i + 1) % N]; A *= Math.sin(TAU / N) / 2; fill = 1 - A / full; br = 13 * clamp(1.25 - fill * .85, .42, 1);
@@ -39,7 +44,7 @@ function reveal(seconds, seed) {
   for (let i = 0; i < 160 && best[0] > .08; i++) go(hi * (.7 + .004 * i), .92 + .02 * (i % 9));
   const S = run(best[1], best[2], true);
   return { dur: seconds, T: S.T, hits: S.hits.map(h => h.slice(0, 3)), rows: S.rows.length / REVEAL.STRIDE, bin: new Float32Array(S.rows),
-    events: S.hits.map(h => ({ t: h[0], k: 'pluck', f: h[3], v: .5 })).concat({ t: S.T, k: 'win', v: .7 }) };
+    events: S.hits.flatMap(h => [{ t: h[0], k: 'pluck', f: h[3], v: .5 }, drop(h[0], h[4], 'chip', .55)]).concat({ t: S.T, k: 'win', v: .7 }) };
 }
 
 // ---------- doubling: level k holds 2^k balls; odd levels split rows, even levels split columns ----------
@@ -55,11 +60,13 @@ function doubling(K, first, gap, grow, cap, end, hop) {
 export const TRAY = { K: 15 }, BOARD = { K: 13, HOLD: 2.1, BACK: 1.7 };
 function tray(seconds) {
   const d = doubling(TRAY.K, .5, .555, .955, 9, seconds - 4.4, .62);
-  return { dur: seconds, ...d, events: d.Tm.slice(1).map((t, i) => ({ t, k: 'tray', n: i, v: .55 })).concat(d.taps.map(([t, k]) => ({ t, k: 'tray', n: k - 1, v: .2 }))) };
+  const land = (t, i, n, v) => [{ t, k: 'tray', n: i, v: v * weight(n) }, drop(t, n, 'metal', .8)];
+  return { dur: seconds, ...d, events: d.Tm.slice(1).flatMap((t, i) => land(t, i, 1 << i, .6)).concat(d.taps.flatMap(([t, k]) => land(t, k - 1, 1 << k, .22)), land(d.Tm[TRAY.K] + .5, TRAY.K - 1, 1 << TRAY.K, .6)) };
 }
 function board(seconds) {
   const { K, HOLD, BACK } = BOARD, TL = seconds - HOLD - BACK, d = doubling(K, .4, .74, 1.062, 1.2, TL, .95);
-  return { dur: seconds, TL, ...d, events: d.Tm.slice(1).map((t, i) => ({ t, k: 'bell', n: i, last: i === K - 1, v: .5 })).concat(d.taps.map(([t, k]) => ({ t, k: 'knock', n: k, v: .22 })), { t: TL + HOLD, k: 'rewind', d: BACK, v: .5 }) };
+  return { dur: seconds, TL, ...d, events: d.Tm.slice(1).flatMap((t, i) => [{ t, k: 'bell', n: i, last: i === K - 1, v: .03 + .45 * weight(1 << i) }, drop(t, 1 << i, 'glass', .8)])
+    .concat(d.taps.map(([t, k]) => drop(t, 1 << k, 'glass', .6)), drop(d.Tm[K] + 1.2, 1 << K, 'glass', .8), { t: TL + HOLD, k: 'rewind', d: BACK, v: .5 }) };
 }
 
 // ---------- popcorn: kernels double without showing the picture, then a wave of pops rolls from front to back ----------
@@ -67,7 +74,8 @@ export const POPCORN = { K: 14, REST: 1, WAVE: 2.8, HOLD: 3, JUMP: .55 };
 export const popAt = (film, r, c, rows) => film.W0 + POPCORN.WAVE * ((1 - r / (rows - 1)) * .84 + .16 * hash(r, c, 61));
 function popcorn(seconds, seed) {
   const { K, REST, WAVE, HOLD, JUMP } = POPCORN, TL = seconds - REST - WAVE - JUMP - HOLD, d = doubling(K, .4, .62, .99, 9, TL, .8), W0 = TL + REST, rnd = rng(seed * 31 + 5), PEN = [0, 2, 4, 7, 9], ev = [];
-  d.Tm.slice(1).forEach((t, i) => ev.push({ t, k: 'knock', n: i, v: .5 }, { t, k: 'pluck', f: 220 * 2 ** ((PEN[i % 5] + 12 * Math.floor(i / 5)) / 12), v: .3 })); d.taps.forEach(([t]) => ev.push({ t, k: 'knock', v: .2 }));
+  d.Tm.slice(1).forEach((t, i) => ev.push(drop(t, 1 << i, 'kernel', 1), { t, k: 'pluck', f: 220 * 2 ** ((PEN[i % 5] + 12 * Math.floor(i / 5)) / 12), v: .02 + .3 * weight(1 << i) })); d.taps.forEach(([t, k]) => ev.push(drop(t, 1 << k, 'kernel', .7)));
+  ev.push(drop(d.Tm[K] + .7, 1 << K, 'kernel', 1));
   for (let t = W0 - .5; t < W0 + WAVE + JUMP; t += t < W0 ? .06 + .16 * rnd() : .008 + .022 * rnd()) ev.push({ t, k: 'burst', f: 260 + 700 * rnd(), v: .16 + .3 * rnd() });
   return { dur: seconds, TL, W0, END: W0 + WAVE + .35, ...d, events: ev.concat({ t: W0 + WAVE + .35, k: 'win', v: .5 }) };
 }
@@ -79,7 +87,7 @@ export const centre = t => [GEAR.OR * Math.cos(orbit(t)), GEAR.OR * Math.sin(orb
 function gear(seconds, seed) {
   const { ZR, PR, PP, LAP, CAP, COUNT, END } = GEAR, T = seconds - END, B = T + COUNT, RIN = PR + 3, RG = PP + 4, BR = 6.6, SUB = 5, rnd = rng(seed * 104729 + 3), M = CAP + 400;
   const F = () => new Float32Array(M), x = F(), y = F(), px = F(), py = F(), age = F(), rr = F(), col = new Uint8Array(M), G = 14, GW = 46, head = new Int32Array(GW * GW), next = new Int32Array(M), dt = 1 / FPS / SUB;
-  const pops = [], ev = [], counts = [], offs = [], rows = []; let n = 0, credit = 1, made = 0, lastTick = -1, lastPop = 0;
+  const pops = [], ev = [], counts = [], offs = [], rows = []; let n = 0, credit = 1, made = 0, lastTick = -1, lastPop = 0, popped = 0;
   for (let f = 0; f <= Math.ceil(B * FPS); f++) {
     for (let s = 0; s < SUB; s++) {
       const t = (f + s / SUB) / FPS, lap = Math.floor((t + .4) / LAP), [gx, gy] = centre(t), target = Math.pow(CAP, clamp((t - 1) / (T - 3.5))); let q = Math.min(credit | 0, t > 6 ? 4 : 16);
@@ -99,7 +107,7 @@ function gear(seconds, seed) {
       const packed = n > CAP * .96;
       for (let i = 0; i < n; i++) if (age[i] > .2 && Math.hypot(x[i] - gx, y[i] - gy) < RG + rr[i] + 1.2 && Math.hypot(x[i], y[i]) > RIN - rr[i] - 1.2) {
         pops.push([+t.toFixed(3), Math.round(x[i]), Math.round(y[i]), col[i]]); credit += packed ? 1 : n < 40 ? 4 : n < target ? 3.4 : 1.5;
-        if (t - lastPop > (n > 300 ? .07 : .035)) { ev.push({ t, k: 'pop', n: made % 9, v: n > 300 ? .12 : .34 }); lastPop = t; }
+        popped++; if (t - lastPop > (n > 300 ? .07 : .035)) { ev.push({ t, k: 'pop', n: made % 9, v: n > 300 ? .12 : .34 }); if (popped > 1) ev.push(drop(t, popped, 'glass', .6)); lastPop = t; popped = 0; }
         n--; x[i] = x[n]; y[i] = y[n]; px[i] = px[n]; py[i] = py[n]; age[i] = age[n]; rr[i] = rr[n]; col[i] = col[n]; i--;
       }
       const tk = Math.floor(t / LAP * ZR / 2); if (tk !== lastTick) { lastTick = tk; ev.push({ t, k: 'tick', n: tk & 1, v: .1 }); }
@@ -116,7 +124,7 @@ function gear(seconds, seed) {
 function slice(seconds) {
   const cuts = []; for (let k = 0; k < 7; k++) for (const v of [1, 0]) for (let i = 0; i < 1 << k; i++) cuts.push({ v, k, i, at: (i + .5) / (1 << k), turn: !i });
   let t = .23; cuts.forEach((c, i) => { if (i) t += Math.max(.05 + .52 * Math.pow(.958, i - 1), c.turn ? .17 : 0); c.t = t; }); const q = (seconds - 3) / t; cuts.forEach(c => { c.t *= q; });
-  const L = cuts[cuts.length - 1].t; return { dur: seconds, cuts, L, OUT: L + .22, ANS: L + .5, events: cuts.map((c, i) => ({ t: c.t, k: 'slash', n: i, v: lerp(.6, .3, clamp(i / 80)) })).concat({ t: L + .5, k: 'ding', v: .6 }) };
+  const L = cuts[cuts.length - 1].t; return { dur: seconds, cuts, L, OUT: L + .22, ANS: L + .5, events: cuts.flatMap((c, i) => [{ t: c.t, k: 'slash', n: i, v: lerp(.6, .3, clamp(i / 80)) }, drop(c.t, (c.v ? 1 : 2) << c.k, 'chip', .35)]).concat({ t: L + .5, k: 'ding', v: .6 }) };
 }
 
 export const TYPES = { reveal, tray, board, popcorn, gear, slice };

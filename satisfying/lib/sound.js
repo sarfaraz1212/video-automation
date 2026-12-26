@@ -5,9 +5,17 @@ export function synth(sc, sr) {
   const add = (t, d, fn) => { const a = Math.round(t * sr), n = Math.min(N - a, d * sr | 0); for (let i = Math.max(0, -a); i < n; i++) out[a + i] += fn(i / sr, i); };
   const noise = (lo, hi) => { let a = 0, b = 0; const A = 1 - Math.exp(-TAU * hi / sr), B = 1 - Math.exp(-TAU * lo / sr); return () => { const x = rnd() * 2 - 1; a += A * (x - a); b += B * (a - b); return a - b; }; };
   const G = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 18, 19, 21, 24], PEN = [0, 3, 5, 7, 10, 12, 15, 17, 19];
+  // one small thing landing: [ring pitches, how fast it dies, how much noise]. A few pitches of each, so a crowd does not sound like one ball
+  const MATERIAL = { metal: [[2350, 3900, 6100], 90, .5], glass: [[1750, 4300], 120, .35], kernel: [[620, 1300], 150, 1.2], chip: [[3100, 5200], 170, .9] }, made = {};
+  const grains = m => made[m] || (made[m] = [.84, .92, 1, 1.09, 1.19].map(p => { const [fs, decay, hiss] = MATERIAL[m], x = noise(1200, 9000); return Float32Array.from({ length: .045 * sr | 0 }, (_, i) => { const s = i / sr; return Math.min(1, s / .0006) * Math.exp(-s * decay) * (fs.reduce((a, f, j) => a + Math.sin(TAU * f * p * s) / (j + 1.5), 0) + hiss * x()); }); }));
   for (const e of sc.events) {
     const v = e.v, at = (s, a = .003) => Math.min(1, s / a);
-    if (e.k === 'pluck') { const ck = noise(1500, 9000); add(e.t, .7, s => v * at(s) * (Math.exp(-s * 8) * (Math.sin(TAU * e.f * s) + .2 * Math.sin(TAU * e.f * 3 * s) * Math.exp(-s * 18)) + .35 * Math.exp(-s * 26) * Math.sin(TAU * 78 * s) + .5 * ck() * Math.exp(-s * 130))); }
+    if (e.k === 'drop') { // n things land together: one click, then a clatter, then a roar with weight under it
+      const set = grains(e.m), hits = Math.min(e.n, 600), spread = Math.min(.3, .022 * Math.log2(e.n)), a = e.v / hits ** .45;
+      for (let i = 0; i < hits; i++) { const g = set[rnd() * set.length | 0], w = i ? a * (.4 + .6 * rnd()) : a; add(e.t + (i ? spread * rnd() ** 1.5 : 0), g.length / sr, (s, j) => w * g[j]); }
+      if (e.n > 64) { const w = e.v * Math.log2(e.n / 64) / 9; add(e.t, .25, s => w * at(s) * Math.exp(-s * 18) * Math.sin(TAU * 95 * s)); }
+    }
+    else if (e.k === 'pluck') { const ck = noise(1500, 9000); add(e.t, .7, s => v * at(s) * (Math.exp(-s * 8) * (Math.sin(TAU * e.f * s) + .2 * Math.sin(TAU * e.f * 3 * s) * Math.exp(-s * 18)) + .35 * Math.exp(-s * 26) * Math.sin(TAU * 78 * s) + .5 * ck() * Math.exp(-s * 130))); }
     else if (e.k === 'win') [0, 4, 7, 12, 16].forEach((n, i) => add(e.t + i * .055, 1.5, s => v * .32 * at(s) * Math.exp(-s * 3.2) * (Math.sin(TAU * 440 * 2 ** (n / 12) * s) + .3 * Math.sin(TAU * 880 * 2 ** (n / 12) * s))));
     else if (e.k === 'tray') { const c = 700 * 2 ** (e.n / 7.5), m = noise(c * .6, c * 1.7); [213, 371, 592, 844, 1327, 2051].forEach((f, i) => add(e.t, 1.6, s => v * [.2, .2, .17, .12, .06, .04][i] * at(s) * Math.exp(-s * (2.4 + i * .6)) * Math.sin(TAU * f * s))); const w = .12 + .02 * e.n, L = 34 - e.n * 1.5; add(e.t, w + .15, s => v * 1.5 * at(s, .001) * Math.exp(-s * L) * m()); add(e.t, .2, s => v * .6 * at(s) * Math.exp(-s * 32) * Math.sin(TAU * 110 * s)); }
     else if (e.k === 'bell') { const f0 = 196 * 2 ** (G[e.n] / 12), hs = e.last ? [.5, 1, 1.4983, 2] : [1, 1.4983]; hs.forEach((h, j) => { const f = f0 * h * (e.last ? .5 : 1); add(e.t, 2.6, s => v * (j ? .3 : .55) * at(s, .006) * Math.exp(-s * 1.7) * (Math.sin(TAU * f * s) + .35 * Math.sin(TAU * 2 * f * s) * Math.exp(-s * 2) + .12 * Math.sin(TAU * 4.01 * f * s) * Math.exp(-s * 7))); }); const m = noise(500, 3500); add(e.t, .12, s => v * .7 * at(s, .001) * Math.exp(-s * 55) * m()); }
