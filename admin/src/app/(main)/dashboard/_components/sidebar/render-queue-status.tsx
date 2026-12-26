@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { RenderJob, RenderQueue } from "@/lib/api";
 
-const WORKSPACE_LABEL = { sikh: "Sikh", book: "Book", space: "Space" } as const;
+const WORKSPACE_LABEL = { sikh: "Sikh", book: "Book", space: "Space", satisfying: "Satisfying" } as const;
 
 /** "…/pipeline/runs/<run>/video" is run <run>; anything else shows its last folder name. */
 const filmName = (film: string) =>

@@ -23,6 +23,8 @@ import {
 import { getWorkspace } from "@/lib/workspace.server";
 
 import { BookOverview } from "../_components/book-views";
+import { Prerequisites } from "../_components/prerequisites";
+import { SatisfyingOverview } from "../_components/satisfying-views";
 import { SpaceOverview } from "../_components/space-views";
 import { ConnectionInfo } from "./_components/connection-info";
 import { ModelsChecklist } from "./_components/models-checklist";
@@ -38,6 +40,7 @@ export default async function Page() {
   const workspace = await getWorkspace();
   if (workspace === "book") return <BookOverview />;
   if (workspace === "space") return <SpaceOverview />;
+  if (workspace === "satisfying") return <SatisfyingOverview />;
   let stats: Stats;
   let n8n: N8nStatus | null = null;
   let docker: DockerStatus | null = null;
@@ -185,6 +188,7 @@ export default async function Page() {
           </Card>
         ))}
       </div>
+      <Prerequisites workspace="sikh" />
       <ModelsChecklist status={localModels} />
       <Card>
         <CardHeader>

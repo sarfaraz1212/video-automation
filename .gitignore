@@ -32,6 +32,7 @@ api/.admin_secret
 __pycache__/
 pipeline/data/
 space/assets/files/
+satisfying/assets/
 # uploaded books and runtime state
 pipeline/books/
 pipeline/watchdog.json

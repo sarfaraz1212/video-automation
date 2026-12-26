@@ -72,6 +72,19 @@ export const spaceSidebarItems: NavGroup[] = [
   },
 ];
 
+export const satisfyingSidebarItems: NavGroup[] = [
+  {
+    id: 1,
+    label: "Oddly Satisfying",
+    items: [
+      { id: "overview", title: "Overview", url: "/dashboard/default", icon: LayoutDashboard },
+      { id: "new-video", title: "New video", url: "/dashboard/satisfying/new", icon: Plus },
+      { id: "videos", title: "Videos", url: "/dashboard/videos", icon: Clapperboard },
+      { id: "connections", title: "Connections", url: "/dashboard/connections", icon: Link2 },
+    ],
+  },
+];
+
 export const sidebarItems: NavGroup[] = [
   {
     id: 1,

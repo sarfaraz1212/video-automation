@@ -252,6 +252,34 @@ export type SpaceVideo = {
   render_url: string | null;
   voice_mark: string | null;
 };
+export type SatisfyingVideo = {
+  run: { id: string; title: string | null; status: string; stage: string; length_s: number | null; created: string };
+  state: "failed" | "waiting" | "running" | "stale" | "done" | "idle";
+  stages: ChapterStage[];
+  request: { type: string; channel: string; claude?: boolean; seconds: number };
+  plan: { top: string; end: string; look: string; seconds: number } | null;
+  warnings: { stage: string; message: string }[];
+  post: { youtube: { title: string; description: string }; instagram: { caption: string } } | null;
+  credits: { asset: string; file: string; licence: string }[];
+  render_url: string | null;
+};
+export const getSatisfyingVideo = (id: string) => api<SatisfyingVideo>(`/satisfying-videos/${encodeURIComponent(id)}`);
+
+/** One thing a Workspace needs on this PC (api/prereqs.py). */
+export type Prerequisite = {
+  id: string;
+  name: string;
+  used_for: string;
+  /** false: videos can be made without it */
+  required: boolean;
+  /** missing: not on this PC; off: here, but not answering */
+  status: "ready" | "missing" | "off";
+  detail: string;
+  get: string;
+};
+export type Prerequisites = { workspace: Workspace; ready: boolean; items: Prerequisite[]; checked_at: string };
+export const getPrerequisites = (workspace: Workspace) => api<Prerequisites>(`/workspaces/${workspace}/prerequisites`);
+
 export const getSpaceVideo = (id: string) => api<SpaceVideo>(`/space-videos/${encodeURIComponent(id)}`);
 
 export const getStats = (workspace: Workspace = "sikh") => api<Stats>(`/stats?workspace=${workspace}`);
@@ -311,6 +339,7 @@ export type ChapterStage = {
   stage: string;
   status: "pending" | "running" | "done" | "failed" | "stale" | "waiting";
   artifact: string | null;
+  finished: string | null;
   seconds: number | null;
   error: string | null;
   retries: number;

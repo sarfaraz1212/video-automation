@@ -2,9 +2,8 @@
   "name": "video-automation",
   "private": true,
   "scripts": {
-    "dev": "bash scripts/dev.sh",
-    "api": "cd api && .venv/bin/python run.py",
-    "web": "cd admin && npm run dev -- --hostname 127.0.0.1 --port 3000",
-    "seed": "api/.venv/bin/python api/seed.py"
+    "start": "node scripts/start.mjs",
+    "dev": "node scripts/start.mjs dev",
+    "login": "node scripts/start.mjs login"
   }
 }

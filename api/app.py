@@ -29,12 +29,16 @@ import n8n
 import pipeline
 import voice
 import posts
+import prereqs
 import render_queue   # scripts/ is on sys.path since edits was imported
+import satisfying_api
 import social_host
 import spaces
 import thumbnail
 from brief import DEFAULT_LENGTH_S, FALLBACK_LENGTH_S, PLATFORMS, build_brief
 from store import delete_run, ensure_schema, get_events, get_facts, get_library, get_run, get_sources, list_books, list_library, list_runs, stats, upsert_run
+
+Workspace = Literal["sikh", "book", "space", "satisfying"]
 
 app = FastAPI(title="video-automation admin", version="0.1.0")
 app.add_middleware(
@@ -156,13 +160,19 @@ def models_status() -> dict[str, Any]:
     return models.check()
 
 
+@protected.get("/workspaces/{workspace}/prerequisites")
+def prerequisites(workspace: Workspace) -> dict[str, Any]:
+    """What this Workspace needs on this PC and what is missing. It only informs: every Workspace can always be opened."""
+    return prereqs.check(workspace)
+
+
 @protected.get("/stats")
-def get_stats(workspace: Literal["sikh", "book", "space"] = "sikh") -> dict[str, Any]:
+def get_stats(workspace: Workspace = "sikh") -> dict[str, Any]:
     return stats(get_db(), workspace)
 
 
 @protected.get("/videos")
-def videos(workspace: Literal["sikh", "book", "space"] = "sikh") -> list[dict[str, Any]]:
+def videos(workspace: Workspace = "sikh") -> list[dict[str, Any]]:
     return [{**r, "steps_done": bridge.steps_done(r["stage"]), "steps_total": len(bridge.KEYS)} for r in list_runs(get_db(), workspace)]
 
 
@@ -282,6 +292,49 @@ def retry_space_stage(run_id: str, stage: str) -> dict[str, Any]:
 def confirm_space_video(run_id: str) -> dict[str, Any]:
     """Runs the stages a retry marked stale."""
     return spaces.confirm(get_db(), run_id)
+
+
+class SatisfyingVideoIn(BaseModel):
+    type: str
+    name: str = ""      # of the picture: tells the waiting films apart
+    picture: str | None = None      # base64, without a data: prefix
+    seconds: int | None = None
+    channel: str = ""
+    top: str = ""
+    end: str = ""
+    look: str | None = None
+    claude: bool = True      # False: no Claude call at all; top, end and look are then required
+    model: str = "claude-sonnet-5-6"
+    effort: str = "medium"
+
+
+class SatisfyingEditIn(BaseModel):
+    top: str | None = None
+    end: str | None = None
+    look: str | None = None
+    seconds: int | None = None
+
+
+@protected.post("/satisfying-videos", status_code=202)
+def create_satisfying_video(body: SatisfyingVideoIn) -> dict[str, Any]:
+    options = body.model_dump(exclude={"type"})
+    return satisfying_api.create(get_db(), kind=body.type, **options)
+
+
+@protected.get("/satisfying-videos/{run_id}")
+def satisfying_video(run_id: str) -> dict[str, Any]:
+    return satisfying_api.detail(get_db(), run_id)
+
+
+@protected.post("/satisfying-videos/{run_id}/edit", status_code=202)
+def edit_satisfying_video(run_id: str, body: SatisfyingEditIn) -> dict[str, Any]:
+    """New words, colours or length: the film is made again without Claude."""
+    return satisfying_api.edit(get_db(), run_id, **body.model_dump())
+
+
+@protected.post("/satisfying-videos/{run_id}/stages/{stage}/retry", status_code=202)
+def retry_satisfying_stage(run_id: str, stage: str) -> dict[str, Any]:
+    return satisfying_api.retry_stage(get_db(), run_id, stage)
 
 
 @protected.get("/book-style")
@@ -714,6 +767,7 @@ def answer_interview(run_id: str, body: AnswersIn) -> dict[str, Any]:
 @protected.get("/render-queue")
 def render_queue_state() -> dict[str, Any]:
     """The one Render queue (both Workspaces): the running job, the queued ones with their position, and the last finished."""
+    satisfying_api.wake(get_db())      # the panel asks this every few seconds: a line of films whose process died goes on
     return render_queue.snapshot()
 
 

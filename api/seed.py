@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
 import os
 import sys
@@ -84,13 +85,28 @@ def seed_catalog(con) -> None:
         upsert_run(con, brief)
 
 
+def ask_login() -> tuple[str, str, bool]:
+    """(email, password, True) typed by the user."""
+    try:
+        while "@" not in (email := input("  Email: ").strip()):
+            print("  That is not an email address.")
+        while len(password := getpass.getpass("  Password (8 characters or more, not shown while you type): ")) < 8 or password == auth.DEFAULT_PASSWORD:
+            print("  Too short, or the built-in one. Choose another.")
+    except (EOFError, KeyboardInterrupt):
+        raise SystemExit("\n  Cancelled.") from None
+    return email, password, True
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Seed the library, catalog films and a login.")
     ap.add_argument("--email", default=os.environ.get("VP_ADMIN_EMAIL", auth.DEFAULT_EMAIL))
     ap.add_argument("--password", default=os.environ.get("VP_ADMIN_PASSWORD", auth.DEFAULT_PASSWORD))
     ap.add_argument("--name", default=auth.DEFAULT_NAME)
     ap.add_argument("--reset", action="store_true", help="replace the password if this login already exists")
+    ap.add_argument("--ask", action="store_true", help="type the email and the password here; the password is not shown")
     args = ap.parse_args()
+    if args.ask:
+        args.email, args.password, args.reset = ask_login()
 
     library_path = ROOT / "prompts" / "library" / "library.json"
     con = db()
@@ -102,7 +118,7 @@ def main() -> int:
     if login == "exists":
         print(f"login {args.email.lower()} already exists (use --reset to set a new password)")
     else:
-        print(f"login {login}: {args.email.lower()} / {args.password}")
+        print(f"login {login}: {args.email.lower()}")
     return 0
 
 

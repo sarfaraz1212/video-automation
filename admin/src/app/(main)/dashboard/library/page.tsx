@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default async function Page() {
   const workspace = await getWorkspace();
   if (workspace === "book") return <BookLibrary />;
-  if (workspace === "space") redirect("/dashboard/default"); // Space Videos keeps no library
+  if (workspace === "space" || workspace === "satisfying") redirect("/dashboard/default"); // these keep no library
   let groups: AssetGroup[];
   try {
     groups = (await getAssets()).groups;

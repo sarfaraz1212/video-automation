@@ -16,7 +16,12 @@ import {
 } from "@/components/ui/sidebar";
 import { APP_CONFIG } from "@/config/app-config";
 import type { Workspace } from "@/lib/workspace";
-import { bookSidebarItems, sidebarItems, spaceSidebarItems } from "@/navigation/sidebar/sidebar-items";
+import {
+  bookSidebarItems,
+  satisfyingSidebarItems,
+  sidebarItems,
+  spaceSidebarItems,
+} from "@/navigation/sidebar/sidebar-items";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
 import { NavMain } from "./nav-main";
@@ -24,7 +29,12 @@ import { NavUser } from "./nav-user";
 import { RenderQueueStatus } from "./render-queue-status";
 import { SupportCard } from "./support-card";
 
-const ITEMS = { sikh: sidebarItems, book: bookSidebarItems, space: spaceSidebarItems };
+const ITEMS = {
+  sikh: sidebarItems,
+  book: bookSidebarItems,
+  space: spaceSidebarItems,
+  satisfying: satisfyingSidebarItems,
+};
 
 export function AppSidebar({
   user,

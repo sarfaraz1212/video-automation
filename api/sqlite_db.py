@@ -17,7 +17,9 @@ def admin_db():
         from d1 import D1
 
         return D1()
-    return SqliteDB(os.environ.get("VP_ADMIN_SQLITE") or str(LOCAL))
+    path = Path(os.environ.get("VP_ADMIN_SQLITE") or LOCAL)
+    path.parent.mkdir(parents=True, exist_ok=True)      # a new PC has no pipeline/tmp yet
+    return SqliteDB(str(path))
 
 
 class SqliteDB:

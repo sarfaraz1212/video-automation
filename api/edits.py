@@ -122,6 +122,8 @@ def _free(db, run_id: str) -> tuple[Path, list[Path]]:
     run = get_run(db, run_id)
     if run is None:
         raise HTTPException(status_code=404, detail=f"no video {run_id}")
+    if run.get("workspace") == "satisfying":      # its page changes the words, colours and length; no edit agent knows these films
+        raise HTTPException(status_code=409, detail="Change this video on its own page.")
     video = film_dir(run_id)
     if run["status"] == "running":
         raise HTTPException(status_code=409, detail="This video's pipeline is running. Edit it when it has finished.")

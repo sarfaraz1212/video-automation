@@ -22,6 +22,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const workspace = await getWorkspace();
   if (workspace === "book") redirect(`/dashboard/books/video/${id}`); // a Chapter video has its own page: stages, script, approval
   if (workspace === "space") redirect(`/dashboard/space/${id}`);
+  if (workspace === "satisfying") redirect(`/dashboard/satisfying/${id}`);
   let video;
   try {
     video = await getVideo(id);

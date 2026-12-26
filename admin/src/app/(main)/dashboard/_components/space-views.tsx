@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getStats } from "@/lib/api";
 
+import { Prerequisites } from "./prerequisites";
+
 /** The Overview page of the Space Videos Workspace. */
 export async function SpaceOverview() {
   let stats: Awaited<ReturnType<typeof getStats>>;
@@ -38,6 +40,7 @@ export async function SpaceOverview() {
         </CardHeader>
         <CardContent className="text-3xl font-medium tabular-nums">{stats.runs}</CardContent>
       </Card>
+      <Prerequisites workspace="space" />
     </div>
   );
 }

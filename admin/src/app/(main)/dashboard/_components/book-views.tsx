@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { getBooks, getStats } from "@/lib/api";
 
 import { UploadBook } from "../books/_components/upload-book";
+import { Prerequisites } from "./prerequisites";
 
 const unreachable = (
   <Card>
@@ -41,6 +42,7 @@ export async function BookOverview() {
           <CardContent className="text-3xl font-medium tabular-nums">{stats.runs}</CardContent>
         </Card>
       </div>
+      <Prerequisites workspace="book" />
     </div>
   );
 }

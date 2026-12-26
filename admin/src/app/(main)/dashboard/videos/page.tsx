@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { getRunPosts, getVideos, type RunPostsStatus, type VideoRun } from "@/lib/api";
 import { getWorkspace } from "@/lib/workspace.server";
 
+import { Refresher } from "../space/[id]/_components/controls";
 import { DeleteVideoButton } from "./_components/delete-video-button";
 import { PlatformPills } from "./_components/platform-pills";
 import { PreviewButton } from "./_components/preview-button";
@@ -20,6 +21,14 @@ export const metadata: Metadata = {
   description: "Every brief and catalog film stored in D1.",
   alternates: { canonical: "/dashboard/videos" },
 };
+
+/** Where each Workspace starts a new video. */
+const NEW_VIDEO = {
+  sikh: "/dashboard/videos/new",
+  book: "/dashboard/library",
+  space: "/dashboard/space/new",
+  satisfying: "/dashboard/satisfying/new",
+} as const;
 
 export default async function Page() {
   const workspace = await getWorkspace();
@@ -40,14 +49,17 @@ export default async function Page() {
 
   return (
     <div className="flex flex-col gap-4">
+      <Refresher
+        active={workspace === "satisfying" && videos.some((v) => v.status === "running" || v.status === "waiting")}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-medium tracking-tight">Videos</h1>
           <p className="text-muted-foreground text-sm">From D1. Nothing here starts a render.</p>
         </div>
-        {workspace === "sikh" ? (
+        {workspace !== "book" ? (
           <Button asChild>
-            <Link href="/dashboard/videos/new">
+            <Link href={NEW_VIDEO[workspace]}>
               <Plus className="size-4" />
               New video
             </Link>
@@ -65,8 +77,8 @@ export default async function Page() {
           {videos.length === 0 ? (
             <p className="text-muted-foreground text-sm">
               Add one from{" "}
-              <Link href="/dashboard/videos/new" className="text-foreground underline">
-                New video
+              <Link href={NEW_VIDEO[workspace]} className="text-foreground underline">
+                {workspace === "book" ? "Books" : "New video"}
               </Link>
               .
             </p>
@@ -101,7 +113,7 @@ export default async function Page() {
                     ) : null}
                     <TableCell>{v.voice ?? "—"}</TableCell>
                     <TableCell>
-                      <Status video={v} />
+                      {workspace === "satisfying" ? <SatisfyingStatus video={v} /> : <Status video={v} />}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
@@ -120,6 +132,13 @@ export default async function Page() {
       </Card>
     </div>
   );
+}
+
+/** These films wait in line and are made one after another; one that fails does not stop the rest. */
+function SatisfyingStatus({ video }: { video: VideoRun }) {
+  if (video.status === "failed") return <Badge variant="destructive">Failed</Badge>;
+  if (video.status === "waiting") return <Badge variant="secondary">Waiting its turn</Badge>;
+  return <Badge variant="outline">{video.status === "running" ? "Being made" : "Film ready"}</Badge>;
 }
 
 /** How far the pipeline has got: the stage and a bar over its steps. */

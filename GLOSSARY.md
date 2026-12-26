@@ -1,11 +1,11 @@
 # Video Automation
 
-A platform that turns a source (a historical brief, a book, or an idea about space) into a narrated animated film, rendered locally and published from an admin panel.
+A platform that turns a source (a historical brief, a book, an idea about space, or a picture) into an animated film, rendered locally and published from an admin panel.
 
 ## Language
 
 **Workspace**:
-A self-contained content area of the panel with its own library, projects, prompts, pipeline and render history. Three exist: Sikh History, Book Animation and Space Videos.
+A self-contained content area of the panel with its own library, projects, prompts, pipeline and render history. Four exist: Sikh History, Book Animation, Space Videos and Oddly Satisfying.
 _Avoid_: Mode, tenant, section
 
 **Book**:
