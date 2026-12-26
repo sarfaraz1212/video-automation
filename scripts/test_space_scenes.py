@@ -92,12 +92,19 @@ class Scenes(unittest.TestCase):
     def test_a_planet_close_up_has_no_ship(self):
         self.tl["scenes"][0].update(subject="venus", bodies=["venus"], close=True)
         run = scenes.checker(self.tmp, self.tl, 0, self.assets, {}, CFG, probe(), {})
-        for note in ("k.chase();", "k.custom('ship');"):
-            self.assertIn("no spaceship", run(f"import {{ scene }} from '../lib/director.js';\nscene('sc-00000001', (k) => {{ {note} return {{ update() {{}} }}; }});\n")[0][0])
+        said = lambda note: run(f"import {{ scene }} from '../lib/director.js';\nscene('sc-00000001', (k) => {{ {note} return {{ update() {{}} }}; }});\n")[0]
+        for note in ("k.chase();", "k.custom('ship');", "k.ship();"):
+            self.assertIn("no spaceship", said(note)[0])
+        # and its camera is moved by k.shot or k.frame only, which keep the whole planet in the frame
+        for note in ("", "k.view([0, 0, 8]); k.shot('venus', [], 0);", "k.shot('venus', [], 0); k.camera.position.set(0, 0, 3);", "k.frame('venus'); k.camera.fov = 70;",
+                     "k.shot('venus', [], 0); k.camera.lookAt(1, 0, 0);"):
+            self.assertIn("k.shot", said(note)[0], note)
+        # reading the camera is fine: what is left is the probe's own finding
+        self.assertNotIn("k.shot", " ".join(said("k.shot('venus', [{ t: 0 }], 0); const far = k.camera.position.distanceTo(new k.THREE.Vector3()) === 0;")))
 
     def test_a_travel_leg_is_written_by_the_program_and_its_neighbours_are_told_the_joins(self):
         leg = {**self.tl["scenes"][0], "id": "sc-go-00000002", "purpose": "travel", "sentences": [], "subject": "venus", "next": "Venus"}
-        self.tl["scenes"][1].update(subject="venus", bodies=["venus"], close=True)
+        self.tl["scenes"][1].update(subject="venus", bodies=["venus"], close=True, arrive=True)
         self.tl["scenes"].insert(1, leg)
         model = Model(code("sc-00000001"))
         self.write(model, 1)
@@ -106,7 +113,8 @@ class Scenes(unittest.TestCase):
         bodies = {**BODIES, "venus": {"id": "venus", "source": "known"}}
         assets = {**self.assets, "catalogue": {"venus": {"what": "Venus", "kind": "planet"}}}
         after = scenes.scene_prompt(self.tl, 2, bodies, assets)
-        self.assertIn("k.view([0, 0, 8], 0.5)", after)
+        self.assertIn("az 0, el 0, size 0.62", after)
+        self.assertIn("THE WHOLE PLANET IS IN VIEW", after)
         self.assertIn("there is no spaceship", after)
         self.assertNotIn("A CLOSE-UP", scenes.scene_prompt(self.tl, 0, BODIES, self.assets))
 

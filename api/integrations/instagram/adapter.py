@@ -21,8 +21,13 @@ PROFESSIONAL_TYPES = {"BUSINESS", "MEDIA_CREATOR", "CREATOR"}
 
 class InstagramAdapter:
     def __init__(
-        self, oauth: InstagramOAuth, client: InstagramClient, publisher: InstagramPublisher
+        self,
+        oauth: InstagramOAuth,
+        client: InstagramClient,
+        publisher: InstagramPublisher,
+        unified: bool = False,
     ) -> None:
+        self._unified = unified
         self._oauth = oauth
         self._client = client
         self._publisher = publisher
@@ -38,7 +43,42 @@ class InstagramAdapter:
     async def refresh_token(self, credentials: OAuthCredentials) -> OAuthCredentials:
         return await self._oauth.refresh(credentials)
 
+    async def credentials_from_token(self, token: SecretStr) -> OAuthCredentials:
+        """A token generated on Meta's dashboard (Unified Login only), checked the same way as a sign-in."""
+        if not self._unified:
+            raise PermissionDenied("Pasting a token needs META_CONFIG_ID (Unified Login).", provider=PROVIDER)
+        return await self._oauth.inspect_token(token)
+
+    async def publishing_limit(self, credentials: OAuthCredentials, account: str) -> tuple[int, int] | None:
+        """(used, allowed) for the rolling 24 hours, or None when Instagram does not say."""
+        try:
+            body = await self._client.call(
+                "GET", f"{account}/content_publishing_limit", credentials.access_token,
+                params={"fields": "quota_usage,config"},
+            )
+            entry = body["data"][0]
+            return int(entry["quota_usage"]), int(entry["config"]["quota_total"])
+        except Exception:  # noqa: BLE001 - an optional read; the card says "unknown"
+            return None
+
     async def get_account_info(self, credentials: OAuthCredentials) -> ProviderAccount:
+        if self._unified:  # the Instagram accounts the person gave the app on Meta's consent screen
+            body = await self._client.call(
+                "GET", "me/assigned_instagram_accounts", credentials.access_token,
+                params={"fields": "id,username"},
+            )
+            accounts = body.get("data")
+            first = accounts[0] if isinstance(accounts, list) and accounts else None
+            if not isinstance(first, dict) or not first.get("id"):
+                raise PermissionDenied(
+                    "No Instagram account was shared with the app. Connect again and pick one.", provider=PROVIDER
+                )
+            return ProviderAccount(
+                provider_account_id=str(first["id"]),
+                account_name=str(first.get("username", "")),
+                account_type="BUSINESS",
+                granted_scopes=credentials.scopes,
+            )
         me = await self._client.call(
             "GET",
             "me",

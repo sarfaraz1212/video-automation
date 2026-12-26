@@ -20,12 +20,19 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import type { Pipeline, PipelineStep } from "@/lib/api";
-import { continuePipelineAction, killPipelineAction, startPipelineAction } from "@/server/auth-actions";
+import {
+  continuePipelineAction,
+  killPipelineAction,
+  restartPipelineAction,
+  startPipelineAction,
+} from "@/server/auth-actions";
 
 import { FactsPicker } from "./facts-card";
+import { FramesCard } from "./frames-card";
 import { InterviewCard } from "./interview-card";
 import { ResearchView } from "./research-view";
 import { ScriptEditor } from "./script-editor";
+import { VoiceCard } from "./voice-card";
 
 const POLL_MS = 1200;
 
@@ -118,6 +125,11 @@ function headline(p: Pipeline, waitLeft: number): { title: string; sub: string }
       return { title: `Failed at ${current?.label ?? "a step"}`, sub: current?.note || `After ${time}` };
     case "killed":
       return { title: "Stopped", sub: `You stopped it at ${current?.label ?? "a step"} after ${time}` };
+    case "queued":
+      return {
+        title: "Queued",
+        sub: "One video runs at a time: this one starts by itself when the one running now is done.",
+      };
     default:
       // a run that stopped to wait for the user (facts to pick, the ElevenLabs take) has started
       if (current?.status === "waiting") return { title: "Waiting for you", sub: current.note || current.label };
@@ -137,6 +149,7 @@ export function PipelinePanel({
   const [now, setNow] = useState(0);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(""); // an action's error: kept until the next action, the polls do not clear it
   const [open, setOpen] = useState<Record<number, boolean>>({});
 
   const load = useCallback(async () => {
@@ -200,10 +213,11 @@ export function PipelinePanel({
 
   const stop = async () => {
     setBusy(true);
+    setFailed("");
     try {
       await killPipelineAction(runId);
     } catch {
-      setError("Could not stop the pipeline. Is the API running?");
+      setFailed("Could not stop the pipeline. Is the API running?");
     } finally {
       await load();
       setBusy(false);
@@ -211,10 +225,11 @@ export function PipelinePanel({
   };
   const carryOn = async () => {
     setBusy(true);
+    setFailed("");
     try {
       await continuePipelineAction(runId);
     } catch {
-      setError("Could not continue. Is the API running?");
+      setFailed("Could not continue. Is the API running?");
     } finally {
       await load();
       setBusy(false);
@@ -222,14 +237,24 @@ export function PipelinePanel({
   };
   const begin = async () => {
     setBusy(true);
+    setFailed("");
     try {
       await startPipelineAction(runId);
     } catch {
-      setError("Could not start. Is the API running?");
+      setFailed("Could not start. Is the API running?");
     } finally {
       await load();
       setBusy(false);
     }
+  };
+
+  const startOver = async () => {
+    setBusy(true);
+    setFailed("");
+    const { error: why } = await restartPipelineAction(runId);
+    if (why) setFailed(`Could not start over: ${why}`);
+    await load();
+    setBusy(false);
   };
 
   return (
@@ -265,9 +290,26 @@ export function PipelinePanel({
           ) : null}
           {data.can_continue ? (
             <div className="flex shrink-0 gap-2">
-              <Button variant="outline" onClick={begin} disabled={busy || !data.connected}>
-                Start over
-              </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" disabled={busy || !data.connected}>
+                    Start over
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Start this video over?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      It starts again from the first step, research. Nothing is deleted: the old research, script and
+                      scenes are moved to the runs/_old folder.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Keep it</AlertDialogCancel>
+                    <AlertDialogAction onClick={startOver}>Start over</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
               <Button onClick={carryOn} disabled={busy || !data.connected}>
                 Continue from {data.resume_from}
               </Button>
@@ -289,7 +331,7 @@ export function PipelinePanel({
           </p>
         ) : null}
 
-        {error ? <p className="text-destructive text-sm">{error}</p> : null}
+        {failed || error ? <p className="text-destructive text-sm">{failed || error}</p> : null}
         {!data.connected ? <p className="text-muted-foreground text-sm">The pipeline is not connected yet.</p> : null}
 
         <ol className="divide-y">
@@ -301,9 +343,18 @@ export function PipelinePanel({
             const hasResearch = step.key === "research" && step.status === "done";
             // the interview waits for fact picks, then for answers to each round; done, it shows the spec
             const hasFacts = step.key === "interview" && step.status !== "pending";
+            const hasFrames = step.key === "scenes" && step.status !== "pending";
+            const hasVoice = step.key === "voice" && step.status !== "pending";
             const expanded = open[step.n] ?? auto;
             const canOpen =
-              step.items.length > 0 || step.status === "running" || hasScript || hasCuts || hasResearch || hasFacts;
+              step.items.length > 0 ||
+              step.status === "running" ||
+              hasScript ||
+              hasCuts ||
+              hasResearch ||
+              hasFacts ||
+              hasFrames ||
+              hasVoice;
             return (
               <li key={step.n}>
                 <button
@@ -391,7 +442,17 @@ export function PipelinePanel({
                     <InterviewCard runId={runId} onSent={() => void load()} />
                   </div>
                 ) : null}
-                {expanded && !hasScript && !hasCuts && !hasResearch && !hasFacts ? (
+                {expanded && hasVoice ? (
+                  <div className="mb-3 ml-8 border-l pl-4">
+                    <VoiceCard runId={runId} />
+                  </div>
+                ) : null}
+                {expanded && hasFrames ? (
+                  <div className="mb-3 ml-8 flex flex-col gap-4 border-l pl-4">
+                    <FramesCard runId={runId} onSent={() => void load()} />
+                  </div>
+                ) : null}
+                {expanded && !hasScript && !hasCuts && !hasResearch && !hasFacts && !hasVoice ? (
                   <ul className="mb-3 ml-8 flex flex-col gap-1.5 border-l pl-4">
                     {step.items.map((item) => (
                       <li key={item.label} className="flex items-baseline gap-2 text-sm">

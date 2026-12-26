@@ -15,6 +15,7 @@ from integrations.youtube.mapper import PROVIDER, error_from_response
 
 API = "https://www.googleapis.com/youtube/v3"
 UPLOAD = "https://www.googleapis.com/upload/youtube/v3/videos"
+THUMBNAILS = "https://www.googleapis.com/upload/youtube/v3/thumbnails/set"
 
 
 def check_session_uri(uri: str) -> str:
@@ -63,6 +64,19 @@ class YouTubeClient:
         )
         items = data.get("items") or []
         return items[0] if items else None
+
+    async def set_thumbnail(self, token: SecretStr, video_id: str, jpeg: bytes) -> None:
+        request = self._http.build_request(
+            "POST",
+            THUMBNAILS,
+            params={"videoId": video_id, "uploadType": "media"},
+            content=jpeg,
+            headers={**_bearer(token), "Content-Type": "image/jpeg"},
+            timeout=upload_timeout(self._write_timeout),
+        )
+        response = await send(self._http, request, PROVIDER)
+        if response.status_code != 200:
+            raise error_from_response(response, self.clock())
 
     async def start_session(
         self, token: SecretStr, metadata: dict[str, Any], size: int, mime_type: str

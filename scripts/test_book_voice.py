@@ -161,6 +161,7 @@ class Speech(unittest.TestCase):
     def test_hindi_words_match_with_or_without_the_dot_under_a_letter(self):
         self.assertEqual(voice.words("सबसे तेज़ तरीका, सब कुछ?"), voice.words("सबसे तेज तरीका सब कुछ"))
         self.assertEqual(len(voice.words("क्या होगा अगर")), 3)
+        self.assertEqual(voice.words("आप रहेंगे। हाँ।"), ["आप", "रहेंगे", "हाँ"])           # the Hindi full stop is not part of a word
 
 
 if __name__ == "__main__":

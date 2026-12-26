@@ -6,10 +6,11 @@
 param([string]$Slot = 'first', [string]$SecondAt = '20:12', [switch]$Test)
 
 $ErrorActionPreference = 'Continue'
-$root = 'E:\video automation'
+$root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $auto = Join-Path $root 'one-go\auto'
 $logs = Join-Path $root 'pipeline\tmp\auto-logs'
-$claude = 'C:\Users\admin\.local\bin\claude.exe'
+$claude = (Get-Command claude -ErrorAction SilentlyContinue).Source
+if (-not $claude) { $claude = Join-Path $HOME '.local\bin\claude.exe' }
 New-Item -ItemType Directory -Force $logs | Out-Null
 function Say($m) { "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') [$Slot] $m" | Out-File (Join-Path $logs 'runner.log') -Append -Encoding utf8 }
 
@@ -44,7 +45,7 @@ function Invoke-Session {
     $flags = '-p --model claude-sonnet-5-5 --fallback-model claude-opus-5-5 --effort high --output-format stream-json --verbose --strict-mcp-config --permission-mode dontAsk ' +
         '--allowedTools "Bash" "PowerShell" "Read" "Write" "Edit" "Glob" "Grep" "Monitor" "TaskStop" "ToolSearch" ' +
         '--disallowedTools "Agent" "Bash(rclone copy:*)" "Bash(rclone copyto:*)" "Bash(rclone move:*)" "Bash(rclone sync:*)" "Bash(wrangler:*)" "Bash(npx wrangler:*)" "Bash(git push --force:*)" "Bash(git push -f:*)" ' +
-        '--add-dir "E:\coding\shorts-github"'
+        "--add-dir `"$(Join-Path (Split-Path $root) 'coding\shorts-github')`""
     Say "session starts -> $log"
     cmd.exe /d /c "`"$claude`" $flags < `"$prompt`" > `"$log`" 2>&1"
     $code = $LASTEXITCODE

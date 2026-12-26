@@ -68,15 +68,6 @@ def seed_catalog(con) -> None:
             "stage": "catalog",
             "created": "2026-12-05T00:00:01",
         },
-        {
-            "id": "catalog-zorawar",
-            "topic": "General Zorawar Singh",
-            "length_s": 178,
-            "platform": "YouTube Shorts",
-            "voice": "scratch",
-            "stage": "catalog",
-            "created": "2026-12-05T00:00:02",
-        },
     ]
     for f in films:
         brief = build_brief(
@@ -91,32 +82,6 @@ def seed_catalog(con) -> None:
         brief["created"] = f["created"]
         brief["warnings"] = [w for w in brief["warnings"] if "scratch" not in w]
         upsert_run(con, brief)
-    # sample findings on the Zorawar catalog row so the detail page has something to show
-    existing = con.query("SELECT 1 AS ok FROM sources WHERE run_id = ?", ["catalog-zorawar"])
-    if not existing:
-        con.query(
-            "INSERT INTO sources (run_id, n, kind, url, title, credibility, reason, file, chars, user_reference, error, method, open_questions_json)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            [
-                "catalog-zorawar",
-                1,
-                "page",
-                "https://en.wikipedia.org/wiki/Zorawar_Singh_Kahluria",
-                "Zorawar Singh Kahluria",
-                "medium",
-                "overview page",
-                "",
-                0,
-                0,
-                "",
-                "seed",
-                "[]",
-            ],
-        )
-        con.query(
-            "INSERT INTO facts (run_id, source_n, claim, date, people, place) VALUES (?,?,?,?,?,?)",
-            ["catalog-zorawar", 1, "Born in Kahlur (Bilaspur)", "1786", "Zorawar Singh", "Kahlur"],
-        )
 
 
 def main() -> int:

@@ -2,20 +2,24 @@
  "version": 1,
  "films": {
   "zorawar-v6": {
-   "file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+   "file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
    "source": "zorawar-singh/gen-v6/ (now kit/)"
   },
   "akali-v9": {
-   "file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+   "file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs"
   },
   "nalwa-v5": {
-   "file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+   "file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
    "source": "tools/nalwa-generator.mjs"
   },
   "20261209-220500-guru-gobind-singh-ji": {
    "file": "",
    "source": "pipeline run tmp"
+  },
+  "20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh": {
+   "file": "",
+   "source": "pipeline run 20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh"
   }
  },
  "modules": [
@@ -34,6 +38,7 @@
   "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-oath.mjs",
   "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-sarsa.mjs",
   "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
+  "kit/assets/tweak.mjs",
   "kit/soldiers/khalsa/index.mjs",
   "kit/soldiers/afghan/index.mjs",
   "kit/soldiers/mughal/index.mjs",
@@ -44,7 +49,20 @@
   "kit/characters/ranjit-singh/index.mjs",
   "kit/characters/akbar-khan/index.mjs",
   "kit/characters/azim-khan/index.mjs",
-  "kit/characters/mahan-singh/index.mjs"
+  "kit/characters/mahan-singh/index.mjs",
+  "kit/assets/props/matka.mjs",
+  "kit/assets/props/gathri.mjs",
+  "kit/assets/props/hammer.mjs",
+  "kit/assets/props/carried.mjs",
+  "kit/assets/props/carryWalk.mjs",
+  "kit/assets/props/sangatBack.mjs",
+  "kit/assets/props/faceLight.mjs",
+  "kit/assets/weapons/khandaSword.mjs",
+  "kit/assets/props/seaOf.mjs",
+  "kit/assets/props/mapLight.mjs",
+  "kit/assets/props/bata.mjs",
+  "kit/battle.mjs",
+  "kit/assets/animals/warElephant.mjs"
  ],
  "groups": {
   "armies": {
@@ -79,6 +97,10 @@
    "title": "People and rig",
    "card": "kit/blocks/people-and-rig.md"
   },
+  "props": {
+   "title": "Props",
+   "card": "kit/blocks/props.md"
+  },
   "skies-and-land": {
    "title": "Skies and land",
    "card": "kit/blocks/skies-and-land.md"
@@ -90,6 +112,10 @@
   "text": {
    "title": "Text",
    "card": "kit/blocks/text.md"
+  },
+  "weapons": {
+   "title": "Weapons",
+   "card": "kit/blocks/weapons.md"
   }
  },
  "helpers": [
@@ -112,13 +138,18 @@
   "SKARDU_SPUR",
   "Scene",
   "TAKLA_PROFILE",
+  "UNIT_KINDS",
   "akaliScope",
   "akaliSeed",
   "build",
   "configure",
   "deg",
+  "fieldAt",
+  "fieldFocus",
+  "fieldSides",
   "flashRect",
   "glowFace",
+  "gridPt",
   "guruLight",
   "lowestGround",
   "norm",
@@ -128,7 +159,8 @@
   "rad",
   "rng",
   "russia",
-  "seedOf"
+  "seedOf",
+  "tweak"
  ],
  "blocks": {
   "FIG": {
@@ -147,7 +179,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 1.62,
     "frame": "prompts/refs/frames/zorawar-v6-FIG-0001.jpg",
     "scene": "hook",
@@ -172,7 +204,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 4.835,
     "frame": "prompts/refs/frames/zorawar-v6-FONTS-0004.jpg",
     "scene": "hook",
@@ -196,7 +228,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 47.667,
     "frame": "prompts/refs/frames/zorawar-v6-LEGEND-0047.jpg",
     "scene": "ladakh",
@@ -209,8 +241,8 @@
    "module": "kit/lib/armies.mjs",
    "export": "OUTFITS",
    "lines": [
-    54,
-    58
+    60,
+    64
    ],
    "signature": "const OUTFITS",
    "draws": "The uniform table for armies (turban and coat colours per side). Data; the reference frame shows `denseRanks`, which reads it.",
@@ -220,7 +252,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 16.407,
     "frame": "prompts/refs/frames/zorawar-v6-OUTFITS-0016.jpg",
     "scene": "wazir",
@@ -244,7 +276,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 16.407,
     "frame": "prompts/refs/frames/zorawar-v6-P-0016.jpg",
     "scene": "wazir",
@@ -268,7 +300,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 1.62,
     "frame": "prompts/refs/frames/zorawar-v6-PAL-0001.jpg",
     "scene": "hook",
@@ -281,8 +313,8 @@
    "module": "kit/war.mjs",
    "export": "PLACES",
    "lines": [
-    225,
-    228
+    227,
+    230
    ],
    "signature": "const PLACES",
    "draws": "Real places with latitude and longitude (checked against Wikipedia coordinates). Data; the reference frame shows `campaignMap`, which places names from it.",
@@ -292,7 +324,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 4.835,
     "frame": "prompts/refs/frames/zorawar-v6-PLACES-0004.jpg",
     "scene": "hook",
@@ -318,7 +350,7 @@
     "time": 88,
     "scene": "nowshera",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-afghanBanner-0128.jpg"
    }
@@ -341,7 +373,7 @@
     "time": 126,
     "scene": "fort",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-afghanMother-0206.jpg"
    },
@@ -365,7 +397,7 @@
     "time": 54,
     "scene": "takht",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-akalTakht-0054.jpg"
    }
@@ -388,7 +420,7 @@
     "time": 158,
     "scene": "wins",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-akaliArmy-0238.jpg"
    }
@@ -411,7 +443,7 @@
     "time": 178,
     "scene": "nowshera",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-akaliBoat-0258.jpg"
    }
@@ -434,7 +466,7 @@
     "time": 136.5,
     "scene": "wins",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-akaliBungas-0216.jpg"
    }
@@ -457,7 +489,7 @@
     "time": 123.5,
     "scene": "wins",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-akaliCannon-0203.jpg"
    }
@@ -480,7 +512,7 @@
     "time": 36,
     "scene": "dal",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-akaliDumala-0036.jpg"
    }
@@ -494,7 +526,7 @@
     475
    ],
    "signature": "const akaliElephant = (o)",
-   "draws": "an elephant in side view facing right with a howdah; o = { x, y, s, rider }",
+   "draws": "an elephant in side view facing right with a howdah; o = { x, y, s, rider, riderPal }; a rider without riderPal is Akali Phula Singh",
    "status": "approved",
    "sheet": "kit/blocks/sheets/akaliElephant.jpg",
    "library_card": null,
@@ -503,7 +535,7 @@
     "time": 265.5,
     "scene": "elephant",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-akaliElephant-0425.jpg"
    }
@@ -526,7 +558,7 @@
     "time": 132,
     "scene": "wins",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-akaliFort-0212.jpg"
    }
@@ -549,7 +581,7 @@
     "time": 132,
     "scene": "wins",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-akaliHillFort-0212.jpg"
    },
@@ -573,7 +605,7 @@
     "time": 36,
     "scene": "hook",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-akaliPhulaSingh-0036.jpg"
    }
@@ -596,7 +628,7 @@
     "time": 158,
     "scene": "wins",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-akaliRider-0238.jpg"
    }
@@ -619,7 +651,7 @@
     "time": 182,
     "scene": "nowshera",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-akaliRiderRj-0302.jpg"
    }
@@ -642,7 +674,7 @@
     "time": 36,
     "scene": "dal",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-akaliTalwar-0036.jpg"
    }
@@ -665,7 +697,7 @@
     "time": 256,
     "scene": "elephant",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-akaliThrong-0416.jpg"
    }
@@ -688,7 +720,7 @@
     "time": 182,
     "scene": "nowshera",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-akaliWater-0302.jpg"
    }
@@ -711,7 +743,7 @@
     "time": 126,
     "scene": "fort",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-akbarKhan-0206.jpg"
    }
@@ -769,8 +801,8 @@
    "module": "kit/war.mjs",
    "export": "arrow",
    "lines": [
-    92,
-    104
+    94,
+    106
    ],
    "signature": "function arrow(id, pts, side, w = 34)",
    "draws": "arrow: see its source",
@@ -780,7 +812,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 4.835,
     "frame": "prompts/refs/frames/zorawar-v6-arrow-0004.jpg",
     "scene": "hook",
@@ -807,7 +839,7 @@
     "time": 89.5,
     "scene": "nowshera",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-azimKhan-0129.jpg"
    }
@@ -828,7 +860,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 38.972,
     "frame": "prompts/refs/frames/zorawar-v6-banner-0038.jpg",
     "scene": "ladakh",
@@ -861,6 +893,52 @@
     "source": "pipeline run tmp"
    }
   },
+  "bata": {
+   "group": "props",
+   "module": "kit/assets/props/bata.mjs",
+   "export": "bata",
+   "lines": [
+    18,
+    54
+   ],
+   "signature": "const bata = (id, x, y, k = 1, o = {})",
+   "draws": "---- the iron bowl; (x, y) is the middle of its foot (or of the stand's feet) on the ground ---- o.full (default true): clean water / Amrit in it; o.lit 0..1: the gold light over it; o.stand: set on a low wooden chowki; o.ripple (default true): rings on the water. Animate: #id-gl (glow opacity), #id-rp (ripple rings, scale about the water's centre), #id-w (water sheen), #id-bowl (lift / move the bowl alone).",
+   "status": "pending approval",
+   "sheet": "kit/blocks/sheets/bata.jpg",
+   "library_card": null,
+   "usage": "[1, `${dari(AX, 1560, 2250, 980, 1700, 3)}${stoneSlab('s04-slA', AX, 1650, 820, 50)}${bata('s04-bA', AX, AY, AK, { stand: true, lit: 0 })}${colA}",
+   "reference": {
+    "film": "20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh",
+    "time": 62.21,
+    "frame": "prompts/refs/frames/20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh-bata-0102.jpg",
+    "scene": "s04",
+    "shot": "A",
+    "film_file": "",
+    "source": "pipeline run 20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh"
+   }
+  },
+  "battleBoard": {
+   "group": "maps-and-battles",
+   "module": "kit/battle.mjs",
+   "export": "battleBoard",
+   "lines": [
+    116,
+    195
+   ],
+   "signature": "function battleBoard(S, id, battle, phaseKey, o = {})",
+   "draws": "A detailed battle's board for one phase, as the svg of a board shot's layer, with its timeline. battle is the storyboard's battle (id and field) from scene.json: never place its units by hand. id is scene-prefixed and new for every call. The first phase (the lineup) pops the units in from t0 + 0.2, then the brackets, side names and sourced totals at t0 + 0.6; each tag pops in at its labels time and stays 1.8 s. A later phase draws an arrow for each moved unit, the blocks follow from tArrow + 0.2 until tContact (1.4 s with no contact), then the contact: the push-back (this is the battle beat), losers shrink, the lost are gone, the broken flee, and sourced losses tick down on a counter. Options: at 'start' (default) or 'end' ('end' returns the still board after the phase, for a return to the board in the same phase); t0 the shot start; t1 the shot end (required with onBoard); tArrow when the arrows draw; tContact the contact time (required when the phase has a contact); labels {unitKey: t} (the lineup); onBoard true: the contact is fought on the board (keep the shot up 2.5 s after it), otherwise a fight shot of the same battle and phase follows; ground 'plateau', 'snow' or 'valley'. Sounds are yours: a whoosh at tArrow, a gallop or a drum as the blocks move, a clash at the contact. fieldFocus(battle, phase) gives the camera target.",
+   "status": "pending approval",
+   "sheet": "kit/blocks/sheets/battleBoard.jpg",
+   "library_card": null,
+   "usage": "${battleBoard(S, 's-bB', battle, 'p1', { t0: 4.3, tArrow: 4.6, tContact: 6.1 })}",
+   "reference": {
+    "film": "kit",
+    "time": 0,
+    "frame": "prompts/refs/frames/kit-boardStill-0000.jpg",
+    "source": "kit (the block drawn alone)",
+    "film_file": null
+   }
+  },
   "birch": {
    "group": "skies-and-land",
    "module": "kit/settings.mjs",
@@ -877,12 +955,34 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 25.797,
     "frame": "prompts/refs/frames/zorawar-v6-birch-0025.jpg",
     "scene": "wazir",
     "shot": "G",
     "shots_using": 2
+   }
+  },
+  "boardStill": {
+   "group": "maps-and-battles",
+   "module": "kit/battle.mjs",
+   "export": "boardStill",
+   "lines": [
+    100,
+    105
+   ],
+   "signature": "function boardStill(id, battle, phaseKey, when = 'end')",
+   "draws": "The whole board of a detailed battle at one state of a phase ('start' or 'end'), no animation: ground, terrain, each side's bracket with its name and sourced total, every unit that is not gone with its tag. battle is the storyboard's battle (id and field).",
+   "status": "pending approval",
+   "sheet": "kit/blocks/sheets/boardStill.jpg",
+   "library_card": null,
+   "usage": "${boardStill('s-bS', battle, 'p1', 'end')}",
+   "reference": {
+    "film": "kit",
+    "time": 0,
+    "frame": "prompts/refs/frames/kit-boardStill-0000.jpg",
+    "source": "kit (the block drawn alone)",
+    "film_file": null
    }
   },
   "breath": {
@@ -901,7 +1001,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 101.962,
     "frame": "prompts/refs/frames/zorawar-v6-breath-0141.jpg",
     "scene": "winter",
@@ -926,7 +1026,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 61.992,
     "frame": "prompts/refs/frames/zorawar-v6-brokenBridge-0101.jpg",
     "scene": "baltistan",
@@ -950,7 +1050,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 88.837,
     "frame": "prompts/refs/frames/zorawar-v6-burning-0128.jpg",
     "scene": "tibet",
@@ -974,7 +1074,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 38.972,
     "frame": "prompts/refs/frames/zorawar-v6-burst-0038.jpg",
     "scene": "ladakh",
@@ -999,7 +1099,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 138.493,
     "frame": "prompts/refs/frames/zorawar-v6-cairn-0218.jpg",
     "scene": "chorten",
@@ -1023,7 +1123,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 4.835,
     "frame": "prompts/refs/frames/zorawar-v6-cam-0004.jpg",
     "scene": "hook",
@@ -1048,7 +1148,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 1.62,
     "frame": "prompts/refs/frames/zorawar-v6-camC-0001.jpg",
     "scene": "hook",
@@ -1061,8 +1161,8 @@
    "module": "kit/war.mjs",
    "export": "campaignMap",
    "lines": [
-    187,
-    224
+    189,
+    226
    ],
    "signature": "function campaignMap(id, box, rect, file, o = {})",
    "draws": "---------------- the campaign map (Natural Earth 10 m rivers, public domain) ---------------- box = [lon0, lon1, lat0, lat1]; rect = [x, y, width] (height follows from the projection x = lon*cos(mid), y = -lat)",
@@ -1072,7 +1172,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 4.835,
     "frame": "prompts/refs/frames/zorawar-v6-campaignMap-0004.jpg",
     "scene": "hook",
@@ -1097,7 +1197,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 101.962,
     "frame": "prompts/refs/frames/zorawar-v6-campfire-0141.jpg",
     "scene": "winter",
@@ -1111,8 +1211,8 @@
    "module": "kit/war.mjs",
    "export": "card",
    "lines": [
-    122,
-    134
+    124,
+    136
    ],
    "signature": "function card(id, x, y, side, name)",
    "draws": "---------------- emblem cards ---------------- side 'us': the general's face in a round medallion beside a Dogra swallow-tail pennant; opponents: a plain banner",
@@ -1122,7 +1222,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 36.232,
     "frame": "prompts/refs/frames/zorawar-v6-card-0036.jpg",
     "scene": "ladakh",
@@ -1130,6 +1230,54 @@
     "shots_using": 10
    },
    "usage": "${card('l-cdU', 800, 1180, 'us')}${card('l-cdL', 900, 600, 'ladakh')}${northArrow(120, 620)}`],"
+  },
+  "carried": {
+   "group": "props",
+   "module": "kit/assets/props/carried.mjs",
+   "export": "carried",
+   "lines": [
+    58,
+    62
+   ],
+   "signature": "const carried = (id, X, Y, s, inner, o = {})",
+   "draws": "---- what a walking toon carries: drawn in the toon's frame (translate X,Y, scale s, flip) inside three groups that carryWalk() moves exactly as jogT moves the toon: <id>-ld bobs with <p>-fig, <id>-lu leans with <p>-upper, <id>-sw swings with <p>-RA (about the shoulder). head: true puts `inner` on the head top (inner is drawn with its base at 0,0); otherwise inner is already in toon units.",
+   "status": "pending approval",
+   "sheet": "kit/blocks/sheets/carried.jpg",
+   "library_card": null,
+   "usage": "const ld = carried(`${id}c`, x, y, s, inner, { head: load !== 'hammer', top: load === 'matka' ? 670 : 690 });",
+   "reference": {
+    "film": "20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh",
+    "time": 1.49,
+    "frame": "prompts/refs/frames/20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh-carried-0001.jpg",
+    "scene": "s01",
+    "shot": "A",
+    "film_file": "",
+    "source": "pipeline run 20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh"
+   }
+  },
+  "carryWalk": {
+   "group": "props",
+   "module": "kit/assets/props/carryWalk.mjs",
+   "export": "carryWalk",
+   "lines": [
+    64,
+    72
+   ],
+   "signature": "const carryWalk = (id, t, d, per = 0.4)",
+   "draws": "the GSAP lines that give carried(id) the same walk as jogT(p, t, d, per, a) (same defaults: per 0.4)",
+   "status": "pending approval",
+   "sheet": "kit/blocks/sheets/carryWalk.jpg",
+   "library_card": null,
+   "usage": "S.J(carryWalk(`${id}c`, tB, dB));",
+   "reference": {
+    "film": "20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh",
+    "time": 3.92,
+    "frame": "prompts/refs/frames/20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh-carryWalk-0003.jpg",
+    "scene": "s01",
+    "shot": "B",
+    "film_file": "",
+    "source": "pipeline run 20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh"
+   }
   },
   "chorten": {
    "group": "flags-and-small-things",
@@ -1147,7 +1295,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 138.493,
     "frame": "prompts/refs/frames/zorawar-v6-chorten-0218.jpg",
     "scene": "chorten",
@@ -1185,8 +1333,8 @@
    "module": "kit/war.mjs",
    "export": "clash",
    "lines": [
-    59,
-    71
+    61,
+    73
    ],
    "signature": "function clash(S, x, y, t, dur = 1.2, ids = [], o = {})",
    "draws": "where blocks meet: dust, crossed swords, shaking blocks, a sound",
@@ -1196,7 +1344,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 47.667,
     "frame": "prompts/refs/frames/zorawar-v6-clash-0047.jpg",
     "scene": "ladakh",
@@ -1245,7 +1393,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 1.62,
     "frame": "prompts/refs/frames/zorawar-v6-cloudBank-0001.jpg",
     "scene": "hook",
@@ -1293,7 +1441,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 19.447,
     "frame": "prompts/refs/frames/zorawar-v6-contactShadow-0019.jpg",
     "scene": "wazir",
@@ -1318,7 +1466,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 4.835,
     "frame": "prompts/refs/frames/zorawar-v6-counter-0004.jpg",
     "scene": "hook",
@@ -1366,7 +1514,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 35.142,
     "frame": "prompts/refs/frames/zorawar-v6-crevasses-0035.jpg",
     "scene": "ladakh",
@@ -1404,8 +1552,8 @@
    "module": "kit/war.mjs",
    "export": "dayWheel",
    "lines": [
-    268,
-    284
+    270,
+    286
    ],
    "signature": "function dayWheel(S, id, x, y, days, t0, d)",
    "draws": "the day wheel in a corner: sun and moon never up together (the horizon hides the lower half), and a day count",
@@ -1415,7 +1563,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 47.667,
     "frame": "prompts/refs/frames/zorawar-v6-dayWheel-0047.jpg",
     "scene": "ladakh",
@@ -1429,8 +1577,8 @@
    "module": "kit/lib/armies.mjs",
    "export": "denseRanks",
    "lines": [
-    15,
-    24
+    17,
+    26
    ],
    "signature": "function denseRanks(o)",
    "draws": "---------------- density ---------------- denseRanks(o) -> rows [[y, k, x0, n, dx], ...], back to front, for a film's ranks(prefix, rows, ...) helper. y0, y1     ground y of the back and the front rank k0, k1     jawan scale of the back and the front rank (the back ranks recede: smaller and higher) rows       how many ranks (12-14 reads as thousands at phone size; 4-5 reads as a patrol) xL, xR     the ranks run past both frame edges (default -140 .. 1220): never a bare edge fit        centre-to-centre spacing as a fraction of the man's width (1 = shoulder to shoulder; 0.62 packs tight) width      the man's width at k = 1 (the jawan rig is about 100 px across the shoulders)",
@@ -1440,7 +1588,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 16.407,
     "frame": "prompts/refs/frames/zorawar-v6-denseRanks-0016.jpg",
     "scene": "wazir",
@@ -1465,7 +1613,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 25.797,
     "frame": "prompts/refs/frames/zorawar-v6-deodar-0025.jpg",
     "scene": "wazir",
@@ -1562,7 +1710,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 19.447,
     "frame": "prompts/refs/frames/zorawar-v6-dograFort-0019.jpg",
     "scene": "wazir",
@@ -1586,7 +1734,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 25.797,
     "frame": "prompts/refs/frames/zorawar-v6-dograHill-0025.jpg",
     "scene": "wazir",
@@ -1600,8 +1748,8 @@
    "module": "kit/war.mjs",
    "export": "drawArrow",
    "lines": [
-    105,
-    110
+    107,
+    112
    ],
    "signature": "function drawArrow(S, id, t, d = 0.7, o = {})",
    "draws": "drawArrow: see its source",
@@ -1611,7 +1759,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 7.899,
     "frame": "prompts/refs/frames/zorawar-v6-drawArrow-0007.jpg",
     "scene": "hook",
@@ -1636,7 +1784,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 4.835,
     "frame": "prompts/refs/frames/zorawar-v6-drift-0004.jpg",
     "scene": "hook",
@@ -1660,7 +1808,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 88.837,
     "frame": "prompts/refs/frames/zorawar-v6-dzong-0128.jpg",
     "scene": "tibet",
@@ -1690,6 +1838,30 @@
     "shot": "D",
     "film_file": "",
     "source": "pipeline run tmp"
+   }
+  },
+  "faceLight": {
+   "group": "props",
+   "module": "kit/assets/props/faceLight.mjs",
+   "export": "faceLight",
+   "lines": [
+    144,
+    146
+   ],
+   "signature": "const faceLight = (id)",
+   "draws": "faceLight: drawn for 20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh",
+   "status": "pending approval",
+   "sheet": "kit/blocks/sheets/faceLight.jpg",
+   "library_card": null,
+   "usage": "import { matka, gathri, hammer, carried, carryWalk, sangatBack, panjPyara, GURU_FACE, alongR, WAIST_Y , faceLight as guruLight } from '../new/s01.mjs';",
+   "reference": {
+    "film": "20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh",
+    "time": 1.49,
+    "frame": "prompts/refs/frames/20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh-faceLight-0001.jpg",
+    "scene": "s01",
+    "shot": null,
+    "film_file": "",
+    "source": "pipeline run 20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh"
    }
   },
   "farVillage": {
@@ -1756,7 +1928,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 1.62,
     "frame": "prompts/refs/frames/zorawar-v6-field-0001.jpg",
     "scene": "hook",
@@ -1781,7 +1953,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 1.62,
     "frame": "prompts/refs/frames/zorawar-v6-fk-0001.jpg",
     "scene": "hook",
@@ -1805,7 +1977,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 83.172,
     "frame": "prompts/refs/frames/zorawar-v6-flagWipe-0123.jpg",
     "scene": "tibet",
@@ -1830,7 +2002,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 83.172,
     "frame": "prompts/refs/frames/zorawar-v6-flames-0123.jpg",
     "scene": "tibet",
@@ -1854,7 +2026,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 23.587,
     "frame": "prompts/refs/frames/zorawar-v6-fog-0023.jpg",
     "scene": "wazir",
@@ -1879,7 +2051,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 19.447,
     "frame": "prompts/refs/frames/zorawar-v6-footing-0019.jpg",
     "scene": "wazir",
@@ -1892,8 +2064,8 @@
    "module": "kit/war.mjs",
    "export": "formation",
    "lines": [
-    42,
-    57
+    44,
+    59
    ],
    "signature": "function formation(n, shape, cx, cy, o = {})",
    "draws": "slots for n blocks",
@@ -1903,7 +2075,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 65.912,
     "frame": "prompts/refs/frames/zorawar-v6-formation-0105.jpg",
     "scene": "baltistan",
@@ -1930,7 +2102,7 @@
     "time": 122,
     "scene": "fort",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-fortJamrud-0202.jpg"
    }
@@ -1951,7 +2123,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 105.527,
     "frame": "prompts/refs/frames/zorawar-v6-frost-0145.jpg",
     "scene": "winter",
@@ -1976,7 +2148,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 105.527,
     "frame": "prompts/refs/frames/zorawar-v6-frostOff-0145.jpg",
     "scene": "winter",
@@ -2014,8 +2186,8 @@
    "module": "kit/lib/armies.mjs",
    "export": "gapCheck",
    "lines": [
-    27,
-    31
+    29,
+    33
    ],
    "signature": "function gapCheck(rows, torso = 130)",
    "draws": "Checks that an army's ranks have no gap and reach past both frame edges. A check, not a drawing; the reference frame shows `denseRanks`.",
@@ -2025,7 +2197,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 16.407,
     "frame": "prompts/refs/frames/zorawar-v6-gapCheck-0016.jpg",
     "scene": "wazir",
@@ -2081,13 +2253,37 @@
     "source": "pipeline run tmp"
    }
   },
+  "gathri": {
+   "group": "props",
+   "module": "kit/assets/props/gathri.mjs",
+   "export": "gathri",
+   "lines": [
+    35,
+    44
+   ],
+   "signature": "const gathri = (id, x, y, s, o = {})",
+   "draws": "---- a cloth bundle tied at the top; (x, y) is the middle of its base ----",
+   "status": "pending approval",
+   "sheet": "kit/blocks/sheets/gathri.jpg",
+   "library_card": null,
+   "usage": ": load === 'gathri' ? gathri(`${id}-bd`, 0, 0, 1.45, i === 4 ? { col: '#c8b8e0', dark: '#9888b8', stripe: '#2a4a8a' } : {})",
+   "reference": {
+    "film": "20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh",
+    "time": 1.49,
+    "frame": "prompts/refs/frames/20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh-gathri-0001.jpg",
+    "scene": "s01",
+    "shot": "A",
+    "film_file": "",
+    "source": "pipeline run 20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh"
+   }
+  },
   "ghazi": {
    "group": "soldiers",
    "module": "kit/soldiers/afghan/index.mjs",
    "export": "ghazi",
    "lines": [
-    5,
-    5
+    6,
+    6
    ],
    "signature": "const ghazi = (id, X, Y, s = 1, o = {})",
    "draws": "a ghazi, an Afghan swordsman of the rival army, in a brown chapan",
@@ -2099,7 +2295,7 @@
     "time": 128,
     "scene": "siege",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-ghazi-0208.jpg"
    }
@@ -2120,7 +2316,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 1.62,
     "frame": "prompts/refs/frames/zorawar-v6-glints-0001.jpg",
     "scene": "hook",
@@ -2144,7 +2340,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 7.899,
     "frame": "prompts/refs/frames/zorawar-v6-glow-0007.jpg",
     "scene": "hook",
@@ -2169,7 +2365,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 130.827,
     "frame": "prompts/refs/frames/zorawar-v6-goldIn-0210.jpg",
     "scene": "toyo",
@@ -2207,8 +2403,8 @@
    "module": "kit/war.mjs",
    "export": "ground",
    "lines": [
-    160,
-    167
+    162,
+    169
    ],
    "signature": "function ground(seed, kind = 'plateau', rect = [-900, -400, 2900, 2800])",
    "draws": "---------------- painted ground for boards and maps ----------------",
@@ -2218,7 +2414,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 4.835,
     "frame": "prompts/refs/frames/zorawar-v6-ground-0004.jpg",
     "scene": "hook",
@@ -2243,7 +2439,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 19.447,
     "frame": "prompts/refs/frames/zorawar-v6-groundAt-0019.jpg",
     "scene": "wazir",
@@ -2267,7 +2463,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 38.972,
     "frame": "prompts/refs/frames/zorawar-v6-groundFight-0038.jpg",
     "scene": "ladakh",
@@ -2316,7 +2512,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 4.835,
     "frame": "prompts/refs/frames/zorawar-v6-gust-0004.jpg",
     "scene": "hook",
@@ -2341,7 +2537,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 23.587,
     "frame": "prompts/refs/frames/zorawar-v6-hall-0023.jpg",
     "scene": "wazir",
@@ -2349,6 +2545,30 @@
     "shots_using": 3
    },
    "usage": "[0, `${hall('w-hl', { wall: '#6a2a24', hang: '#c8a040', floor: '#7a4a2e' })}${glow(S, 540, 1100, 520, 'glowL', [[tF, 0.5, 0.3, 0.8, 0.5]])}`],"
+  },
+  "hammer": {
+   "group": "props",
+   "module": "kit/assets/props/hammer.mjs",
+   "export": "hammer",
+   "lines": [
+    47,
+    53
+   ],
+   "signature": "const hammer = (id, arm)",
+   "draws": "---- a hammer gripped in a toon's right hand, in the toon's own units; arm = [shoulder, elbow] as given to toon ----",
+   "status": "pending approval",
+   "sheet": "kit/blocks/sheets/hammer.jpg",
+   "library_card": null,
+   "usage": ": hammer(`${id}-hm`, armR);",
+   "reference": {
+    "film": "20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh",
+    "time": 1.49,
+    "frame": "prompts/refs/frames/20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh-hammer-0001.jpg",
+    "scene": "s01",
+    "shot": "A",
+    "film_file": "",
+    "source": "pipeline run 20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh"
+   }
   },
   "hariSinghNalwa": {
    "group": "characters",
@@ -2368,7 +2588,7 @@
     "time": 31.5,
     "scene": "khyber",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-hariSinghNalwa-0031.jpg"
    }
@@ -2391,7 +2611,7 @@
     "time": 80,
     "scene": "rise",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-hariSinghiRupee-0120.jpg"
    }
@@ -2414,7 +2634,7 @@
     "time": 148,
     "scene": "wins",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-harmandirSahib-0228.jpg"
    }
@@ -2424,8 +2644,8 @@
    "module": "kit/lib/armies.mjs",
    "export": "headCount",
    "lines": [
-    25,
-    25
+    27,
+    27
    ],
    "signature": "const headCount = (rows)",
    "draws": "Counts the figures of a set of ranks. A helper for the 40-figure rule; the reference frame shows `denseRanks`.",
@@ -2435,7 +2655,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 16.407,
     "frame": "prompts/refs/frames/zorawar-v6-headCount-0016.jpg",
     "scene": "wazir",
@@ -2483,7 +2703,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 29.567,
     "frame": "prompts/refs/frames/zorawar-v6-heroRide-0029.jpg",
     "scene": "ladakh",
@@ -2508,7 +2728,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 65.912,
     "frame": "prompts/refs/frames/zorawar-v6-hillFort-0105.jpg",
     "scene": "baltistan",
@@ -2533,7 +2753,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 38.972,
     "frame": "prompts/refs/frames/zorawar-v6-hit-0038.jpg",
     "scene": "ladakh",
@@ -2558,7 +2778,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 16.407,
     "frame": "prompts/refs/frames/zorawar-v6-horn-0016.jpg",
     "scene": "wazir",
@@ -2582,7 +2802,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 29.567,
     "frame": "prompts/refs/frames/zorawar-v6-horse-0029.jpg",
     "scene": "ladakh",
@@ -2606,7 +2826,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 1.62,
     "frame": "prompts/refs/frames/zorawar-v6-ik-0001.jpg",
     "scene": "hook",
@@ -2630,7 +2850,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 16.407,
     "frame": "prompts/refs/frames/zorawar-v6-jammu-0016.jpg",
     "scene": "wazir",
@@ -2655,7 +2875,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 16.407,
     "frame": "prompts/refs/frames/zorawar-v6-jawan-0016.jpg",
     "scene": "wazir",
@@ -2680,7 +2900,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 13.972,
     "frame": "prompts/refs/frames/zorawar-v6-kahlur-0013.jpg",
     "scene": "wazir",
@@ -2705,7 +2925,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 72.097,
     "frame": "prompts/refs/frames/zorawar-v6-kailash-0112.jpg",
     "scene": "tibet",
@@ -2738,6 +2958,30 @@
     "source": "pipeline run tmp"
    }
   },
+  "khalsaFlag": {
+   "group": "flags-and-small-things",
+   "module": "kit/lib/armies.mjs",
+   "export": "khalsaFlag",
+   "lines": [
+    54,
+    56
+   ],
+   "signature": "function khalsaFlag(id, x, y, k = 1, o = {})",
+   "draws": "The Khalsa flag with the Khanda on the cloth: saffron triangle on a tall pole, khanda finial. o: { emblemCol, col, edge, h, w, flip }. Every Sikh flag has the khanda, so nishanSahib draws it too.",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/khalsaFlag.jpg",
+   "library_card": null,
+   "usage": "${khalsaFlag('s01-nsA', 540, 1500, 0.8)}",
+   "reference": {
+    "frame": "prompts/refs/frames/nalwa-v5-nalwaNishan-0126.jpg",
+    "film": "nalwa-v5",
+    "time": 86,
+    "scene": "nowshera",
+    "shot": "",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs"
+   }
+  },
   "khanda": {
    "group": "flags-and-small-things",
    "module": "kit/rig.mjs",
@@ -2756,9 +3000,33 @@
     "time": 31.5,
     "scene": "dastar",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-khanda-0031.jpg"
+   }
+  },
+  "khandaSword": {
+   "group": "weapons",
+   "module": "kit/assets/weapons/khandaSword.mjs",
+   "export": "khandaSword",
+   "lines": [
+    18,
+    44
+   ],
+   "signature": "const khandaSword = (id, x, y, k = 1, o = {})",
+   "draws": "---- the khanda; (x, y) is the tip of the blade (in the water, or on the ground), the sword stands up from it ---- o.rot: lean in degrees (+ leans the hilt to the right); o.ring: a ripple ring round the tip where it meets the water. Animate: <id> (gsap x / y: the stir), <id>-r (attr transform rotate(a): the lean), <id>-gl (the gleam on the blade), <id>-rg (the ring).",
+   "status": "pending approval",
+   "sheet": "kit/blocks/sheets/khandaSword.jpg",
+   "library_card": null,
+   "usage": "<g id=\"s04-khBw\"><g clip-path=\"url(#s04-khClip)\">${khandaSword('s04-khB', BX, bwy + KDIP, 2.0, { rot: 6 })}</g>${wakeB}${glints(S, [[BX + 27, bwy - 260, 0.9], [BX + 52, bwy - 500, 1.2], [BX + 94, bwy - 900, 1.0], [BX - 150, bwy, 0.7], [BX + 170, bwy + 6, 0.6]]",
+   "reference": {
+    "film": "20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh",
+    "time": 65.01,
+    "frame": "prompts/refs/frames/20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh-khandaSword-0105.jpg",
+    "scene": "s04",
+    "shot": "B",
+    "film_file": "",
+    "source": "pipeline run 20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh"
    }
   },
   "kmScale": {
@@ -2801,7 +3069,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 16.407,
     "frame": "prompts/refs/frames/zorawar-v6-kw-0016.jpg",
     "scene": "wazir",
@@ -2815,8 +3083,8 @@
    "module": "kit/war.mjs",
    "export": "label",
    "lines": [
-    113,
-    115
+    115,
+    117
    ],
    "signature": "function label(id, x, y, text, size = 80, o = {})",
    "draws": "---------------- labels ----------------",
@@ -2826,7 +3094,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 4.835,
     "frame": "prompts/refs/frames/zorawar-v6-label-0004.jpg",
     "scene": "hook",
@@ -2840,8 +3108,8 @@
    "module": "kit/war.mjs",
    "export": "labelIn",
    "lines": [
-    116,
-    118
+    118,
+    120
    ],
    "signature": "function labelIn(S, id, t, d = 0.3)",
    "draws": "labelIn: see its source",
@@ -2851,7 +3119,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 7.899,
     "frame": "prompts/refs/frames/zorawar-v6-labelIn-0007.jpg",
     "scene": "hook",
@@ -2900,7 +3168,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 56.382,
     "frame": "prompts/refs/frames/zorawar-v6-lake-0056.jpg",
     "scene": "baltistan",
@@ -2924,7 +3192,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 21.482,
     "frame": "prompts/refs/frames/zorawar-v6-lamp-0021.jpg",
     "scene": "wazir",
@@ -2973,7 +3241,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 50.077,
     "frame": "prompts/refs/frames/zorawar-v6-leh-0050.jpg",
     "scene": "ladakh",
@@ -2998,7 +3266,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 61.992,
     "frame": "prompts/refs/frames/zorawar-v6-logBeam-0101.jpg",
     "scene": "baltistan",
@@ -3012,8 +3280,8 @@
    "module": "kit/war.mjs",
    "export": "loss",
    "lines": [
-    73,
-    77
+    75,
+    79
    ],
    "signature": "function loss(S, id, t, k = 0.7, d = 0.6)",
    "draws": "a block takes losses: it shrinks and pales; k = 0 removes it",
@@ -3023,7 +3291,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 38.972,
     "frame": "prompts/refs/frames/zorawar-v6-loss-0038.jpg",
     "scene": "ladakh",
@@ -3050,7 +3318,7 @@
     "time": 146,
     "scene": "siege",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-mahanSingh-0226.jpg"
    }
@@ -3071,7 +3339,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 1.62,
     "frame": "prompts/refs/frames/zorawar-v6-man-0001.jpg",
     "scene": "hook",
@@ -3096,7 +3364,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 83.172,
     "frame": "prompts/refs/frames/zorawar-v6-mapFight-0123.jpg",
     "scene": "tibet",
@@ -3110,8 +3378,8 @@
    "module": "kit/war.mjs",
    "export": "mapFrame",
    "lines": [
-    233,
-    251
+    235,
+    253
    ],
    "signature": "function mapFrame(M, id, o = {})",
    "draws": "mapFrame: see its source",
@@ -3121,7 +3389,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 4.835,
     "frame": "prompts/refs/frames/zorawar-v6-mapFrame-0004.jpg",
     "scene": "hook",
@@ -3129,6 +3397,54 @@
     "shots_using": 1
    },
    "usage": "const FR = mapFrame(M, 'h-bm', { title: 'ख़ालसा राज · सन् १८४१' });"
+  },
+  "mapLight": {
+   "group": "props",
+   "module": "kit/assets/props/mapLight.mjs",
+   "export": "mapLight",
+   "lines": [
+    75,
+    77
+   ],
+   "signature": "const mapLight = (id, x, y, k = 1)",
+   "draws": "a light on the map (one of the five, not named yet): a soft glow, a bright core, and a ring that the scene expands Animate: <id> (opacity, the whole light), <id>-gl (the glow pulse), <id>-ring (attr r)",
+   "status": "pending approval",
+   "sheet": "kit/blocks/sheets/mapLight.jpg",
+   "library_card": null,
+   "usage": "${homes.map(([x, y], i) => mapLight(`s04-lt${i}`, x, y, 1.1)).join('')}`],",
+   "reference": {
+    "film": "20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh",
+    "time": 73.76,
+    "frame": "prompts/refs/frames/20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh-mapLight-0113.jpg",
+    "scene": "s04",
+    "shot": "E",
+    "film_file": "",
+    "source": "pipeline run 20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh"
+   }
+  },
+  "matka": {
+   "group": "props",
+   "module": "kit/assets/props/matka.mjs",
+   "export": "matka",
+   "lines": [
+    20,
+    32
+   ],
+   "signature": "const matka = (id, x, y, s, o = {})",
+   "draws": "---- the clay pot; (x, y) is the middle of its base, s its scale (toon units) ----",
+   "status": "pending approval",
+   "sheet": "kit/blocks/sheets/matka.jpg",
+   "library_card": null,
+   "usage": "const inner = load === 'matka' ? matka(`${id}-pot`, 0, 0, 1.6, i === 2 ? { col: '#a84a26' } : {})",
+   "reference": {
+    "film": "20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh",
+    "time": 1.49,
+    "frame": "prompts/refs/frames/20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh-matka-0001.jpg",
+    "scene": "s01",
+    "shot": "A",
+    "film_file": "",
+    "source": "pipeline run 20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh"
+   }
   },
   "monthWheel": {
    "group": "flags-and-small-things",
@@ -3170,7 +3486,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 45.452,
     "frame": "prompts/refs/frames/zorawar-v6-moon-0045.jpg",
     "scene": "ladakh",
@@ -3251,6 +3567,28 @@
     "source": "pipeline run tmp"
    }
   },
+  "mughalRider": {
+   "group": "soldiers",
+   "module": "kit/soldiers/mughal/index.mjs",
+   "export": "mughalRider",
+   "lines": [
+    9,
+    9
+   ],
+   "signature": "const mughalRider = (id, x, y, k, flip, weapon, i, o = {})",
+   "draws": "A Mughal horseman of the host (the jawan rig on the kit's horse). (x, y) the horse's hooves, k the rider's jawan scale, flip to face left, weapon as for jawan, i varies coat and cap like mughal(); o goes to the rider's jawan options.",
+   "status": "pending approval",
+   "sheet": "kit/blocks/sheets/mughalRider.jpg",
+   "library_card": null,
+   "usage": "${mughalRider('s-mr1', 540, 1500, 1, false, 'sword', 0)}",
+   "reference": {
+    "film": "kit",
+    "time": 0,
+    "frame": "prompts/refs/frames/kit-mughalRider-0000.jpg",
+    "source": "kit (the block drawn alone)",
+    "film_file": null
+   }
+  },
   "nainaSingh": {
    "group": "characters",
    "module": "kit/characters/naina-singh/index.mjs",
@@ -3269,7 +3607,7 @@
     "time": 26,
     "scene": "birth",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-nainaSingh-0026.jpg"
    }
@@ -3292,9 +3630,55 @@
     "time": 206,
     "scene": "nowshera",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-naluaInAkali-0326.jpg"
+   }
+  },
+  "nalwaAfghanFoot": {
+   "group": "soldiers",
+   "module": "kit/soldiers/afghan/index.mjs",
+   "export": "nalwaAfghanFoot",
+   "lines": [
+    8,
+    8
+   ],
+   "signature": "const nalwaAfghanFoot = (id, x, y, k, flip, weapon)",
+   "draws": "an Afghan foot soldier from the Nalwa film: pale turban over a maroon kulla, a green, brown or slate coat, sword, lance or jezail",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/nalwaAfghanFoot.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 128,
+    "scene": "siege",
+    "shot": "",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-nalwaAfghanFoot-0208.jpg"
+   }
+  },
+  "nalwaAfghanRider": {
+   "group": "soldiers",
+   "module": "kit/soldiers/afghan/index.mjs",
+   "export": "nalwaAfghanRider",
+   "lines": [
+    10,
+    10
+   ],
+   "signature": "const nalwaAfghanRider = (id, x, y, k, flip, weapon)",
+   "draws": "an Afghan rider from the Nalwa film: the same soldier mounted on the film's horse",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/nalwaAfghanRider.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 15,
+    "scene": "khyber",
+    "shot": "",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-nalwaAfghanRider-0015.jpg"
    }
   },
   "nalwaCannon": {
@@ -3315,7 +3699,7 @@
     "time": 96,
     "scene": "nowshera",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-nalwaCannon-0136.jpg"
    }
@@ -3338,7 +3722,7 @@
     "time": 34,
     "scene": "baghmar",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-nalwaDarbarBg-0034.jpg"
    }
@@ -3361,9 +3745,55 @@
     "time": 41.5,
     "scene": "hunt",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-nalwaJungleBg-0041.jpg"
+   }
+  },
+  "nalwaKhalsaFoot": {
+   "group": "soldiers",
+   "module": "kit/soldiers/khalsa/index.mjs",
+   "export": "nalwaKhalsaFoot",
+   "lines": [
+    15,
+    15
+   ],
+   "signature": "const nalwaKhalsaFoot = (id, x, y, k, flip, weapon)",
+   "draws": "a Khalsa foot soldier from the Nalwa film: saffron coat and blue dastar, or a blue coat and saffron dastar with a lance; sword, lance or jezail",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/nalwaKhalsaFoot.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 87,
+    "scene": "nowshera",
+    "shot": "",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-nalwaKhalsaFoot-0127.jpg"
+   }
+  },
+  "nalwaKhalsaRider": {
+   "group": "soldiers",
+   "module": "kit/soldiers/khalsa/index.mjs",
+   "export": "nalwaKhalsaRider",
+   "lines": [
+    17,
+    17
+   ],
+   "signature": "const nalwaKhalsaRider = (id, x, y, k, flip, weapon)",
+   "draws": "a Khalsa rider from the Nalwa film: the same soldier mounted on the film's horse",
+   "status": "approved",
+   "sheet": "kit/blocks/sheets/nalwaKhalsaRider.jpg",
+   "library_card": null,
+   "reference": {
+    "film": "nalwa-v5",
+    "time": 135,
+    "scene": "siege",
+    "shot": "",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "source": "tools/nalwa-generator.mjs",
+    "frame": "prompts/refs/frames/nalwa-v5-nalwaKhalsaRider-0215.jpg"
    }
   },
   "nalwaKhyberBg": {
@@ -3384,7 +3814,7 @@
     "time": 12,
     "scene": "khyber",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-nalwaKhyberBg-0012.jpg"
    }
@@ -3407,7 +3837,7 @@
     "time": 70,
     "scene": "rise",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-nalwaMap-0110.jpg"
    }
@@ -3430,7 +3860,7 @@
     "time": 86,
     "scene": "nowshera",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-nalwaNishan-0126.jpg"
    }
@@ -3453,7 +3883,7 @@
     "time": 72,
     "scene": "rise",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-nalwaSwordsMark-0112.jpg"
    }
@@ -3476,7 +3906,7 @@
     "time": 36,
     "scene": "baghmar",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-nalwaThrone-0036.jpg"
    }
@@ -3499,7 +3929,7 @@
     "time": 46,
     "scene": "hunt",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-nalwaTiger-0046.jpg"
    }
@@ -3509,8 +3939,8 @@
    "module": "kit/soldiers/khalsa/index.mjs",
    "export": "nihangSikh",
    "lines": [
-    8,
-    8
+    9,
+    9
    ],
    "signature": "const nihangSikh = (id, o = {})",
    "draws": "a nihang of the jatha: blue robe, a small dumala with one chakkar, black beard (every third one in a saffron turban)",
@@ -3522,7 +3952,7 @@
     "time": 40,
     "scene": "dal",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-nihangSikh-0040.jpg"
    }
@@ -3532,18 +3962,18 @@
    "module": "kit/lib/armies.mjs",
    "export": "nishanSahib",
    "lines": [
-    39,
-    50
+    41,
+    51
    ],
    "signature": "function nishanSahib(id, x, y, k, o = {})",
-   "draws": "---------------- flags ---------------- The Khalsa Raj's Nishan Sahib as research found it for 1841 (zorawar-singh/RESEARCH.md \"v4 additions\", C): a triangular saffron-yellow cloth on a tall pole, a tassel under a khanda-shaped finial. The Khanda emblem on the cloth is NOT established for 1841, so it is off unless o.emblem is set. It stands upright: there is no rotation option, and a Nishan Sahib is never drawn lying down, trampled or falling (CLAUDE.md rule 4). id-flag is the cloth group (wave('#id-flag')). o: { col, edge, h (pole height px at k=1), w (cloth width), emblem, flip }",
+   "draws": "---------------- flags ---------------- The Khalsa Raj's Nishan Sahib as research found it for 1841 (zorawar-singh/RESEARCH.md \"v4 additions\", C): a triangular saffron-yellow cloth on a tall pole, a tassel under a khanda-shaped finial. HARD RULE (user, 2026-12-15): a Sikh flag always carries the Khanda on its cloth, whatever the year, so the emblem is always drawn and there is no option to turn it off. It stands upright: there is no rotation option, and a Nishan Sahib is never drawn lying down, trampled or falling (CLAUDE.md rule 4). id-flag is the cloth group (wave('#id-flag')). o: { col, edge, h (pole height px at k=1), w (cloth width), emblemCol, flip }",
    "status": "approved",
    "sheet": "kit/blocks/sheets/nishanSahib.jpg",
    "library_card": null,
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 4.835,
     "frame": "prompts/refs/frames/zorawar-v6-nishanSahib-0004.jpg",
     "scene": "hook",
@@ -3557,8 +3987,8 @@
    "module": "kit/war.mjs",
    "export": "northArrow",
    "lines": [
-    183,
-    183
+    185,
+    185
    ],
    "signature": "function northArrow(x, y)",
    "draws": "northArrow: see its source",
@@ -3568,7 +3998,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 36.232,
     "frame": "prompts/refs/frames/zorawar-v6-northArrow-0036.jpg",
     "scene": "ladakh",
@@ -3617,7 +4047,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 1.62,
     "frame": "prompts/refs/frames/zorawar-v6-peaks-0001.jpg",
     "scene": "hook",
@@ -3642,7 +4072,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 7.899,
     "frame": "prompts/refs/frames/zorawar-v6-pennant-0007.jpg",
     "scene": "hook",
@@ -3656,8 +4086,8 @@
    "module": "kit/war.mjs",
    "export": "place",
    "lines": [
-    34,
-    40
+    36,
+    42
    ],
    "signature": "function place(S, id, t, d, to, ease = 'power1.inOut')",
    "draws": "move a unit (attribute transform, short rotation); from defaults to where it was last placed",
@@ -3667,7 +4097,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 38.972,
     "frame": "prompts/refs/frames/zorawar-v6-place-0038.jpg",
     "scene": "ladakh",
@@ -3681,8 +4111,8 @@
    "module": "kit/war.mjs",
    "export": "place_",
    "lines": [
-    253,
-    255
+    255,
+    257
    ],
    "signature": "function place_(id, x, y, text, o = {})",
    "draws": "a place dot with its name; the name pops in on its word with labelIn(S, `${id}-t`, t)",
@@ -3692,7 +4122,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 4.835,
     "frame": "prompts/refs/frames/zorawar-v6-place_-0004.jpg",
     "scene": "hook",
@@ -3717,7 +4147,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 133.63,
     "frame": "prompts/refs/frames/zorawar-v6-plantedTalwar-0213.jpg",
     "scene": "toyo",
@@ -3742,7 +4172,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 126.167,
     "frame": "prompts/refs/frames/zorawar-v6-pop-0206.jpg",
     "scene": "toyo",
@@ -3767,7 +4197,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 29.567,
     "frame": "prompts/refs/frames/zorawar-v6-poplar-0029.jpg",
     "scene": "ladakh",
@@ -3792,7 +4222,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 138.493,
     "frame": "prompts/refs/frames/zorawar-v6-prayerFlags-0218.jpg",
     "scene": "chorten",
@@ -3817,7 +4247,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 21.482,
     "frame": "prompts/refs/frames/zorawar-v6-puff-0021.jpg",
     "scene": "wazir",
@@ -3842,7 +4272,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 42.292,
     "frame": "prompts/refs/frames/zorawar-v6-punch-0042.jpg",
     "scene": "ladakh",
@@ -3855,8 +4285,8 @@
    "module": "kit/war.mjs",
    "export": "pushBack",
    "lines": [
-    293,
-    312
+    295,
+    314
    ],
    "signature": "function pushBack(S, defenders, attackers, t, o = {})",
    "draws": "---------------- push-back (v4, Razz image 4; WAR-SCENES-GUIDE.md \"Push-back and close fights\") ---------------- Where one side advances into another, the other side is pushed BACK: on contact it recoils (a quick jolt), gives ground along the advance, twists a little, and may shrink; the attacker takes the ground behind it. An arrow must never just arrive at a marker that does not move. Call it in time order for each id (place() remembers each block's last spot). defenders, attackers: unit ids (attackers may be [])    t: contact time o: { dir: [dx, dy] (default attacker centre -> defender centre), dist: 120, d: 0.7, twist: 9, loss: 0.7 (shrink factor), follow: 0.55 (how far the attackers advance, as a fraction of dist), flee: true (they turn and run: 1.6x further) }",
@@ -3866,7 +4296,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 38.972,
     "frame": "prompts/refs/frames/zorawar-v6-pushBack-0038.jpg",
     "scene": "ladakh",
@@ -3893,7 +4323,7 @@
     "time": 36,
     "scene": "baghmar",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-ranjitSingh-0036.jpg"
    }
@@ -3938,7 +4368,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 1.62,
     "frame": "prompts/refs/frames/zorawar-v6-rays-0001.jpg",
     "scene": "hook",
@@ -3963,7 +4393,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 19.447,
     "frame": "prompts/refs/frames/zorawar-v6-reasi-0019.jpg",
     "scene": "wazir",
@@ -3977,8 +4407,8 @@
    "module": "kit/war.mjs",
    "export": "recoil",
    "lines": [
-    315,
-    320
+    317,
+    322
    ],
    "signature": "function recoil(S, sel, t, dx, o = {})",
    "draws": "the same grammar on the ground: a rank (a group of puppets) is hit and rocks back, then stands upright again. sel: the group selector   dx: the way the knock goes (px, in the group's own frame)   o: { d: 0.5, dip: 12 (deg of lean-back during the hit) }",
@@ -3988,7 +4418,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 38.972,
     "frame": "prompts/refs/frames/zorawar-v6-recoil-0038.jpg",
     "scene": "ladakh",
@@ -4025,8 +4455,8 @@
    "module": "kit/war.mjs",
    "export": "ridge",
    "lines": [
-    169,
-    177
+    171,
+    179
    ],
    "signature": "function ridge(seed, pts, k = 1, o = {})",
    "draws": "a ridge: soft brown mounds with white caps along a polyline; size k",
@@ -4036,7 +4466,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 4.835,
     "frame": "prompts/refs/frames/zorawar-v6-ridge-0004.jpg",
     "scene": "hook",
@@ -4061,7 +4491,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 38.972,
     "frame": "prompts/refs/frames/zorawar-v6-ring-0038.jpg",
     "scene": "ladakh",
@@ -4109,7 +4539,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 19.447,
     "frame": "prompts/refs/frames/zorawar-v6-rocks-0019.jpg",
     "scene": "wazir",
@@ -4134,7 +4564,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 21.482,
     "frame": "prompts/refs/frames/zorawar-v6-sack-0021.jpg",
     "scene": "wazir",
@@ -4142,6 +4572,30 @@
     "shots_using": 2
    },
    "usage": "[1, `${sack(-80, 1640, 1.3)}${sack(120, 1660, 1.2)}${sack(980, 1650, 1.25, true)}${sack(1180, 1640, 1.3)}${sack(700, 1735, 1.5, true)}${man('w-Y3', PAL.young, 'young', 1.9, { X: 390, Y: 1800, arms: P.ledger() })}${puff(S, 680, 1490, tS, 1.2, 1.2, 'smokeG')}`],"
+  },
+  "sangatBack": {
+   "group": "props",
+   "module": "kit/assets/props/sangatBack.mjs",
+   "export": "sangatBack",
+   "lines": [
+    109,
+    121
+   ],
+   "signature": "const sangatBack = (id, x, y, s, pal, o = {})",
+   "draws": "sangatBack: drawn for 20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh",
+   "status": "pending approval",
+   "sheet": "kit/blocks/sheets/sangatBack.jpg",
+   "library_card": null,
+   "usage": "return sangatBack(`${pre}${i}`, x0 + i * dx + ((j * 37) % 23) - 11, y + ((j * 13) % 3) * 10, s, pal, { chadar: j % 5 === 3 });",
+   "reference": {
+    "film": "20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh",
+    "time": 3.92,
+    "frame": "prompts/refs/frames/20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh-sangatBack-0003.jpg",
+    "scene": "s01",
+    "shot": "B",
+    "film_file": "",
+    "source": "pipeline run 20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh"
+   }
   },
   "sawar": {
    "group": "people-and-rig",
@@ -4151,7 +4605,7 @@
     517,
     525
    ],
-   "signature": "function sawar(id, x, y, k, flip, type, weapon = 'sword', coat)",
+   "signature": "function sawar(id, x, y, k, flip, type, weapon = 'sword', coat, jo = {})",
    "draws": "A rider seated on a horse. The reference frame shows `horse`.",
    "status": "approved",
    "sheet": "kit/blocks/sheets/sawar.jpg",
@@ -4159,12 +4613,36 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 29.567,
     "frame": "prompts/refs/frames/zorawar-v6-sawar-0029.jpg",
     "scene": "ladakh",
     "shot": "A",
     "shots_using": 2
+   }
+  },
+  "seaOf": {
+   "group": "props",
+   "module": "kit/assets/props/seaOf.mjs",
+   "export": "seaOf",
+   "lines": [
+    58,
+    71
+   ],
+   "signature": "const seaOf = (M, id, o = {})",
+   "draws": "the sea over a campaign map M (from the kit's campaignMap): a tinted sea south of the coast, a pale shore line, wave marks",
+   "status": "pending approval",
+   "sheet": "kit/blocks/sheets/seaOf.jpg",
+   "library_card": null,
+   "usage": "[1, `${M.svg}${seaOf(M, 's04-sea')}${place_('s04-anp', ax, ay, 'आनंदपुर', { r: 11, size: 44, dx: 118, dy: 14 })}${ribbon}${FR.over}",
+   "reference": {
+    "film": "20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh",
+    "time": 73.76,
+    "frame": "prompts/refs/frames/20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh-seaOf-0113.jpg",
+    "scene": "s04",
+    "shot": "E",
+    "film_file": "",
+    "source": "pipeline run 20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh"
    }
   },
   "shaft": {
@@ -4207,7 +4685,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 23.587,
     "frame": "prompts/refs/frames/zorawar-v6-shake-0023.jpg",
     "scene": "wazir",
@@ -4258,7 +4736,7 @@
     "time": 206,
     "scene": "nowshera",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-sherSingh-0326.jpg"
    }
@@ -4279,7 +4757,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 4.835,
     "frame": "prompts/refs/frames/zorawar-v6-shot-0004.jpg",
     "scene": "hook",
@@ -4317,8 +4795,8 @@
    "module": "kit/soldiers/khalsa/index.mjs",
    "export": "sikh",
    "lines": [
-    12,
-    12
+    13,
+    13
    ],
    "signature": "const sikh = (id, x, y, k, flip, weapon, i, o = {})",
    "draws": "a Sikh soldier of Chamkaur on the jawan body: blue, cream or saffron coat and pagri by i, sword, spear, musket or bow; for ranks of the Khalsa",
@@ -4341,8 +4819,8 @@
    "module": "kit/soldiers/khalsa/index.mjs",
    "export": "sikhMan",
    "lines": [
-    10,
-    10
+    11,
+    11
    ],
    "signature": "const sikhMan = (id, i, k, o = {})",
    "draws": "a Sikh of Chamkaur standing on the man() rig: one of three looks (blue, cream, saffron), full beard; for close shots and lines of Sikhs",
@@ -4376,7 +4854,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 68.942,
     "frame": "prompts/refs/frames/zorawar-v6-skardu-0108.jpg",
     "scene": "baltistan",
@@ -4401,7 +4879,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 1.62,
     "frame": "prompts/refs/frames/zorawar-v6-sky-0001.jpg",
     "scene": "hook",
@@ -4426,7 +4904,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 13.972,
     "frame": "prompts/refs/frames/zorawar-v6-snow-0013.jpg",
     "scene": "wazir",
@@ -4450,7 +4928,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 38.972,
     "frame": "prompts/refs/frames/zorawar-v6-sparks-0038.jpg",
     "scene": "ladakh",
@@ -4499,7 +4977,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 68.942,
     "frame": "prompts/refs/frames/zorawar-v6-spurFort-0108.jpg",
     "scene": "baltistan",
@@ -4512,8 +4990,8 @@
    "module": "kit/war.mjs",
    "export": "squeeze",
    "lines": [
-    153,
-    157
+    155,
+    159
    ],
    "signature": "function squeeze(S, id, t, d, k = 0.35, o = {})",
    "draws": "Squeezes a formation together under pressure. The reference frame shows `formation`.",
@@ -4523,7 +5001,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 65.912,
     "frame": "prompts/refs/frames/zorawar-v6-squeeze-0105.jpg",
     "scene": "baltistan",
@@ -4536,8 +5014,8 @@
    "module": "kit/war.mjs",
    "export": "stamp",
    "lines": [
-    257,
-    262
+    259,
+    264
    ],
    "signature": "function stamp(id, x, y, kind = 'clash', k = 1)",
    "draws": "a stamp slammed on the map (clash marks, the treaty seal)",
@@ -4547,7 +5025,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 36.232,
     "frame": "prompts/refs/frames/zorawar-v6-stamp-0036.jpg",
     "scene": "ladakh",
@@ -4561,8 +5039,8 @@
    "module": "kit/war.mjs",
    "export": "stampIn",
    "lines": [
-    263,
-    266
+    265,
+    268
    ],
    "signature": "function stampIn(S, id, t, o = {})",
    "draws": "stampIn: see its source",
@@ -4572,7 +5050,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 38.972,
     "frame": "prompts/refs/frames/zorawar-v6-stampIn-0038.jpg",
     "scene": "ladakh",
@@ -4597,7 +5075,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 45.452,
     "frame": "prompts/refs/frames/zorawar-v6-stars-0045.jpg",
     "scene": "ladakh",
@@ -4670,7 +5148,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 13.972,
     "frame": "prompts/refs/frames/zorawar-v6-sun-0013.jpg",
     "scene": "wazir",
@@ -4684,8 +5162,8 @@
    "module": "kit/war.mjs",
    "export": "swarm",
    "lines": [
-    138,
-    151
+    140,
+    153
    ],
    "signature": "function swarm(id, side, n, shape, seed = 5, o = {})",
    "draws": "Scatters a crowd of small figures over an area. The reference frame shows `formation`.",
@@ -4695,7 +5173,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 65.912,
     "frame": "prompts/refs/frames/zorawar-v6-swarm-0105.jpg",
     "scene": "baltistan",
@@ -4743,7 +5221,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 88.837,
     "frame": "prompts/refs/frames/zorawar-v6-taklakot-0128.jpg",
     "scene": "tibet",
@@ -4751,6 +5229,28 @@
     "shots_using": 1
    },
    "usage": "[0.7, `<g id=\"t-tkE\">${taklakot(580, 1280, 0.82, { flag: 't-tkf' })}</g><g id=\"t-tkU\">${pennant('t-tkp', 580, 968, 0.5)}</g>`],"
+  },
+  "tally": {
+   "group": "maps-and-battles",
+   "module": "kit/battle.mjs",
+   "export": "tally",
+   "lines": [
+    198,
+    206
+   ],
+   "signature": "function tally(S, id, x, y, from, to, t, d, o = {})",
+   "draws": "An army-size counter on the board that steps from one sourced number to another over d seconds from t. battleBoard already draws one for a phase's losses; call it only for a count of your own, and only between sourced numbers.",
+   "status": "pending approval",
+   "sheet": "kit/blocks/sheets/tally.jpg",
+   "library_card": null,
+   "usage": "${tally(S, 's-n', 540, 1400, 12000, 9000, 6.4, 1.4)}",
+   "reference": {
+    "film": "kit",
+    "time": 0,
+    "frame": "prompts/refs/frames/kit-boardStill-0000.jpg",
+    "source": "kit (the block drawn alone)",
+    "film_file": null
+   }
   },
   "tank": {
    "group": "flags-and-small-things",
@@ -4768,7 +5268,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 164.25,
     "frame": "prompts/refs/frames/zorawar-v6-tank-0244.jpg",
     "scene": "legacy",
@@ -4793,7 +5293,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 94.497,
     "frame": "prompts/refs/frames/zorawar-v6-tent-0134.jpg",
     "scene": "winter",
@@ -4818,7 +5318,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 161.23,
     "frame": "prompts/refs/frames/zorawar-v6-tiranga-0241.jpg",
     "scene": "legacy",
@@ -4843,7 +5343,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 4.835,
     "frame": "prompts/refs/frames/zorawar-v6-title-0004.jpg",
     "scene": "hook",
@@ -4868,7 +5368,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 19.447,
     "frame": "prompts/refs/frames/zorawar-v6-toLocal-0019.jpg",
     "scene": "wazir",
@@ -4892,7 +5392,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 19.447,
     "frame": "prompts/refs/frames/zorawar-v6-toWorld-0019.jpg",
     "scene": "wazir",
@@ -4916,7 +5416,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 1.62,
     "frame": "prompts/refs/frames/zorawar-v6-toon-0001.jpg",
     "scene": "hook",
@@ -5012,7 +5512,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 16.407,
     "frame": "prompts/refs/frames/zorawar-v6-truck-0016.jpg",
     "scene": "wazir",
@@ -5037,7 +5537,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 21.482,
     "frame": "prompts/refs/frames/zorawar-v6-truckSet-0021.jpg",
     "scene": "wazir",
@@ -5076,17 +5576,17 @@
    "export": "unit",
    "lines": [
     19,
-    31
+    33
    ],
    "signature": "function unit(id, side, kind, x, y, rot = 0, k = 1)",
-   "draws": "---------------- units ---------------- kind: infantry (X) | cavalry (one diagonal) | guns (dot) | supplies (bar) | light (small square, X)",
+   "draws": "---------------- units ---------------- kind: infantry (X) | cavalry (one diagonal) | guns (dot) | supplies (bar) | light (small square, X) | elephants (head and trunk) | archers (bow)",
    "status": "approved",
    "sheet": "kit/blocks/sheets/unit.jpg",
    "library_card": null,
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 36.232,
     "frame": "prompts/refs/frames/zorawar-v6-unit-0036.jpg",
     "scene": "ladakh",
@@ -5095,13 +5595,35 @@
    },
    "usage": "${unit('l-l1', 'ladakh', 'infantry', ...M.pt(34.55, 76.2), 20, 0.56)}${unit('l-l2', 'ladakh', 'infantry', ...M.pt(34.45, 76.85), -12, 0.56)}${unit('l-l3', 'ladakh', 'infantry', ...M.pt(34.06, 77.42), 24, 0.56)}"
   },
+  "warElephant": {
+   "group": "armies",
+   "module": "kit/assets/animals/warElephant.mjs",
+   "export": "warElephant",
+   "lines": [
+    9,
+    35
+   ],
+   "signature": "function warElephant(id, x, y, k = 1, flip = false, o = {})",
+   "draws": "A war elephant of any army, facing right (flip to face left): caparison in the army's colour, a howdah, an optional mahout (svg the caller draws around (0, 0), its seat on the neck). (x, y) the middle of its feet line; the shoulder is 420 * k above it. o: { cloth, howdah = true, mahout, colors }. Legs are class la / lb (jog walks them). akaliElephant is Akali Phula Singh's: use this one for every other army.",
+   "status": "pending approval",
+   "sheet": "kit/blocks/sheets/warElephant.jpg",
+   "library_card": null,
+   "usage": "${warElephant('s-el1', 540, 1500, 1, false, { cloth: '#4a6a9a' })}",
+   "reference": {
+    "film": "kit",
+    "time": 0,
+    "frame": "prompts/refs/frames/kit-warElephant-0000.jpg",
+    "source": "kit (the block drawn alone)",
+    "film_file": null
+   }
+  },
   "water": {
    "group": "skies-and-land",
    "module": "kit/war.mjs",
    "export": "water",
    "lines": [
-    179,
-    182
+    181,
+    184
    ],
    "signature": "function water(pts, w = 40, id = '')",
    "draws": "a river: dark bank, blue water, light edge; pts in board coordinates",
@@ -5111,7 +5633,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 56.382,
     "frame": "prompts/refs/frames/zorawar-v6-water-0056.jpg",
     "scene": "baltistan",
@@ -5136,7 +5658,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 13.972,
     "frame": "prompts/refs/frames/zorawar-v6-weather-0013.jpg",
     "scene": "wazir",
@@ -5160,7 +5682,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 7.899,
     "frame": "prompts/refs/frames/zorawar-v6-whip-0007.jpg",
     "scene": "hook",
@@ -5185,7 +5707,7 @@
    "reference": {
     "film": "zorawar-v6",
     "source": "zorawar-singh/gen-v6/ (now kit/)",
-    "film_file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "time": 29.567,
     "frame": "prompts/refs/frames/zorawar-v6-yak-0029.jpg",
     "scene": "ladakh",
@@ -5212,7 +5734,7 @@
     "time": 42,
     "scene": "hunt",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
     "source": "tools/nalwa-generator.mjs",
     "frame": "prompts/refs/frames/nalwa-v5-youngNalwa-0042.jpg"
    }
@@ -5235,7 +5757,7 @@
     "time": 26,
     "scene": "birth",
     "shot": "",
-    "film_file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+    "film_file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
     "source": "tools/akali-generator.mjs, tools/akali-assets.mjs",
     "frame": "prompts/refs/frames/akali-v9-youngPhula-0026.jpg"
    }

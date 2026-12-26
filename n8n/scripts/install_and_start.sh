@@ -2,7 +2,7 @@
 # Install everything the pipeline can install by itself, then start the services. Windows + Docker Desktop
 # version: n8n runs this through Git Bash. STRICT reuse throughout.
 #   1. Model runtimes (Docker): vp-ml (Python + PyTorch + transformers + WhisperX, built once),
-#      ollama/ollama (pulled once) running as container vp-ollama on 127.0.0.1:11435
+#      Ollama installed on Windows, on 127.0.0.1:11434
 #   2. Models stay on the PC, never inside an image. A missing model is downloaded by the host Python
 #      into E:\hf-cache (HF_HOME). The Docker services only mount that folder. Qwen3.5-9B is registered
 #      in the Ollama service from the GGUF already there (Modelfile FROM), not pulled.
@@ -29,7 +29,7 @@ OL_STORE="$(cygpath -m "${OLLAMA_STORE:-$HF_ROOT/ollama}")"
 export VIDEO_PIPELINE_DIR="$VP" HF_HOME="$HF_ROOT" OLLAMA_STORE="$OL_STORE"
 HF_IMAGE="${HF_IMAGE:-vp-hyperframes:local}";   HF_CONT="${HF_CONT:-vp-hyperframes}"
 ML_IMAGE="${ML_IMAGE:-vp-ml:local}"
-OL_IMAGE="${OL_IMAGE:-ollama/ollama:latest}";   OL_CONT="${OL_CONT:-vp-ollama}"; OL_PORT=11435
+OL_PORT=11434
 DRY="${DRY_RUN:-0}"
 LOGDIR="$VP/logs"; mkdir -p "$LOGDIR" "$VP/docker" "$VP/downloads"
 LOGF="$LOGDIR/start-services.log"; : >"$LOGF"          # live log (progress page reads it)
@@ -90,7 +90,7 @@ print(json.dumps({
     "created_this_run": {"images": int(E["NEW_IMAGES"]), "containers": int(E["NEW_CONTAINERS"]),
                          "ollama_models": int(E["OLLAMA_CREATED"])},
     "downloaded_this_run_gb": round(float(E["DOWNLOADED_GB"]), 2),
-    "model_runtimes": {"status": parts["RT"], "detail": E["RT_DETAIL"], "ollama": "http://127.0.0.1:11435",
+    "model_runtimes": {"status": parts["RT"], "detail": E["RT_DETAIL"], "ollama": "http://127.0.0.1:11434",
                        "ml_image": f"vp-ml:local (run with: docker run --rm --gpus all -v {E['HF_ROOT']}:/models/hf vp-ml:local ...)"},
     "models": {"status": parts["MD"], "detail": E["MD_DETAIL"], "stored_in": E["HF_ROOT"], "ollama_store": E["OL_STORE"]},
     "hyperframes": {"status": parts["HF"], "detail": E["HF_DETAIL"], "container": "vp-hyperframes",
@@ -117,8 +117,7 @@ write_plan() {
   add() { p+=("$1"$'\t'"${2:-0}"$'\t'"${3:-}"); }
   add docker
   add rt_ml; image_exists "$ML_IMAGE" || add rt_ml_build 0 "Model runtimes: building ML image"
-  add rt_ollama; image_exists "$OL_IMAGE" || add rt_ollama_pull 0 "Model runtimes: downloading Ollama image"
-  [ "$(cont_state "$OL_CONT")" = "running" ] || add rt_ollama_start
+  add rt_ollama
   add md_check
   local key kind repo bytes label
   while IFS='|' read -r key kind repo bytes label <&3; do
@@ -165,31 +164,12 @@ DOCKERFILE
     clear_build_cache rt_ml_cache
   fi
 
-  step rt_ollama "Model runtimes: checking Ollama image ($OL_IMAGE)"
-  if image_exists "$OL_IMAGE"; then log "exists, reused (not re-downloaded): $OL_IMAGE"
-  else
-    step rt_ollama_pull "Model runtimes: downloading Ollama image (only because it is not on this PC)"
-    act docker pull "$OL_IMAGE" || { RT_STATUS="failed"; RT_DETAIL="docker pull $OL_IMAGE failed"; return; }
-  fi
-
-  local state; state="$(cont_state "$OL_CONT")"
-  if [ "$state" = "running" ]; then log "Ollama container already running"
-  else
-    step rt_ollama_start "Model runtimes: starting Ollama container on :$OL_PORT"
-    [ "$DRY" = "1" ] || mkdir -p "$OL_STORE"
-    case "$state" in
-      exited|created|paused) act docker start "$OL_CONT" ;;
-      *) # models live on the PC (mounted); keep_alive 0 frees GPU memory right after each request
-         # shellcheck disable=SC2046
-         act docker run -d --name "$OL_CONT" --restart unless-stopped $(gpu_flags) \
-             -p "127.0.0.1:$OL_PORT:11434" -v "$OL_STORE:/root/.ollama" -v "$HF_ROOT:/hf:ro" \
-             -e OLLAMA_KEEP_ALIVE=0 "$OL_IMAGE" ;;
-    esac || { RT_STATUS="failed"; RT_DETAIL="could not start $OL_CONT"; return; }
-  fi
+  step rt_ollama "Model runtimes: checking Ollama (installed on Windows) on :$OL_PORT"
   if [ "$DRY" != "1" ]; then
+    curl -fsS -m 2 "http://127.0.0.1:$OL_PORT/api/tags" >/dev/null 2>&1 || { ollama serve >>"$LOGF" 2>&1 </dev/null & }
     for _ in $(seq 1 60); do curl -fsS -m 2 "http://127.0.0.1:$OL_PORT/api/tags" >/dev/null 2>&1 && break; sleep 1; done
     curl -fsS -m 2 "http://127.0.0.1:$OL_PORT/api/tags" >/dev/null 2>&1 \
-      || { RT_STATUS="failed"; RT_DETAIL="Ollama container did not answer on :$OL_PORT"; return; }
+      || { RT_STATUS="failed"; RT_DETAIL="Ollama did not answer on :$OL_PORT: install or start the Ollama app"; return; }
   fi
   RT_STATUS="ready"; RT_DETAIL="ML image + Ollama on :$OL_PORT$( [ -n "$(gpu_flags)" ] && echo ' (GPU)' || echo ' (CPU only: no NVIDIA driver found)')"
 }
@@ -235,13 +215,13 @@ create_ollama() {  # key label: register the GGUF from the cache in Ollama (Mode
   if [ "$DRY" = "1" ]; then log "DRY RUN: would create $name"; return 0; fi
   [ "$RT_STATUS" = "ready" ] || { log "Ollama is not ready: cannot create $name"; return 1; }
   rel="$(py_common gguf "$key")" || return 1
-  docker exec "$OL_CONT" test -r "/hf/$rel" || { log "the container cannot read /hf/$rel"; return 1; }
+  test -r "$HF_ROOT/$rel" || { log "cannot read $HF_ROOT/$rel"; return 1; }
   mf="$VP/docker/Modelfile.$key"
-  printf 'FROM /hf/%s\n' "$rel" >"$mf"
+  printf 'FROM %s/%s\n' "$HF_ROOT" "$rel" >"$mf"
   # extra Modelfile lines (template, renderer, parameters) can be kept next to it
   [ -f "$mf.extra" ] && cat "$mf.extra" >>"$mf"
-  log "+ ollama create $name (FROM /hf/$rel)"
-  docker exec -i "$OL_CONT" sh -c "cat > /tmp/Modelfile && ollama create '$name' -f /tmp/Modelfile" <"$mf" >>"$LOGF" 2>&1 \
+  log "+ ollama create $name (FROM $HF_ROOT/$rel)"
+  ollama create "$name" -f "$mf" >>"$LOGF" 2>&1 \
     || return 1
   ollama_made "$key" || return 1
   OLLAMA_CREATED=$((OLLAMA_CREATED+1))

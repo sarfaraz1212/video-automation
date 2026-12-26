@@ -129,6 +129,32 @@ class Patch(unittest.TestCase):
         self.assertEqual(timeline.validate(new, TAKE, SCRIPT, exists=lambda p: True), [])
 
 
+class StagePatch(unittest.TestCase):
+    """A Scene acted by shadow puppets is edited by giving it a new stage."""
+    def setUp(self):
+        import copy
+        self.tl = copy.deepcopy(TL)
+        text = self.tl["scenes"][0]["text"]
+        word = text.split()[0].strip(".,!?").lower()
+        self.word = word
+        self.tl["scenes"][0]["stage"] = {"set": "palace", "actors": [{"id": "king", "role": "king", "at": "center"}], "props": [],
+                                         "beats": [{"at": word, "who": "king", "do": "speak"}, {"at": word, "who": "king", "do": "bow"}]}
+        self.sid = self.tl["scenes"][0]["id"]
+
+    def test_the_prompt_shows_the_stage_and_the_vocabulary(self):
+        prompt = ea.edit_prompt(self.tl, {self.sid: [{"n": 1, "t": 1.0, "scene_t": 1.0}]}, "more action")
+        self.assertIn('"set": "palace"', prompt)
+        self.assertIn("actor verbs:", prompt)
+
+    def test_a_new_stage_is_checked_against_the_scene_narration_and_applied(self):
+        new = {"set": "street", "actors": [{"id": "a", "role": "merchant", "at": "left"}], "props": [], "beats": [{"at": self.word, "who": "a", "do": "raise"}, {"at": self.word, "who": "a", "do": "jump"}]}
+        self.assertEqual(ea.check_patch({"scenes": {self.sid: {"stage": new}}}, self.tl, {self.sid}), [])
+        self.assertTrue(ea.check_patch({"scenes": {self.sid: {"stage": {**new, "set": "moon base"}}}}, self.tl, {self.sid}))
+        out = ea.apply_patch(self.tl, {"scenes": {self.sid: {"stage": new}}}, "001", {self.sid: []}, "")
+        self.assertEqual(out["scenes"][0]["stage"]["set"], "street")
+        self.assertEqual(self.tl["scenes"][0]["stage"]["set"], "palace")                # the old timeline is untouched
+
+
 class Groups(unittest.TestCase):
     def test_frames_group_by_their_scene_and_those_of_a_scene_that_is_gone_are_orphans(self):
         refs = [{"n": 1, "t": 6, "scene": "sc-00000002", "scene_t": 0.6, "note": "a"}, {"n": 2, "t": 7, "scene": "sc-00000002", "scene_t": 1.6}, {"n": 3, "t": 1, "scene": "sc-gone", "scene_t": 0, "note": "c"}]

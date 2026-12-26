@@ -18,6 +18,7 @@ def make_root(tmp, with_card=True, with_frame=True, with_sheet=True, helpers=("O
     (root / "kit" / "blocks" / "sheets").mkdir(parents=True)
     (root / "prompts" / "refs" / "frames").mkdir(parents=True)
     (root / "kit" / "rig.mjs").write_text(MODULE, encoding="utf-8")
+    (root / "kit" / "sfx-table.mjs").write_text("export const SFX = {\n};\n", encoding="utf-8")
     blocks = {}
     for name in ("jawan", "pennant"):
         blocks[name] = {"group": "people", "module": "kit/rig.mjs", "export": name, "signature": f"{name}(id, x, y)", "draws": "x",
@@ -133,6 +134,7 @@ class Scan(unittest.TestCase):
         (root / "kit" / "blocks").mkdir(parents=True)
         (root / "one-go").mkdir()
         (root / "kit" / "rig.mjs").write_text(MODULE, encoding="utf-8")
+        (root / "kit" / "sfx-table.mjs").write_text("export const SFX = {\n};\n", encoding="utf-8")
         cast = ["// a man of the other film", "export const hari = (id, x, y) => `<g id=\"${id}\"/>`;", "export const note = (a) => a;", ""]
         (root / "kit" / "cast.mjs").write_text("\n".join(cast), encoding="utf-8")
         table = ["## Already in the kit", "| Group | Blocks |", "|---|---|", "| People and rig | `jawan`, `pennant` |", "", "## To port", ""]

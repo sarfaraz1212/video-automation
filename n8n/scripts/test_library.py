@@ -116,7 +116,7 @@ class RealLibrary(unittest.TestCase):
 
     @unittest.skipUnless(Path("E:/coding/shorts-github/tools").is_dir(), "the films folder is not on this machine")
     def test_every_source_file_exists(self):
-        root = Path(json.loads((REAL / "library.json").read_text(encoding="utf-8"))["source_root"])
+        root = lib.source_root(REAL) or Path("no-films-on-this-pc")
         missing = [f"{e['id']}: {s['file']}" for e in self.entries for s in e["source"] if not (root / s["file"]).exists()]
         self.assertEqual(missing, [])
 

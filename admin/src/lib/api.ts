@@ -38,6 +38,7 @@ export type VideoRun = {
   id: string;
   created: string;
   topic: string | null;
+  title?: string | null;
   references: string[];
   length_s: number | null;
   platform: string | null;
@@ -53,6 +54,9 @@ export type VideoRun = {
   warnings: string[];
   /** "This makes 2 videos: 30:00 (YouTube landscape) and 2:00 (Instagram Reel)" */
   summary: string;
+  /** pipeline steps finished, of steps_total (the /videos list only) */
+  steps_done?: number;
+  steps_total?: number;
   sources?: SourceRow[];
   facts?: FactRow[];
   events?: EventRow[];
@@ -117,7 +121,7 @@ export type PipelineStep = {
 export type Pipeline = {
   run_id: string;
   topic: string | null;
-  status: "ok" | "running" | "done" | "failed" | "killed" | "interrupted";
+  status: "ok" | "queued" | "running" | "done" | "failed" | "killed" | "interrupted";
   /** a stopped run with finished steps can carry on from `resume_from` */
   can_continue: boolean;
   resume_from: string | null;
@@ -200,6 +204,8 @@ export type AccountStatus = {
 };
 export type Connections = { youtube: AccountStatus; instagram: AccountStatus };
 export const getConnections = () => api<Connections>("/connections/status");
+export type DockerStatus = { connected: boolean; detail: string; containers: string[]; checked_at: string };
+export const getDockerStatus = () => api<DockerStatus>("/docker/status");
 export const getN8nStatus = () => api<N8nStatus>("/n8n/status");
 export type LocalModel = {
   id: string;
@@ -219,8 +225,59 @@ export type ModelsStatus = {
   checked_at: string;
 };
 export const getModelsStatus = () => api<ModelsStatus>("/models/status");
+export type SpaceQuestion = { id: string; question: string; why?: string; options?: string[]; recommended?: string };
+export type SpaceVideo = {
+  run: { id: string; title: string | null; status: string; stage: string; length_s: number | null; created: string };
+  state: "failed" | "waiting" | "running" | "stale" | "done" | "idle";
+  stages: ChapterStage[];
+  request: { idea?: string; voice?: boolean; language?: string; seconds?: number };
+  plan: {
+    title: string;
+    promise: string;
+    scenes: {
+      scene: number;
+      scene_id: string;
+      purpose: string;
+      scale: string;
+      what_if?: boolean;
+      sentences: { text: string; beat: string; label?: { text: string } | null }[];
+    }[];
+  } | null;
+  facts: {
+    facts: { id: string; claim: string; status: string; detail: string; sources: string[] }[];
+    open: SpaceQuestion[];
+  } | null;
+  warnings: Record<string, string[]>;
+  credits: string | null;
+  render_url: string | null;
+  voice_mark: string | null;
+};
+export const getSpaceVideo = (id: string) => api<SpaceVideo>(`/space-videos/${encodeURIComponent(id)}`);
+
 export const getStats = (workspace: Workspace = "sikh") => api<Stats>(`/stats?workspace=${workspace}`);
 export const getVideos = (workspace: Workspace = "sikh") => api<VideoRun[]>(`/videos?workspace=${workspace}`);
+
+/** One platform's state for a pipeline video (api/integrations/run_posts.py). */
+export type PostEntry = {
+  state: "posted" | "scheduled" | "uploading" | "failed";
+  post_id: string | null;
+  url: string | null;
+  at: string | null;
+  job_id: string | null;
+  message: string | null;
+  pending?: PostEntry;
+};
+export type RunPostsStatus = {
+  runs: Record<string, Partial<Record<"youtube" | "instagram", PostEntry>>>;
+  can_delete_youtube: boolean;
+  /** HH:MM, Indian time, best first */
+  best_times: string[];
+};
+/** Empty when publishing is off or the API does not answer: every pill then shows red. */
+export const getRunPosts = () =>
+  api<RunPostsStatus>("/social/api/insights/runs/posts").catch(
+    (): RunPostsStatus => ({ runs: {}, can_delete_youtube: false, best_times: [] }),
+  );
 
 export type Book = {
   id: string;
@@ -233,7 +290,6 @@ export type Book = {
   created: string;
 };
 export const getBooks = () => api<Book[]>("/books");
-
 export const getBook = (id: string) => api<Book>(`/books/${encodeURIComponent(id)}`);
 
 export type BookChapter = {

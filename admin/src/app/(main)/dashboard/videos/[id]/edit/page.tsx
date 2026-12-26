@@ -5,9 +5,10 @@ import type { Metadata } from "next";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ApiError, getVideo, type VideoRun } from "@/lib/api";
+import { ApiError, getAssets, getVideo, type VideoRun } from "@/lib/api";
 
 import { FilmEditor } from "../../_components/film-editor";
+import { VoiceCard } from "../../_components/voice-card";
 
 export const metadata: Metadata = {
   title: "Watch and edit",
@@ -30,20 +31,28 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     );
   }
 
+  // without the library the editor still works; only its Library button is left out
+  const groups = await getAssets().then(
+    (a) => a.groups,
+    () => [],
+  );
+
+  // data-full-width: the video and the note use the whole window, whatever the panel's "centered" layout setting says
   return (
-    <div className="flex flex-col gap-4">
+    <div data-full-width className="flex flex-col gap-4">
       <p className="text-muted-foreground text-sm">
         <Link href={`/dashboard/videos/${encodeURIComponent(video.id)}`} className="hover:underline">
           ← Back to the video
         </Link>
       </p>
       <div>
-        <h1 className="text-xl font-medium tracking-tight">{video.topic ? video.topic : video.id}</h1>
+        <h1 className="text-xl font-medium tracking-tight">{video.title || video.topic || video.id}</h1>
         <p className="text-muted-foreground text-sm">
           Watch and edit · <Badge variant="outline">{video.stage}</Badge>
         </p>
       </div>
-      <FilmEditor runId={video.id} />
+      <FilmEditor runId={video.id} groups={groups} />
+      <VoiceCard runId={video.id} film />
     </div>
   );
 }

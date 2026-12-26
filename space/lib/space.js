@@ -2,6 +2,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { JOIN, along, apply, pose } from './frame.js';
+import { makeShip, shipEnv } from './ship.js';
+import { makeSky, points } from './sky.js';
 
 export const SS = 2;      // the picture is drawn this many times too large (director.js): sizes in pixels are multiplied by it
 export const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -25,13 +28,14 @@ export async function preload({ catalogue }, renderer, custom = {}) {
       else jobs.push(loader.loadAsync(`assets/files/${f}`).then((t) => {
         t.colorSpace = key === 'clouds' ? THREE.NoColorSpace : THREE.SRGBColorSpace;
         t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        if (c.kind === 'sky') t.wrapS = THREE.RepeatWrapping;      // the panorama goes all the way round
         textures[f] = t;
       }));
     }
   }
   await Promise.all(jobs);
   draco.dispose();
-  return { catalogue, textures, models, custom };
+  return { catalogue, textures, models, custom, shipEnv: models.ship ? shipEnv(renderer) : null };
 }
 
 const NOISE = `
@@ -82,7 +86,7 @@ function halo(object, { color, strength, height, shell, lit, sunFrom, after }) {
 function patch(material, u) {
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, u);
-    shader.fragmentShader = `uniform float nightOnly, seaGlint, ringOn, ringIn, ringOut, planetR; uniform vec3 planetC, ringN; uniform sampler2D ringMap;\n${shader.fragmentShader}`
+    shader.fragmentShader = `uniform float airless, nightOnly, seaGlint, ringOn, ringIn, ringOut, planetR; uniform vec3 planetC, ringN; uniform sampler2D ringMap;\n${shader.fragmentShader}`
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         if (seaGlint > 0.5 && diffuseColor.b > diffuseColor.r * 1.6 && diffuseColor.b > diffuseColor.g * 1.15) roughnessFactor = 0.45;`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -92,6 +96,10 @@ function patch(material, u) {
         #elif NUM_POINT_LIGHTS > 0
           sunV = normalize(pointLights[0].position + vViewPosition);
         #endif
+        if (airless > 0.5) {      // Lommel-Seeliger mixed with Lambert: a full disc stays bright to its edge
+          float mu0 = max(dot(normal, sunV), 0.0), mu = max(dot(normal, normalize(vViewPosition)), 0.0);
+          reflectedLight.directDiffuse *= 0.88 * mix(1.0, 2.0 / max(mu0 + mu, 0.55), 0.6);
+        }
         if (nightOnly > 0.5) totalEmissiveRadiance *= 1.0 - smoothstep(-0.12, 0.12, dot(normalize(vNormal), sunV));
         if (ringOn > 0.5) {
           vec3 p = -vViewPosition - planetC;
@@ -106,10 +114,9 @@ function patch(material, u) {
 }
 
 // The view of a driving game: screen heights (0 top, 1 bottom) of the way ahead and of the ship, and the most the ship turns out of the view.
-const AHEAD = 0.36, LOW = 0.63, TURN = THREE.MathUtils.degToRad(22), HALF_FOV = Math.tan(THREE.MathUtils.degToRad(17.5));
-// Where a travel leg ends and the planet Scene after it begins, in planet radii. Uranus lies on its side: seen from the front its rings are a line.
-export const JOIN = { uranus: [5.2, 1.2, 6], saturn: [0, 2.8, 8], other: [0, 0, 8] };      // scenes.py holds the same
+const AHEAD = 0.29, LOW = 0.7, TURN = THREE.MathUtils.degToRad(22), HALF_FOV = Math.tan(THREE.MathUtils.degToRad(17.5));
 
+const AIRLESS = new Set(['mercury', 'moon']);
 const ATMOSPHERE = { earth: [0x5aa6ff, 0.9], venus: [0xf3d9a4, 0.45], 'venus-surface': [0xd98b4a, 0.5], mars: [0xd99a78, 0.3], jupiter: [0xd9c3a3, 0.18], saturn: [0xe3cf9f, 0.16], uranus: [0x9fe6ee, 0.4], neptune: [0x5f8dff, 0.55] };
 const FLAT = { jupiter: 0.935, saturn: 0.902 };      // polar radius over equatorial radius
 // [radius, width, opacity] in planet radii. Uranus's rings are a few km wide: drawn wider so that they can be seen.
@@ -132,29 +139,6 @@ function ringTexture({ inner, outer, color, bands }) {
   t.magFilter = t.minFilter = THREE.LinearFilter;
   t.needsUpdate = true;
   return t;
-}
-
-/** Points with their own size (pixels, or world units when `attenuate`), colour and brightness. */
-function points(positions, colors, sizes, { attenuate = false, soft = 0.15, opacity = 1 } = {}) {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  g.setAttribute('size', new THREE.Float32BufferAttribute(sizes, 1));
-  const m = new THREE.ShaderMaterial({
-    uniforms: { ss: { value: SS }, soft: { value: soft }, opacity: { value: opacity }, attenuate: { value: attenuate ? 1 : 0 } },
-    vertexShader: `attribute float size; attribute vec3 color; uniform float attenuate, ss; varying vec3 vColor;
-      void main() {
-        vColor = color; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
-        float scale = length(modelMatrix[0].xyz);
-        gl_PointSize = ss * (attenuate > 0.5 ? size * scale * projectionMatrix[1][1] * 960.0 / -mv.z : size);
-      }`,
-    fragmentShader: `uniform float soft, opacity; varying vec3 vColor;
-      void main() { float d = length(gl_PointCoord - 0.5) * 2.0; float a = 1.0 - smoothstep(soft, 1.0, d); gl_FragColor = vec4(vColor * a * opacity, 1.0); }`,
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  });
-  const p = new THREE.Points(g, m);
-  p.frustumCulled = false;
-  return p;
 }
 
 /** Smooth 3D noise, 0 to 1, the same for the same seed. */
@@ -208,10 +192,23 @@ export function makeKit(s, look, store) {
   const vec = (p) => (p.isVector3 ? p.clone() : new THREE.Vector3(...p));
   // the camera at `from`, turned to `target`, which then stands at screen height `at`
   k.view = (from, at = 0.5, target = [0, 0, 0]) => {
+    camera.clearViewOffset();
     camera.position.copy(vec(from));
     camera.up.set(0, 1, 0);
     camera.lookAt(vec(target));
     camera.rotateX(Math.atan((at - 0.5) * 2 * HALF_FOV));
+  };
+  const framed = (id) => {
+    const body = k.bodies.get(id);
+    if (!body) throw new Error(`no body "${id}" to frame: make it first`);
+    return body;
+  };
+  // the planet whole, below the words, from the direction `from` or (az, el) degrees round it and above its equator
+  k.frame = (id, options = {}) => { apply(camera, pose(framed(id), along([{ t: 0, ...options }], 0))); };
+  // a smooth path of such pictures; a close-up that a flight led to starts exactly where the flight ended
+  k.shot = (id, keys, t) => {
+    const first = s.arrive ? [{ t: 0, ...(JOIN[id] || JOIN.other) }, ...keys.filter((key) => key.t > 0.05)] : keys;
+    apply(camera, pose(framed(id), along(first, t, s.arrive)));
   };
   k.over = (id, lat, lon, distance) => {
     const body = k.bodies.get(id).object, a = THREE.MathUtils.degToRad(lat), b = THREE.MathUtils.degToRad(lon);
@@ -233,35 +230,18 @@ export function makeKit(s, look, store) {
     scene.add(l, new THREE.AmbientLight(0x8899bb, 0.03));
     return l;
   };
-  k.stars = ({ density = look.stars ?? 0.5 } = {}) => {
-    const g = new THREE.Group(), r = rng(7), pos = [], col = [], size = [];
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(2000, 96, 48), new THREE.MeshBasicMaterial({ map: texture('stars'), side: THREE.BackSide, color: new THREE.Color().setScalar(0.35 * density), depthWrite: false }));
-    for (let i = 0; i < Math.round(9000 * density); i++) {
-      const y = 2 * r() - 1, a = 2 * Math.PI * r(), q = Math.sqrt(1 - y * y);
-      pos.push(1800 * q * Math.cos(a), 1800 * y, 1800 * q * Math.sin(a));
-      const b = r() ** 9, w = r();                  // many faint stars, a few bright ones
-      const tint = w < 0.18 ? [1, 0.82, 0.66] : w < 0.4 ? [0.72, 0.82, 1] : [1, 0.97, 0.94];
-      col.push(...tint.map((c) => c * (0.12 + 1.5 * b)));
-      size.push(1.8 + 3.2 * b);
-    }
-    const dots = points(pos, col, size, { soft: 0.35 });
-    for (const o of [sky, dots]) {
-      o.renderOrder = -2;
-      o.frustumCulled = false;
-      o.onBeforeRender = (_r, _s, cam) => { o.position.copy(cam.position); o.updateMatrixWorld(); };      // the sky is infinitely far: it goes with the camera
-      g.add(o);
-    }
-    return add(g);
-  };
+  k.stars = ({ density = look.stars ?? 0.5 } = {}) => add(makeSky({ name: s.purpose === 'conclusion' ? 'ending' : s.subject, store, rng, density, ss: SS }));
   k.planet = (id, { radius = 1, spin = 0, clouds = true, night = true, atmosphere } = {}) => {
     const c = entry(id);
-    const u = { nightOnly: { value: 0 }, seaGlint: { value: id === 'earth' ? 1 : 0 }, ringOn: { value: 0 }, ringIn: { value: 0 }, ringOut: { value: 1 }, planetR: { value: 1 },
+    const u = { airless: { value: 0 }, nightOnly: { value: 0 }, seaGlint: { value: id === 'earth' ? 1 : 0 }, ringOn: { value: 0 }, ringIn: { value: 0 }, ringOut: { value: 1 }, planetR: { value: 1 },
       planetC: { value: new THREE.Vector3() }, ringN: { value: new THREE.Vector3(0, 1, 0) }, ringMap: { value: null } };
     const material = new THREE.MeshStandardMaterial({ map: texture(id), roughness: 0.95 });
     if (night && c.files.night) {
       Object.assign(material, { emissive: new THREE.Color(0xffffff), emissiveMap: texture(id, 'night'), emissiveIntensity: 1.3 });
       u.nightOnly.value = 1;
     }
+    if (AIRLESS.has(id)) Object.assign(material, { bumpMap: texture(id), bumpScale: 1.6 });
+    u.airless.value = AIRLESS.has(id) ? 1 : 0;
     patch(material, u);
     const m = new THREE.Mesh(new THREE.SphereGeometry(1, 192, 96), material);
     m.scale.set(radius, radius * (FLAT[id] || 1), radius);
@@ -291,7 +271,7 @@ export function makeKit(s, look, store) {
         vec3 p = vWorld - center; float along = dot(p, sun);
         float shadow = along < 0.0 ? 1.0 - smoothstep(0.985, 1.015, length(p - sun * along) / radius) : 0.0;
         float face = dot(normalW, sun) * dot(normalW, cameraPosition - vWorld);
-        float light = (1.0 + 1.4 * abs(dot(normalW, sun))) * (face > 0.0 ? 1.0 : 0.4);
+        float light = (0.85 + 0.7 * abs(dot(normalW, sun))) * (face > 0.0 ? 1.0 : 0.4);
         gl_FragColor = vec4(c.rgb * light * (1.0 - 0.94 * shadow), c.a);
       }`, u, { blending: THREE.NormalBlending, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2;
@@ -299,6 +279,7 @@ export function makeKit(s, look, store) {
     flat.scale.y = 1 / (FLAT[id] || 1);
     flat.add(ring);
     planet.add(flat);
+    k.bodies.get(id).ring = ring;
     const pu = planet.userData.u;
     pu.ringOn.value = 1;
     pu.ringIn.value = inner;
@@ -342,6 +323,7 @@ export function makeKit(s, look, store) {
     const light = new THREE.PointLight(0xfff1e0, 3, 0, 0);       // decay 0: the planets of a film must stay visible
     m.add(light);
     sun = m;
+    k.sun = m;
     scene.add(new THREE.AmbientLight(0x8899bb, 0.03));
     return k.body(id, m, 1);
   };
@@ -513,11 +495,12 @@ export function makeKit(s, look, store) {
     if (!store.custom?.[id]) throw new Error(`no custom Body "${id}" in this film`);
     return holder(id, store.custom[id](k), size / 2, size);
   };
-  k.chase = (path, { id = 'ship', size = 0.25, distance = 4.8 } = {}) => {
+  k.ship = ({ size = 0.25 } = {}) => holder('ship', makeShip(k, store), size / 2, size);
+  k.chase = (path, { size = 0.25, distance = 3.5 } = {}) => {
     const curve = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(...p)), false, 'centripetal');
-    const ship = k.custom(id, { size });
+    const ship = k.ship({ size });
     // a spot light, not a point light: the planets take pointLights[0] to be the sun
-    const lamp = new THREE.SpotLight(0xcfe0ff, 1.2, distance * size * 2.5, 0.35, 0.8, 0);
+    const lamp = new THREE.SpotLight(0xcfe0ff, 0.5, distance * size * 2.5, 0.35, 0.8, 0);
     scene.add(lamp, lamp.target);
     const heading = (x) => curve.getTangentAt(clamp01(x)).normalize(), UP = new THREE.Vector3(0, 1, 0);
     const low = Math.atan((LOW - 0.5) * 2 * HALF_FOV), high = Math.atan((0.5 - AHEAD) * 2 * HALF_FOV);
@@ -537,6 +520,7 @@ export function makeKit(s, look, store) {
       ship.rotateX(-bank + 0.035 * Math.sin(0.9 * t));
       ship.position.copy(p).addScaledVector(R, size * 0.05 * Math.sin(1.1 * t)).addScaledVector(U, size * 0.035 * Math.sin(1.7 * t));
       const d = distance * size, down = low + high;
+      camera.clearViewOffset();
       camera.position.copy(p).addScaledVector(F, -d * Math.cos(down)).addScaledVector(U, d * Math.sin(down));
       camera.up.copy(U).applyAxisAngle(F, -bank * 0.25);
       camera.lookAt(F.clone().multiplyScalar(Math.cos(high)).addScaledVector(U, -Math.sin(high)).add(camera.position));
@@ -544,7 +528,7 @@ export function makeKit(s, look, store) {
       lamp.target.position.copy(p);
     };
   };
-  k.cruise = (id, { from = 90, speed = 9 } = {}) => {
+  k.cruise = (id, { from = 90 } = {}) => {
     k.stars();
     k.sunlight();
     const planet = k.planet(id, { radius: 1 });
@@ -554,20 +538,29 @@ export function makeKit(s, look, store) {
       if (entry(id).files.clouds) planet.children[0].rotation.y = 0.012 * (t - k.duration);
     });
     if (RINGS[id]) k.rings(id);
-    const end = new THREE.Vector3(...(JOIN[id] || JOIN.other)), near = end.length(), dir = end.clone().normalize();
+    // the flight ends where the close-up after it starts
+    const join = pose(k.bodies.get(id), along([{ t: 0, ...(JOIN[id] || JOIN.other) }], 0));
+    const near = join.position.length(), dir = join.position.clone().normalize();
     const drive = k.chase([1, 0.5, 0].map((f) => dir.clone().multiplyScalar(near + (from - near) * f).toArray()));
     const ship = k.bodies.get('ship').object, full = ship.scale.x, gone = dir.clone().multiplyScalar(1.6);
-    // dust streaming past: short streaks along the camera's own view axis
-    const r = rng(11), dust = Array.from({ length: 420 }, () => ({ a: r() * 2 * Math.PI, q: 0.35 + 3.2 * r(), z: r() * 30, b: 0.25 + 0.75 * r() }));
+    // the distance shrinks by the same share each second, so the dot grows steadily and is still moving when it arrives
+    const reach = (t) => from * (near / from) ** clamp01(t / k.duration);
+    // motes and near stars standing along the way, each drawn as the streak the camera's own speed leaves
+    const r = rng(11), side = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize(), top = new THREE.Vector3().crossVectors(side, dir);
+    const motes = Array.from({ length: 1100 }, () => {
+      const along_ = 3 + (from + 6) * r(), a = r() * 2 * Math.PI, q = 0.35 + 7 * r() ** 1.5;
+      const at = dir.clone().multiplyScalar(along_).addScaledVector(side, q * Math.cos(a)).addScaledVector(top, q * Math.sin(a));
+      return { at, b: 0.12 + 0.6 * r() ** 4 };
+    });
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(dust.length * 6), 3));
-    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(dust.length * 6), 3));
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(motes.length * 6), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(motes.length * 6), 3));
     const streaks = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     streaks.frustumCulled = false;
     scene.add(streaks);
+    const tail = new THREE.Vector3();
     return (x, t) => {
-      // the distance shrinks by the same share each second, so the dot grows steadily and is still moving when it arrives
-      const d = from * (near / from) ** clamp01(x);
+      const d = reach(t);
       drive((from - d) / (from - near), t, [0, 0, 0]);
       // the ship comes up into view from below, and at the end runs on ahead and out of sight
       const back = 1 - ease(clamp01(t / 1.8)), on = clamp01((t - (k.duration - 2.6)) / 1.8);
@@ -575,27 +568,24 @@ export function makeKit(s, look, store) {
       ship.position.lerp(gone, on * on);
       ship.scale.setScalar(full * (1 - ease(on)));
       ship.visible = on < 1;
-      // the camera settles on the pose the close-up starts from
+      // the camera settles on the picture the close-up starts from
       const settle = ease(clamp01((t - (k.duration - 2.4)) / 2.4));
       if (settle > 0) {
-        const still = new THREE.PerspectiveCamera();
-        still.position.copy(end);
-        still.lookAt(0, 0, 0);
-        camera.position.lerp(end, settle);
-        camera.quaternion.slerp(still.quaternion, settle);
+        camera.position.lerp(join.position, settle);
+        camera.quaternion.slerp(join.quaternion, settle);
+        camera.setViewOffset(1080, 1920, join.offset[0] * settle, join.offset[1] * settle, 1080, 1920);
       }
-      const pos = g.attributes.position, col = g.attributes.color, fade = clamp01(t / 0.8) * clamp01((k.duration - t) / 1.2);
-      dust.forEach((q, i) => {
-        const z = ((q.z + speed * t) % 30) - 29, b = q.b * fade * clamp01((z + 29) / 12);
-        const cx = q.q * Math.cos(q.a), cy = q.q * Math.sin(q.a);
-        pos.setXYZ(2 * i, cx, cy, z);
-        pos.setXYZ(2 * i + 1, cx, cy, z - 0.9);
-        col.setXYZ(2 * i, 0.55 * b, 0.7 * b, b);
+      const speed = (reach(t - 1 / 18) - d) * (1 - settle), fade = clamp01(t / 0.8) * (1 - settle);
+      tail.copy(dir).multiplyScalar(-speed);
+      const pos = g.attributes.position, col = g.attributes.color;
+      motes.forEach((m, i) => {
+        const far = m.at.distanceTo(camera.position), b = m.b * fade * clamp01((far - 0.4) / 1.5) * clamp01(1.3 - far / 45) * clamp01(speed * 6);
+        pos.setXYZ(2 * i, m.at.x, m.at.y, m.at.z);
+        pos.setXYZ(2 * i + 1, m.at.x + tail.x, m.at.y + tail.y, m.at.z + tail.z);
+        col.setXYZ(2 * i, 0.7 * b, 0.82 * b, b);
         col.setXYZ(2 * i + 1, 0, 0, 0);
       });
       pos.needsUpdate = col.needsUpdate = true;
-      streaks.position.copy(camera.position);
-      streaks.quaternion.copy(camera.quaternion);
     };
   };
   return k;

@@ -25,7 +25,7 @@ import spec
 import vp_common as vp
 
 ROOT = Path(__file__).resolve().parents[2]
-MODEL = "claude-opus-5-5"
+MODEL = "claude-opus-5-6"
 
 
 class Waiting(RuntimeError):
@@ -82,8 +82,9 @@ def first_prompt(brief, run_dir):
 
 
 def call(prompt, run_dir, session=None):
+    effort = json.loads((Path(run_dir) / "brief.json").read_text(encoding="utf-8")).get("effort") or "high"
     r = claude_cli.run(prompt, role="writer", cwd=run_dir, tools=["Read,Write,Edit,Glob,Grep"], add_dirs=[ROOT / "prompts", ROOT / "kit"],
-                       permission_mode="acceptEdits", timeout=1800, label=f"interview {Path(run_dir).name}", model=MODEL, resume=session)
+                       permission_mode="acceptEdits", timeout=1800, label=f"interview {Path(run_dir).name}", model=MODEL, effort=effort, resume=session)
     sid = r.get("session_id") or session
     if sid:
         folder(run_dir).mkdir(parents=True, exist_ok=True)

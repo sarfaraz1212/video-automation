@@ -3,6 +3,7 @@
 // own build(), so its defs, fonts and CSS are the film's. A block that takes a Scene or a function is skipped with a reason.
 //
 //   node kit/tools/draw_block.mjs <blocks.json> <usage.json> <out dir> [block id ...]
+import { loadEnv } from '../envcfg.mjs';
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -14,7 +15,7 @@ const ROOT = dirname(KIT);
 const [blocksPath, usagePath, outDir, ...only] = process.argv.slice(2);
 const data = JSON.parse(readFileSync(resolve(blocksPath), 'utf8'));
 const usage = JSON.parse(readFileSync(resolve(usagePath), 'utf8'));
-const cfg = JSON.parse(readFileSync(join(ROOT, 'env.json'), 'utf8'));
+const cfg = loadEnv(ROOT);
 mkdirSync(outDir, { recursive: true });
 mkdirSync(join(outDir, 'assets', 'fonts'), { recursive: true });
 cpSync(join(KIT, 'assets', 'fonts'), join(outDir, 'assets', 'fonts'), { recursive: true });

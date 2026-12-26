@@ -214,7 +214,7 @@ def frames(root=ROOT, cfg=None):
         if not ref.get("frame") or out.exists():
             continue
         out.parent.mkdir(parents=True, exist_ok=True)
-        r = subprocess.run([cfg["ffmpeg"], "-hide_banner", "-loglevel", "error", "-y", "-ss", str(ref["time"]), "-i", ref["film_file"], "-frames:v", "1", "-vf", "scale=540:-2", "-q:v", "3", str(out)],
+        r = subprocess.run([cfg["ffmpeg"], "-hide_banner", "-loglevel", "error", "-y", "-ss", str(ref["time"]), "-i", envcfg.expand(ref["film_file"]), "-frames:v", "1", "-vf", "scale=540:-2", "-q:v", "3", str(out)],
                            capture_output=True, text=True, env=envcfg.child_env(cfg))
         if r.returncode == 0 and out.exists():
             made += 1

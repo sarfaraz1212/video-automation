@@ -8,6 +8,7 @@
 // "foot" is the origin of the element's own drawing space: for a figure that is the ground point under its feet.
 //
 // Every scene is loaded on its own, with the GSAP the kit already carries. The check step (kit/run_checks.mjs, kit/checks/) reads probe.json.
+import { loadEnv } from './envcfg.mjs';
 import { readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -82,7 +83,7 @@ function pageCode() {
 export async function probe(outDir, { step = 0.5, only = null, log = () => {} } = {}) {
   outDir = resolve(outDir);
   const build = JSON.parse(readFileSync(join(outDir, 'build-data.json'), 'utf8'));
-  const cfg = existsSync(join(ROOT, 'env.json')) ? JSON.parse(readFileSync(join(ROOT, 'env.json'), 'utf8')) : {};
+  const cfg = loadEnv(ROOT);
   const FW = build.frame ? build.frame.w : 1080, FH = build.frame ? build.frame.h : 1920;
   const browser = await puppeteer.launch({ executablePath: process.env.VP_CHROME || cfg.chrome, headless: 'shell', args: ['--no-sandbox', '--allow-file-access-from-files'] });
   const result = { film: build.film, ...(build.frame ? { frame: build.frame } : {}), fps: build.fps, step, scenes: {}, els: {}, samples: [], bright: [] };

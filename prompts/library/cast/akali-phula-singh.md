@@ -47,3 +47,7 @@ Akali's height table (`tools\akali-assets.mjs` lines 8-14): `HEIGHT = { akali 1.
 - He needed his **own silhouette** (tall layered dumala with chakkars, fuller white beard, steel armlets) so he never reads as one of his Nihangs (Akali v7).
 - Angry means angry eyes and brows plus a red light (Akali v9 "गुस्से से लाल").
 - On the elephant: in the middle depth with soldiers in front, never filling the frame (`animals\animals.md` §1).
+
+## Facts and decisions for films that show him
+- **A relic** (his talwar) is shown as the sword and the blue cloth; **without the turban** (Akali v9).
+- **The tankhah at the Akal Takht:** the Maharaja bows; it is historical, not humiliation. Akali ji is a dignified jathedar, not a caricature. Show the Maharaja's acceptance as humility.

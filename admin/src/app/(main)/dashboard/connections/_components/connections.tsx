@@ -9,6 +9,8 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
 
 type Provider = { provider: string; configured: boolean };
 type Account = { id: string; provider: string; account_name: string; account_type: string; status: string };
@@ -16,13 +18,79 @@ type Account = { id: string; provider: string; account_name: string; account_typ
 const LABEL: Record<string, string> = { youtube: "YouTube", instagram: "Instagram" };
 const SETUP: Record<string, string> = {
   youtube: "Fill in GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REDIRECT_URI in api/.env, then restart the API.",
-  instagram: "Needs a public https address first (docs/TASK-social-publishing.md, step 5).",
+  instagram: "Fill in the META_* values in api/.env (docs/social-publishing/env.example), then restart the API.",
 };
 
 const message = async (res: Response) => {
   const body = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
   return body.error?.message ?? `The API answered ${res.status}.`;
 };
+
+type Limits = {
+  youtube: {
+    connected: boolean;
+    resets_at: string;
+    quota_cap: number;
+    units_used: number;
+    units_left: number;
+    upload_cost: number;
+    uploads_started_today: number;
+    uploads_queued: number;
+    uploads_left: number;
+    estimate: string;
+    blocked: { message: string; until: string } | null;
+  };
+  instagram: { used: number | null; allowed: number | null } | null;
+};
+
+const when = (iso: string) =>
+  new Date(iso).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" });
+
+/** What is left to upload today. YouTube's figure is our own count; Instagram's comes from Instagram. */
+function LimitsCard() {
+  const [limits, setLimits] = useState<Limits | null>(null);
+  useEffect(() => {
+    fetch("/api/insights/limits", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b: Limits | null) => setLimits(b))
+      .catch(() => undefined);
+  }, []);
+  const y = limits?.youtube;
+  if (!y?.connected) return null;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Limits left today</CardTitle>
+        <CardDescription>YouTube's day ends {when(y.resets_at)} (midnight Pacific time).</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3 text-sm">
+        {y.blocked && (
+          <p className="text-destructive">
+            {y.blocked.message} Until {when(y.blocked.until)}.
+          </p>
+        )}
+        <p>
+          <span className="text-xl font-medium">{y.blocked ? 0 : y.uploads_left}</span> uploads left
+          <span className="text-muted-foreground">
+            {" "}
+            · {y.uploads_started_today} started{y.uploads_queued ? `, ${y.uploads_queued} waiting` : ""} today
+          </span>
+        </p>
+        <Progress value={Math.min(100, (y.units_used / y.quota_cap) * 100)} />
+        <p className="text-muted-foreground text-xs">
+          {y.units_used.toLocaleString("en")} of {y.quota_cap.toLocaleString("en")} quota units used; an upload costs{" "}
+          {y.upload_cost}. {y.estimate}
+        </p>
+        {limits?.instagram && (
+          <p>
+            Instagram: {limits.instagram.used ?? "?"} of {limits.instagram.allowed ?? "?"} posts used in the last 24
+            hours.
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
 
 /** Connect the accounts films are published to. Google and Meta send the browser back here with ?status=. */
 export function Connections() {
@@ -59,6 +127,26 @@ export function Connections() {
       const res = await fetch(`/api/integrations/${provider}/connect`);
       if (!res.ok) return toast.error(await message(res));
       window.location.href = ((await res.json()) as { authorization_url: string }).authorization_url;
+    } catch {
+      toast.error("Could not reach the API.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const [pasted, setPasted] = useState("");
+  const connectToken = async (provider: string) => {
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/integrations/${provider}/token`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token: pasted.trim() }),
+      });
+      if (!res.ok) return toast.error(await message(res));
+      setPasted("");
+      toast.success("Instagram is connected.");
+      await load();
     } catch {
       toast.error("Could not reach the API.");
     } finally {
@@ -108,6 +196,26 @@ export function Connections() {
                   </Button>
                 </div>
               ))}
+              {p.configured && p.provider === "instagram" && (
+                <form
+                  className="flex gap-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void connectToken("instagram");
+                  }}
+                >
+                  <Input
+                    type="password"
+                    autoComplete="off"
+                    placeholder="Paste the access token from Meta's Generate access tokens step"
+                    value={pasted}
+                    onChange={(e) => setPasted(e.target.value)}
+                  />
+                  <Button type="submit" disabled={busy || pasted.trim().length < 20}>
+                    Connect with token
+                  </Button>
+                </form>
+              )}
               {p.configured && (
                 <Button className="self-start" disabled={busy} onClick={() => void connect(p.provider)}>
                   {mine.length ? "Connect another account" : `Connect ${LABEL[p.provider] ?? p.provider}`}
@@ -117,6 +225,7 @@ export function Connections() {
           </Card>
         );
       })}
+      <LimitsCard />
     </div>
   );
 }

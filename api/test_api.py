@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 import sys
 import unittest
 import urllib.parse
@@ -153,6 +154,37 @@ class BridgeTests(unittest.TestCase):
         items = self.bridge.details(Path(self.tmp.name) / "runs" / self.rid, "film", None)
         self.assertEqual(items[0]["url"], f"/api/videos/{self.rid}/renders/film%20draft.mp4")
 
+    def test_the_frames_are_served_and_the_users_notes_are_kept_for_the_pipeline(self):
+        frames = Path(self.tmp.name) / "runs" / self.rid / "video" / "frames"
+        frames.mkdir(parents=True)
+        (frames / "frames.json").write_text(json.dumps([{"id": "s01-A", "file": "s01-A.jpg"}]), encoding="utf-8")
+        (frames / "s01-A.jpg").write_bytes(b"jpg")
+        got = self.client.get(f"/videos/{self.rid}/frames").json()
+        self.assertEqual((got["frames"][0]["id"], got["approved"]), ("s01-A", False))
+        self.assertEqual(self.client.get(f"/videos/{self.rid}/frames/s01-A.jpg").content, b"jpg")
+        self.assertEqual(self.client.get(f"/videos/{self.rid}/frames/..%2Fframes.json").status_code, 404)
+        with mock.patch.object(pipeline, "continue_run") as go:
+            self.assertEqual(self.client.post(f"/videos/{self.rid}/frames", json={"feedback": {"s01-A": "sky red", "s02-B": " "}, "approve": False}).status_code, 202)
+            self.assertEqual(self.client.post(f"/videos/{self.rid}/frames", json={"approve": True}).status_code, 202)
+        self.assertEqual(go.call_count, 2)
+        got = self.client.get(f"/videos/{self.rid}/frames").json()
+        self.assertEqual((got["approved"], got["feedback"]), (True, {"s01-A": "sky red"}))   # a blank note is dropped, an earlier note stays
+
+    def test_the_local_voice_choice_is_saved_and_the_run_carries_on(self):
+        run = Path(self.tmp.name) / "runs" / self.rid
+        (run / "video" / "narration").mkdir(parents=True)
+        (run / "video" / "narration" / "lines.json").write_text('{"lines": []}', encoding="utf-8")
+        with mock.patch.object(pipeline, "continue_run") as go:
+            self.assertEqual(self.client.post(f"/videos/{self.rid}/voice/choice", json={"choice": "other"}).status_code, 422)
+            self.assertEqual(self.client.post(f"/videos/{self.rid}/voice/choice", json={"choice": "local"}).status_code, 202)
+        self.assertEqual(go.call_count, 1)
+        self.assertEqual(json.loads((run / "voice" / "choice.json").read_text(encoding="utf-8")), {"choice": "local"})
+        (run / "voice" / "take.mp3").write_bytes(b"ID3x")                    # an uploaded take (it has take.json) is put aside, a local one stays
+        (run / "voice" / "take.json").write_text("{}", encoding="utf-8")
+        with mock.patch.object(pipeline, "continue_run"):
+            self.client.post(f"/videos/{self.rid}/voice/choice", json={"choice": "local"})
+        self.assertEqual(((run / "voice" / "take.mp3").exists(), (run / "voice" / "take-uploaded.mp3").exists()), (False, True))
+
     def test_payload_is_what_save_brief_reads(self):
         p = self.bridge.payload_for(get_run(api.get_db(), self.rid))
         self.assertEqual((p["run_id"], p["about"], p["length"], p["platform"], p["voice"], p["model"]),
@@ -229,7 +261,22 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(by["film"]["items"][-1], {"label": "Rendering the film", "status": "running", "note": "running for 2 min"})
         with mock.patch.object(self.bridge, "doing", return_value=None), mock.patch.object(self.bridge, "agents_busy", return_value=False):
             snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
-        self.assertEqual({s["key"]: s["status"] for s in snap["steps"]}["voice"], "running")   # no process: the saved stage rules, as before
+        self.assertEqual({s["key"]: s["status"] for s in snap["steps"]}["film"], "running")   # no process: the saved stage rules, as before
+
+    def test_approving_the_frames_does_not_leave_the_panel_waiting(self):
+        from pathlib import Path
+
+        with mock.patch.object(self.bridge, "fire"):
+            self.client.post(f"/videos/{self.rid}/start")
+        folder = Path(self.tmp.name) / "runs" / self.rid
+        folder.mkdir(parents=True)
+        (folder / "status.json").write_text('{"stage": "assets ready"}', encoding="utf-8")
+        with mock.patch.object(self.bridge, "doing", return_value=None), mock.patch.object(self.bridge, "agents_busy", return_value=False):
+            self.assertEqual(self.client.get(f"/videos/{self.rid}/pipeline").json()["status"], "ok")
+            with mock.patch.object(self.bridge, "fire"):
+                self.client.post(f"/videos/{self.rid}/continue")
+            snap = self.client.get(f"/videos/{self.rid}/pipeline").json()   # the agent has not written its next stage yet
+        self.assertEqual(snap["status"], "running")
 
     def test_a_second_look_at_an_unchanged_run_writes_nothing(self):
         """The panel asks every second; D1's free tier allows 100,000 row writes a day and then refuses every write."""
@@ -274,10 +321,72 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual((run["status"], run["stage"]), ("running", "research"))
         snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
         self.assertTrue(snap["connected"])
-        self.assertEqual([(s["key"], s["status"]) for s in snap["steps"]], [("research", "running"), ("interview", "pending"), ("script", "pending"), ("approval", "pending"), ("storyboard", "pending"), ("scenes", "pending"), ("voice", "pending"), ("film", "pending")])
+        self.assertEqual([(s["key"], s["status"]) for s in snap["steps"]], [("research", "running"), ("interview", "pending"), ("script", "pending"), ("approval", "pending"), ("voice", "pending"), ("storyboard", "pending"), ("scenes", "pending"), ("film", "pending")])
         with mock.patch.object(self.bridge, "fire") as again:   # a second click does not fire it twice
             self.assertEqual(self.client.post(f"/videos/{self.rid}/start").status_code, 503)
         again.assert_not_called()
+
+    def second(self):
+        return self.client.post("/videos", json={
+            "topic": "Sirhind", "references": [], "platforms": ["Instagram Reel"], "platform_lengths": {"Instagram Reel": 150},
+            "voice": "scratch", "model": "opus"}).json()["id"]
+
+    def test_a_second_video_waits_its_turn_and_starts_when_the_first_is_done(self):
+        rid2 = self.second()
+        with mock.patch.object(self.bridge, "fire") as fire, mock.patch.object(self.bridge, "start_watcher") as watcher:
+            self.client.post(f"/videos/{self.rid}/start")
+            self.assertEqual(self.client.post(f"/videos/{rid2}/start").status_code, 202)
+            self.assertEqual(fire.call_count, 1)                          # only the first one runs
+            self.assertEqual(self.client.get(f"/videos/{rid2}").json()["status"], "queued")
+            watcher.assert_called()                                       # someone must start it once the first is done
+            self.assertIsNone(self.bridge.advance(api.get_db()))         # the first still holds the turn
+            api.get_db().query("UPDATE runs SET status = 'done' WHERE id = ?", [self.rid])
+            self.assertEqual(self.bridge.advance(api.get_db()), rid2)
+        self.assertEqual(fire.call_args[0][0]["run_id"], rid2)
+        self.assertEqual(self.client.get(f"/videos/{rid2}").json()["status"], "running")
+
+    def test_start_over_puts_the_old_work_aside_and_starts_the_video_fresh(self):
+        with mock.patch.object(self.bridge, "fire") as fire, mock.patch.object(self.bridge.watchdog, "agent_processes", return_value=[]):
+            self.client.post(f"/videos/{self.rid}/start")
+            folder = Path(self.tmp.name) / "runs" / self.rid
+            (folder / "research").mkdir(parents=True)
+            (folder / "research" / "DOSSIER.md").write_text("old", encoding="utf-8")
+            api.get_db().query("UPDATE runs SET stage = 'storyboard ready' WHERE id = ?", [self.rid])
+            api.get_db().query("UPDATE run_steps SET status = 'done' WHERE run_id = ?", [self.rid])
+            local = sqlite3.connect(Path(self.tmp.name) / "runs.db")
+            with local:
+                local.execute("CREATE TABLE runs (id TEXT PRIMARY KEY, stage TEXT, status TEXT)")
+                local.execute("INSERT INTO runs VALUES (?, 'storyboard ready', 'ok')", [self.rid])
+            local.close()
+            self.assertEqual(self.client.post(f"/videos/{self.rid}/start").status_code, 503)   # a plain start still refuses
+            self.assertEqual(self.client.post(f"/videos/{self.rid}/restart").status_code, 202)
+        self.assertFalse(folder.exists())                                     # the pipeline makes a new folder
+        kept = list((Path(self.tmp.name) / "runs" / "_old").glob(f"{self.rid}-*/research/DOSSIER.md"))
+        self.assertEqual(len(kept), 1)                                        # nothing is deleted
+        self.assertNotIn("resume", fire.call_args[0][0])
+        run = self.client.get(f"/videos/{self.rid}").json()
+        self.assertEqual((run["status"], run["stage"]), ("running", "research"))
+        steps = api.get_db().query("SELECT status FROM run_steps WHERE run_id = ? ORDER BY n", [self.rid])
+        self.assertEqual([s["status"] for s in steps[:2]], ["running", "pending"])
+        local = sqlite3.connect(Path(self.tmp.name) / "runs.db")
+        self.assertEqual(local.execute("SELECT stage FROM runs").fetchone()[0], "brief saved")   # the pipeline's own record starts over too
+        local.close()
+
+    def test_a_stalled_video_does_not_hold_up_the_queue(self):
+        rid2 = self.second()
+        with mock.patch.object(self.bridge, "fire") as fire, mock.patch.object(self.bridge, "start_watcher"):
+            self.client.post(f"/videos/{self.rid}/start")
+            with mock.patch.object(self.bridge, "is_stalled", return_value=True):
+                self.client.post(f"/videos/{rid2}/start")
+        self.assertEqual(fire.call_count, 2)
+
+    def test_a_video_waiting_for_you_lets_the_next_one_run(self):
+        rid2 = self.second()
+        with mock.patch.object(self.bridge, "fire") as fire, mock.patch.object(self.bridge, "start_watcher"):
+            self.client.post(f"/videos/{self.rid}/start")
+            api.get_db().query("UPDATE runs SET status = 'ok' WHERE id = ?", [self.rid])   # e.g. waiting for the voice take
+            self.client.post(f"/videos/{rid2}/start")
+        self.assertEqual(fire.call_count, 2)
 
     def test_if_n8n_does_not_answer_nothing_changes(self):
         with mock.patch.object(self.bridge, "fire", side_effect=self.bridge.NotStarted("n8n is not answering")):
@@ -286,6 +395,17 @@ class BridgeTests(unittest.TestCase):
         run = self.client.get(f"/videos/{self.rid}").json()
         self.assertEqual((run["status"], run["stage"]), ("ok", "brief saved"))
         self.assertEqual(self.client.get(f"/videos/{self.rid}/pipeline").json()["steps"], [])
+
+    def test_nothing_starts_while_docker_or_ollama_is_down(self):
+        import deps
+        with mock.patch.object(deps, "missing", return_value="Docker Desktop is not running."), \
+                mock.patch("urllib.request.urlopen") as net:
+            r = self.client.post(f"/videos/{self.rid}/start")
+        self.assertEqual((r.status_code, r.json()["detail"]), (503, "Docker Desktop is not running."))
+        net.assert_not_called()  # n8n was never asked
+        self.assertEqual(self.client.get(f"/videos/{self.rid}").json()["status"], "ok")
+        with mock.patch.object(deps, "docker_check", return_value={"connected": False}):
+            self.assertIn("Docker Desktop", deps.missing())
 
     def test_progress_comes_back_from_the_run_folder_and_runs_db(self):
         import json
@@ -309,23 +429,39 @@ class BridgeTests(unittest.TestCase):
         (folder / "research" / "DOSSIER.md").write_text("The dossier.", encoding="utf-8")
         snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
         self.assertEqual((snap["stage"], snap["status"]), ("research done", "running"))
-        self.assertEqual([(s["key"], s["status"]) for s in snap["steps"]], [("research", "done"), ("interview", "running"), ("script", "pending"), ("approval", "pending"), ("storyboard", "pending"), ("scenes", "pending"), ("voice", "pending"), ("film", "pending")])
+        self.assertEqual([(s["key"], s["status"]) for s in snap["steps"]], [("research", "done"), ("interview", "running"), ("script", "pending"), ("approval", "pending"), ("voice", "pending"), ("storyboard", "pending"), ("scenes", "pending"), ("film", "pending")])
         self.assertEqual(self.client.get(f"/videos/{self.rid}/research").json()["dossier"], "The dossier.")
         self.assertEqual(len(self.client.get(f"/videos/{self.rid}").json()["facts"]), 1)
         (folder / "script" / "narration.txt").write_text("पहला।{BREAK}\n\nदूसरा।", encoding="utf-8")
         con = sqlite3.connect(root / "runs.db"); con.execute("UPDATE runs SET stage='script drafted'"); con.commit(); con.close()
         snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
         self.assertEqual(snap["stage"], "script drafted")
-        self.assertEqual([(s["key"], s["status"]) for s in snap["steps"]], [("research", "done"), ("interview", "done"), ("script", "done"), ("approval", "running"), ("storyboard", "pending"), ("scenes", "pending"), ("voice", "pending"), ("film", "pending")])
+        self.assertEqual([(s["key"], s["status"]) for s in snap["steps"]], [("research", "done"), ("interview", "done"), ("script", "done"), ("approval", "running"), ("voice", "pending"), ("storyboard", "pending"), ("scenes", "pending"), ("film", "pending")])
         script = self.client.get(f"/videos/{self.rid}/script").json()
         self.assertEqual((script["script"]["hooks"][0]["text"], script["script"]["paragraphs"], script["approved"]), ("पहला।", ["दूसरा।"], True))
-        # the video agent takes over: the script is approved by itself and the shot plan starts, then the film is made
+        # the video agent takes over: the script is approved by itself and the voice comes first, then the shot plan, then the film
         con = sqlite3.connect(root / "runs.db"); con.execute("UPDATE runs SET stage='script approved'"); con.commit(); con.close()
         snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
-        self.assertEqual([(s["key"], s["status"]) for s in snap["steps"]][3:6], [("approval", "done"), ("storyboard", "running"), ("scenes", "pending")])
+        self.assertEqual([(s["key"], s["status"]) for s in snap["steps"]][3:6], [("approval", "done"), ("voice", "running"), ("storyboard", "pending")])
         con = sqlite3.connect(root / "runs.db"); con.execute("UPDATE runs SET stage='film ready'"); con.commit(); con.close()
         snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
         self.assertEqual((snap["status"], {s["status"] for s in snap["steps"]}), ("done", {"done"}))
+
+    def test_continue_on_a_finished_film_is_not_called_done_before_the_agent_has_started(self):
+        import sqlite3
+
+        with mock.patch.object(self.bridge, "fire"):
+            self.client.post(f"/videos/{self.rid}/start")
+            root = Path(self.tmp.name)
+            (root / "runs" / self.rid).mkdir(parents=True)
+            con = sqlite3.connect(root / "runs.db")
+            con.executescript("CREATE TABLE runs (id TEXT PRIMARY KEY, stage TEXT, status TEXT); CREATE TABLE sources (run_id TEXT, n INTEGER); CREATE TABLE facts (run_id TEXT);")
+            con.execute("INSERT INTO runs VALUES (?,?,?)", [self.rid, "film ready", "ok"])
+            con.commit(); con.close()
+            with mock.patch.object(self.bridge, "doing", return_value=None):
+                self.assertEqual(self.client.get(f"/videos/{self.rid}/pipeline").json()["status"], "done")
+                self.client.post(f"/videos/{self.rid}/continue")
+                self.assertEqual(self.client.get(f"/videos/{self.rid}/pipeline").json()["status"], "running")
 
     def test_stop_ends_the_agents_and_the_run_can_be_continued(self):
         import subprocess
@@ -360,7 +496,7 @@ class BridgeTests(unittest.TestCase):
         con.commit(); con.close()
         with mock.patch.object(self.bridge, "agents_busy", return_value=True), mock.patch.object(self.bridge, "doing", return_value=None):
             snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
-        self.assertEqual([(s["key"], s["status"], s["progress"]) for s in snap["steps"]][5:], [("scenes", "running", 50), ("voice", "pending", 0), ("film", "pending", 0)])
+        self.assertEqual([(s["key"], s["status"], s["progress"]) for s in snap["steps"]][5:], [("storyboard", "done", 100), ("scenes", "running", 50), ("film", "pending", 0)])
 
     def test_an_agent_that_stopped_shows_why_on_the_step_that_stopped(self):
         import sqlite3
@@ -378,15 +514,15 @@ class BridgeTests(unittest.TestCase):
         con.commit(); con.close()
         with mock.patch.object(self.bridge, "agents_busy", return_value=False), mock.patch.object(self.bridge, "doing", return_value=None):
             snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
-            self.assertEqual([(s["key"], s["status"]) for s in snap["steps"]][4:], [("storyboard", "done"), ("scenes", "paused"), ("voice", "pending"), ("film", "pending")])
-            self.assertIn("usage limit", snap["steps"][5]["items"][-1]["label"])
+            self.assertEqual([(s["key"], s["status"]) for s in snap["steps"]][4:], [("voice", "done"), ("storyboard", "done"), ("scenes", "paused"), ("film", "pending")])
+            self.assertIn("usage limit", snap["steps"][6]["items"][-1]["label"])
             self.assertEqual(snap["status"], "running", "a usage-limit stop stays running: the watchdog resumes it after the reset")
             con = sqlite3.connect(root / "runs.db")
             con.execute("INSERT INTO events (run_id, stage, message) VALUES (?,?,?)", [self.rid, "storyboard ready", "script: the model said no"])
             con.commit(); con.close()
             snap = self.client.get(f"/videos/{self.rid}/pipeline").json()
-        self.assertEqual((snap["status"], snap["steps"][5]["status"], snap["can_continue"]), ("failed", "failed", True))
-        self.assertIn("the model said no", snap["steps"][5]["note"])
+        self.assertEqual((snap["status"], snap["steps"][6]["status"], snap["can_continue"]), ("failed", "failed", True))
+        self.assertIn("the model said no", snap["steps"][6]["note"])
 
     def test_a_run_nothing_has_touched_for_a_while_can_be_continued(self):
         with mock.patch.object(self.bridge, "fire"):
@@ -611,7 +747,6 @@ class EditTests(unittest.TestCase):
                      [{"n": 1, "t": 1, "image": self.url(b"just some text, not a picture")}],
                      [{"n": 1, "t": 1, "image": "https://example.com/a.jpg"}],
                      [{"n": 1, "t": 1, "image": too_big}],
-                     [{"n": i + 1, "t": 1, "image": self.url()} for i in range(13)],
                      [{"n": 1, "t": 1, "image": self.url()}, {"n": 1, "t": 2, "image": self.url()}],
                      [{"n": 0, "t": 1, "image": self.url()}], [{"n": 1, "t": -1, "image": self.url()}]):
             r, launch = self.post(refs)
@@ -635,6 +770,35 @@ class EditTests(unittest.TestCase):
         self.assertEqual(r.status_code, 202, r.text)
         self.assertEqual((folder / "take.mp3").read_bytes(), b"ID3take")
         self.assertEqual(r.json()["status"], "queued")
+        launch.assert_called_once_with(self.video.resolve(), "001")
+
+    def test_a_note_while_an_edit_waits_for_the_voice_joins_that_edit_so_one_render_has_every_change(self):
+        self.post(text="new hook line")
+        folder = self.video / "edits" / "001"
+        (folder / "status.json").write_text(self.json.dumps({"status": "waiting", "step": "waiting for voice", "voice": {"text": "x"}}), encoding="utf-8")
+        (folder / "words-plan.json").write_text("{}", encoding="utf-8")
+        r, launch = self.post([{"n": 1, "t": 3, "image": self.url(self.PNG, "png"), "note": "bigger title"}], text="and a darker sky [1]")
+        self.assertFalse((folder / "words-plan.json").exists())                  # the spoken lines are planned again from the whole note
+        self.assertEqual(r.status_code, 202, r.text)
+        self.assertFalse((self.video / "edits" / "002").exists())                 # no second edit working on the film beside it
+        saved = self.json.loads((folder / "request.json").read_text(encoding="utf-8"))
+        self.assertIn("new hook line", saved["text"]); self.assertIn("and a darker sky [2]", saved["text"])   # its frame is renumbered
+        self.assertEqual([(x["n"], x["image"], x.get("note")) for x in saved["refs"]], [(1, "frame-1.jpg", None), (2, "frame-2.png", "bigger title")])
+        self.assertEqual((folder / "frame-2.png").read_bytes(), self.PNG)
+        self.assertEqual(self.json.loads((folder / "status.json").read_text(encoding="utf-8"))["status"], "queued")   # it re-plans: the lines to record may change
+        launch.assert_called_once_with(self.video.resolve(), "001")
+        self.assertEqual(r.json()["id"], "001")
+
+    def test_a_failed_edit_runs_again_in_its_own_folder(self):
+        self.post()
+        status = self.video / "edits" / "001" / "status.json"
+        url = f"/videos/{self.rid}/edits/001/rerun"
+        with mock.patch.object(self.edits, "launch") as launch:
+            self.assertEqual(self.client.post(url).status_code, 409)              # still queued
+            status.write_text(self.json.dumps({"status": "failed", "message": "usage limit"}), encoding="utf-8")
+            self.assertEqual(self.client.post(f"/videos/{self.rid}/edits/002/rerun").status_code, 404)
+            r = self.client.post(url)
+        self.assertEqual((r.status_code, r.json()["status"], r.json()["message"]), (202, "queued", ""))
         launch.assert_called_once_with(self.video.resolve(), "001")
 
     def test_unknown_run_no_film_running_run_and_busy_edit(self):
@@ -697,6 +861,79 @@ class EditTests(unittest.TestCase):
         self.assertEqual(self.client.get(f"/videos/%2E%2E/edits/001/frames/frame-1.jpg").status_code, 404)
 
 
+class DraftTests(unittest.TestCase):
+    """The Publish card's text: the model writes it once, edits are kept, deleting the video removes it."""
+
+    def test_generate_edit_and_delete(self):
+        import json
+
+        import drafts
+        from store import delete_run, upsert_run
+
+        db = SqliteDB()
+        upsert_run(db, {"id": "r1", "created": "2026-01-01", "topic": "A film"})
+        db.query("INSERT INTO run_videos (run_id, key, length_s, role, script_json, updated) VALUES ('r1', 'master', 60, 'master', ?, 'now')",
+                 [json.dumps({"paragraphs": ["पहली पंक्ति"]})])
+        prompts = []
+
+        def ask(prompt):
+            prompts.append(prompt)
+            return json.dumps({"title": "शीर्षक", "description": "विवरण", "tags": ["#sikh", "history"]})
+
+        self.assertEqual(drafts.get(db, "r1"), {})
+        self.assertEqual(drafts.generate(db, "r1", ask), {"title": "शीर्षक", "caption": "विवरण", "tags": "sikh, history", "thumb_text": "", "thumb_at": 0})
+        self.assertIn("पहली पंक्ति", prompts[0])
+        drafts.save(db, "r1", "mine", "my words", "")
+        self.assertEqual(drafts.get(db, "r1")["title"], "mine")
+        with self.assertRaises(Exception):
+            drafts.generate(db, "r1", lambda p: "not json")
+        self.assertEqual(drafts.get(db, "r1")["title"], "mine")   # a bad answer keeps the saved text
+        delete_run(db, "r1")
+        self.assertEqual(drafts.get(db, "r1"), {})
+
+
+class ThumbnailUploadTests(unittest.TestCase):
+    """The official YouTube thumbnail goes up once the video is processed, and a refusal never fails the upload."""
+
+    def test_set_after_processing_only(self):
+        import asyncio
+        from types import SimpleNamespace as N
+
+        from integrations.models import PublishStatus
+        from integrations.youtube.publisher import YouTubePublisher
+
+        sent, state = [], [PublishStatus.PROCESSING]
+
+        class Client:
+            async def set_thumbnail(self, token, video_id, jpeg):
+                sent.append((video_id, jpeg))
+                if video_id == "refused":
+                    raise RuntimeError("403")
+
+        class Assets:
+            async def describe(self, user, asset):
+                return N(size_bytes=3)
+
+            async def read(self, user, asset, offset, length):
+                return b"jpg"
+
+        async def status_of(token, video_id):
+            return N(status=state[0])
+
+        publisher = YouTubePublisher(Client(), Assets())
+        publisher._status_of = status_of
+        checkpoint = {"thumb": ["u", "r/film-thumb-upload.jpg"]}
+        asyncio.run(publisher._status(None, "v", checkpoint))
+        self.assertEqual(sent, [])
+        state[0] = PublishStatus.PUBLISHED
+        asyncio.run(publisher._status(None, "v", checkpoint))
+        self.assertEqual(sent, [("v", b"jpg")])
+        with self.assertLogs("integrations.youtube.publisher", "WARNING"):
+            self.assertIs(asyncio.run(publisher._status(None, "refused", checkpoint)).status, PublishStatus.PUBLISHED)
+        asyncio.run(publisher._status(None, "plain", {}))
+        self.assertEqual(len(sent), 2)
+
+
 class VoiceTests(unittest.TestCase):
     """The ElevenLabs step: the text with each line's time, and the take uploaded back."""
 
@@ -732,11 +969,12 @@ class VoiceTests(unittest.TestCase):
 
     def test_a_take_is_saved_and_the_run_carries_on(self):
         with mock.patch.object(api.pipeline, "continue_run") as go:
-            r = self.client.post(f"/videos/{self.rid}/voice", content=b"ID3" + b"0" * 100, headers={"content-type": "audio/mpeg"})
+            r = self.client.post(f"/videos/{self.rid}/voice", content=b"ID3" + b"0" * 100, headers={"content-type": "audio/mpeg", "x-filename": "Nadir%20take.mp3"})
         self.assertEqual(r.status_code, 202, r.text)
-        go.assert_called_once()
+        go.assert_not_called()                                      # the user clicks Continue
         self.assertEqual((self.run / "voice" / "take.mp3").read_bytes(), b"ID3" + b"0" * 100)
-        self.assertTrue(self.client.get(f"/videos/{self.rid}/voice").json()["take"])
+        got = self.client.get(f"/videos/{self.rid}/voice").json()
+        self.assertEqual((got["take"], got["take_name"], got["take_size"]), (True, "Nadir take.mp3", 103))
 
     def test_bad_takes_and_busy_runs_are_refused(self):
         with mock.patch.object(api.pipeline, "continue_run") as go:
@@ -747,13 +985,6 @@ class VoiceTests(unittest.TestCase):
         go.assert_not_called()
         self.assertFalse((self.run / "voice" / "take.mp3").exists())
         self.assertEqual(TestClient(api.app).post(f"/videos/{self.rid}/voice", content=b"ID3xx").status_code, 401)
-
-    def test_a_take_saved_while_n8n_is_down_says_so(self):
-        with mock.patch.object(api.pipeline, "continue_run", side_effect=api.pipeline.NotConnected("n8n is not answering")):
-            r = self.client.post(f"/videos/{self.rid}/voice", content=b"ID3" + b"0" * 10)
-        self.assertEqual(r.status_code, 503)
-        self.assertIn("saved", r.json()["detail"])
-        self.assertTrue((self.run / "voice" / "take.mp3").is_file())
 
 
 class AssetTests(unittest.TestCase):
@@ -777,6 +1008,23 @@ class AssetTests(unittest.TestCase):
         ghazi = next(b for b in by["soldiers"]["blocks"] if b["id"] == "ghazi")
         self.assertEqual((ghazi["where"], ghazi["preview"]), ("kit/soldiers/afghan/index.mjs", "/api/assets/ghazi/preview"))
         self.assertEqual(sum(len(g["blocks"]) for g in got), len(json.loads((Path(__file__).resolve().parents[1] / "kit" / "blocks.json").read_text(encoding="utf-8"))["blocks"]))
+
+    def test_sync_takes_only_ids_it_listed_and_needs_a_login(self):
+        listed = json.dumps([{"id": "r:new/a.mjs:camel", "name": "camel", "video": "r", "category": "animals", "state": "new", "reason": "", "still": None},
+                             {"id": "r:new/a.mjs:dog", "name": "dog", "video": "r", "category": "animals", "state": "blocked", "reason": "test fails", "still": None}])
+        with mock.patch.object(api.assets.subprocess, "run", return_value=mock.Mock(returncode=0, stdout=listed)):
+            items = self.client.get("/assets/pending").json()["items"]
+        self.assertEqual([(i["name"], i["preview"], "still" in i) for i in items], [("camel", None, False), ("dog", None, False)])
+        with mock.patch.object(api.assets.subprocess, "Popen") as popen:
+            for bad in ([], ["r:new/a.mjs:dog"], ["../x"]):
+                self.assertEqual(self.client.post("/assets/sync", json={"ids": bad}).status_code, 422, bad)
+            popen.assert_not_called()
+            self.assertEqual(self.client.post("/assets/sync", json={"ids": ["r:new/a.mjs:camel"]}).status_code, 202)
+            self.assertEqual(popen.call_args[0][0][-2:], ["add", "r:new/a.mjs:camel"])
+        api.assets._job = None
+        self.assertEqual(self.client.get("/assets/pending/preview?id=nope").status_code, 404)
+        self.assertEqual(TestClient(api.app).get("/assets/pending").status_code, 401)
+        self.assertEqual(TestClient(api.app).post("/assets/sync", json={"ids": []}).status_code, 401)
 
     def test_a_preview_is_served_and_nothing_else(self):
         r = self.client.get("/assets/ghazi/preview")
@@ -1162,8 +1410,8 @@ class FakePlatforms:
                 "contentDetails": {"duration": "PT45S" if i % 2 == 0 else "PT10M5S"},
             })
         self.yt[3]["statistics"].pop("likeCount")  # a channel can hide likes
-        self.yt[4]["contentDetails"]["duration"] = "PT1M"  # exactly 60 s is still a short
-        self.yt[6]["contentDetails"]["duration"] = "PT1M1S"
+        self.yt[4]["contentDetails"]["duration"] = "PT3M"  # exactly 180 s is still a short
+        self.yt[6]["contentDetails"]["duration"] = "PT3M1S"
         self.ig = []
         kinds = [("VIDEO", "REELS"), ("IMAGE", "FEED"), ("CAROUSEL_ALBUM", "FEED")]
         for i in range(20):
@@ -1262,8 +1510,8 @@ class PostsTests(unittest.TestCase):
         self.assertEqual(got["items"][1]["type"], "video")
         self.assertEqual(got["items"][1]["url"], "https://www.youtube.com/watch?v=y01")
         self.assertNotIn("likes", third)  # hidden by the channel, so left out
-        self.assertEqual(got["items"][4]["type"], "short")  # 60 s
-        self.assertEqual(got["items"][6]["type"], "video")  # 61 s
+        self.assertEqual(got["items"][4]["type"], "short")  # 180 s
+        self.assertEqual(got["items"][6]["type"], "video")  # 181 s
         self.assertFalse(any("/search" in c for c in self.fake.calls))
         self.assertFalse(any(c.startswith(posts.GRAPH) for c in self.fake.calls))
 
@@ -1282,14 +1530,18 @@ class PostsTests(unittest.TestCase):
         self.assertNotIn("views", self.fake.calls[0].split("fields=")[1].split("&")[0])
 
     def test_not_set_up(self):
-        with mock.patch.dict(os.environ, {}, clear=True):
+        import social_host
+        nothing = RuntimeError("not connected")  # no old-style keys and nothing on the Connections page
+        with mock.patch.dict(os.environ, {}, clear=True), mock.patch.object(social_host, "youtube_login", side_effect=nothing), \
+                mock.patch.object(social_host, "instagram_login", side_effect=nothing):
             got = self.get()
         self.assertEqual(got["items"], [])
-        self.assertIn("YT_CLIENT_ID", got["errors"]["youtube"])
-        self.assertIn("IG_ACCESS_TOKEN", got["errors"]["instagram"])
+        self.assertIn("Connections", got["errors"]["youtube"])
+        self.assertIn("Connections", got["errors"]["instagram"])
         self.assertIsNone(got["next_cursor"])
         self.assertEqual(self.fake.calls, [])
-        with mock.patch.dict(os.environ, {k: "x" for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")}, clear=True):
+        with mock.patch.dict(os.environ, {k: "x" for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")}, clear=True), \
+                mock.patch.object(social_host, "instagram_login", side_effect=nothing):
             got = self.get(platform="all")
         self.assertEqual(list(got["errors"]), ["instagram"])  # only the one that is missing
         self.assertTrue(got["items"])
@@ -1419,8 +1671,8 @@ class PostsTests(unittest.TestCase):
 
     def test_paging_one_platform_and_filters_together(self):
         whole = self.everything(platform="youtube", type="video", q="video")
-        self.assertEqual(len(whole), 13)  # 12 odd ones titled "Video n", plus y06 at 61 s
-        expected = [v["id"] for v in self.fake.yt if v["contentDetails"]["duration"] not in ("PT45S", "PT1M") and "video" in v["snippet"]["title"].lower()]
+        self.assertEqual(len(whole), 13)  # 12 odd ones titled "Video n", plus y06 at 181 s
+        expected = [v["id"] for v in self.fake.yt if v["contentDetails"]["duration"] not in ("PT45S", "PT3M") and "video" in v["snippet"]["title"].lower()]
         self.assertEqual([i["id"] for i in whole], expected)
 
     def test_paging_for_other_sorts(self):
@@ -1449,6 +1701,45 @@ class PostsTests(unittest.TestCase):
 
     def test_requires_login(self):
         self.assertEqual(TestClient(api.app).get("/posts").status_code, 401)
+
+
+class ShortTitle(unittest.TestCase):
+    def test_keeps_the_date_and_a_whole_sentence_so_two_films_on_one_place_differ(self):
+        from store import short_title
+
+        self.assertEqual(short_title("Chamkaur, 23 December 1704 (Shaheedi Week), the episode after"), "Chamkaur, 23 December 1704")
+        self.assertEqual(short_title("Why Guru Gobind Singh Ji's arrows carried gold. A short follow-up"), "Why Guru Gobind Singh Ji's arrows carried gold")
+        self.assertEqual(short_title("General Zorawar Singh Kahluria: Jammu, Ladakh"), "General Zorawar Singh Kahluria")
+        self.assertTrue(short_title("word " * 40).endswith("…"))
+
+
+class ThumbnailPicks(unittest.TestCase):
+    """Backgrounds one per scene, the main figure's first; the hero is that figure where it is biggest."""
+
+    def test_picks_and_headline(self):
+        import thumbnail
+
+        els = [{"k": ["fig", "named"], "id": "a-Z1-fig"}, {"k": ["text"]}, {"k": ["fig", "named"], "id": "d-N1-fig"}]
+        fig = lambda x0, t, scene, *extra: {"why": "grid", "scene": scene, "t": t, "rows": [[0, x0, 600, x0 + 200, 1200, 100], *extra]}
+        probe = {"els": {s: els for s in "abcd"}, "samples": [
+            fig(440, 1.0, "a"), fig(0, 2.0, "a"), fig(440, 3.0, "b", [1, 0, 0, 9, 9, 100]), fig(300, 4.0, "c"), {"why": "grid", "scene": "d", "t": 5.0, "rows": [[2, 440, 600, 640, 1200, 100]]}]}
+        backs, hero = thumbnail.picks(probe)
+        self.assertEqual([b["t"] for b in backs], [1.0, 4.0, 3.0])   # the other person ranks last, however central
+        self.assertEqual((backs[0]["hide"], hero["only"]), (["a-Z1-fig"], "a-Z1-fig"))
+        self.assertEqual(thumbnail.headline("800 YEARS STOPPED")[0], "800 YEARS<b>STOPPED</b>")
+        # a note ("make it about N, at the fort") picks another hero and puts its scenes first
+        backs, hero = thumbnail.picks(probe, hero="N", scenes=["d"])
+        self.assertEqual((backs[0]["scene"], hero["only"]), ("d", "d-N1-fig"))
+        self.assertEqual(thumbnail.cast(probe), {"figures": ["N", "Z"], "scenes": ["a", "b", "c", "d"]})
+
+    def test_a_note_becomes_choices_only_from_what_the_film_has(self):
+        import thumbnail
+
+        cast = {"figures": ["N", "Z"], "scenes": ["a", "b"]}
+        got = thumbnail.read_choice('Sure: {"text": "नवा", "hero": "N", "scenes": ["b", "zz"]}', cast)
+        self.assertEqual(got, {"text": "नवा", "hero": "N", "scenes": ["b"]})
+        self.assertEqual(thumbnail.read_choice('{"hero": "Q"}', cast), {"text": None, "hero": None, "scenes": []})
+        self.assertEqual(thumbnail.read_choice("no idea", cast), {"text": None, "hero": None, "scenes": []})
 
 
 class RenderQueueTests(unittest.TestCase):

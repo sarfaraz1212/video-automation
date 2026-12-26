@@ -35,6 +35,16 @@ class T(unittest.TestCase):
         ev = db.get_events(self.con, "r1")
         self.assertEqual([e["stage"] for e in ev], ["brief saved", "research done"]); self.assertEqual(ev[-1]["message"], "9 sources")
 
+    def test_the_usage_checkpoints_are_taken_at_their_stages(self):
+        folder = Path(self.d.name) / "r1"
+        folder.mkdir()
+        db.upsert_run(self.con, {**BRIEF, "folder": str(folder)})
+        db.set_stage(self.con, "r1", "script drafted", "ok")
+        self.assertFalse((folder / "usage.json").exists())
+        db.set_stage(self.con, "r1", "voice ready", "ok")
+        import json
+        self.assertEqual([n["point"] for n in json.loads((folder / "usage.json").read_text(encoding="utf-8"))], ["middle"])
+
     def test_sources_and_facts(self):
         db.upsert_run(self.con, BRIEF); db.save_sources(self.con, "r1", SRC)
         s = db.get_sources(self.con, "r1")

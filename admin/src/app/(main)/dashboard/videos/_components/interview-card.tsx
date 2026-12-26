@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 
 type Question = { n: number; title: string; question: string; recommended: string };
@@ -19,6 +20,12 @@ export function InterviewCard({ runId, onSent }: { runId: string; onSent?: () =>
   const [data, setData] = useState<Interview | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [auto, setAuto] = useState(false);
+  useEffect(() => setAuto(localStorage.getItem("interview-auto") === "1"), []);
+  const toggleAuto = (on: boolean) => {
+    setAuto(on);
+    localStorage.setItem("interview-auto", on ? "1" : "0");
+  };
 
   const load = useCallback(async () => {
     try {
@@ -59,10 +66,18 @@ export function InterviewCard({ runId, onSent }: { runId: string; onSent?: () =>
     }
   };
 
-  if (!data || (data.rounds.length === 0 && !data.spec)) return null;
-  const asked = data.rounds.filter((r) => r.questions.length > 0);
-  const current = data.waiting ? asked[asked.length - 1] : null;
+  const asked = data?.rounds.filter((r) => r.questions.length > 0) ?? [];
+  const current = data?.waiting ? asked[asked.length - 1] : null;
   const earlier = current ? asked.slice(0, -1) : asked;
+
+  // Auto mode: every round that waits is answered with "accept the recommendation", once per round
+  const currentN = current?.n;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: send() is meant to run once per waiting round
+  useEffect(() => {
+    if (auto && currentN !== undefined) void send();
+  }, [auto, currentN]);
+
+  if (!data || (data.rounds.length === 0 && !data.spec)) return null;
 
   return (
     <div className="grid gap-3">
@@ -71,6 +86,10 @@ export function InterviewCard({ runId, onSent }: { runId: string; onSent?: () =>
         <Badge variant={current ? "destructive" : "secondary"}>
           {current ? `round ${current.n} waits for you` : data.spec ? "spec written" : "Claude is thinking"}
         </Badge>
+        <div className="text-muted-foreground ml-auto flex items-center gap-2 text-xs">
+          <label htmlFor="interview-auto">Auto-answer (accept every recommendation)</label>
+          <Switch id="interview-auto" checked={auto} onCheckedChange={toggleAuto} />
+        </div>
       </div>
       {earlier.length > 0 && (
         <details className="text-sm">

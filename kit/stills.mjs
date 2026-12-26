@@ -3,6 +3,7 @@
 // frames across every cut inside the scene; with --every n (and no --scene) one frame every n seconds of the whole film.
 // --zoom: for these shots also a 2x view of the lower middle of the middle frame (<name>-zoom.png), where buildings meet the ground.
 // Writes <out>/stills.json: [{ file, scene, shot, why, t (film seconds), ts (scene seconds) }].
+import { loadEnv } from './envcfg.mjs';
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -39,7 +40,7 @@ export async function stills(project, { scene = null, out, seams = false, every 
   mkdirSync(out, { recursive: true });
   for (const f of readdirSync(out)) if (f.endsWith('.png')) rmSync(join(out, f));
   const build = JSON.parse(readFileSync(join(project, 'build-data.json'), 'utf8'));
-  const cfg = existsSync(join(ROOT, 'env.json')) ? JSON.parse(readFileSync(join(ROOT, 'env.json'), 'utf8')) : {};
+  const cfg = loadEnv(ROOT);
   const FW = build.frame ? build.frame.w : 1080, FH = build.frame ? build.frame.h : 1920;
   const browser = await puppeteer.launch({ executablePath: process.env.VP_CHROME || cfg.chrome, headless: 'shell', args: ['--no-sandbox', '--allow-file-access-from-files'] });
   const list = [];

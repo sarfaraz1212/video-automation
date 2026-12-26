@@ -35,8 +35,14 @@
     {
       "id": "faces-readable", "ledger": ["L11"], "scope": "frame",
       "question": "Can you read every main person's face: both eyes open (unless history says otherwise), a fitting expression (fierce at rest, angry in a fight), not covered by anything?",
-      "pass": "Faces are visible with both eyes and a clear expression.",
-      "fail": "Eyes closed or missing, a blank face, a face turned away with nothing readable, a face hidden behind a prop or a title."
+      "pass": "Faces are visible with both eyes and a clear expression. A face that is one plain white light with no features, under a dastar, is the Guru or a Sahibzada: it is drawn that way on purpose and passes; never ask for eyes or a face on it, or for the light to be dimmed or moved.",
+      "fail": "Eyes closed or missing, a blank face, a face turned away with nothing readable, a face hidden behind a prop or a title. A soldier who attacks, loots or kills with a smiling or calm face (user, 2026-12-23: they must look angry)."
+    },
+    {
+      "id": "figures-natural", "ledger": [], "scope": "frame",
+      "question": "Do the people look natural in size and build: in scale with each other at the same depth, and with bodies that are drawn right?",
+      "pass": "People standing at the same depth are about the same height (a child smaller, a rider higher only by his horse). Someone further back is smaller, someone nearer is larger. Arms, legs and hands join the body where they should, and no figure is a giant next to the others (user, 2026-12-23).",
+      "fail": "A family or a villager clearly taller or wider than the soldiers beside them, a giant or a dwarf among others at the same depth, a head too large for its body. Arms crossed in an X over the chest for no reason, a limb sticking out of a dress or from the wrong place, a body twisted or broken."
     },
     {
       "id": "props-in-hands", "ledger": ["L12"], "scope": "frame",

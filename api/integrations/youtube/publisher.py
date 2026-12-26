@@ -6,6 +6,7 @@ Checkpoint stages:
 ``final_sent`` is written before the last chunk leaves, because that request creates the video.
 """
 
+import logging
 from collections.abc import Mapping
 from typing import Any
 
@@ -32,6 +33,8 @@ CHUNK_UNIT = 256 * 1024
 DEFAULT_CHUNK = 32 * CHUNK_UNIT  # 8 MiB
 MAX_STALLS = 3
 _GONE = (404, 410)
+THUMBED = "-thumb-upload.mp4"  # an upload copy with its thumbnail saved beside it as .jpg
+log = logging.getLogger(__name__)
 
 
 def _video_id(response: CappedResponse) -> str:
@@ -55,7 +58,7 @@ class YouTubePublisher:
         checkpoint = dict(ctx.checkpoint or {})
         token = ctx.credentials.access_token
         if checkpoint.get("stage") == "uploaded":
-            return await self._status_of(token, checkpoint["video_id"])
+            return await self._status(token, checkpoint["video_id"], checkpoint)
         asset = await self._asset(ctx)
         if checkpoint.get("stage") != "uploading":
             return await self._upload(ctx, await self._new_session(ctx, asset), asset, offset=0)
@@ -72,7 +75,7 @@ class YouTubePublisher:
         stage = (checkpoint or {}).get("stage")
         video_id = external_post_id or (checkpoint or {}).get("video_id")
         if video_id:
-            return await self._status_of(token, video_id)
+            return await self._status(token, video_id, checkpoint or {})
         if checkpoint is None or stage != "uploading":
             return PublishResult(status=PublishStatus.QUEUED)  # no byte was ever sent
         response = await self._client.query_session(
@@ -96,6 +99,24 @@ class YouTubePublisher:
     async def _status_of(self, token: SecretStr, video_id: str) -> PublishResult:
         item = await self._client.video(token, video_id)
         return video_result(video_id, item, self._client.clock())
+
+    async def _status(
+        self, token: SecretStr, video_id: str, checkpoint: Mapping[str, Any]
+    ) -> PublishResult:
+        """The video's status; once YouTube has processed it, set its thumbnail (it cannot be set earlier)."""
+        result = await self._status_of(token, video_id)
+        thumb = checkpoint.get("thumb")
+        if thumb and result.status is PublishStatus.PUBLISHED:
+            try:
+                user, asset_id = thumb
+                size = (await self._assets.describe(user, asset_id)).size_bytes
+                jpeg = await self._assets.read(user, asset_id, 0, size)
+                await self._client.set_thumbnail(token, video_id, jpeg)
+            except Exception:
+                # shortcut: the video is up either way (its first frame is the thumbnail); the channel
+                # may lack custom thumbnails (phone verification). Show it on the job if that happens.
+                log.warning("thumbnail not set for %s", video_id, exc_info=True)
+        return result
 
     async def _asset(self, ctx: PublishContext) -> AssetInfo:
         asset = await self._assets.describe(ctx.user_id, ctx.request.asset_id)
@@ -209,8 +230,11 @@ class YouTubePublisher:
 
     async def _completed(self, ctx: PublishContext, response: CappedResponse) -> PublishResult:
         video_id = _video_id(response)
-        await ctx.save_checkpoint({"stage": "uploaded", "video_id": video_id})
+        done: dict[str, Any] = {"stage": "uploaded", "video_id": video_id}
+        if ctx.request.asset_id.endswith(THUMBED):
+            done["thumb"] = [ctx.user_id, ctx.request.asset_id[: -len("mp4")] + "jpg"]
+        await ctx.save_checkpoint(done)
         try:
-            return await self._status_of(ctx.credentials.access_token, video_id)
+            return await self._status(ctx.credentials.access_token, video_id, done)
         except (ProviderUnavailable, RateLimited, TokenExpired):
             return video_result(video_id, None, self._client.clock())  # poll again later

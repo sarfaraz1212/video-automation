@@ -82,6 +82,8 @@ class Container:
     assets: AssetStore
     rate_limiter: RateLimiter
     clock: Clock
+    tokens: TokenService
+    db: SqlExecutor
 
     async def aclose(self) -> None:
         await self.http.aclose()
@@ -108,7 +110,11 @@ def _registry(
             name=ProviderName.YOUTUBE,
             adapter=YouTubeAdapter(
                 GoogleOAuth(
-                    http, google.client_id or "", google.client_secret or SecretStr(""), clock
+                    http,
+                    google.client_id or "",
+                    google.client_secret or SecretStr(""),
+                    clock,
+                    google.allow_delete,
                 ),
                 youtube_client,
                 YouTubePublisher(youtube_client, assets),
@@ -120,14 +126,22 @@ def _registry(
         )
     )
 
-    instagram_client = InstagramClient(http, meta.graph_api_version or "unconfigured", clock)
+    version = meta.graph_api_version or "unconfigured"
+    unified = meta.config_id is not None
+    instagram_client = InstagramClient(
+        http, version, clock, "https://graph.facebook.com" if unified else "https://graph.instagram.com"
+    )
     registry.register(
         RegisteredProvider(
             name=ProviderName.INSTAGRAM,
             adapter=InstagramAdapter(
-                InstagramOAuth(http, meta.app_id or "", meta.app_secret or SecretStr(""), clock),
+                InstagramOAuth(
+                    http, meta.app_id or "", meta.app_secret or SecretStr(""), clock,
+                    config_id=meta.config_id, graph_version=version,
+                ),
                 instagram_client,
                 InstagramPublisher(instagram_client, assets, settings.app.media_hosts),
+                unified,
             ),
             options_model=InstagramOptions,
             capabilities=INSTAGRAM_CAPABILITIES,
@@ -185,4 +199,6 @@ def build_container(
         assets=assets,
         rate_limiter=rate_limiter or InMemoryRateLimiter(),
         clock=clock,
+        tokens=tokens,
+        db=db,
     )

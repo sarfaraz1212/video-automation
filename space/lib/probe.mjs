@@ -16,7 +16,7 @@ const server = http.createServer(async (q, s) => {
 await new Promise((r) => { server.on('listening', r); });
 const { default: pp } = await import(pathToFileURL(puppeteer).href);
 const browser = await pp.launch({ executablePath: chrome, headless: true, args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] });
-const out = { errors: [], gpu: null, sentences: [], sameInAnyOrder: null, differ: [] };
+const out = { errors: [], gpu: null, sentences: [], framing: [], jumps: [], sameInAnyOrder: null, differ: [] };
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1080, height: 1920 });
@@ -28,6 +28,8 @@ try {
   await page.evaluate(() => window.__hf.buildReady.space);
   out.gpu = await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); return g.getParameter(g.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL); });
   out.sentences = await page.evaluate(() => window.__space.sentences());
+  out.framing = await page.evaluate(() => window.__space.framing());
+  out.jumps = await page.evaluate(() => window.__space.jumps());
   out.differ = await page.evaluate(async (a0, a1, n) => {      // the film times that drew another picture the second time
     const ts = Array.from({ length: n }, (_, i) => a0 + ((i + 0.5) * (a1 - a0)) / n), a = [], b = [];
     for (const t of ts) a.push(await window.__space.hash(t));

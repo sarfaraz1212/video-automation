@@ -6,7 +6,7 @@ This module finds the entries a brief or script mentions, writes the block a pro
 
 Usage: library.py check            (prints the problems, exit 1 if any)
        library.py match "<text>"   (prints the ids the text mentions)
-Env: VP_LIBRARY_DIR (default <prompts>/library, where prompts is VP_PROMPTS_DIR or E:/video automation/prompts).
+Env: VP_LIBRARY_DIR (default <prompts>/library, where prompts is VP_PROMPTS_DIR or <project>/prompts).
 """
 import json
 import os
@@ -16,6 +16,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import vp_common as vp
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+import envcfg  # noqa: E402
 
 FIELDS = ("id", "kind", "title", "names", "card", "approved_in", "refs", "source", "kit")
 
@@ -38,6 +41,7 @@ def source_root(lib_dir):
     """The folder the cards' source files are relative to (the finished films), or None when it is not on this machine."""
     f = Path(lib_dir) / "library.json"
     root = json.loads(f.read_text(encoding="utf-8")).get("source_root") if f.is_file() else None
+    root = envcfg.expand(root)
     return Path(root) if root and Path(root).is_dir() else None
 
 

@@ -280,8 +280,8 @@ def build_stages(db, run_id, folder, deps):
     def assets_stage(ctx):
         tl, mine, cat = tl_(), plan_bodies(), known()
         used = sorted({b for s in tl["scenes"] for b in s["bodies"]})
-        entries = {i: cat[i] for i in [*used, "stars"] if i != "stars" and i in cat and cat[i].get("kind") != "custom"}
-        entries["stars"] = deps.catalogue["stars"]      # every Scene's sky
+        entries = {i: cat[i] for i in used if i in cat and cat[i].get("kind") != "custom"}
+        entries.update({i: e for i, e in deps.catalogue.items() if e.get("kind") == "sky"})      # every Scene's sky
         deps.fetch(list(entries.values()), log=ctx.log)
         out = {"catalogue": entries, "custom": {}, "warnings": {}}
         have = {"catalogue": entries, "custom": {}, "voice": folder / "voice" / "take.wav"}

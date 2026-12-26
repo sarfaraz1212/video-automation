@@ -1,6 +1,7 @@
 """Tests for find_sources.py (pure parts). Run: python -I -X utf8 scripts/test_find_sources.py"""
-import json, sys, tempfile, unittest
+import json, sys, tempfile, unittest, urllib.parse
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import find_sources as fs
@@ -49,8 +50,43 @@ class Pure(unittest.TestCase):
         qs = fs.extra_queries("Zorawar Singh")
         self.assertTrue(any("book" in q for q in qs)); self.assertTrue(any("journal" in q for q in qs))
 
+    def test_a_battle_topic_also_looks_for_the_order_of_battle(self):
+        self.assertEqual(len(fs.extra_queries("A poet")), 2)
+        qs = fs.extra_queries("The battle at the river", True)
+        self.assertEqual(len(qs), 4)
+        self.assertTrue(any("army strength commanders" in q for q in qs)); self.assertTrue(any("order of battle casualties" in q for q in qs))
+
     def test_clean_query_drops_mixed_script_word(self):
         self.assertEqual(fs.clean_query("जeneral ज़ोरावर सिंह"), "ज़ोरावर सिंह")
+
+    def test_search_uses_only_the_two_encyclopedias(self):
+        self.assertTrue(fs.allowed_search_url("https://www.thesikhencyclopedia.com/nalwa/"))
+        self.assertTrue(fs.allowed_search_url("https://sikhiwiki.org/index.php/Main_Page"))
+        self.assertFalse(fs.allowed_search_url("https://en.wikipedia.org/wiki/X"))
+        seen = []
+        payload = {"results": [
+            {"url": "https://en.wikipedia.org/wiki/X", "title": "wiki", "content": "no"},
+            {"url": "https://www.sikhiwiki.org/index.php/X", "title": "sikhi", "content": "yes"},
+            {"url": "https://www.thesikhencyclopedia.com/x/", "title": "enc", "content": "yes"},
+        ]}
+
+        class R:
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+            def read(self):
+                return json.dumps(payload).encode()
+
+        def fake_open(req, timeout=30):
+            seen.append(urllib.parse.parse_qs(urllib.parse.urlparse(req.full_url).query)["q"][0])
+            return R()
+
+        with mock.patch.object(fs.urllib.request, "urlopen", fake_open):
+            rows = fs.search("Hari Singh Nalwa")
+        self.assertEqual(seen, ["site:thesikhencyclopedia.com Hari Singh Nalwa", "site:sikhiwiki.org Hari Singh Nalwa"])
+        self.assertEqual({urllib.parse.urlparse(r["url"]).netloc.removeprefix("www.") for r in rows},
+                         {"thesikhencyclopedia.com", "sikhiwiki.org"})
 
     def test_load_brief_by_run_id(self):
         with tempfile.TemporaryDirectory() as d:

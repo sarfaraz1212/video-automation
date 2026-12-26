@@ -67,9 +67,10 @@ test('a contact phase: every standing unit, one beat at the contact, a counter f
   assert.equal(S.beats.length, 1);
   assert.equal(S.beats[0].t, 4);
   assert.equal(S.beats[0].kind, 'pushBack');
-  assert.ok(has(svg, 'x-ar-b1-o') && has(svg, 'x-ar-a1-o'));
+  assert.ok(!svg.includes('x-ar-') && !svg.includes('दल'));   // only the cards move: no arrows, no names (a sourced strength stays)
+  assert.ok(svg.includes('data-mark="cavalry"') && svg.includes('data-mark="elephants"') && has(svg, 'x-sp0'));
+  assert.match(S.js.join('\n'), /#x-b1-cpd/);                 // left 0.6: the card is torn
   assert.ok(has(svg, 'x-ta-n10') && !has(svg, 'x-tb-n0'));
-  assert.match(S.js.join('\n'), /#x-b1-k/);
   assert.doesNotMatch(svg + S.js.join('\n'), /undefined|NaN/);
 });
 
@@ -108,4 +109,12 @@ test('tally steps from one number to the other with no onUpdate', () => {
   assert.deepEqual([texts[0], texts[10]], ['~12,000', '~9,000']);
   assert.doesNotMatch(S.js.join(''), /onUpdate/);
   assert.match(S.js.join(''), /#c-n10', \{ opacity: 1 \}, 4.4/);
+});
+
+test('engaged cards keep wearing down for the whole fight, on both sides', () => {
+  const S = new Scene('bt', 20);
+  battleBoard(S, 'w', battle(), 'p1', { t0: 1, tArrow: 1.2, tContact: 3, t1: 6 });
+  const js = S.js.join('\n');
+  const eating = [...js.matchAll(/fromTo\('#(w-[a-z0-9]+)-cpd'[^;]*duration: 2\.85, ease: 'none'/g)].map((m) => m[1]);
+  assert.ok(eating.length >= 2, eating.join());
 });

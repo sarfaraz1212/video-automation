@@ -20,6 +20,7 @@ import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import battle_plan as bp
 import draft_words as dw
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,7 +31,7 @@ IN_SCENE = ("whip", "gust", "flagWipe", "fog", "cut")      # prompts\style\trans
 EFFECTS = ("whip", "gust", "flagWipe", "fog")
 EFFECT_EVERY = 6.0      # at most one effect transition per 6 s of film: every cut a whip or fog read as too busy (Guru Gobind Singh draft, 77 in 202 s)
 SHOTS_PER_10S = 3.5     # the three approved films run 3.0-3.2 shots per 10 s; that draft ran 4.2
-MODES = ("map", "ground", "both")
+MODES = ("map", "ground", "both", "detailed")
 OUTCOMES = ("stormed", "surrendered", "routed")
 SHOT_MIN, SHOT_MAX, BATTLE_MAP_MAX = 1.2, 5.0, 13.0         # v6's longest board holds 12.9 s (L05)
 HOLD, FIGHT = 1.0, 1.5                                      # the battle beat, as kit\build.mjs enforces it
@@ -47,6 +48,9 @@ NUMBER_WORDS = ("तीन चार पाँच पांच छह सात 
                 "साठ सत्तर अस्सी नब्बे सौ हज़ार लाख करोड़").split()
 FLAG_BLOCKS = ("nishanSahib", "nalwaNishan")
 GREETING = "वाहेगुरु जी का ख़ालसा"
+SIKH_BLOCKS = ("akaliRider", "sikh", "sikhMan", "nihangSikh", "nalwaKhalsaFoot", "nalwaKhalsaRider")   # these draw Sikh riders and soldiers by default
+AKALI_BLOCKS = ("akaliElephant", "akaliRiderRj")   # these carry Akali Phula Singh / the Maharaja himself, whoever the film is about
+SIKH_WORD = re.compile(r"sikh|khalsa|nihang|akali|banda|jassa|kapur|\bdal\b|सिख|ख़ालसा|खालसा|निहंग|अकाली", re.I)
 
 
 def nfc(s):
@@ -80,10 +84,16 @@ def library_entries(root=ROOT):
     return json.loads(f.read_text(encoding="utf-8")).get("entries", []) if f.is_file() else []
 
 
+# A Sahibzada who shares an approved person's name. shortcut: the name alone, with no title and no brother beside it, still matches.
+NAMESAKE = re.compile(nfc(r"(?:साहिबज़?ाद\S*(?: बाबा)?|बाबा) ज़?ोरावर सिंह|ज़?ोरावर सिंह(?= (?:और|तथा) (?:बाबा )?फ़?तेह सिंह)"
+               r"|(?i:(?:sahibzada(?: baba)?|baba) zorawar singh)"))
+
+
 def _mentions(text, name):
+    text = NAMESAKE.sub(" ", nfc(text))
     if name.isascii():
         return re.search(r"(?<![A-Za-z0-9])" + re.escape(name) + r"(?![A-Za-z0-9])", text, re.IGNORECASE) is not None
-    return nfc(name) in nfc(text)
+    return nfc(name) in text
 
 
 # The Sahibzade and the Panj Pyare are never drawn as figures (a Guru is: a full figure whose face is the kit's glowFace light,
@@ -206,6 +216,11 @@ def _contact(r, ref):
         return None
 
 
+def _phases(battle):
+    """A detailed battle's steps, in order: {key: phase}."""
+    return {str(p.get("key")): p for p in bp.dicts(bp.as_dict(battle.get("field")).get("phases"))}
+
+
 def battle_shortfalls(sb, rows):
     """Where a battle beat is too short: [{line, kind, need, next_i, from_i, message}]. next_i is the word the following shot starts on."""
     battles = {b["id"]: b for b in sb.get("battles", [])}
@@ -226,11 +241,14 @@ def battle_shortfalls(sb, rows):
             b, c = battles.get(ref["id"]), _contact(r, ref)
             if not b or not c:
                 continue
+            detailed = b.get("mode") == "detailed"
+            if detailed and not _phases(b).get(str(ref.get("phase")), {}).get("contact"):
+                continue
             t, wi = c
-            if b.get("mode") == "map":
+            if b.get("mode") == "map" or (detailed and ref.get("onBoard")):     # fought where it is shown
                 if r["end"] - t < HOLD + FIGHT - 0.005:
                     out.append({"line": r["line"], "need": HOLD + FIGHT - (r["end"] - t), "next_i": next_i, "from_i": wi,
-                                "message": f"battle: {r['name']}: {b['id']} is fought on the map for {r['end'] - t:.2f} s after the contact (needs {HOLD + FIGHT} s hold)"})
+                                "message": f"battle: {r['name']}: {b['id']} is fought on the {sh['kind']} for {r['end'] - t:.2f} s after the contact (needs {HOLD + FIGHT} s hold)"})
             elif nxt and nxt["start"] is not None and nxt["start"] - t < HOLD - 0.005:
                 out.append({"line": r["line"], "need": HOLD - (nxt["start"] - t), "next_i": next_i, "from_i": wi,
                             "message": f"battle: {r['name']}: {b['id']}: the board is gone {nxt['start'] - t:.2f} s after the contact (hold {HOLD} s)"})
@@ -264,7 +282,7 @@ def fit_pauses(sb, film, limit=40):
 
 
 # ---------------- the checks ----------------
-def check(sb, film, research=None, root=ROOT):
+def check(sb, film, research=None, root=ROOT, plan=None):
     """Every problem of a storyboard, as "check: where: what"."""
     out = []
     blocks, sounds, library = kit_blocks(root), kit_sounds(root), library_entries(root)
@@ -278,6 +296,8 @@ def check(sb, film, research=None, root=ROOT):
             out.append(f"battle: {b['id']}: mode must be one of {', '.join(MODES)}")
         if b.get("outcome") not in OUTCOMES:
             out.append(f"battle: {b['id']}: outcome must be one of {', '.join(OUTCOMES)}")
+        if b.get("mode") == "detailed":
+            out += _check_field(b, people, research)
 
     # structure
     ids = [s["id"] for s in sb.get("scenes", [])]
@@ -306,6 +326,7 @@ def check(sb, film, research=None, root=ROOT):
     rows, durs, probs = timeline(sb, film)
     out += probs
     out += _check_names_and_looks(sb, rows, people, library, blocks, sounds)
+    out += _check_sides(sb, rows, people)
     out += _check_length(rows)
     out += _check_depth(rows, durs)
     out += _check_layers(rows)
@@ -319,6 +340,91 @@ def check(sb, film, research=None, root=ROOT):
     out += _check_transitions(rows)
     out += _check_pace(rows, durs)
     out += _check_ending(sb, rows)
+    if plan is not None:
+        out += bp.match(plan, sb)
+    return out
+
+
+def _check_field(battle, people, research):
+    """The board of a detailed battle: sides, units, terrain and phases that the kit can draw, every number sourced."""
+    out, field = [], battle.get("field")
+    bad = lambda msg: out.append(f"battle: {battle['id']}: {msg}")
+    if not isinstance(field, dict):
+        bad("mode detailed needs its \"field\" (sides, units, terrain, phases)")
+        return out
+    body = bp.norm(research) if research else None
+
+    def number(where, entry, key):
+        if entry.get(key) is None:
+            return
+        if not entry.get("quote"):
+            bad(f"{where}: the number {entry[key]} has no quote")
+        elif body is not None and bp.norm(entry["quote"]) not in body:
+            bad(f"{where}: the quote \"{entry['quote']}\" is not in the research")
+
+    def point(where, p):
+        if not (isinstance(p, list) and len(p) == 2 and all(isinstance(v, (int, float)) and -60 <= v <= 160 for v in p)):
+            bad(f"{where}: {p} is not a board point [x, y] in -60..160")
+            return False
+        return True
+
+    sides, units, phases = bp.dicts(field.get("sides")), bp.dicts(field.get("units")), bp.dicts(field.get("phases"))
+    role = {str(s.get("key")): s.get("role") for s in sides}
+    if len(sides) < 2 or list(role.values()).count("hero") != 1:
+        bad("the field needs at least 2 sides and exactly one hero side")
+    for s in sides:
+        number(f"side {s.get('key')}", bp.as_dict(s.get("total")), "n")
+        if s.get("leader") is not None and str(s["leader"]) not in people:
+            bad(f"side {s.get('key')}: leader {s['leader']} is not in the people table")
+    keys = set()
+    for u in units:
+        key, side = str(u.get("key")), str(u.get("side"))
+        where = f"unit {key}"
+        if key in keys:
+            bad(f"{where} is listed twice")
+        keys.add(key)
+        if side not in role:
+            bad(f"{where}: unknown side {side}")
+        if u.get("kind") not in bp.UNIT_KINDS:
+            bad(f"{where}: unknown kind {u.get('kind')} (one of {', '.join(bp.UNIT_KINDS)})")
+        number(where, u, "n")
+        if point(where, u.get("at")) and side in role:
+            if role[side] == "hero" and u["at"][1] < 55:
+                bad(f"{where}: the hero's side lines up at the bottom of the board (y 55 or more)")
+            elif role[side] != "hero" and u["at"][1] > 45:
+                bad(f"{where}: the other side lines up at the top of the board (y 45 or less)")
+    for t in bp.dicts(field.get("terrain")):
+        for p in ([t["at"]] if "at" in t else []) + (t["pts"] if isinstance(t.get("pts"), list) else []):
+            point(f"terrain {t.get('kind')}", p)
+    if len(phases) < 3:
+        bad(f"the field needs at least 3 phases, it has {len(phases)}")
+    if phases and (phases[0].get("key") != "p0" or phases[0].get("moves") or phases[0].get("contact")):
+        bad("the first phase is p0, the lineup: no moves and no contact")
+    for p in phases:
+        where = f"phase {p.get('key')}"
+
+        def unit(x):
+            if str(x) not in keys:
+                bad(f"{where}: unknown unit {x}")
+
+        for m in bp.dicts(p.get("moves")):
+            unit(m.get("unit"))
+            for spot in [m.get("to")] + (m["via"] if isinstance(m.get("via"), list) else []):
+                point(where, spot)
+            left = m.get("left", 1)
+            if not (isinstance(left, (int, float)) and 0.05 <= left <= 1):
+                bad(f"{where}: left is the share of the block still standing, 0.05 to 1, not {left}")
+        if p.get("contact"):
+            contact = bp.as_dict(p["contact"])
+            if not (isinstance(contact.get("atk"), list) and isinstance(contact.get("def"), list) and contact["atk"] and contact["def"]):
+                bad(f"{where}: a contact is {{\"atk\": [units], \"def\": [units]}}")
+            else:
+                for x in contact["atk"] + contact["def"]:
+                    unit(x)
+        for side, loss in bp.as_dict(p.get("losses")).items():
+            if side not in role:
+                bad(f"{where}: losses name an unknown side {side}")
+            number(where, bp.as_dict(loss), "lost")
     return out
 
 
@@ -355,6 +461,31 @@ def _check_names_and_looks(sb, rows, people, library, blocks, sounds):
                 out.append(f"library: {r['name']}: new drawing {nid} is an approved library entry: draw it from its card, not new")
             if not new.get("reason"):
                 out.append(f"library: {r['name']}: new drawing {nid} has no reason")
+    return out
+
+
+def _shot_text(sh):
+    parts = [sh.get("setting", ""), sh.get("shows", ""), (sh.get("figures") or {}).get("doing", ""), *map(str, (sh.get("stands_for") or {}).values())]
+    return " ".join(str(p) for p in parts)
+
+
+def _check_sides(sb, rows, people):
+    """A Sikh block draws Sikhs and an Akali block draws Akali himself: neither may stand in for another army or for plain cavalry."""
+    out = []
+    about_akali = "akali" in (str(sb.get("title", "")) + " ".join(people)).lower()
+    for r in rows:
+        sh = r["shot"]
+        blocks = sh.get("blocks", [])
+        if not about_akali:
+            for b in blocks:
+                if b in AKALI_BLOCKS:
+                    out.append(f"side: {r['name']}: {b} draws Akali Phula Singh (a rider, or the one on the elephant): this film is not about him; draw it another way")
+        if SIKH_WORD.search(_shot_text(sh)):
+            continue
+        for b in blocks:
+            if b in SIKH_BLOCKS and not (about_akali and b.startswith("akali")):     # in his own film the Akali's blocks need no word
+                out.append(f"side: {r['name']}: {b} draws Sikhs but the shot never says Sikhs are in it; for Nadir's, the Persian or Afghan army use nalwaAfghanRider / nalwaAfghanFoot, "
+                           f"for the Mughal army use mughal; or say in \"shows\" that these are Sikhs")
     return out
 
 
@@ -407,8 +538,67 @@ def _check_layers(rows):
     return out
 
 
+def _contact_time(r, ref, bid):
+    """The contact word must be said while this shot is up."""
+    if r["start"] is None:
+        return []
+    c = _contact(r, ref)
+    if not c:
+        return [f"battle: {r['name']}: {bid}: the contact word is not in the line"]
+    if not r["start"] - 0.005 <= c[0] < r["end"]:
+        return [f"battle: {r['name']}: {bid}: the contact at {c[0]:.2f} s is not while this shot is up"]
+    return []
+
+
+def _detailed_ref(r, ref, b, nxt, first, i):
+    """A map or board shot of a detailed battle. first: {(battle, phase): row of its first board shot}."""
+    name, bid, phase = r["name"], b["id"], ref.get("phase")
+    if r["shot"]["kind"] == "map":
+        return [f"battle: {name}: a map shot only shows where {bid} is: no phase and no contact"] if phase or ref.get("contact") else []
+    if phase is None:
+        return [f"battle: {name}: {bid} is detailed: the board shot names its \"phase\""]
+    step = _phases(b).get(str(phase))
+    if step is None:
+        return []                                             # reported with the unknown phases of every shot
+    new = (bid, str(phase)) not in first                      # a later return to the board needs no contact of its own
+    first.setdefault((bid, str(phase)), i)
+    if not step.get("contact"):
+        return [f"battle: {name}: {bid} phase {phase} has no contact: remove \"contact\""] if ref.get("contact") else []
+    if not ref.get("contact"):
+        return [f"battle: {name}: {bid} phase {phase} needs its \"contact\" anchor"] if new else []
+    out = _contact_time(r, ref, bid)
+    follows = (nxt and nxt["scene"] == r["scene"] and nxt["shot"].get("kind") == "fight"
+               and any(x["id"] == bid and x.get("phase") == phase for x in _refs(nxt["shot"])))
+    if not ref.get("onBoard") and not follows:
+        out.append(f"battle: {name}: {bid} phase {phase}: no fight follows the contact in this scene (a fight shot carrying the same id and phase, or \"onBoard\": true)")
+    return out
+
+
+def _check_phases(rows, battles, first):
+    """Every phase of a detailed battle is on the board, in order, and then on the ground (the mix)."""
+    out = []
+    for bid, b in battles.items():
+        if b.get("mode") != "detailed":
+            continue
+        keys = list(_phases(b))
+        at = {k: first[(bid, k)] for k in keys if (bid, k) in first}
+        out += [f"battle: {bid} phase {k}: no board shot shows it" for k in keys if k not in at]
+        if sorted(at, key=at.get) != list(at):
+            out.append(f"battle: {bid}: the board shots must show the phases in order ({', '.join(keys)})")
+        for n, k in enumerate(keys):
+            if k not in at:
+                continue
+            end = min((at[x] for x in keys[n + 1:] if x in at), default=len(rows))
+            ground = any(r["shot"].get("kind") in GROUND and any(x["id"] == bid and str(x.get("phase")) == k for x in _refs(r["shot"]))
+                         for r in rows[at[k] + 1:end])
+            if not ground:
+                out.append(f"battle: {bid} phase {k}: no soldiers' view: after the board, show the same moment on the ground "
+                           f"(a scene or fight shot carrying {{\"id\", \"phase\"}})")
+    return out
+
+
 def _check_battles(sb, rows, battles):
-    out, seen = [], set()
+    out, seen, first = [], set(), {}
     for i, r in enumerate(rows):
         sh = r["shot"]
         refs = _refs(sh)
@@ -416,6 +606,10 @@ def _check_battles(sb, rows, battles):
             if ref["id"] not in battles:
                 out.append(f"battle: {r['name']}: unknown battle {ref['id']}")
         refs = [x for x in refs if x["id"] in battles]
+        for ref in refs:
+            b = battles[ref["id"]]
+            if b.get("mode") == "detailed" and ref.get("phase") is not None and str(ref["phase"]) not in _phases(b):
+                out.append(f"battle: {r['name']}: {b['id']} has no phase {ref['phase']}")
         if sh.get("kind") == "fight":
             if len(refs) != 1:
                 out.append(f"battle: {r['name']}: a fight shot shows exactly one battle")
@@ -430,14 +624,13 @@ def _check_battles(sb, rows, battles):
         for ref in refs:
             b = battles[ref["id"]]
             seen.add(ref["id"])
+            if b.get("mode") == "detailed":
+                out += _detailed_ref(r, ref, b, nxt, first, i)
+                continue
             if not ref.get("contact"):
                 out.append(f"battle: {r['name']}: {b['id']} needs its \"contact\" anchor")
-            elif r["start"] is not None:
-                c = _contact(r, ref)
-                if not c:
-                    out.append(f"battle: {r['name']}: {b['id']}: the contact word is not in the line")
-                elif not r["start"] - 0.005 <= c[0] < r["end"]:
-                    out.append(f"battle: {r['name']}: {b['id']}: the contact at {c[0]:.2f} s is not while this shot is up")
+            else:
+                out += _contact_time(r, ref, b["id"])
             if b.get("mode") in ("map", "both") and sh["kind"] != "map":
                 out.append(f"battle: {r['name']}: {b['id']} has mode {b['mode']}: it is fought on a campaign map shot, not a board")
             if b.get("mode") in ("ground", "both"):
@@ -447,6 +640,7 @@ def _check_battles(sb, rows, battles):
     for bid in battles:
         if bid not in seen:
             out.append(f"battle: {bid} is never shown (no map, board or fight shot carries it)")
+    out += _check_phases(rows, battles, first)
     out += [s["message"] for s in battle_shortfalls(sb, rows)]
     return out
 
@@ -655,7 +849,8 @@ def main(argv):
         if added:
             path.write_text(json.dumps(sb, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             print(f"pauses added: {added}")
-    probs = check(sb, film, research=research)
+    plan = json.loads(Path(argv[argv.index("--battles") + 1]).read_text(encoding="utf-8-sig")) if "--battles" in argv else None
+    probs = check(sb, film, research=research, plan=plan)
     for p in probs:
         print("PROBLEM", p)
     rows, durs, _ = timeline(sb, film)

@@ -141,6 +141,46 @@
     }
    ]
   },
+  "nalwaKhalsaFoot": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.15,
+    false,
+    "sword"
+   ]
+  },
+  "nalwaKhalsaRider": {
+   "args": [
+    "t",
+    540,
+    1680,
+    0.82,
+    false,
+    "sword"
+   ]
+  },
+  "nalwaAfghanFoot": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.15,
+    false,
+    "sword"
+   ]
+  },
+  "nalwaAfghanRider": {
+   "args": [
+    "t",
+    540,
+    1680,
+    0.82,
+    false,
+    "sword"
+   ]
+  },
   "afghanMother": {
    "args": [
     "t",
@@ -449,6 +489,199 @@
    "args": [
     1.5,
     "#1f3a8a"
+   ]
+  },
+  "khalsaFlag": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0
+   ]
+  },
+  "boardStill": {
+   "args": [
+    "t",
+    {
+     "id": "demo",
+     "field": {
+      "terrain": [
+       {
+        "kind": "river",
+        "pts": [
+         [
+          90,
+          -10
+         ],
+         [
+          97,
+          50
+         ],
+         [
+          88,
+          110
+         ]
+        ],
+        "hi": "नदी"
+       }
+      ],
+      "sides": [
+       {
+        "key": "a",
+        "hi": "पहली सेना",
+        "role": "hero",
+        "total": {
+         "n": 9000,
+         "quote": "q"
+        }
+       },
+       {
+        "key": "b",
+        "hi": "दूसरी सेना",
+        "role": "enemy",
+        "total": {
+         "n": 20000,
+         "quote": "q"
+        }
+       }
+      ],
+      "units": [
+       {
+        "key": "a1",
+        "side": "a",
+        "kind": "cavalry",
+        "hi": "घुड़सवार",
+        "at": [
+         15,
+         80
+        ],
+        "n": 3000,
+        "quote": "q"
+       },
+       {
+        "key": "a2",
+        "side": "a",
+        "kind": "infantry",
+        "hi": "पैदल",
+        "at": [
+         50,
+         78
+        ]
+       },
+       {
+        "key": "b1",
+        "side": "b",
+        "kind": "infantry",
+        "hi": "पैदल",
+        "at": [
+         50,
+         28
+        ]
+       },
+       {
+        "key": "b2",
+        "side": "b",
+        "kind": "elephants",
+        "hi": "हाथी",
+        "at": [
+         22,
+         20
+        ]
+       },
+       {
+        "key": "b3",
+        "side": "b",
+        "kind": "archers",
+        "hi": "तीरंदाज़",
+        "at": [
+         75,
+         22
+        ]
+       }
+      ],
+      "phases": [
+       {
+        "key": "p0",
+        "moves": [],
+        "contact": null,
+        "losses": null
+       },
+       {
+        "key": "p1",
+        "moves": [
+         {
+          "unit": "b1",
+          "to": [
+           50,
+           60
+          ]
+         },
+         {
+          "unit": "a1",
+          "to": [
+           30,
+           62
+          ]
+         }
+        ],
+        "contact": {
+         "atk": [
+          "b1"
+         ],
+         "def": [
+          "a2"
+         ]
+        },
+        "losses": {
+         "a": {
+          "lost": 1000,
+          "quote": "q"
+         }
+        }
+       },
+       {
+        "key": "p2",
+        "moves": [
+         {
+          "unit": "b1",
+          "to": [
+           50,
+           5
+          ],
+          "flee": true
+         }
+        ],
+        "contact": null,
+        "losses": null
+       }
+      ]
+     }
+    },
+    "p1",
+    "end"
+   ]
+  },
+  "mughalRider": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0,
+    false,
+    "sword",
+    0
+   ]
+  },
+  "warElephant": {
+   "args": [
+    "t",
+    540,
+    1500,
+    1.0,
+    false,
+    {
+     "cloth": "#4a6a9a"
+    }
    ]
   }
  }

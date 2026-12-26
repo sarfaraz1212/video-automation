@@ -4,13 +4,17 @@ import { API_URL } from "@/lib/api";
 import { SESSION_COOKIE } from "@/lib/session";
 
 // The ElevenLabs card: GET the text and the line times, POST the take (the MP3 as the body). Adds the signed-in user's token.
-async function forward(id: string, init: RequestInit, type: string) {
+async function forward(id: string, init: RequestInit, type: string, name?: string | null) {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   try {
     const res = await fetch(`${API_URL}/videos/${encodeURIComponent(id)}/voice`, {
       cache: "no-store",
       ...init,
-      headers: { "content-type": type, ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      headers: {
+        "content-type": type,
+        ...(name ? { "x-filename": name } : {}),
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
     });
     return new Response(await res.text(), {
       status: res.status,
@@ -29,5 +33,10 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
 }
 
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
-  return forward((await ctx.params).id, { method: "POST", body: await req.arrayBuffer() }, "audio/mpeg");
+  return forward(
+    (await ctx.params).id,
+    { method: "POST", body: await req.arrayBuffer() },
+    "audio/mpeg",
+    req.headers.get("x-filename"),
+  );
 }

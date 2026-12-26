@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Protocol
 
@@ -60,7 +61,7 @@ def get_run(db: QueryDB, run_id: str) -> dict | None:
 
 
 # every table that holds rows for one run; usage_log is left alone, it is the record of what the plan was charged
-RUN_TABLES = ("sources", "facts", "artifacts", "events", "run_steps", "run_scripts", "run_research", "run_cuts", "run_videos", "chapter_videos", "chapter_video_stages")
+RUN_TABLES = ("sources", "facts", "artifacts", "events", "run_steps", "run_scripts", "run_research", "run_cuts", "run_videos", "publish_drafts", "chapter_videos", "chapter_video_stages")
 
 
 def delete_run(db: QueryDB, run_id: str) -> bool:
@@ -89,6 +90,21 @@ def get_artifacts(db: QueryDB, run_id: str) -> list[dict]:
     return list(db.query("SELECT * FROM artifacts WHERE run_id = ? ORDER BY created, kind", [run_id]))
 
 
+def short_title(topic: str, limit: int = 70) -> str:
+    """A name from the topic: up to the first : | ( or full stop (a comma stays, it often carries the date), cut at a word. shortcut: no AI, edit runs.title to rename."""
+    head = re.split(r"\s[|(]|:|\.\s", topic or "")[0].strip()
+    return head if len(head) <= limit else head[:limit].rsplit(" ", 1)[0].rstrip(",;-") + "…"
+
+
+# names for the videos that already existed when `title` was added (the automatic cut was too long or in Punjabi)
+TITLES = {
+    "20261209-220500-guru-gobind-singh-ji": "Zafarnama letter",
+    "20261211-103554-the-10-sikh-gurus-and-their-lives-from-g": "The 10 Sikh Gurus",
+    "20261211-zorawar-singh-v6": "Zorawar Singh v6",
+    "20261212-121813-nadir-shah-s-loot-of-delhi-in-1739-and-h": "Nadir Shah's loot of Delhi",
+}
+
+
 def upsert_run(db: QueryDB, brief: dict) -> dict:
     refs = json.dumps(brief.get("references", []), ensure_ascii=False)
     warnings = json.dumps(brief.get("warnings", []), ensure_ascii=False)
@@ -98,20 +114,22 @@ def upsert_run(db: QueryDB, brief: dict) -> dict:
         [{"name": n, "length_s": lengths.get(n, brief.get("length_s"))} for n in names], ensure_ascii=False
     )
     db.query(
-        "INSERT INTO runs (id, created, topic, refs_json, length_s, platform, platforms_json, model, ratio, width, height, voice, stage, status, folder, warnings_json, workspace)"
-        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
-        " ON CONFLICT(id) DO UPDATE SET topic=excluded.topic, refs_json=excluded.refs_json, length_s=excluded.length_s,"
-        " platform=excluded.platform, platforms_json=excluded.platforms_json, model=excluded.model, ratio=excluded.ratio, width=excluded.width, height=excluded.height, voice=excluded.voice,"
+        "INSERT INTO runs (id, created, topic, title, refs_json, length_s, platform, platforms_json, model, effort, ratio, width, height, voice, stage, status, folder, warnings_json, workspace)"
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+        " ON CONFLICT(id) DO UPDATE SET topic=excluded.topic, title=COALESCE(runs.title, excluded.title), refs_json=excluded.refs_json, length_s=excluded.length_s,"
+        " platform=excluded.platform, platforms_json=excluded.platforms_json, model=excluded.model, effort=excluded.effort, ratio=excluded.ratio, width=excluded.width, height=excluded.height, voice=excluded.voice,"
         " folder=excluded.folder, warnings_json=excluded.warnings_json",
         [
             brief["id"],
             brief.get("created"),
             brief.get("topic"),
+            brief.get("title") or short_title(brief.get("topic") or ""),
             refs,
             brief.get("length_s"),
             brief.get("platform"),
             platforms,
             brief.get("model") or "sonnet",
+            brief.get("effort") or "",
             brief.get("ratio"),
             brief.get("width"),
             brief.get("height"),
@@ -168,7 +186,8 @@ def upsert_library(db: QueryDB, entry: dict) -> None:
 
 def stats(db: QueryDB, workspace: str = "sikh") -> dict:
     runs = db.query("SELECT COUNT(*) AS n FROM runs WHERE workspace = ?", [workspace])[0]["n"]
-    library = db.query("SELECT COUNT(*) AS n FROM " + ("books" if workspace == "book" else "library_entries"))[0]["n"]   # a Workspace's library: Sikh cards, or Books
+    table = {"sikh": "library_entries", "book": "books"}.get(workspace)   # a Workspace's library: Sikh cards, or Books; Space has none
+    library = db.query(f"SELECT COUNT(*) AS n FROM {table}")[0]["n"] if table else 0
     stages = db.query("SELECT stage, COUNT(*) AS n FROM runs WHERE workspace = ? GROUP BY stage ORDER BY n DESC", [workspace])
     recent = db.query(
         "SELECT e.run_id, e.ts, e.stage, e.message, r.topic FROM events e"
@@ -193,12 +212,18 @@ def ensure_schema(db: QueryDB) -> None:
         db.query("ALTER TABLE runs ADD COLUMN platforms_json TEXT NOT NULL DEFAULT '[]'")
     if "model" not in have:
         db.query("ALTER TABLE runs ADD COLUMN model TEXT NOT NULL DEFAULT 'sonnet'")
+    if "effort" not in have:
+        db.query("ALTER TABLE runs ADD COLUMN effort TEXT NOT NULL DEFAULT ''")
     if "workspace" not in have:   # every video made before the Book Animation workspace is Sikh History
         db.query("ALTER TABLE runs ADD COLUMN workspace TEXT NOT NULL DEFAULT 'sikh'")
     if "until" not in {r["name"] for r in db.query("PRAGMA table_info(run_steps)")}:
         db.query("ALTER TABLE run_steps ADD COLUMN until TEXT")
     if "open_questions_json" not in {r["name"] for r in db.query("PRAGMA table_info(run_research)")}:
         db.query("ALTER TABLE run_research ADD COLUMN open_questions_json TEXT NOT NULL DEFAULT '[]'")
+    if "title" not in have:
+        db.query("ALTER TABLE runs ADD COLUMN title TEXT")
+    for r in db.query("SELECT id, topic FROM runs WHERE title IS NULL OR title = ''"):
+        db.query("UPDATE runs SET title = ? WHERE id = ?", [TITLES.get(r["id"]) or short_title(r["topic"] or r["id"]), r["id"]])
     migrate_videos(db)
 
 

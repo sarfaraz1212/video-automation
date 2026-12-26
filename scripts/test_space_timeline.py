@@ -114,6 +114,8 @@ class Travel(unittest.TestCase):
         sc = lambda i, subject, purpose: {"scene_id": f"sc-0000000{i}", "purpose": purpose, "scale": "none", "subject": subject, "bodies": [subject, "ship"], "set": "s", "camera": "c",
                                          "transition": "cut", "sentences": [{"text": "We fly on.", "beat": "b", "label": None}]}
         plan = {"title": "t", "look": {}, "facts": [], "scenes": [sc(1, "mercury", "hook"), sc(2, "venus", "point"), sc(3, "earth", "point"), sc(4, "earth", "conclusion")]}
+        plan["scenes"][1]["bodies"].append("venus-surface")      # a part of Venus, not a second world
+        plan["scenes"][3]["bodies"].append("sun")
         plain = timeline.assemble(plan, timeline.silent_take(["We fly on."] * 4, tmp))
         take = timeline.make_take(plan, {"voice": False, "language": "English"}, tmp, {})
         tl = timeline.assemble(plan, take)
@@ -125,6 +127,9 @@ class Travel(unittest.TestCase):
         # the ship is seen only on the way: every planet Scene is a close-up without it, entered without a dip after its flight
         self.assertEqual([("ship" in s["bodies"], bool(s.get("close"))) for s in tl["scenes"]], [(False, True), (True, False), (False, True), (True, False), (False, True), (False, True)])
         self.assertEqual([s["transition"] for s in tl["scenes"]], ["cut", "dip", "cut", "dip", "cut", "cut"])
+        # the close-up after a flight starts where the flight ended, and one world alone needs no note about scale
+        self.assertEqual([i for i, s in enumerate(tl["scenes"]) if s.get("arrive")], [2, 4])
+        self.assertEqual([s["tags"] for s in tl["scenes"]], [[], [], [], [], [], ["Not to scale"]])
         with wave.open(take["file"]) as w:
             self.assertAlmostEqual(w.getnframes() / w.getframerate(), take["duration"], 2)
         self.assertLessEqual(timeline.MAX_SECONDS, 179)

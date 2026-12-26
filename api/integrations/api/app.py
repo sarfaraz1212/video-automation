@@ -12,6 +12,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from integrations.api.insights import router as insights_router
 from integrations.api.routes import router
 from integrations.bootstrap import Container, build_container
 from integrations.errors import ErrorCode, IntegrationError
@@ -83,6 +84,7 @@ def create_app(container: Container) -> FastAPI:
     app.add_exception_handler(RequestValidationError, _validation_error)
     app.add_exception_handler(HTTPException, _http_error)
     app.include_router(router)
+    app.include_router(insights_router)
     return app
 
 

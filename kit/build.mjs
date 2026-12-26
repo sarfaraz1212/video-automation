@@ -67,18 +67,21 @@ const VOICE = PICK.map((scene) => {
 
 // ---------------- sound ----------------
 const CUES = [];
+// film.json "sfx": a film's own sounds, {name: [file, peak, length]}, files in <film>/sfx/. A kit name is replaced for that film only.
+const OWN = film.sfx || {}, TABLE = { ...SFX, ...OWN };
 function sfx(S, name, t, vol, o = {}) {
-  if (!SFX[name]) throw new Error('unknown sound ' + name);
+  if (!TABLE[name]) throw new Error('unknown sound ' + name);
+  if (t < 0 && t > -0.5) t = 0;   // a cue a fraction before its word, in a scene whose voice starts early
   if (!(t >= -0.001 && t < S.dur)) throw new Error(`sound ${name} at ${t}s is outside scene ${S.id} (${S.dur}s)`);
   const at = OFF[S.id] + t;
-  const [file, peak, dur] = SFX[name];
+  const [file, peak, dur] = TABLE[name];
   // a short drum or yell burst starts just before the file's strong hit; without this its first seconds played, ~7 s early
-  if (BURST[name] !== undefined && o.len && o.from === undefined) o = { ...o, from: BURST[name], fin: o.fin ?? 0.08 };
+  if (BURST[name] !== undefined && !OWN[name] && o.len && o.from === undefined) o = { ...o, from: BURST[name], fin: o.fin ?? 0.08 };
   let start = at + 1 / 30 - (peak - (o.from || 0)), mediaStart = o.from || 0;
   if (start < 0) { mediaStart -= start; start = 0; }
   const len = Math.min(o.len || dur - mediaStart, dur - mediaStart, TOTAL - start);
   if (len <= 0.02) throw new Error(`sound ${name} in ${S.id} at ${t}s has no length`);
-  CUES.push({ file, name, start: r3(start), mediaStart: r3(mediaStart), len: r3(len), vol, fin: o.fin || 0, fout: o.fout || 0, scene: S.id, t: r2(t) });
+  CUES.push({ file, name, start: r3(start), mediaStart: r3(mediaStart), len: r3(len), vol, ...(o.full && { full: true }), fin: o.fin || 0, fout: o.fout || 0, scene: S.id, t: r2(t) });
 }
 
 // ---------------- build the scenes ----------------
@@ -155,7 +158,7 @@ for (const S of scenes) {
   }
   for (const f of S.fights) {
     const sh = order.find((s) => s.sid === f.sid);
-    const miss = [f.falls < 2 && `${f.falls} fallen men (needs 2)`, !f.recoil && 'no recoil of the losing leader', !f.punch && 'no punch-in', !f.blur && 'no blur on the punch-in', f.burnNeeded && !f.burn && 'no burning fort or camp behind'].filter(Boolean);
+    const miss = [f.falls < 2 && `${f.falls} fallen men (needs 2)`, !f.recoil && 'no recoil of the losing leader', !f.plain && !f.punch && 'no punch-in', !f.plain && !f.blur && 'no blur on the punch-in', f.burnNeeded && !f.burn && 'no burning fort or camp behind'].filter(Boolean);
     if (miss.length) problems.push(`battle hold: ${S.id} fight ${sh ? sh.name : f.sid}: ${miss.join(', ')}`);
   }
   for (const f of S.mapFights) {
@@ -189,8 +192,8 @@ scenes.forEach((S, i) => {
 
 // ---------------- assets ----------------
 for (const d of ['sfx', 'voice', 'fonts']) mkdirSync(join(OUT, 'assets', d), { recursive: true });
-for (const [file] of Object.values(SFX)) {
-  const src = join(KIT, 'assets', 'sfx', `${file}.mp3`);
+for (const [name, [file]] of Object.entries(TABLE)) {
+  const src = OWN[name] ? join(FILM_DIR, 'sfx', `${file}.mp3`) : join(KIT, 'assets', 'sfx', `${file}.mp3`);
   if (!existsSync(src)) throw new Error(`missing sound file ${src}; run: python kit/tools/fetch_sfx.py`);
   copyFileSync(src, join(OUT, 'assets', 'sfx', `${file}.mp3`));
 }
@@ -208,7 +211,7 @@ hosts.push(...CUES.map((c, i) => {
   let lane = laneEnds.findIndex((end) => end <= c.start);
   if (lane < 0) { lane = laneEnds.length; laneEnds.push(0); }
   laneEnds[lane] = c.start + c.len + 0.001;
-  const vol = r3(underVoice(c.start, c.start + c.len) ? c.vol * SFX_DUCK : c.vol);
+  const vol = r3(!c.full && underVoice(c.start, c.start + c.len) ? c.vol * SFX_DUCK : c.vol);   // full: in a silence inside a line
   return `      <audio id="sfx${i}" class="clip" src="assets/sfx/${c.file}.mp3" data-start="${c.start}" data-duration="${c.len}" data-media-start="${c.mediaStart}" data-volume="${vol}"${c.fin ? ` data-fade-in="${c.fin}"` : ''}${c.fout ? ` data-fade-out="${c.fout}"` : ''} data-track-index="${3 + lane}"></audio>`;
 }));
 writeFileSync(join(OUT, 'index.html'), `<!doctype html>

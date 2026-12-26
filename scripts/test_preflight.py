@@ -23,16 +23,31 @@ def ok_runner(cmd, **kw):
     return R()
 
 
+class Portable(unittest.TestCase):
+    def test_no_machine_path_and_local_file_wins(self):
+        raw = REAL.read_text(encoding="utf-8")
+        self.assertNotRegex(raw, r'"[A-Za-z]:[/\\]')
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "env.json"
+            p.write_text(json.dumps({"python": "python", "claude": "claude", "a": "${ROOT}/../x", "env": {"TMP": "${ROOT}/t", "KEEP": "1"}}), encoding="utf-8")
+            p.with_name("env.local.json").write_text(json.dumps({"claude": "Z:/my/claude.exe", "env": {"KEEP": "2"}}), encoding="utf-8")
+            cfg = envcfg.load(p)
+        self.assertEqual(cfg["a"], (envcfg.ROOT.parent / "x").as_posix())
+        self.assertEqual(cfg["env"], {"TMP": (envcfg.ROOT / "t").as_posix(), "KEEP": "2"})
+        self.assertEqual(cfg["claude"], "Z:/my/claude.exe")
+        self.assertTrue(Path(cfg["python"]).is_file())
+
+
 class EnvJson(unittest.TestCase):
     def test_the_real_env_json_has_every_entry_the_task_names(self):
-        cfg = json.loads(REAL.read_text(encoding="utf-8"))
+        cfg = envcfg.load(REAL)
         for k in ["node", "hyperframes", "hyperframes_version", "ffmpeg", "ffprobe", "python", "chrome", "claude", "rclone"]:
             self.assertIn(k, cfg, k)
         for k in ["HF_HOME", "TMP", "TEMP", "npm_config_cache"]:
             self.assertIn(k, cfg["env"], k)
 
     def test_no_path_in_the_real_env_json_is_on_c_except_installed_tools(self):
-        cfg = json.loads(REAL.read_text(encoding="utf-8"))
+        cfg = envcfg.load(REAL)
         for k, v in cfg["env"].items():
             if k.startswith("VP_") or not re.search(r"[:/\\]", v):   # a switch such as VP_VISION_OLLAMA=1 is not a path
                 continue

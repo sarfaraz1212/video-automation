@@ -48,10 +48,10 @@ STEP 3, PICTURES.
 - Give every sentence its own "beat": the one thing that visibly changes in 3D while that sentence is spoken, and that shows what it says. Good beats: "the camera drops from orbit to the cloud tops"; "Venus turns a quarter while the Sun circles behind it once". A beat is movement of a body, the camera or the light.
 - A Scene is one place and one continuous camera move with 1 to 3 sentences. Start a new Scene when the place changes.
 - There are no captions: each sentence is shown whole on screen as the text that explains what is happening, with the label as a short headline over it.
-- A SPACESHIP FILM: the spaceship has the body id "ship" and is in every Scene's "bodies", but it is seen only on the way. The program adds a travel flight that shows it from behind; at a planet the camera is alone, with a slow cinematic approach and close orbit over the planet's real surface. "set", "camera" and the beats speak of the planet and the camera, never of the ship.
+- A SPACESHIP FILM: the spaceship is the KNOWN BODY "ship" (source known) and is in every Scene's "bodies", but it is seen only on the way. The program adds a travel flight that shows it from behind; at a planet the camera is alone and moves round the planet, which is always shown whole, below the words. "set", "camera" and the beats speak of the planet and the camera, never of the ship, and never of filling or leaving the frame, diving to the surface or flying along it.
 - In a spaceship film the program adds a wordless travel flight between two Scenes with different subjects. Do not write travel Scenes or travel sentences; LENGTH above is the narration alone.
 - "set" gives each body's position and size in units of the subject's radius, and the direction of the sunlight. "camera" gives where it starts, where it ends and what it looks at, in the same units.
-- The frame is 9:16. The text stands at the top. Keep the subject between 28% and 62% of the height (a spaceship film's close-ups put the planet lower, its centre at 55% to 70%).
+- The frame is 9:16. The text stands at the top. Keep the subject between 28% and 62% of the height (a spaceship film's close-ups show the whole planet below the words, its centre at 55% to 70%).
 - Make neighbouring Scenes differ in distance, direction or light: a wide view after a close one, a night side after a day side.
 - Be honest about size. Choose "scale" for each Scene; the program prints the matching note on screen.
 - A label is a number or a name worth remembering, at most 5 words. Use one where it helps and null elsewhere.
@@ -172,11 +172,13 @@ ITS BODIES:
 <<JOINS>>"""
 
 CLOSE = """
-A PLANET CLOSE-UP. This overrides "set", "camera" and the beats wherever they speak of a ship, a chase view or a flight behind it: there is no spaceship in this Scene. Where a beat speaks of the ship, its wings or engines, show the same idea with the camera, the light and the planet.
-- The camera is the viewer: a slow, cinematic approach and close orbit over the planet's real surface (craters, cloud bands, canyons, storms, rings), showing what each sentence says as it is said. It moves in every frame and never jumps.
-- Film it with k.view(position, at): `at` is the screen height of the planet's centre. The words cover the top third, so keep `at` between 0.55 and 0.7. The disc's radius as a share of the frame's height: 8 radii away 0.2, 5.5 gives 0.29, 4 gives 0.41, 3 gives 0.56. Stay between 2.6 and 8 radii, mostly 3 to 5.5, so that the planet fills the frame below the words. The planet never leaves the frame, and the Scene never ends on bare stars.
-- A position above a real place is k.over(id, lat, lon, distance); go from one position to another with k.swing(a, b, x), never on a straight line.
-- What the sentence names must be lit and facing the camera: turn the sunlight to suit."""
+A PLANET CLOSE-UP. This overrides "set", "camera", the beats and the rules above wherever they speak of a ship, a chase view or a flight behind it, or ask for the planet to fill, leave or cross the frame: there is no spaceship in this Scene. Where a beat speaks of the ship, its wings or engines, show the same idea with the camera, the light and the planet.
+- THE WHOLE PLANET IS IN VIEW IN EVERY FRAME: its complete disc, and the complete rings of Saturn and Uranus, below the words. Film it with k.shot(id, keys, t) (read THE LIBRARY), which keeps this. Never use k.view and never move or aim k.camera yourself.
+- Detail comes from going round the planet (az, el), the planet turning, the light, and a modest approach: size 0.7 to 1, never below 0.6. A beat that dives to the ground or flies along something is shown by turning that place to face the camera (from: k.over(id, lat, lon, 1)), coming to size 1, and marking it with a fine line or a small point.
+- For Saturn and Uranus a roll of 0.9 to 1.3 stands the rings steeply across the tall frame, so that the globe is larger.
+- The camera goes round in every Scene: az or el changes by 20 degrees or more between the first and last key. Put keys where the sentences change.
+- LIGHT: what the sentence names is lit and faces the camera. The angle between the sunlight and the camera stays between 30 and 80 degrees (turn the sun with the camera, gently), except when the words are about night or cold: then show the night side with a thin lit crescent.
+- Nothing may burn to white: no glow stronger than needed, no thick bright line."""
 
 BODY = """Build ONE 3D object for a vertical space film. Every Scene that shows it uses your module, so it looks the same throughout.
 
@@ -186,6 +188,7 @@ Its first line is a comment with a one-line description of the object.
 RULES
 - The object is centred on the origin and lies inside a sphere of radius 1; it fills that sphere along its longest side. Its front points along +x and its top along +y.
 - Build it from simple solids with k.THREE.MeshStandardMaterial (metalness at most 0.3; a metal with nothing to reflect renders black). A weak emissive colour keeps the night side readable; small parts such as windows or an engine flame may glow.
+- Clouds, haze, wisps and dust are never tubes or ribbons: draw them as faint, soft, half transparent textures made in code (a k.THREE.DataTexture), with ragged edges, nothing that looks drawn on.
 - Add no light, camera or sky, and do not call k.body: the program places and registers the object.
 - Frames are rendered out of order: anything that moves is set from t alone, with k.onFrame((t) => { part.rotation.x = 2 * t; }). Never build on a previous value.
 - Randomness comes from k.rng(seed). No import, no file, no texture from outside. Use only what k offers and k.THREE.

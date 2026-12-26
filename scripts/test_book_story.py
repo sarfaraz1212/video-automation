@@ -36,7 +36,7 @@ class Estimates(unittest.TestCase):
         s = script(4, words=27)
         s["segments"][0]["narration"] = "क्या होगा अगर सब कुछ खो जाए? " + "शब्द " * 23
         self.assertEqual(len(story.words("क्या होगा अगर")), 3)
-        self.assertLess(story.estimate_seconds(s, "Hindi"), story.estimate_seconds(s, "English"))
+        self.assertGreater(story.estimate_seconds(s, "Hindi"), story.estimate_seconds(s, "English"))      # the Hindi voice is slower
         self.assertEqual(story.check_script(script(8, words=48), CHAPTER, "Hindi"), [])
 
     def test_a_script_over_the_limit_is_invalid_and_the_target_is_about_150_seconds(self):

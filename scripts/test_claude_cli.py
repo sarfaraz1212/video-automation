@@ -14,6 +14,10 @@ CFG = {"claude": "C:/tools/claude.exe", "claude_model": "claude-sonnet-5-5", "vi
 
 
 class Settings(unittest.TestCase):
+    def test_one_call_can_ask_for_its_own_effort_but_the_environment_wins(self):
+        self.assertEqual(cc.effort_for(env={}, cfg=CFG, effort="max"), "max")
+        self.assertEqual(cc.effort_for(env={"VP_CLAUDE_EFFORT": "low"}, cfg=CFG, effort="max"), "low")
+
     def test_models_and_effort_come_from_env_json(self):
         self.assertEqual(cc.model_for("writer", env={}, cfg=CFG), "claude-sonnet-5-5")
         self.assertEqual(cc.model_for("vision", env={}, cfg=CFG), "claude-sonnet-5-5")
@@ -41,6 +45,13 @@ class Settings(unittest.TestCase):
 
 
 class Command(unittest.TestCase):
+    def test_a_long_prompt_goes_on_stdin_not_on_the_command_line(self):
+        big = "x" * 40000    # Windows: WinError 206 above ~32k characters
+        args, stdin = cc.command(big, env={}, cfg=CFG, which=lambda n: None, home=Path("Z:/nowhere"))
+        self.assertEqual(stdin, big)
+        self.assertNotIn(big, args)
+        self.assertEqual(args[args.index("-p") + 1], "--model")
+
     def test_the_real_command_sets_model_effort_json_tools_and_dirs(self):
         args, stdin = cc.command("look at it", role="vision", tools=["Read"], add_dirs=["E:/a", "E:/b"], env={}, cfg=CFG, which=lambda n: None, home=Path("Z:/nowhere"))
         self.assertEqual(args[0], "C:/tools/claude.exe")

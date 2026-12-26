@@ -37,7 +37,7 @@ export const SORT_LABELS: Record<PostSort, string> = {
   most_comments: "Most comments",
 };
 
-export const DEFAULT_FILTERS: Filters = { platform: "all", types: [], from: "", to: "", q: "", sort: "newest" };
+export const DEFAULT_FILTERS: Filters = { platform: "youtube", types: [], from: "", to: "", q: "", sort: "newest" };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -45,7 +45,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 export function readFilters(params: URLSearchParams): Filters {
   const platform = params.get("platform");
   const sort = params.get("sort");
-  const tab: PlatformTab = platform === "youtube" || platform === "instagram" ? platform : "all";
+  const tab: PlatformTab = platform === "instagram" ? "instagram" : "youtube"; // two views: YouTube posts, Instagram analytics
   const allowed = typesFor(tab);
   const from = params.get("from") ?? "";
   const to = params.get("to") ?? "";

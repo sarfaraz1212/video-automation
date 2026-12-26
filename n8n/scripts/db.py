@@ -119,6 +119,26 @@ def set_stage(con, run_id, stage, status="ok", message=""):
     with con:
         con.execute("UPDATE runs SET stage=?, status=? WHERE id=?", (stage, status, run_id))
         con.execute("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", (run_id, _now(), stage, message))
+    _usage_checkpoint(con, run_id, stage)
+
+
+def _usage_checkpoint(con, run_id, stage):
+    """At the stages scripts/plan_usage.py names (start, middle, near the end), note Claude's usage in the run folder and start
+    the watcher when it is high. Never raises: the pipeline carries on whatever happens here."""
+    try:
+        import importlib.util
+
+        path = Path(__file__).resolve().parents[2] / "scripts" / "plan_usage.py"
+        spec = importlib.util.spec_from_file_location("plan_usage", path)
+        plan_usage = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(plan_usage)
+        if stage not in plan_usage.POINTS:
+            return
+        row = con.execute("SELECT folder FROM runs WHERE id=?", (run_id,)).fetchone()
+        if row and row[0] and Path(row[0]).is_dir():
+            plan_usage.on_stage(run_id, stage, Path(row[0]))
+    except Exception as e:
+        print(f"usage checkpoint skipped: {e}", file=sys.stderr)
 
 
 def clear_stopped(con, run_id):

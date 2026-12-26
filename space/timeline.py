@@ -6,6 +6,8 @@ from pathlib import Path
 from book import voice
 from book.story import WORDS_PER_SECOND, words
 
+from . import facts as sources
+
 LEAD, TAIL, PAUSE, RATE, SEED = 0.3, 0.8, 0.35, 48000, 11
 MAX_SECONDS = 179      # an Instagram Reel: hard limit
 TRAVEL = 7.0           # silent flight to the next planet: held at 2x in Instagram it reads as a boost
@@ -121,8 +123,11 @@ def assemble(plan, take, illustrations=()):
                        **{key: sc[key] for key in ("subject", "bodies", "set", "camera", "transition")}, "tags": mine, "sentences": sentences, "instructions": []})
         if "ship" in sc["bodies"] and sc["subject"] != "ship":      # the ship is seen only on the way: at a planet, a close-up without it
             scenes[-1].update(bodies=[b for b in sc["bodies"] if b != "ship"], close=True)
+            if not set(scenes[-1]["bodies"]) & set(sources.bodies()) - {sc["subject"]}:      # one world alone: no note about scale
+                scenes[-1]["tags"] = [t for t in mine if t != tags.get(sc["scale"])]
         if flown:      # the flight hands over in one move, no dip
-            scenes[-1]["transition"], flown = "cut", False
+            scenes[-1].update(transition="cut", arrive=True)
+            flown = False
     for i, s in enumerate(scenes):
         s["order"] = i + 1
         s["end"] = scenes[i + 1]["start"] if i + 1 < len(scenes) else total

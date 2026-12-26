@@ -2,11 +2,20 @@
 
 For every new film that shows an army, a march, a charge or a defending garrison.
 
-**Soldiers the kit already has** (card `kit/blocks/soldiers.md`, one folder per type in `kit/soldiers/`; look in the panel's Library):
-- Foot soldiers are one body, `jawan(id, x, y, k, flip, type, weapon)`, riders `sawar(...)`; `type` picks the look in `kit/soldiers/<type>/look.mjs`:
-  `dogra` and `dograW` (Zorawar's army, winter), `khalsa` (the Khalsa regulars, 1838-44), `ladakhi`, `balti`, `tibet`, `french`.
-- Ready-made: `nihangSikh()` (the Akali film's Nihangs), `sikh()` and `sikhMan()` (the Sikhs of Chamkaur), `mughal()`, `ghazi()` (Afghan).
-- A new soldier type gets its own folder `kit/soldiers/<type>/` with a `look.mjs`, never a copy of another type's colours inside a scene.
+Open only the files of the armies in your scene. A planner names the blocks from these files in each shot's `blocks`.
+
+| Army | File | Years | Source film |
+|---|---|---|---|
+| Dogra | `people\soldiers\dogra.md` | 1834-1841 | Zorawar v6 |
+| Khalsa | `people\soldiers\khalsa.md` | 1823, 1837, 1838-44, 1841 | Zorawar v6, Akali v9, Nalwa v5 |
+| Afghan (Pathan) | `people\soldiers\afghan.md` | 1823, 1837 | Nalwa v5, Akali v9 |
+| Tibetan | `people\soldiers\tibetan.md` | 1841 | Zorawar v6 |
+| Ladakhi | `people\soldiers\ladakhi.md` | 1834-1841 | Zorawar v6 |
+| Balti | `people\soldiers\balti.md` | 1834-1841 | Zorawar v6 |
+| Mughal | `people\soldiers\mughal.md` | not in any finished film | a later Chamkaur run; pending approval |
+| French | `people\soldiers\french.md` | flag from 1794 | not in any finished film |
+
+A new soldier type gets its own folder `kit/soldiers/<type>/` with a `look.mjs`, its own file in `prompts/people/soldiers/`, and a row in the table above. Never copy another type's colours inside a scene.
 
 ## 1. Armies are many
 - **At least three ranks and dozens of men**, filling the frame to its edges. Razz, over and over: "add more soldiers", "need denser soldiers", "the jatha dispatching is just a handful."
@@ -45,23 +54,9 @@ For every new film that shows an army, a march, a charge or a defending garrison
 - Opponents are never caricatured.
 
 ## 5. Flags and outfits
-- **Flags per side, period-correct.** The hero's side carries its own flag with the army, planted upright. A Sikh **Nishan Sahib** is saffron (a plain saffron flag with a dark-blue Khanda in Nalwa and Akali; see `story\respect.md` for the rule that it is always upright and never on the ground, trampled or falling). Afghan banners were plain green, with no text. Tibetans carried plain coloured banners and prayer flags. The Khanda emblem and any other emblem must exist in the period shown: check before drawing.
-- **Flags of the Zorawar films (the research of Zorawar v4):**
-
-| Side | Flag | Notes |
-|---|---|---|
-| Khalsa Raj (Lahore Darbar) | triangular saffron-yellow **Nishan Sahib** on a tall pole, with a khanda-shaped **finial** on the pole | `nishanSahib(id, x, y, k, o)`. **No Khanda on the cloth**: it is not established for 1841 (`o.emblem` exists if Razz wants it). Always upright; never on the ground, trampled or falling |
-| Jammu / Dogra | saffron and crimson swallow-tail pennant | an artist's choice, no source describes it: `pennant()` |
-| Ladakh | teal banner | `banner()` |
-| Balti | olive banner | `banner()` |
-| Tibet | plain coloured banners and prayer flags | no Qing dragon, no snow-lion flag: they did not exist in 1841 |
-
-  The Khalsa flag goes with the **advancing and winning** army: the hook, the Skardu victory, the Tibet march and Taklakot. It is not drawn at To-yo or in a defeat.
-- **Outfits follow research.** Dogra and Khalsa soldiers differ, and a viewer tells them apart at a glance:
-  - **Dogra men** (`dogra`): no uniform; muted layered coats, a blanket wrap over one shoulder, a pagri in saffron, crimson or yellow, matchlock or spear, talwar, round shield. `dograW` = the same with a sheepskin collar and a heavier wrap, for the Tibet march.
-  - **Khalsa regulars** (`khalsa`): scarlet coat, white trousers, **black cross-belts**, a red, crimson or yellow turban (never a shako), musket. A small detachment carries the Raj's flag; the army stays mostly Dogra, Ladakhi and Balti.
-  - **Ladakhi / Balti / Tibetan**: `ladakhi`, `balti`, `tibet`.
-  - Winter campaign gear (sheepskin, fur, wool) belongs only to a snow scene.
+- **Flags per side, period-correct.** The hero's side carries its own flag with the army, planted upright. Each army's flag, colours and weapons are in its file under `people\soldiers\`. A flag is always upright and never on the ground, trampled or falling (`story\respect.md`). A Sikh flag always carries the Khanda on its cloth, whatever the year (hard rule, user 2026-12-15); other emblems must exist in the period shown.
+- **Outfits follow research.** Each side has one look, in its own file, and a viewer tells the two sides apart at a glance.
+- Winter campaign gear (sheepskin, fur, wool) belongs only to a snow scene.
 - The hero's special items stay with him: his men do not carry his plume, cloak or chainmail.
 
 ## 6. Push-back: an advancing army moves the other back
@@ -81,7 +76,7 @@ Razz, Zorawar v3 image 4: "when the army is advancing, show them moving the othe
 - [ ] Every walker uses the one natural walk.
 - [ ] Feet on the ground (shadows), none floating on slopes.
 - [ ] Only the named side is shown.
-- [ ] The hero's side has its flag; opponents have period-correct banners; no emblems that did not exist.
+- [ ] The hero's side has its flag; opponents have period-correct banners; no emblems that did not exist (a Sikh flag always has the khanda).
 - [ ] Advancing armies push the others back.
 
 <!-- topic:begin (written by scripts/build_topics.py from prompts/topics.json) -->
@@ -89,9 +84,9 @@ Razz, Zorawar v3 image 4: "when the army is advancing, show them moving the othe
 
 **Blocks:** `denseRanks`, `formation`, `unit`, `contactShadow`, `squeeze`, `swarm`
 
-**Code** (`kit/lib/armies.mjs:15-24`, zorawar-v6): ranks recede in depth, each rank smaller and higher, reaching past both frame edges
+**Code** (`kit/lib/armies.mjs:17-26`, zorawar-v6): ranks recede in depth, each rank smaller and higher, reaching past both frame edges
 
-<!-- src: kit/lib/armies.mjs:15-24 -->
+<!-- src: kit/lib/armies.mjs:17-26 -->
 ```js
 export function denseRanks(o) {
   const { y0, y1, k0, k1, rows, xL = -140, xR = 1220, fit = 0.66, width = 100 } = o;

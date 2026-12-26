@@ -18,7 +18,7 @@ class FakeClaude:
         self.plan, self.calls = plan, []
 
     def __call__(self, prompt, *, cwd, resume=None, **kw):
-        self.calls.append({"prompt": prompt, "resume": resume, "model": kw.get("model")})
+        self.calls.append({"prompt": prompt, "resume": resume, "model": kw.get("model"), "effort": kw.get("effort")})
         d = Path(cwd) / "docs" / "interview"
         d.mkdir(parents=True, exist_ok=True)
         if prompt.startswith("Razz confirmed"):
@@ -59,7 +59,8 @@ class Interview(unittest.TestCase):
         with self.assertRaises(ia.Waiting):
             ia.run("r1")                                 # round 1 asked, then the run waits
         self.assertTrue(ia.waiting_for_answers(self.run_dir))
-        self.assertEqual(self.fake.calls[0]["model"], "claude-opus-5-5")
+        self.assertEqual(self.fake.calls[0]["model"], "claude-opus-5-6")
+        self.assertEqual(self.fake.calls[0]["effort"], "high")
         self.assertIsNone(self.fake.calls[0]["resume"])
         self.assertIn("Zorawar Singh", self.fake.calls[0]["prompt"])
         self.assertNotIn("{{", self.fake.calls[0]["prompt"])

@@ -8,7 +8,6 @@ For every new film. Razz on the earlier ones: "the sword looks trash", "shit can
   - A sword stuck in the ground points **down**, buried point first.
   - When one sword is found wrong, **check every sword in the film** (hero, jawan weapons, close-ups).
 - **A thin straight stick is not a sword.** Akali v7 "the sword looks trash": fixed with a proper curved talwar with edge, pommel, guard and scabbard, held by the hilt.
-- **A relic is the sword alone** (Akali v9: remove the turban, keep the blue cloth and the talwar).
 - A sword is gripped by the hilt in the hand, never hovering beside it. In the rig: `held()` / `heldFront()`, or an arm value with `'sword'` as the third item.
 
 ## 2. Cannons
@@ -30,7 +29,7 @@ For every new film. Razz on the earlier ones: "the sword looks trash", "shit can
 - **Bows:** arrows leave **in line with the bow**; re-aim before a new target (`aimTo()`); arrows never pass through the hero's face unless it is a hit on purpose. Always show the hit: the arrow flies in and strikes.
 
 ## 5. Shields, armour, horns, trays, other props
-- Shields and armour follow the period (`people\soldiers.md`).
+- Shields and armour follow the period (`people\soldiers.md` §5, and that army's file in `people\soldiers\`).
 - Hand-held props sit **in the hands**: a tribute tray in both hands (the Gyalpo's tray floated in v2), a long horn at the blower's mouth, a banner on a pole with the pole in the hand.
 - A prop never hides what a character holds.
 

@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import vision_review as vr
 
 ROOT = Path(__file__).resolve().parent.parent
-CFG = {"claude": "C:/none/claude.exe", "claude_model": "claude-sonnet-5-5", "vision_model": "claude-sonnet-5-5", "claude_effort": "high"}
+CFG = {"claude": "C:/none/claude.exe", "claude_model": "claude-sonnet-5-5", "vision_model": "", "claude_effort": "high"}
 
 # A stand-in for Ollama's /api/chat: lists the frames and items the prompt names and answers with the verdicts the test sets in self.verdicts
 # ("item=fail,other=unsure"; everything else passes), or self.raw word for word. It records the prompt in <tmp>/prompt.txt and the request in self.sent.
@@ -189,12 +189,26 @@ class Review(Base):
         self.assertEqual(rv["items"], ["level", "on-the-map"])
         self.assertEqual(json.loads((self.d / "review.json").read_text(encoding="utf-8"))["results"], rv["results"])
 
-    def test_every_item_is_asked_of_ollama_in_one_call_never_claude(self):
+    def test_a_claude_vision_model_is_asked_once_and_ollama_is_not(self):
+        calls = []
+
+        def run(prompt, **kw):
+            calls.append((kw["role"], kw["tools"], sorted(p.name for p in Path(kw["cwd"]).iterdir())))
+            return {"text": '{"f01.png": {"level": ["fail", "bare sand", "add ranks"]}, "f02.png": {"level": ["pass", "", ""]}}', "cost": 0.01, "seconds": 2}
+
+        old, vr.claude_cli.run = vr.claude_cli.run, run
+        self.addCleanup(setattr, vr.claude_cli, "run", old)
+        rv = vr.review(self.frames, ["level"], self.ctx, [self.ref], env=self.env, cfg={**CFG, "vision_model": "claude-haiku-5-5"})
+        self.assertEqual(calls, [("vision", ["Read"], ["f01.png", "f02.png", "r01.jpg"])])
+        self.assertEqual(self.sent, [], "nothing goes to Ollama")
+        self.assertEqual((rv["model"], rv["cost"], [x["verdict"] for x in rv["results"]]), ("claude-haiku-5-5", 0.01, ["fail", "pass"]))
+
+    def test_without_a_claude_model_every_item_is_asked_of_ollama_in_one_call(self):
         self.verdicts = "prop-reads-real=fail"
         rv = vr.review(self.frames, ["level", "prop-reads-real"], self.ctx, [self.ref], env=self.env, cfg=CFG)
         self.assertEqual(len(self.sent), vr.LOOKS, "every frame is looked at 5 times, all on Ollama")
         self.assertEqual([x["options"]["seed"] for x in self.sent], [1, 2, 3, 4, 5], "each look is its own, not the same answer 5 times")
-        self.assertEqual((self.sent[0]["model"], self.sent[0]["url"]), ("qwen3.5-9b:q4_k_m", "http://localhost:11435/api/chat"))
+        self.assertEqual((self.sent[0]["model"], self.sent[0]["url"]), ("qwen3.5-9b:q4_k_m", "http://localhost:11434/api/chat"))
         self.assertEqual(len(self.sent[0]["messages"][0]["images"]), 3)          # the reference first, then the two frames
         self.assertEqual([x["keep_alive"] for x in self.sent], ["5m"] * 4 + [0], "loaded once for the 5 looks, freed after the last")
         self.assertGreaterEqual(self.sent[0]["options"]["num_ctx"], 3 * vr.IMAGE_TOKENS + 2048, "room for the pictures and the answer")

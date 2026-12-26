@@ -53,14 +53,14 @@ def plan_cuts(lines, heard, silences, dur):
              "heard": f"{counts[i]}/{totals[i]}"} for i, line in enumerate(lines)], []
 
 
-def _whisper(path, db, dur):
+def _whisper(path, db, dur, want=20.0):
     """The words of the take, heard in pieces cut at its pauses (a long pass drops tails)."""
     model, device = fw.load()
     print("whisper large-v3 on", device, flush=True)
     tmp = ROOT / "pipeline" / "tmp" / "cut-take.wav"
     tmp.parent.mkdir(parents=True, exist_ok=True)
     out = []
-    for a, b in fw.chunks(db, dur, want=20.0):
+    for a, b in fw.chunks(db, dur, want=want):
         subprocess.run([fw.FFMPEG, "-v", "error", "-y", "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", str(path),
                         "-af", "adelay=200,apad=pad_dur=1.5", "-ar", "16000", "-ac", "1", str(tmp)], check=True)
         segs, _ = model.transcribe(str(tmp), language="hi", beam_size=5, word_timestamps=True, condition_on_previous_text=False)
@@ -74,8 +74,11 @@ def cut(film_dir, take, transcribe=None, cfg=None):
     film_dir, take = Path(film_dir), Path(take)
     lines = json.loads((film_dir / "narration" / "lines.json").read_text(encoding="utf-8"))["lines"]
     db, dur = fw.envelope(str(take))
-    heard = (transcribe or _whisper)(str(take), db, dur)
-    plan, problems = plan_cuts(lines, heard, fw.pauses(db, -45, 18), dur)
+    for want in (20.0, 10.0):   # a long piece can come back with a stretch of it unheard: hear it again in shorter pieces
+        heard = transcribe(str(take), db, dur) if transcribe else _whisper(str(take), db, dur, want)
+        plan, problems = plan_cuts(lines, heard, fw.pauses(db, -45, 18), dur)
+        if not problems or transcribe:
+            break
     if problems:
         return {"problems": problems, "lines": [], "heard": " ".join(h[0] for h in heard)}
     (film_dir / "voice").mkdir(exist_ok=True)

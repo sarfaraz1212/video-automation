@@ -10,10 +10,10 @@ import sys
 import time
 from pathlib import Path
 
-from . import builder, frames, story, timeline
+from . import builder, frames, stage, story, timeline
 from .styles import STYLES
 
-FIELDS = ("layout", "camera", "transition", "cast", "note")
+FIELDS = ("layout", "camera", "transition", "cast", "note", "stage")
 LOOK_RANGES = {"skin": 3, "hair": 3, "cloth": 4}
 
 
@@ -47,7 +47,9 @@ def edit_prompt(tl, groups, text):
     for sid, refs in groups.items():
         s = by[sid]
         pts = "\n".join(f"  - frame {r['n']} at film time {r['t']:.1f} s (scene time {r.get('scene_t', 0):.1f} s)" + (f': note "{r["note"]}"' if r.get("note") else "") for r in refs)
-        blocks.append(f"SCENE {sid} (scene {s['order']} of {len(tl['scenes'])}; narration: \"{s['text']}\")\n  now: layout {s['layout']}, camera {s['camera']}, transition {s['transition']}, cast {json.dumps(s['cast'])}\n{pts}")
+        now = (f"stage {json.dumps(s['stage'], ensure_ascii=False)}, camera {s['camera']}, transition {s['transition']}" if "stage" in s
+               else f"layout {s['layout']}, camera {s['camera']}, transition {s['transition']}, cast {json.dumps(s['cast'])}")
+        blocks.append(f"SCENE {sid} (scene {s['order']} of {len(tl['scenes'])}; narration: \"{s['text']}\")\n  now: {now}\n{pts}")
     return f"""A viewer watched a vertical animated explainer and asked for changes. The film is a list of Scenes; each Scene has a layout, a camera move, a transition and people with a look.
 You may change ONLY the Scenes listed below (the ones the viewer pointed at), and only what each Scene's own frames and notes ask for. Never change the narration, the times or the ids, and never touch a Scene that is not listed.
 
@@ -57,6 +59,9 @@ The viewer's note for the whole edit: \"\"\"{text}\"\"\"
 
 What you may set per Scene: layout ({', '.join(story.LAYOUTS)}), camera ({', '.join(story.CAMERAS)}), transition (null or {', '.join(story.TRANSITIONS)}), note (what happens, free text),
 cast: {{"a": {{"skin": 0-2, "hair": 0-2, "cloth": 0-3, "glasses": true/false, "bun": true/false}}, "b": {{...}}}} (only the keys you change).
+A Scene shown with a "stage" is acted by shadow puppets: to change what happens in it, give a complete replacement "stage" (set, actors, props, beats; each beat is fixed to ONE word of that Scene's narration) from this vocabulary:
+{stage.VOCABULARY}
+For such a Scene layout and cast do not apply.
 
 Reply with ONE JSON object and nothing else, listing only the Scenes you change:
 {{"scenes": {{"<scene id>": {{"layout": "map"}}}}}}"""
@@ -80,6 +85,9 @@ def check_patch(patch, tl, allowed):
         for k in ch:
             if k not in FIELDS:
                 errs.append(f"{sid}: {k} cannot be changed (only {', '.join(FIELDS)})")
+        if "stage" in ch:
+            scene = next(s for s in tl["scenes"] if s["id"] == sid)
+            errs += [f"{sid}: {e}" for e in stage.check_stage(ch["stage"], scene["text"])]
         if "layout" in ch and ch["layout"] not in story.LAYOUTS:
             errs.append(f"{sid}: layout {ch['layout']!r} is not one of {', '.join(story.LAYOUTS)}")
         if "camera" in ch and ch["camera"] not in story.CAMERAS:
@@ -103,7 +111,7 @@ def apply_patch(tl, patch, edit_id, groups, text):
     by = {s["id"]: s for s in new["scenes"]}
     for sid, ch in patch["scenes"].items():
         s = by[sid]
-        for k in ("layout", "camera", "transition", "note"):
+        for k in ("layout", "camera", "transition", "note", "stage"):
             if k in ch:
                 s[k] = ch[k]
         for role, look in (ch.get("cast") or {}).items():
@@ -135,7 +143,9 @@ def run(video, edit_id, ask=None, render=None, cfg=None, db=None, log=print):
         groups, lost = group(req.get("refs", []), tl)
         fs = frames.load(run_dir / "frames.json")
         for r in req.get("refs", []):
-            fs = frames.add(fs, r.get("scene") or locate(tl, r["t"]), r.get("scene_t", 0), f"edits/{edit_id}/{r.get('image', '')}", r.get("note", ""))
+            image = f"edits/{edit_id}/{r.get('image', '')}"
+            if not any(f["image"] == image for f in fs):   # a re-run has them already
+                fs = frames.add(fs, r.get("scene") or locate(tl, r["t"]), r.get("scene_t", 0), image, r.get("note", ""))
         frames.save(run_dir / "frames.json", frames.reconcile(fs, tl))
         if not groups:
             raise ValueError("no captured frame points at a Scene that is still in the film: nothing to change" + (f" ({len(lost)} orphaned)" if lost else ""))

@@ -44,12 +44,14 @@ class Render(unittest.TestCase):
                                  measure=lambda p: (-14.5, -3.0), db=self.db, log=lambda s: None, **kw)
         return res, fake
 
-    def test_a_silent_film_is_rendered_and_copied_without_loudness_or_voice_mark(self):
+    def test_a_silent_film_gets_the_soft_score_and_no_voice_mark(self):
         res, fake = self.go()
         self.assertTrue(res["ok"], res)
-        self.assertEqual(len(fake.calls), 1)
+        self.assertEqual([c[0] for c in fake.calls], ["node", "ffmpeg"])
         self.assertEqual(fake.calls[0][4:-3], ["-q", "delivery", "-f", "30", "-w", "4", "--browser-gpu", "--no-best-effort"])
-        self.assertEqual(Path(res["final"]).read_bytes(), b"raw")
+        mux = " ".join(fake.calls[1])
+        self.assertIn("score.wav -map 0:v -map 1:a -af volume=-1.5dB", mux)      # -14.5 LUFS measured, -16 wanted
+        self.assertTrue((self.tmp / "run" / "video" / "renders" / "score.wav").is_file())
         self.assertIsNone(res["voice_mark"])
         self.assertFalse((self.tmp / "run" / "NON-COMMERCIAL-VOICE.txt").exists())
         self.assertEqual([(j["workspace"], j["status"]) for j in rq.snapshot(self.db)["recent"]], [("space", "succeeded")])

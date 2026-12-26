@@ -4,6 +4,8 @@ from integrations.capabilities import ProviderCapabilities
 
 SCOPE_UPLOAD = "https://www.googleapis.com/auth/youtube.upload"
 SCOPE_READONLY = "https://www.googleapis.com/auth/youtube.readonly"
+SCOPE_ANALYTICS = "https://www.googleapis.com/auth/yt-analytics.readonly"
+SCOPE_MANAGE = "https://www.googleapis.com/auth/youtube.force-ssl"  # only to delete a video; asked for when GOOGLE_ALLOW_DELETE=true
 
 CAPABILITIES = ProviderCapabilities(
     max_duration_seconds=180,  # to be classed as a Short; longer videos still upload
@@ -18,7 +20,7 @@ CAPABILITIES = ProviderCapabilities(
     privacy_options=("private", "unlisted", "public"),
     requires_public_media_url=False,
     daily_publish_limit=None,  # governed by the API project's quota
-    required_scopes=(SCOPE_UPLOAD, SCOPE_READONLY),
+    required_scopes=(SCOPE_UPLOAD, SCOPE_READONLY, SCOPE_ANALYTICS),
     title_required=True,
     forbidden_text_characters="<>",
 )

@@ -315,7 +315,7 @@ def check_runtimes():
     names = [(n, label) for n, _, _, label in vp.IMAGES]
     if not up:
         why = "cannot be checked while Docker Desktop is not running"
-        for label in ["Docker can use the NVIDIA GPU"] + [lb for _, lb in names] + ["Ollama container (vp-ollama, :11435)"]:
+        for label in ["Docker can use the NVIDIA GPU"] + [lb for _, lb in names] + ["Ollama (Windows app, :11434)"]:
             add(g, label, "warn", why, docker_start_fix())
         return
     docker = vp.docker_exe()
@@ -335,10 +335,9 @@ def check_runtimes():
         ok = image_exists(name)
         add(g, label, "pass" if ok else "install", f"{name} · {'present, reused' if ok else 'not on this PC yet'}",
             "" if ok else INSTALL_FIX, download=not ok)
-    rc, st = run([docker, "inspect", "-f", "{{.State.Status}}", "vp-ollama"], timeout=20)
-    st = st.strip() if rc == 0 else ""
-    add(g, "Ollama container (vp-ollama, :11435)", "pass" if st == "running" else "install",
-        st if st else "not created yet", "" if st == "running" else "Nothing to do: 'Install & start' starts it")
+    code, _ = http("http://127.0.0.1:11434/api/tags", timeout=5)
+    add(g, "Ollama (Windows app, :11434)", "pass" if code == 200 else "install",
+        "running" if code == 200 else "not answering", "" if code == 200 else "Start the Ollama app")
 
 
 # ── Models (read from the Hugging Face cache, HF_HOME) ───────────────────────

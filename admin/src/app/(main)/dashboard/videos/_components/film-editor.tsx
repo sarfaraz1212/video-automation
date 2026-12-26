@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Camera, Copy, Mic, MicOff, Send, Upload, X } from "lucide-react";
+import { Camera, Copy, Images, Mic, MicOff, RotateCcw, Send, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +11,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Checkbox } from "@/components/ui/checkbox";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import type { AssetGroup } from "@/lib/api";
+
+import { AssetPicker } from "./asset-picker";
 
 type Render = { name: string; url: string; size: number; mtime: number };
 type EditRef = {
@@ -138,7 +141,7 @@ function WaitingVoice({ api, edit, onSent }: { api: string; edit: Edit; onSent: 
 }
 
 /** Plays the run's renders, captures frames into a numbered note, sends the note as an edit and follows it until the new render is ready. */
-export function FilmEditor({ runId }: { runId: string }) {
+export function FilmEditor({ runId, groups }: { runId: string; groups: AssetGroup[] }) {
   const api = `/api/videos/${encodeURIComponent(runId)}/edits`;
   const [renders, setRenders] = useState<Render[]>([]);
   const [edits, setEdits] = useState<Edit[]>([]);
@@ -146,6 +149,7 @@ export function FilmEditor({ runId }: { runId: string }) {
   const [text, setText] = useState("");
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [sending, setSending] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -257,6 +261,13 @@ export function FilmEditor({ runId }: { runId: string }) {
     setText(`${text.slice(0, at)} [${n}] ${text.slice(to)}`);
   };
 
+  // a click in the library puts the drawing at the cursor of the note; the same one may be added for several frames
+  const addAsset = (token: string) => {
+    const at = box.current?.selectionStart ?? text.length;
+    const to = box.current?.selectionEnd ?? at;
+    setText(`${text.slice(0, at)} ${token} ${text.slice(to)}`.slice(0, 4000));
+  };
+
   const seek = (t: number) => {
     if (!video.current) return;
     video.current.currentTime = t;
@@ -285,6 +296,24 @@ export function FilmEditor({ runId }: { runId: string }) {
       setText("");
       setDrafts([]);
       toast.success("Edit queued. The new render appears here when it is done.");
+      await load();
+    } catch {
+      toast.error("Could not reach the API.");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const rerun = async (id: string) => {
+    setSending(true);
+    try {
+      const res = await fetch(`${api}/${id}/rerun`, { method: "POST" });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { detail?: unknown };
+        toast.error(problem(body.detail));
+        return;
+      }
+      toast.success("Edit queued again.");
       await load();
     } catch {
       toast.error("Could not reach the API.");
@@ -420,10 +449,15 @@ export function FilmEditor({ runId }: { runId: string }) {
                 ))}
               </div>
             )}
-            <div className="flex gap-2">
-              <Button type="button" variant="outline" onClick={capture} disabled={drafts.length >= 12}>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" onClick={capture}>
                 <Camera /> Capture frame
               </Button>
+              {groups.length > 0 && (
+                <Button type="button" variant="outline" onClick={() => setPicking(!picking)} aria-expanded={picking}>
+                  <Images /> {picking ? "Close library" : "Library"}
+                </Button>
+              )}
               <Button
                 type="button"
                 variant={listening ? "destructive" : "outline"}
@@ -436,6 +470,7 @@ export function FilmEditor({ runId }: { runId: string }) {
                 <Send /> Send edit
               </Button>
             </div>
+            {picking && <AssetPicker groups={groups} text={text} onAdd={addAsset} />}
           </div>
           {edits.length > 0 && (
             <ul className="grid gap-3 border-t pt-4 text-sm">
@@ -450,6 +485,17 @@ export function FilmEditor({ runId }: { runId: string }) {
                     {e.status === "done" && e.render && (
                       <Button type="button" size="xs" variant="outline" onClick={() => setCurrent(e.render ?? "")}>
                         Watch
+                      </Button>
+                    )}
+                    {e.status === "failed" && (
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="outline"
+                        onClick={() => void rerun(e.id)}
+                        disabled={busy || sending}
+                      >
+                        <RotateCcw /> Re-run
                       </Button>
                     )}
                   </div>

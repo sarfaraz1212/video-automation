@@ -22,9 +22,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import envcfg
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_MODEL = "claude-sonnet-5-5"
-DEFAULT_VISION_MODEL = "claude-sonnet-5-5"
+DEFAULT_MODEL = "claude-sonnet-5-6"
+DEFAULT_VISION_MODEL = "claude-sonnet-5-6"
 DEFAULT_EFFORT = "high"
+MODEL_IDS = {"sonnet": "claude-sonnet-5-6", "opus": "claude-opus-5-6"}   # the admin panel's names -> Claude model ids
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
+
+
+def use_brief(run_dir, env=None):
+    """The brief's model and thinking choice, for this process and its children. A variable the operator set still wins."""
+    env = os.environ if env is None else env
+    try:
+        brief = json.loads((Path(run_dir) / "brief.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return                                  # the step itself reports a missing or broken brief
+    if brief.get("model") in MODEL_IDS:
+        env.setdefault("VP_CLAUDE_MODEL", MODEL_IDS[brief["model"]])
+    if brief.get("effort") in EFFORTS:          # "" leaves each step its own level
+        env.setdefault("VP_CLAUDE_EFFORT", brief["effort"])
 
 
 class LimitReached(RuntimeError):
@@ -49,10 +64,11 @@ def model_for(role, env=None, cfg=None, model=None):
     return env.get("VP_CLAUDE_MODEL") or env.get("CLAUDE_MODEL") or model or cfg.get("claude_model") or DEFAULT_MODEL
 
 
-def effort_for(env=None, cfg=None):
+def effort_for(env=None, cfg=None, effort=None):
+    """`effort` is what the caller asks for this one call (the storyboard asks for high): it beats env.json, but not the environment."""
     env = os.environ if env is None else env
     cfg = cfg if cfg is not None else {}
-    return env.get("VP_CLAUDE_EFFORT") or cfg.get("claude_effort") or DEFAULT_EFFORT
+    return env.get("VP_CLAUDE_EFFORT") or effort or cfg.get("claude_effort") or DEFAULT_EFFORT
 
 
 def _exe(cfg, which=shutil.which, home=None):
@@ -71,13 +87,14 @@ def _exe(cfg, which=shutil.which, home=None):
     raise RuntimeError("the Claude CLI was not found: set claude in env.json or VP_CLAUDE_CMD")
 
 
-def command(prompt, *, role="writer", tools=("Read",), add_dirs=(), permission_mode=None, env=None, cfg=None, which=shutil.which, home=None, model=None, resume=None):
-    """(args, stdin). The stand-in (VP_CLAUDE_CMD) gets the prompt on stdin and no flags; the real CLI gets the prompt with -p."""
+def command(prompt, *, role="writer", tools=("Read",), add_dirs=(), permission_mode=None, env=None, cfg=None, which=shutil.which, home=None, model=None, resume=None, effort=None):
+    """(args, stdin). The stand-in (VP_CLAUDE_CMD) gets the prompt on stdin and no flags; the real CLI gets the prompt with -p (on stdin when it is long)."""
     env = os.environ if env is None else env
     cfg = cfg if cfg is not None else {}
     if env.get("VP_CLAUDE_CMD"):
         return [t.strip('"') for t in shlex.split(env["VP_CLAUDE_CMD"], posix=False)], prompt
-    args = [_exe(cfg, which, home), "-p", prompt, "--model", model_for(role, env, cfg, model), "--effort", effort_for(env, cfg),
+    long = len(prompt) > 8000                                 # Windows caps a command line near 32k characters (WinError 206): a long prompt goes on stdin
+    args = [_exe(cfg, which, home), "-p", *([] if long else [prompt]), "--model", model_for(role, env, cfg, model), "--effort", effort_for(env, cfg, effort),
             "--output-format", "json", "--allowedTools", ",".join(tools), "--strict-mcp-config",   # no connectors: ~29k tokens a request
             "--setting-sources", "project"]          # not the operator's own settings: their plugins and hooks (a style skill, say) would ride along in every session
     names = list(dict.fromkeys(re.match(r"\s*(\w+)", x).group(1) for x in re.split(r",(?![^(]*\))", ",".join(tools)) if x.strip()))
@@ -92,7 +109,7 @@ def command(prompt, *, role="writer", tools=("Read",), add_dirs=(), permission_m
         args += ["--add-dir", str(d)]
     if resume:                                                # carry on an earlier session: its whole conversation, read from the cache
         args += ["--resume", resume]
-    return args, None
+    return args, (prompt if long else None)
 
 
 def parse(stdout):
@@ -175,7 +192,7 @@ def _cost_so_far(log, session_id):
     return None
 
 
-def run(prompt, *, role="writer", cwd=None, tools=("Read",), add_dirs=(), permission_mode=None, timeout=1800, label="", env=None, cfg=None, usage_log=None, model=None,
+def run(prompt, *, role="writer", cwd=None, tools=("Read",), add_dirs=(), permission_mode=None, timeout=1800, label="", env=None, cfg=None, usage_log=None, model=None, effort=None,
         resume=None):
     """Runs one Claude session and returns {text, raw, cost, usage, session_id, seconds}. `resume` (a session_id) carries on that session. Raises RuntimeError on a non-zero exit, a timeout or an error result."""
     env = os.environ if env is None else env
@@ -184,12 +201,12 @@ def run(prompt, *, role="writer", cwd=None, tools=("Read",), add_dirs=(), permis
             cfg = envcfg.load()
         except OSError:
             cfg = {}
-    args, stdin = command(prompt, role=role, tools=tools, add_dirs=add_dirs, permission_mode=permission_mode, env=env, cfg=cfg, model=model, resume=resume)
+    args, stdin = command(prompt, role=role, tools=tools, add_dirs=add_dirs, permission_mode=permission_mode, env=env, cfg=cfg, model=model, resume=resume, effort=effort)
     log = Path(usage_log) if usage_log else usage_log_path(env)
     held = _one_at_a_time(log.with_suffix(".lock"), cwd, label)    # never two Claude sessions at once (the lock sits by the usage log)
     if env.get("VP_CLAUDE_CMD") and not usage_log and not env.get("VP_CLAUDE_USAGE_LOG"):
         log = None    # a test's stand-in with no log of its own: its fake rows must not reach the real log (watch_pipeline reads its last line)
-    entry = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "label": label, "role": role, "model": model_for(role, env, cfg, model), "effort": effort_for(env, cfg), "ok": False}
+    entry = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "label": label, "role": role, "model": model_for(role, env, cfg, model), "effort": effort_for(env, cfg, effort), "ok": False}
     t0 = time.time()
     try:
         child_env = {**os.environ, **{k: v for k, v in env.items() if isinstance(v, str)}} if env is not os.environ else None

@@ -47,6 +47,14 @@ class Fakes:
                 return json.dumps(ANALYSIS)
             if label == "script":
                 return json.dumps(next(self.script_replies) if self.script_replies else self.script)
+            if "SHADOW-PUPPET" in prompt:       # a plan for the theatre: every scene has a stage whose beats are on words of its own narration
+                scenes = []
+                for sid, narr in re.findall(r"^(s\d\d) \[.*?\| narration: (.*)$", prompt, re.M):
+                    w = narr.split()
+                    scenes.append({"segment": sid, "camera": "push", "transition": None, "note": "",
+                                   "stage": {"set": "palace", "actors": [{"id": "king", "role": "king", "at": "center"}, {"id": "noble", "role": "noble", "at": "offstage-left"}], "props": [{"id": "throne", "kind": "throne", "at": "right"}],
+                                             "beats": [{"at": w[1].strip(".,"), "who": "noble", "do": "enter", "to": "left"}, {"at": w[4].strip(".,"), "who": "king", "do": "speak"}]}})
+                return json.dumps({"scenes": scenes})
             ids = re.findall(r"^(s\d\d) \[", prompt, re.M)               # the plan is made for the segments the prompt shows (a trimmed script has fewer)
             return json.dumps(make_plan({"segments": [{"id": i} for i in ids]}))
         return ask
@@ -106,8 +114,8 @@ class Case(unittest.TestCase):
         finally:
             con.close()
 
-    def new(self, n=5):
-        return chapter.create(self.db, "bk1", n, runs=self.runs, style="flat-vector")
+    def new(self, n=5, style="flat-vector"):
+        return chapter.create(self.db, "bk1", n, runs=self.runs, style=style)
 
     def go(self, run_id, confirm=False):
         return chapter.run(self.db, run_id, runs=self.runs, deps=self.deps, confirm=confirm, log=lambda s: None)
@@ -140,6 +148,18 @@ class Create(Case):
         self.assertEqual(self.fk.narrate_kw[-1]["language"], "Hindi")
         with self.assertRaises(ValueError):
             chapter.create(self.db, "bk1", 5, runs=self.runs, style="flat-vector", language="Klingon")
+
+    def test_a_shadow_puppet_video_is_planned_as_stages_and_built_as_the_theatre(self):
+        rid = self.new(style="shadow-puppet")
+        self.go(rid)
+        self.approve(rid)
+        self.assertEqual(self.go(rid)["state"], "done")
+        self.assertIn("SHADOW-PUPPET", next(p for p in self.fk.prompts if "SHADOW-PUPPET" in p))
+        tl = json.loads((self.runs / rid / "timeline.json").read_text(encoding="utf-8"))
+        self.assertTrue(all(sc["stage"]["set"] == "palace" and sc["layout"] == "stage" for sc in tl["scenes"]))
+        looks = json.loads((self.runs / rid / "looks.json").read_text(encoding="utf-8"))
+        self.assertEqual((looks["sets"], looks["roles"], looks["props"]), (["palace"], ["king", "noble"], ["throne"]))
+        self.assertEqual(tl["title"], "Never outshine")
 
     def test_regenerating_makes_a_new_version_and_keeps_the_old_one(self):
         a, b = self.new(), self.new()

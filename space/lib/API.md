@@ -37,32 +37,49 @@ A point on a smooth curve through `points` (arrays `[x, y, z]` or Vector3), x fr
 
 ## Filming a planet close up
 
-### `view(position, at, target)`
-Puts the camera at `position` (array or Vector3), turned to `target` (default the origin), which then stands at screen height `at` (0 top, 1 bottom; default 0.5). Use it in `update` instead of `lookAt`. `k.view(k.swing([0, 0, 8], [2, 1, 3], k.ease(b(0))), 0.62)`
+A planet is always shown whole: its complete disc (and for Saturn and Uranus the complete rings) inside the frame with room round it, and below the words, which fill the top 540 pixels. `k.shot` and `k.frame` work out the camera's distance and lens so that this holds, and the sphere is drawn exactly round. In a planet close-up they are the only way to move the camera; the program checks every tenth of a second.
+
+### `shot(id, keys, t)`
+The camera of a close-up: a smooth path round planet `id` through `keys`, set for time `t` (call it in `update`, after the planet's rotation). Each key is `{t, az, el, size, at, roll}`:
+- `t` Scene seconds; the keys cover 0 to `k.duration`.
+- `az`, `el` the direction from the planet to the camera in degrees: `az` round the planet (0: from +z, 90: from +x), `el` above its equator plane (-89 to 89). Instead: `from: [x, y, z]`, or `from: k.over(id, lat, lon, 1)` to stand over a place.
+- `size` 0.3 to 1: 1 is as large as a whole planet can be (960 pixels across; with rings the whole ring system fills that), 0.6 is small in the sky. A modest approach is 0.7 to 1.
+- `at` 0 to 1: where it stands in the free room, 0 just under the words, 1 at the bottom (default 0.5). `side` the same from left to right.
+- `roll` the picture turned about the camera's axis, radians (default 0). For ringed planets a roll of 0.9 to 1.3 stands the rings steeply, so that they fill the tall frame and the globe can be larger.
+The path runs smoothly through the keys and never jumps. A flight hands some close-ups over: then the key at t = 0 is the program's (where the flight ended), and the path starts from rest there. `k.shot('mars', [{t: 0, az: 10, el: 5, size: 0.7}, {t: k.duration, az: -40, el: -8, size: 1}], t)`
+
+### `frame(id, options)`
+One such picture, without a path: `{az, el, from, size, at, side, roll}`. `k.frame('venus', { az: 20, el: 10, size: 0.9 })`
 
 ### `over(id, lat, lon, distance)`
-The point `distance` from planet `id`'s centre, straight above that latitude and longitude of its picture, as the planet is turned now (set its rotation first). Returns a Vector3. `k.view(k.over('mars', -10, -72, 3), 0.6)`
+The point `distance` from planet `id`'s centre, straight above that latitude and longitude of its picture, as the planet is turned now (set its rotation first). Returns a Vector3. `{t: 3, from: k.over('mars', -10, -72, 1), size: 1}`
 
 ### `swing(a, b, x)`
 From position a (x = 0) to position b (x = 1) around the origin: the direction turns and the distance changes, so the camera never cuts through the planet. Returns a Vector3.
 
+### `view(position, at, target)`
+Puts the camera at `position` (array or Vector3), turned to `target` (default the origin), which then stands at screen height `at` (0 top, 1 bottom; default 0.5). For Scenes that are not planet close-ups.
+
 ## A spaceship: the travel flight
 
-The ship is seen only on the way between planets, from behind, in a flight the program writes. A Scene at a planet has no ship.
+The ship is seen only on the way between planets, from behind, in a flight the program writes. A Scene at a planet has no ship. The ship is the library's own detailed model.
 
 ### `chase(path, options)`
-Makes the ship (the Body `ship`, registered) and returns `drive(x, t, look)`; call it in `update`. `path` is 2 or more points `[x, y, z]` the ship flies through, `x` is 0 (first) to 1 (last) along it, `t` the Scene's seconds (for the floating), `look` an optional `[x, y, z]` to keep ahead in view, usually a planet's centre: it then stands above the ship, about a third of the way down the frame. `{size: 0.25 (the ship's length), distance: 4.8 (ship lengths the camera is behind)}`. The ship banks in curves and the camera follows a little late. Without `look` the camera looks along the path. Keep the path mostly level, and at least 1.6 radii from a planet's centre. Fly forward all the time: `x` grows at an even speed. `const drive = k.chase([[0, 0, 8], [1, 0.2, 4], [3, 0.4, 0]]); update(t) { drive(t / k.duration, t, [0, 0, 0]); }`
+Makes the ship (the Body `ship`, registered) and returns `drive(x, t, look)`; call it in `update`. `path` is 2 or more points `[x, y, z]` the ship flies through, `x` is 0 (first) to 1 (last) along it, `t` the Scene's seconds (for the floating), `look` an optional `[x, y, z]` to keep ahead in view, usually a planet's centre: it then stands above the ship, about a third of the way down the frame. `{size: 0.25 (the ship's length), distance: 3.5 (ship lengths the camera is behind)}`. The ship banks in curves and the camera follows a little late. Without `look` the camera looks along the path. Keep the path mostly level, and at least 1.6 radii from a planet's centre. Fly forward all the time: `x` grows at an even speed. `const drive = k.chase([[0, 0, 8], [1, 0.2, 4], [3, 0.4, 0]]); update(t) { drive(t / k.duration, t, [0, 0, 0]); }`
 
 ### `cruise(id, options)`
-A whole travel leg to planet `id`, written by the program: stars, the ship coming into view from below, streaming dust, the planet growing from a dot; at the end the ship runs ahead out of sight and the camera settles on the planet. Returns `go(x, t)`. `{from: 90, speed: 9}`. `const go = k.cruise('venus'); update(t) { go(t / k.duration, t); }`
+A whole travel leg to planet `id`, written by the program: the sky, the ship coming into view from below, stars streaking past, the planet growing from a dot; at the end the ship runs ahead out of sight and the camera settles on the planet. Returns `go(x, t)`. `{from: 90}`. `const go = k.cruise('venus'); update(t) { go(t / k.duration, t); }`
+
+### `ship(options)`
+The spaceship alone, for a shot of your own (never in a planet close-up): a Body `ship`, nose along +x. `{size: 0.25 (its length)}`. `const craft = k.ship({ size: 0.4 })`
 
 ## Every Scene
 
 ### `sunlight(options)`
-The one sun: `{from: [5, 2, 4], intensity: 3, color: 0xffffff}`, plus a very faint fill light. `from` is the direction the light comes from; behind the camera and to one side gives a lit face with a soft night edge, `from` behind the body gives a thin lit crescent. Returns the light. Use it or `star`, not both. `k.sunlight({ from: [4, 1.5, 3] })`
+The one sun: `{from: [5, 2, 4], intensity: 3, color: 0xffffff}`, plus a very faint fill light. `from` is the direction the light comes from; keep it behind the camera and to one side (the angle planet to light and planet to camera about 30 to 80 degrees), so that the side we see is lit with a soft night edge; turn it with the camera when the camera goes round. A night side or a thin crescent only where the words ask for it. Returns the light. Use it or `star`, not both. `k.sunlight({ from: [4, 1.5, 3] })`
 
 ### `stars(options)`
-The sky: sharp stars and a faint Milky Way, at every distance. `{density: the look's stars, 0 to 1}`. Returns a group. `k.stars()`
+The deep sky: a photograph of the Milky Way with its dust lanes, two distant galaxies, and stars at two depths. It keeps the Milky Way in view from any side, and darkens under the words. `{density: the look's stars, 0 to 1}`. Returns a group. `k.stars()`
 
 ## Bodies
 

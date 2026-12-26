@@ -36,7 +36,7 @@ STALE = 2 * 3600   # longer than one scene session (claude_cli timeout 3600 s) o
 
 
 class RefIn(BaseModel):
-    n: int = Field(ge=1, le=50)
+    n: int = Field(ge=1)
     t: float = Field(ge=0)
     image: str
     note: str = Field(default="", max_length=1000)   # this frame's own instruction; the edit's text stays the note for the whole edit
@@ -45,7 +45,7 @@ class RefIn(BaseModel):
 class EditIn(BaseModel):
     text: str = Field(min_length=1, max_length=4000)
     render: str | None = Field(default=None, max_length=300)
-    refs: list[RefIn] = Field(default_factory=list, max_length=12)
+    refs: list[RefIn] = Field(default_factory=list)   # any number of frames (user, 2026-12-16)
 
 
 def film_dir(run_id: str) -> Path:
@@ -99,8 +99,10 @@ def launch(video: Path, edit_id: str) -> None:
     """Starts the edit agent detached from the API, so a restart of the API does not stop it."""
     # CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW: a hidden console its children (claude, node, ffmpeg) share; DETACHED_PROCESS would give each child a window of its own
     flags = 0x00000200 | 0x08000000 if os.name == "nt" else 0
-    # a Book Animation project has a timeline.json of its own: it is edited by its own agent, never by the one with the Sikh prompts
-    agent = ["-m", "book.edit_agent"] if (video / "project" / "timeline.json").is_file() else [str(ROOT / "scripts" / "edit_agent.py")]
+    # a Book or Space project has a timeline.json of its own: it is edited by its own agent, never by the one with the Sikh prompts
+    agent = [str(ROOT / "scripts" / "edit_agent.py")]
+    if (video / "project" / "timeline.json").is_file():
+        agent = ["-m", "space.edit_agent" if _json(video / "project" / "timeline.json").get("workspace") == "space" else "book.edit_agent"]
     with (video / "edits" / edit_id / "edit.log").open("ab") as log:
         subprocess.Popen([envcfg.load()["python"], "-X", "utf8", "-B", *agent, str(video), edit_id],
                          cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, creationflags=flags)
@@ -115,7 +117,8 @@ def _view(run_id: str, folder: Path) -> dict:
     return {**request, **status, "id": folder.name, "watched": request.get("render"), "refs": refs, "render_url": f"{base}/renders/{quote(render)}" if render else None}
 
 
-def create(db, run_id: str, body: EditIn) -> dict:
+def _free(db, run_id: str) -> tuple[Path, list[Path]]:
+    """(video folder, edit folders) of a video an edit may start on now; 404 or 409 otherwise."""
     run = get_run(db, run_id)
     if run is None:
         raise HTTPException(status_code=404, detail=f"no video {run_id}")
@@ -126,9 +129,18 @@ def create(db, run_id: str, body: EditIn) -> dict:
     folders = sorted(p for p in edits.glob("*") if re.fullmatch(r"\d{3}", p.name)) if edits.is_dir() else []
     if any(_status(p)["status"] in ACTIVE for p in folders):
         raise HTTPException(status_code=409, detail="Another edit of this video is queued or running.")
+    return video, folders
+
+
+def create(db, run_id: str, body: EditIn) -> dict:
+    video, folders = _free(db, run_id)
+    edits = video / "edits"
     if len({r.n for r in body.refs}) != len(body.refs):
         raise HTTPException(status_code=422, detail="two captured frames have the same number")
     images = [decode_image(r.image) for r in body.refs]
+    waiting = next((p for p in folders if _status(p)["status"] == "waiting"), None)
+    if waiting:   # an edit waits for the user's take: the new note joins it, so one render carries every change (user, 2026-12-24)
+        return _join(run_id, video, waiting, body, images)
     edit_id = f"{int(folders[-1].name) + 1:03d}" if folders else "001"
     folder = edits / edit_id
     folder.mkdir(parents=True)
@@ -146,9 +158,27 @@ def create(db, run_id: str, body: EditIn) -> dict:
     return _view(run_id, folder)
 
 
+def _join(run_id: str, video: Path, folder: Path, body: EditIn, images: list) -> dict:
+    """Adds a note and its frames to the waiting edit: frames numbered after its own ([1] in the note follows), then it plans again."""
+    request = _json(folder / "request.json")
+    shift = max((r["n"] for r in request.get("refs", [])), default=0)
+    numbers = {r.n for r in body.refs}
+    text = re.sub(r"\[(\d+)\]", lambda m: f"[{int(m.group(1)) + shift}]" if int(m.group(1)) in numbers else m.group(0), body.text)
+    for r, (raw, ext) in zip(body.refs, images):
+        scene, scene_t, shot = edit_agent.locate(video, r.t)
+        n = r.n + shift
+        (folder / f"frame-{n}.{ext}").write_bytes(raw)
+        request.setdefault("refs", []).append({"n": n, "t": r.t, "scene": scene, "scene_t": scene_t, "shot": shot, "image": f"frame-{n}.{ext}",
+                                               **({"note": r.note.strip()} if r.note.strip() else {})})
+    request["text"] = f"{request['text']}\n\nAlso: {text}"
+    _write(folder / "request.json", request)
+    (folder / "words-plan.json").unlink(missing_ok=True)   # edit_agent reuses its word plan after a take: plan again with the whole note
+    return _requeue(run_id, video, folder)
+
+
 def listing(run_id: str) -> dict:
     video = film_dir(run_id)
-    renders = sorted((p for p in (video / "renders").glob("*.mp4")), key=lambda p: p.stat().st_mtime, reverse=True) if (video / "renders").is_dir() else []
+    renders = sorted((p for p in (video / "renders").glob("*.mp4") if not p.stem.endswith("-thumb-upload")), key=lambda p: p.stat().st_mtime, reverse=True) if (video / "renders").is_dir() else []
     folders = sorted((p for p in (video / "edits").glob("*") if re.fullmatch(r"\d{3}", p.name)), reverse=True) if (video / "edits").is_dir() else []
     return {"renders": [{"name": p.name, "url": f"/api/videos/{quote(run_id)}/renders/{quote(p.name)}", "size": p.stat().st_size, "mtime": p.stat().st_mtime} for p in renders],
             "edits": [_view(run_id, p) for p in folders]}
@@ -165,9 +195,24 @@ def save_voice(run_id: str, edit_id: str, body: bytes) -> dict:
     if _status(folder)["status"] != "waiting":
         raise HTTPException(status_code=409, detail="This edit is not waiting for a voice.")
     voice.save_mp3(folder / "take.mp3", body)
+    return _requeue(run_id, video, folder)
+
+
+def rerun(db, run_id: str, edit_id: str) -> dict:
+    """A failed edit (a usage limit, a crash) again: the same folder, so the note and the frames are not captured twice."""
+    video, folders = _free(db, run_id)
+    folder = next((p for p in folders if p.name == edit_id), None)
+    if not folder:
+        raise HTTPException(status_code=404, detail="no such edit")
+    if _status(folder)["status"] != "failed":
+        raise HTTPException(status_code=409, detail="Only a failed edit can be run again.")
+    return _requeue(run_id, video, folder)
+
+
+def _requeue(run_id: str, video: Path, folder: Path) -> dict:
     _write(folder / "status.json", {**_status(folder), "status": "queued", "step": "queued", "message": ""})
     try:
-        launch(video, edit_id)
+        launch(video, folder.name)
     except Exception as e:  # noqa: BLE001
         _write(folder / "status.json", {**_status(folder), "status": "failed", "message": f"the edit agent did not start: {e}"})
     return _view(run_id, folder)

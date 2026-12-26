@@ -52,6 +52,9 @@ export function groundFight(S, name, t0, t1, o) {
   const ROWS = [{ y: 1622, k: 0.94, n: 3, xa: 340, xd: 740, dx: 132 }, { y: 1716, k: 1.1, n: 3, xa: 384, xd: 696, dx: 152 }, { y: 1814, k: 1.3, n: 3, xa: 432, xd: 648, dx: 168 }];
   const aId = (r, i) => `${pre}-a${r}${i}`, dId = (r, i) => `${pre}-d${r}${i}`;
   const hitX = 546, hitY = 1640;
+  const fallen = new Set();
+  const nFall = o.falls ?? 3, plan = [[dId(2, 0), 0.74, 'd'], [dId(1, 0), 1.0, 'd'], [aId(2, 0), 1.22, 'a'], [dId(2, 2), 1.1, 'd']].slice(0, nFall);
+  plan.forEach(([id, rel]) => { if (rel <= T - 0.25) fallen.add(id); });
   // ----- the two sides, back row to front row -----
   let men = '';
   ROWS.forEach((R, r) => {
@@ -59,9 +62,9 @@ export function groundFight(S, name, t0, t1, o) {
     for (let i = 0; i < R.n; i++) {
       const front = r === 2;
       if (front && i === 1 && o.hero) a += man(`${pre}-H`, PAL.zorawar, 'hero', R.k, { X: R.xa - i * R.dx, Y: R.y, arms: P.swordUp(), ex: { e: 'O', m: 'O' } });
-      else a += jawan(aId(r, i), R.xa - i * R.dx, R.y, R.k, false, A.type, wp(A.weapon, i + r), { phase: (i + r) % 2 === 1 });
+      else a += (A.draw || jawan)(aId(r, i), R.xa - i * R.dx, R.y, R.k, false, A.type, wp(A.weapon, i + r), { phase: (i + r) % 2 === 1, angry: true, dead: fallen.has(aId(r, i)) && 'later' });
       if (front && i === 1 && o.leader) d += man(`${pre}-L`, o.leader.pal, 'man', R.k, { X: R.xd + i * R.dx, Y: R.y, flip: true, arms: P.swordUp(), ex: o.leader.ex || { e: 'W', m: 'O' } });
-      else d += jawan(dId(r, i), R.xd + i * R.dx, R.y, R.k, true, D.type, wp(D.weapon, i + r + 1), { phase: (i + r) % 2 === 0 });
+      else d += (D.draw || jawan)(dId(r, i), R.xd + i * R.dx, R.y, R.k, true, D.type, wp(D.weapon, i + r + 1), { phase: (i + r) % 2 === 0, angry: true, dead: fallen.has(dId(r, i)) && 'later' });
     }
     men += `<g class="${pre}-A">${a}</g><g class="${pre}-D">${d}</g>`;
   });
@@ -70,12 +73,23 @@ export function groundFight(S, name, t0, t1, o) {
   const strike = (id, ts, big) => `arms('#${id}', ${r2(ts)}, 0, ${big ? -74 : -58}, 0.12, 'power2.out'); arms('#${id}', ${r2(ts + 0.12)}, ${big ? -74 : -58}, 36, 0.1, 'power3.in'); arms('#${id}', ${r2(ts + 0.24)}, 36, 0, 0.22);`;
   const men2 = [];   // [id, side] of every jawan that can strike (the hero and the leader are toons and have their own arms)
   ROWS.forEach((R, r) => { for (let i = 0; i < R.n; i++) { if (!(r === 2 && i === 1 && o.hero)) men2.push([aId(r, i), 'a']); if (!(r === 2 && i === 1 && o.leader)) men2.push([dId(r, i), 'd']); } });
-  let js = `jog('.${pre}-A', ${t0}, 0.38, 0.19); move('.${pre}-A', ${t0}, 0.4, { x: -170 }, { x: 0 }, 'power2.out'); move('.${pre}-A', ${tc}, ${r2(T - 0.4)}, { x: 0 }, { x: 48 }, 'power1.out');`;
-  const fallen = new Set();
-  const nFall = o.falls ?? 3, plan = [[dId(2, 0), 0.74, 'd'], [dId(1, 0), 1.0, 'd'], [aId(2, 0), 1.22, 'a'], [dId(2, 2), 1.1, 'd']].slice(0, nFall);
-  plan.forEach(([id, rel]) => { if (rel <= T - 0.25) fallen.add(id); });
+  let js = `jog('.${pre}-A', ${t0}, 0.38, 0.19); move('.${pre}-A', ${t0}, 0.4, { x: -170 }, { x: 0 }, 'power2.out'); move('.${pre}-A', ${tc}, ${r2(T - 0.4)}, { x: 0 }, { x: ${o.plain ? 110 : 48} }, 'power1.out');`;   // a plain fight closes right up
+  // a plain fight: every man on both sides holds his sword high and chops, again and again. A puppet (o.atk.draw / o.def.draw,
+  // the Nihang) swings from its own shoulder and lunges from the waist; its .wa group pivots at the feet, so strike() would not do.
+  if (o.plain) men2.forEach(([id, side], idx) => {
+    const puppet = !!(side === 'a' ? A.draw : D.draw), live = !fallen.has(id);
+    const s0 = r2(t0 + 0.3 + (idx * 0.137) % 0.5), n = Math.max(1, Math.floor((t0 + T - 0.1 - s0) / 0.5));
+    if (puppet) {
+      const beat = (sel, a, b) => `tl.fromTo('#${id} ${sel}', { attr: { transform: 'rotate(${a})' } }, { attr: { transform: 'rotate(${b})' }, duration: 0.2, ease: 'power2.in', yoyo: true, repeat: ${n * 2 - 1}, repeatDelay: 0.05, immediateRender: false }, ${s0});`;
+      js += ` tl.set('#${id} .aB', { attr: { transform: 'rotate(-155)' } }, ${t0}); tl.set('#${id} .aBf', { attr: { transform: 'rotate(-10)' } }, ${t0});`;
+      if (live) js += ` ${beat('.aB', -155, -50)} ${beat('.up', -5, 11)}`;
+    } else {
+      js += ` arms('#${id}', ${t0}, -135, -135, 0.01);`;
+      if (live) for (let i = 0; i < n; i++) js += ` arms('#${id}', ${r2(s0 + i * 0.5)}, -135, -35, 0.2, 'power2.in'); arms('#${id}', ${r2(s0 + i * 0.5 + 0.25)}, -35, -135, 0.2);`;
+    }
+  });
   men2.forEach(([id, side], idx) => {
-    if (fallen.has(id)) return;                                                // a man who falls does not strike again
+    if (fallen.has(id) || o.plain) return;                                     // a man who falls does not strike again
     const att = side === 'a', ts = t0 + (att ? 0.44 : 0.52) + (idx % 4) * 0.08;
     js += ` ${strike(id, ts, att)}`;
     if (ts + 0.62 < t0 + T - 0.35) js += ` ${strike(id, ts + 0.6, !att)}`;
@@ -87,7 +101,7 @@ export function groundFight(S, name, t0, t1, o) {
   }
   S.J(js);
   // the defenders are shoved back (jolt, then slide) and lean away
-  recoil(S, `.${pre}-D`, tc, 96, { d: 1.1, dip: 10 });
+  recoil(S, `.${pre}-D`, tc, o.plain ? 40 : 96, { d: 1.1, dip: o.plain ? 3 : 10 });
   // falls: the man tips back over his heels (rotate about his feet), his shadow goes, his weapon drops beside him
   let drops = '';
   plan.forEach(([id, rel, side]) => {
@@ -95,9 +109,12 @@ export function groundFight(S, name, t0, t1, o) {
     const tf = r2(t0 + rel), r = Number(id.match(/-[ad](\d)/)[1]), R = ROWS[r], i = Number(id.slice(-1));
     const x = side === 'a' ? R.xa - i * R.dx : R.xd + i * R.dx, dir = side === 'a' ? -1 : 1;     // the way he falls (away from the enemy)
     S.J(`tl.fromTo('#${id}', { attr: { transform: 'rotate(0)' } }, { attr: { transform: 'rotate(${-84})' }, duration: 0.3, ease: 'power2.in', immediateRender: false }, ${tf}); tl.to('#${id} > ellipse', { opacity: 0, duration: 0.12 }, ${r2(tf + 0.22)}); tl.set('#${id}-wa', { opacity: 0 }, ${r2(tf + 0.04)});`);
+    if (!(side === 'a' ? A.draw : D.draw)) S.J(`tl.set('#${id}-xx', { opacity: 1 }, ${r2(tf + 0.18)});`);   // a puppet has no crosses
+    if (!(side === 'a' ? A.draw : D.draw)) {                                   // a puppet keeps his sword in his hand: no second one
     const kind = (side === 'a' ? wp(A.weapon, i + r) : wp(D.weapon, i + r + 1)) === 'spear' ? 'spear' : 'sword', dk = r1(R.k * 0.9);
     drops += `<g transform="translate(${r1(x + dir * 70 * R.k)},${r1(R.y + 6)}) rotate(${dir * 7}) scale(${dk})"><g id="${id}-dw" opacity="0">${dropped(kind)}</g></g>`;
     S.J(`tl.fromTo('#${id}-dw', { y: -170, opacity: 0 }, { y: 0, opacity: 1, duration: 0.34, ease: 'power2.in', immediateRender: false }, ${r2(tf + 0.06)});`);
+    }
     S.sfx('thud', tf + 0.22, 0.34);
     drops += puff(S, x + dir * 40 * R.k, R.y - 10, r2(tf + 0.24), 0.55 * R.k, 0.9, 'smokeG', 3);
   });
@@ -108,10 +125,13 @@ export function groundFight(S, name, t0, t1, o) {
       tl.fromTo('${L}-fig', { x: 0 }, { x: -44, duration: 0.3, ease: 'power2.out', immediateRender: false }, ${tl_}); face('${L}', ${tl_}, 'W', 'O'); brow('${L}', ${tl_}, -10, 0.1); swing('${L}', ${r2(t0 + 0.46)}, 0, 40, 0.14, 'power2.in'); swing('${L}', ${r2(t0 + 0.6)}, 40, -10, 0.3, 'power2.out');`);
   }
   // sparks and sound
-  let fx = hit(S, hitX, hitY, tc, 1.0) + hit(S, hitX + 46, hitY - 36, r2(t0 + 0.86), 0.8) + puff(S, hitX - 10, 1750, tc, 1.2, 1.2, 'smokeG', 5);
-  if (T > 1.5) fx += hit(S, hitX + 20, hitY - 10, r2(t0 + 1.3), 0.7);
-  shake(S, tc, 16, 7);
-  S.sfx('clash', tc, 0.6); S.sfx('clang', t0 + 0.78, 0.4); S.sfx('slash', t0 + 0.55, 0.4); S.sfx('slash', t0 + 1.05, 0.34); S.sfx('yell', t0 + 0.05, 0.24, { from: 2.6, len: Math.min(2.2, r2(T - 0.1)), fout: 0.5 });
+  let fx = puff(S, hitX - 10, 1750, tc, 1.2, 1.2, 'smokeG', 5);
+  if (!o.plain) {
+    fx += hit(S, hitX, hitY, tc, 1.0) + hit(S, hitX + 46, hitY - 36, r2(t0 + 0.86), 0.8);
+    if (T > 1.5) fx += hit(S, hitX + 20, hitY - 10, r2(t0 + 1.3), 0.7);
+    shake(S, tc, 16, 7);
+  }
+  S.sfx('clash', tc, 0.6); S.sfx('clang', t0 + 0.78, 0.4); S.sfx('slash', t0 + 0.55, 0.4); S.sfx('slash', t0 + 1.05, 0.34); if (!o.plain) S.sfx('yell', t0 + 0.05, 0.24, { from: 2.6, len: Math.min(2.2, r2(T - 0.1)), fout: 0.5 });
   // ----- the fort or camp that fell burns behind -----
   let burn = '';
   if (o.burn) burn = burning(S, `${pre}-bn`, o.burn, o.burn.t ?? t0, t1);
@@ -120,8 +140,11 @@ export function groundFight(S, name, t0, t1, o) {
   const sh = shot(S, name, t0, t1, { kind: 'fight', cam: [1.0, 540, cy], layers });
   // the punch-in about a second after the contact, then a slow push
   const tp = r2(t0 + (o.punchAt ?? 1.0));
-  punch(S, sh, tp, 1.06, 0.1, 0.1);
-  if (t1 - tp - 0.1 > 0.2) cam(sh, r2(tp + 0.1), r2(t1 - tp - 0.1), [1.09, 540, cy], 'none');
-  S.fights.push({ sid: sh.sid, falls: fallen.size, recoil: true, punch: true, blur: true, burn: !!o.burn, burnNeeded: !!o.burnNeeded });
+  if (o.plain) cam(sh, r2(t0), r2(t1 - t0), [1.08, 540, cy], 'none');
+  else {
+    punch(S, sh, tp, 1.06, 0.1, 0.1);
+    if (t1 - tp - 0.1 > 0.2) cam(sh, r2(tp + 0.1), r2(t1 - tp - 0.1), [1.09, 540, cy], 'none');
+  }
+  S.fights.push({ sid: sh.sid, falls: fallen.size, recoil: true, punch: !o.plain, blur: !o.plain, plain: !!o.plain, burn: !!o.burn, burnNeeded: !!o.burnNeeded });
   return sh;
 }

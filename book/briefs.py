@@ -58,3 +58,26 @@ Reply with ONE JSON object and nothing else:
 SCRIPT SEGMENTS:
 {segments}
 """
+
+
+STAGE_PLAN = """Plan the animation of this narrated explainer as a SHADOW-PUPPET THEATRE: coloured cut-out puppets act on a lit cloth screen, one Scene per script segment, in the same order.
+What happens on the screen must make sense for what the narration says in that segment, and happen WHEN it is said: every Scene has a few beats, each fixed to one word of the narration.
+
+For each Scene choose:
+- "set": the backdrop. "actors": 1 to 4 puppets (a role, a starting place, and which way they face). "props": 0 to 5 things (kind, place, optional "scale" 0.5 to 1.6).
+- "beats": 3 to 7 things that happen, each as {{"at": "<ONE word exactly as it appears in the narration>", "who": "<actor or prop id>", "do": "<verb>", "to": "<place, or the id of an actor or prop>"}}.
+  Put the beat on the word that says it: when the narration says "feast", the feast appears; when it says "arrested", the king points at the prisoner and the prisoner falls.
+  Use different words for different beats, in the order they are spoken. A puppet that is not on the screen yet starts at offstage-left or offstage-right and uses "enter".
+  Use the actors to show the meaning: a king and a minister facing each other, a crowd of commoners cheering (raise), a scholar pointing at the stars, a merchant bowing to a king, someone falling, a prop growing, a ship moving.
+- Vary the sets, the roles and the verbs from Scene to Scene. Do not repeat the same picture. Never leave the screen empty.
+
+{vocabulary}
+"to" is a place for enter, walk and move; an actor or prop id for point and give; leave it out for the other verbs (exit may take an offstage place).
+camera is one of push, pull, pan-left, pan-right (vary it). transition is null or fade.
+
+Reply with ONE JSON object and nothing else:
+{{"scenes": [{{"segment": "s01", "stage": {{"set": "palace", "actors": [{{"id": "king", "role": "king", "at": "center-right", "face": "left"}}], "props": [{{"id": "throne", "kind": "throne", "at": "right"}}], "beats": [{{"at": "word", "who": "king", "do": "speak"}}]}}, "camera": "push", "transition": null, "note": "what the viewer sees"}}]}}
+
+SCRIPT SEGMENTS (the narration is what is spoken, the visual is what the writer imagined):
+{segments}
+"""

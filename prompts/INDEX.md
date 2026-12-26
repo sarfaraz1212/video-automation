@@ -2,7 +2,7 @@
 
 Rules compiled on 05-Dec-2026 from the Zorawar Singh, Akali Phula Singh and Hari Singh Nalwa (v5) films, rebuilt on 06-Dec-2026 from Zorawar v6, Akali v9 and Nalwa v5. Every rule has an id (`L`, `C`, `T`, `P`, `N`) in `notes-ledger.json`, which says who said it, how it is enforced and how it is proved. `scripts\prompts_check.py` fails when a frame or code path here does not exist, when a block named here is not in `kit\blocks.json`, when a rule has no ledger id, or when a scene kind has no row below.
 
-**Always first:** `process\working-with-razz.md`. **Cast and assets already approved** (Hari Singh Nalwa, Akali Phula Singh, Maharaja Ranjit Singh, Zorawar Singh, elephants, forts, maps): `library\LIBRARY.md`; draw nobody new when a card exists.
+**Always first:** `process\working-with-razz.md`. **Cast and assets already approved** (people, animals, forts, maps): `library\LIBRARY.md`; draw nobody new when a card exists.
 
 ## Routing table: one row per scene kind
 The scene writer reads only its row, left to right. A row gives: the worked example file, the topic files (each ends with its rules, how the films drew it, and good and bad frames), `style\transitions.md`, and the kit's block cards (`kit\blocks\<group>.md`, listed in `kit\blocks.json`).
@@ -30,7 +30,7 @@ The scene writer reads only its row, left to right. A row gives: the worked exam
 | | `transitions.md` | Every seam the films use (whip pan, gust, flag wipe, fog, haze, punch-in, Akali's iris and drum cut): the block, its timing, a frame strip |
 | | `channel-decisions.md` | Standing decisions Razz approved in a video's interview (how a Guru is shown, the flag, the look); only the interviewer writes it |
 | `people\` | `characters.md` | The one height table, a distinctive hero, eyes and faces, held objects, the rig |
-| | `soldiers.md` | Army density, ranks, upright vs lean, feet on the ground, flags and outfits, push-back, riders |
+| | `soldiers.md` | Catalog of the armies (one file each in `soldiers\`), plus density, ranks, upright vs lean, feet on the ground, flags, push-back, riders |
 | `buildings\` | `castles.md` | Forts, palaces, temples, bridges: never floating, scale, features, siege and fall, regional types |
 | | `places-and-props.md` | Real-looking places, backgrounds with depth, time passing, picture order |
 | `animals\` | `animals.md` | Horses, elephants, yaks, tigers: scale, riders, fording, no elephant sound |

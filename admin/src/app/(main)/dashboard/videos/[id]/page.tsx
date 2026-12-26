@@ -11,8 +11,7 @@ import { ApiError, getVideo } from "@/lib/api";
 import { getWorkspace } from "@/lib/workspace.server";
 
 import { PipelinePanel } from "../_components/pipeline-panel";
-import { PublishCard } from "../_components/publish-card";
-import { VoiceCard } from "../_components/voice-card";
+import { PublishButton } from "../_components/publish-card";
 
 export const metadata: Metadata = {
   title: "Video",
@@ -20,7 +19,9 @@ export const metadata: Metadata = {
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if ((await getWorkspace()) === "book") redirect(`/dashboard/books/video/${id}`); // a Chapter video has its own page: stages, script, approval
+  const workspace = await getWorkspace();
+  if (workspace === "book") redirect(`/dashboard/books/video/${id}`); // a Chapter video has its own page: stages, script, approval
+  if (workspace === "space") redirect(`/dashboard/space/${id}`);
   let video;
   try {
     video = await getVideo(id);
@@ -45,21 +46,22 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       </p>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="text-xl font-medium tracking-tight">{video.topic || video.id}</h1>
+          <h1 className="text-xl font-medium tracking-tight">{video.title || video.topic || video.id}</h1>
           <p className="text-muted-foreground text-sm">
             voice: {video.voice ?? "—"} · <Badge variant="outline">{video.stage}</Badge>
           </p>
         </div>
-        <Button asChild variant="outline">
-          <Link href={`/dashboard/videos/${encodeURIComponent(video.id)}/edit`}>
-            <Clapperboard className="size-4" />
-            Watch and edit
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <Link href={`/dashboard/videos/${encodeURIComponent(video.id)}/edit`}>
+              <Clapperboard className="size-4" />
+              Watch and edit
+            </Link>
+          </Button>
+          <PublishButton runId={video.id} topic={video.title || video.topic || ""} />
+        </div>
       </div>
       <PipelinePanel runId={video.id} />
-      <VoiceCard runId={video.id} />
-      <PublishCard runId={video.id} topic={video.topic ?? ""} />
       {video.warnings.map((w) => (
         <div key={w} className="bg-destructive/10 text-destructive rounded-lg px-3 py-2 text-sm">
           {w}

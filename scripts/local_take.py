@@ -15,11 +15,18 @@ this file starts itself there when the model is not importable.
 Never overwrites a take that is already there. Writes voice\\LOCAL-VOICE.txt: OmniVoice's weights are CC-BY-NC and the voice is a clone
 of someone else's, so a film made with it is for timing and comparing only and is never published.
 """
+import array
+import difflib
 import importlib.util
+import io
 import json
 import re
 import subprocess
 import sys
+import unicodedata
+import urllib.error
+import urllib.request
+import uuid
 import wave
 from pathlib import Path
 
@@ -28,12 +35,17 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import envcfg
 
 SAMPLE_RATE = 24000
-SENTENCE_GAP = 0.30
-PARAGRAPH_GAP = 1.20
+CLAUSE_GAP = 0.18       # between the pieces of one long sentence
+SENTENCE_GAP = 0.35     # ElevenLabs' take of the Nadir script: pauses of 0.25 s and more average 0.39 s, never above 0.9 s
+PARAGRAPH_GAP = 0.90
+MAX_WORDS = 14          # a longer piece is cut at its commas: a local model skips or repeats words in long pieces
+SEEDS = (1234, 7, 99, 2024, 31337)
+ACCEPT = 0.85           # a piece whose words, heard back by speech-to-text, match the text this well is kept
+WORDS_PER_SECOND = 2.5  # the length asked of the model for a piece (the ElevenLabs take of the same script reads 2.50 words a second)
 SEED = 1234
 GUIDANCE = 3.0
 TEXT_NAME = "ELEVENLABS-one-take.txt"
-NOTE = ("Local voice (OmniVoice, k2-fsa/OmniVoice, reference clip from the Panj Pyare ElevenLabs take): the model's weights are CC-BY-NC (non-commercial) and the voice\n"
+NOTE = ("Local voice (VoiceStudio / OmniVoice, k2-fsa/OmniVoice): the model's weights are CC-BY-NC (non-commercial) and the voice\n"
         "is a clone of someone else's. This take is for timing and for comparing films only: never publish a film made with it.\n")
 
 
@@ -49,8 +61,21 @@ def sentences(par):
     return out or [par]
 
 
+def pieces(sentence):
+    """The sentence in pieces of at most MAX_WORDS words, cut at its commas (a piece with no comma stays whole)."""
+    parts = [x.strip() for x in re.split(r"(?<=[,;،])\s+", sentence) if x.strip()]
+    out = []
+    for part in parts:
+        if out and len(out[-1].split()) + len(part.split()) <= MAX_WORDS:
+            out[-1] += " " + part
+        else:
+            out.append(part)
+    return out or [sentence]
+
+
 def plan_segments(pars):
-    """[("say", text) | ("gap", seconds)]: short gaps inside a paragraph, a long one between paragraphs, none at the ends."""
+    """[("say", text) | ("gap", seconds)]: a short gap between the pieces of a sentence, a longer one between sentences, the longest
+    between paragraphs, none at the ends. Every piece is one call to the voice."""
     segs = []
     for pi, par in enumerate(pars):
         if pi:
@@ -58,8 +83,27 @@ def plan_segments(pars):
         for si, s in enumerate(sentences(par)):
             if si:
                 segs.append(("gap", SENTENCE_GAP))
-            segs.append(("say", s))
+            for ci, piece in enumerate(pieces(s)):
+                if ci:
+                    segs.append(("gap", CLAUSE_GAP))
+                segs.append(("say", piece))
     return segs
+
+
+def _words(text):
+    """The words of a text as speech-to-text and the script would agree on them: no marks, no nukta, one case."""
+    text = unicodedata.normalize("NFD", text).replace("\u093c", "")
+    text = re.sub(r"[^\w\s]|_", " ", unicodedata.normalize("NFC", text))
+    return text.lower().split()
+
+
+def match(said, heard):
+    """0..1: how much of the script's wording came back (order kept), less words heard that the script never said (repeats)."""
+    a, b = _words(said), _words(heard)
+    if not a:
+        return 1.0
+    got = sum(m.size for m in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks())
+    return max(0.0, got / len(a) - 0.5 * max(0, len(b) - len(a)) / len(a))
 
 
 def assemble(segments, synth, sr):
@@ -70,18 +114,22 @@ def assemble(segments, synth, sr):
     return bytes(out)
 
 
-def write_wav(path, pcm, sr):
-    with wave.open(str(path), "wb") as w:
+def write_wav_to(target, pcm, sr):
+    with wave.open(target, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(sr)
         w.writeframes(pcm)
 
 
-def make_take(run_dir, synth, sr, to_mp3):
+def write_wav(path, pcm, sr):
+    write_wav_to(str(path), pcm, sr)
+
+
+def make_take(run_dir, synth, sr, to_mp3, name="take.mp3"):
     """voice\\take.mp3 of a run from its one-take text. Raises FileNotFoundError (no text) or FileExistsError (a take is there)."""
     voice = Path(run_dir) / "voice"
-    text_file, take = voice / TEXT_NAME, voice / "take.mp3"
+    text_file, take = voice / TEXT_NAME, voice / name
     if take.exists():
         raise FileExistsError(f"{take} is already there: not overwritten")
     if not text_file.is_file():
@@ -94,6 +142,9 @@ def make_take(run_dir, synth, sr, to_mp3):
     to_mp3(wav, take)
     wav.unlink()
     (voice / "LOCAL-VOICE.txt").write_text(NOTE, encoding="utf-8")
+    if REPORT:
+        weak = [r for r in REPORT if r["score"] < ACCEPT]
+        (voice / "voicestudio-report.json").write_text(json.dumps({"pieces": len(REPORT), "weak": len(weak), "rows": REPORT}, ensure_ascii=False, indent=1), encoding="utf-8")
     return take
 
 
@@ -130,15 +181,88 @@ def omnivoice_synth(cfg):
     return synth
 
 
+REPORT = []   # one row per piece: text, the score of the kept take, the tries it needed
+
+
+def trim(pcm, sr=SAMPLE_RATE, keep=0.04, floor=0.02):
+    """Cut the silence the model leaves at both ends of a piece (it pads to the asked length); the planned gaps are the only pauses."""
+    a = array.array("h", pcm)
+    lim = max(map(abs, a), default=0) * floor
+    loud = [i for i, v in enumerate(a) if abs(v) > lim]
+    if not loud:
+        return pcm
+    k = int(sr * keep)
+    return a[max(0, loud[0] - k):loud[-1] + k].tobytes()
+
+
+def _multipart(fields, files=None):
+    boundary = "----vp" + uuid.uuid4().hex
+    body = b"".join(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode("utf-8") for k, v in fields.items())
+    for k, (name, data) in (files or {}).items():
+        body += f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"; filename="{name}"\r\nContent-Type: audio/wav\r\n\r\n'.encode() + data + b"\r\n"
+    return body + f"--{boundary}--\r\n".encode(), f"multipart/form-data; boundary={boundary}"
+
+
+def voicestudio_synth(cfg, verify=True):
+    """synth(text) -> 16-bit PCM bytes at SAMPLE_RATE, read by the VoiceStudio profile of env.json (voicestudio_profile; voicestudio_url,
+    default the local app). Each piece is asked for a length (WORDS_PER_SECOND), heard back by VoiceStudio's own speech-to-text and read
+    again with another seed when words went missing or came twice, up to len(SEEDS) tries; the best try is kept and written to REPORT."""
+    base = cfg.get("voicestudio_url", "http://127.0.0.1:3900").rstrip("/")
+    profile = cfg["voicestudio_profile"]
+
+    def post(path, fields, files=None, timeout=900):
+        body, ctype = _multipart(fields, files)
+        try:
+            return urllib.request.urlopen(urllib.request.Request(base + path, body, {"Content-Type": ctype}), timeout=timeout).read()
+        except urllib.error.HTTPError as e:
+            raise RuntimeError(f"VoiceStudio said: {e.read()[:300].decode('utf-8', 'replace')}")
+        except OSError as e:
+            raise RuntimeError(f"VoiceStudio is not reachable at {base}: {e}")
+
+    def once(text, seed):
+        fields = {"text": text, "profile_id": profile, "language": "Hindi", "seed": str(seed), "num_step": "48", "guidance_scale": "3.0",
+                  "duration": f"{max(1.0, len(text.split()) / WORDS_PER_SECOND):.2f}"}
+        with wave.open(io.BytesIO(post("/generate", fields))) as w:
+            if (w.getframerate(), w.getnchannels(), w.getsampwidth()) != (SAMPLE_RATE, 1, 2):
+                raise RuntimeError(f"VoiceStudio sent {w.getframerate()} Hz, {w.getnchannels()} ch, {w.getsampwidth() * 8} bit: expected {SAMPLE_RATE} Hz mono 16 bit")
+            return trim(w.readframes(w.getnframes()))
+
+    def heard(pcm):
+        buf = io.BytesIO()
+        write_wav_to(buf, pcm, SAMPLE_RATE)
+        out = post("/v1/audio/transcriptions", {"model": "whisper-1", "language": "hi"}, {"file": ("piece.wav", buf.getvalue())}, timeout=300)
+        return json.loads(out).get("text", "")
+
+    def synth(text):
+        best = None
+        for tries, seed in enumerate(SEEDS, 1):
+            pcm = once(text, seed)
+            score = match(text, heard(pcm)) if verify and len(text.split()) >= 4 else 1.0   # speech-to-text writes a short "सत्रह सौ उनतालीस" as 1739: no fair match
+            if best is None or score > best[0]:
+                best = (score, pcm)
+            if score >= ACCEPT:
+                break
+        REPORT.append({"text": text, "score": round(best[0], 2), "tries": tries})
+        return best[1]
+    return synth
+
+
 def main(argv):
+    name = "take.mp3"
+    if "--out" in argv:                      # --out compare.mp3: a take beside the real one, to listen and compare
+        name = argv[argv.index("--out") + 1]
+        argv = [a for i, a in enumerate(argv) if a != "--out" and (i == 0 or argv[i - 1] != "--out")]
     if len(argv) != 2:
-        print("usage: local_take.py <run dir>", file=sys.stderr)
+        print("usage: local_take.py <run dir> [--out name.mp3]", file=sys.stderr)
         return 2
     cfg = envcfg.load()
-    if importlib.util.find_spec("omnivoice") is None:      # not in this Python: run again in the voice-lab venv
+    synth = None
+    if cfg.get("voicestudio_profile"):
+        synth = voicestudio_synth(cfg)
+    elif importlib.util.find_spec("omnivoice") is None:      # not in this Python: run again in the voice-lab venv
         return subprocess.call([cfg["omnivoice_python"], "-X", "utf8", str(Path(__file__).resolve()), argv[1]], env=envcfg.child_env(cfg))
     try:
-        take = make_take(argv[1], omnivoice_synth(cfg), SAMPLE_RATE, ffmpeg_mp3(cfg))
+        take = make_take(argv[1], synth or omnivoice_synth(cfg), SAMPLE_RATE, ffmpeg_mp3(cfg), name)
     except (FileExistsError, FileNotFoundError, ValueError, RuntimeError) as e:
         print("local_take:", e, file=sys.stderr)
         return 1

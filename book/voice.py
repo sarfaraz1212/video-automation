@@ -20,6 +20,7 @@ from pathlib import Path
 PAUSE = 0.35        # seconds of silence between segments
 TRIES = 3           # attempts per segment (the seed goes up by one each time)
 ACCEPT = {"English": 1.0, "Hindi": 0.8}   # how much of the words the speech-to-text must hear back: Hindi has several spellings of one word, so it hears it a little differently
+SPEED = {"English": 0.95, "Hindi": 0.85}   # a calm explainer pace: the first films were too fast
 CODE = {"English": "en", "Hindi": "hi"}  # the language hint VoiceStudio's speech-to-text gets (without it a Hindi take is sometimes written back in Urdu script)
 LIMIT = 179         # the hard length limit of a film, in seconds
 MARK = "non-commercial voice"   # VoiceStudio's OmniVoice weights are CC-BY-NC: a film voiced with it is not for publishing yet (spec Q25)
@@ -54,7 +55,7 @@ def _post(url, fields, files=None, timeout=300):
 
 def words(text):
     """Comparable words: letters, digits and Devanagari signs only; case, punctuation and the dot under a Hindi letter (the speech-to-text drops it) do not count."""
-    return re.findall(r"[\w\u0900-\u097F']+", unicodedata.normalize("NFC", text.lower()).replace("\u093c", ""))
+    return re.findall(r"[\w\u0900-\u0963\u0966-\u097F']+", unicodedata.normalize("NFC", text.lower()).replace("\u093c", ""))
 
 
 def speech_span(path, floor=0.02, window=0.02):
@@ -68,14 +69,17 @@ def speech_span(path, floor=0.02, window=0.02):
     return round(loud[0] / ch / rate, 3), round(min(len(data), loud[-1] + step) / ch / rate, 3)
 
 
-def _try(text, url, profile, seed, language, engine):
-    audio, _ = _post(f"{url}/generate", {"text": text, "language": language, "profile_id": profile, "seed": seed, "engine": engine})
+def _try(text, url, profile, seed, language, engine, speed=1.0):
+    audio, _ = _post(f"{url}/generate", {"text": text, "language": language, "profile_id": profile, "seed": seed, "engine": engine, "speed": speed})
     heard, _ = _post(f"{url}/transcribe", {"language": CODE[language]} if language in CODE else {}, {"audio": ("segment.wav", audio)})
     heard = json.loads(heard).get("text", "")
+    if language == "Hindi" and not re.search(r"[\u0900-\u097F]", heard):
+        return audio, heard, None        # heard back in Urdu script (spoken Hindi and Urdu are the same words): it cannot be compared with Devanagari
     return audio, heard, difflib.SequenceMatcher(None, words(text), words(heard)).ratio()
 
 
-def narrate(segments, folder, url, profile, seed, language="English", engine="omnivoice", pause=PAUSE, tries=TRIES, limit=LIMIT):
+def narrate(segments, folder, url, profile, seed, language="English", engine="omnivoice", pause=PAUSE, tries=TRIES, limit=LIMIT, speed=None):
+    speed = SPEED.get(language, 1.0) if speed is None else speed
     """Makes the Take for `segments` (a list of texts) in `folder`; returns it as a dict and writes it to take.json too."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
@@ -83,7 +87,10 @@ def narrate(segments, folder, url, profile, seed, language="English", engine="om
     for i, text in enumerate(segments, 1):
         best = None
         for k in range(tries):
-            audio, heard, ratio = _try(text, url, profile, seed + k, language, engine)
+            audio, heard, ratio = _try(text, url, profile, seed + k, language, engine, speed)
+            if ratio is None:
+                best = {"audio": audio, "heard": heard, "ratio": None, "seed": seed + k}
+                break
             if best is None or ratio > best["ratio"]:
                 best = {"audio": audio, "heard": heard, "ratio": ratio, "seed": seed + k}
             if ratio >= ACCEPT.get(language, 1.0):
@@ -101,7 +108,7 @@ def narrate(segments, folder, url, profile, seed, language="English", engine="om
             frames.append(b"\x00" * (round(pause * params[2]) * params[0] * params[1]))
             t += pause
         out.append({"id": f"s{i:02d}", "text": text, "start": round(t, 3), "end": round(t + seconds, 3), "speech": [round(t + said[0], 3), round(t + said[1], 3)], "file": str(path), "seed": best["seed"],
-                    "attempts": k + 1, "status": "ok" if best["ratio"] >= ACCEPT.get(language, 1.0) else "mismatch", "heard": best["heard"]})
+                    "attempts": k + 1, "status": "unchecked" if best["ratio"] is None else "ok" if best["ratio"] >= ACCEPT.get(language, 1.0) else "mismatch", "heard": best["heard"]})
         frames.append(data)
         t += seconds
     if t > limit:
@@ -114,7 +121,7 @@ def narrate(segments, folder, url, profile, seed, language="English", engine="om
         w.setsampwidth(params[1])
         w.setframerate(params[2])
         w.writeframes(b"".join(frames))
-    take = {"file": str(file), "duration": round(t, 3), "provider": "VoiceStudio", "engine": engine, "profile": profile, "language": language,
+    take = {"file": str(file), "duration": round(t, 3), "provider": "VoiceStudio", "engine": engine, "profile": profile, "language": language, "speed": speed,
             "pause": pause, "voice_mark": MARK, "segments": out}
     (folder / "take.json").write_text(json.dumps(take, ensure_ascii=False, indent=1), encoding="utf-8")
     return take

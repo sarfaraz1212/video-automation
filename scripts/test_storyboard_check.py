@@ -29,6 +29,14 @@ def run(sb, research=TEXT):
     return sc.check(sb, FILM, research=research)
 
 
+class Namesake(unittest.TestCase):
+    def test_a_sahibzada_does_not_get_the_generals_card(self):
+        for said in ("साहिबज़ादे बाबा ज़ोरावर सिंह", "साहिबज़ादा ज़ोरावर सिंह", "ज़ोरावर सिंह और फ़तेह सिंह", "Sahibzada Zorawar Singh"):
+            for name in ("ज़ोरावर सिंह", "Zorawar Singh"):
+                self.assertFalse(sc._mentions(said, name), said)
+        self.assertTrue(sc._mentions("जनरल ज़ोरावर सिंह ने", "ज़ोरावर सिंह"))
+
+
 class Example(unittest.TestCase):
     def test_the_hand_made_zorawar_storyboard_passes(self):
         self.assertEqual(run(board()), [])
@@ -301,6 +309,148 @@ class Refusals(unittest.TestCase):
         self.assert_fails(sb, "battle", "skardu", "hold")
 
 
+QUOTE = "12 December 1841"
+
+
+def detailed(sb=None):
+    """The Zorawar example with To-yo told step by step: p0 the lineup, p1 the clash, p2 the pursuit. Sides and units are placeholders."""
+    sb = sb or board()
+    b = next(x for x in sb["battles"] if x["id"] == "toyo")
+    b["mode"] = "detailed"
+    b["field"] = {
+        "terrain": [{"kind": "river", "pts": [[90, -10], [96, 50], [88, 110]]}, {"kind": "hill", "at": [15, 20], "r": 10}],
+        "sides": [{"key": "a", "hi": "पहले", "role": "hero", "leader": "zorawar", "total": {"n": 100, "say": "100", "quote": QUOTE}},
+                  {"key": "b", "hi": "दूसरे", "role": "enemy", "leader": None, "total": None}],
+        "units": [{"key": "a1", "side": "a", "kind": "infantry", "hi": "पैदल", "n": 100, "quote": QUOTE, "at": [50, 75]},
+                  {"key": "b1", "side": "b", "kind": "infantry", "hi": "पैदल", "at": [40, 25]},
+                  {"key": "b2", "side": "b", "kind": "cavalry", "hi": "घुड़सवार", "at": [65, 25]}],
+        "phases": [{"key": "p0", "what": "the lineup", "moves": [], "contact": None, "losses": None},
+                   {"key": "p1", "what": "the clash", "moves": [{"unit": "b1", "to": [46, 66], "via": [[35, 45]], "left": 0.7}],
+                    "contact": {"atk": ["b1"], "def": ["a1"]}, "losses": {"a": {"lost": 10, "quote": QUOTE}}},
+                   {"key": "p2", "what": "the pursuit", "moves": [{"unit": "b2", "to": [65, 140], "flee": True}], "contact": None, "losses": None}]}
+    scene = next(s for s in sb["scenes"] if s["id"] == "toyo")
+    shots = {s["id"]: s for s in scene["shots"]}
+    seen = shots["A"]
+    lineup = dict(copy.deepcopy(shots["B"]), id="A0", setting="board: the lineup", shows="the two armies take their places",
+                  battles=[{"id": "toyo", "phase": "p0"}], transition=seen["transition"], texts=seen["texts"], sources=seen["sources"], sfx=seen["sfx"])
+    del lineup["at"]
+    ground = dict(seen, id="A", at={"w": "तोयो"}, transition={"kind": "cut"}, texts=[], battles=[{"id": "toyo", "phase": "p0"}])
+    scene["shots"][0:1] = [lineup, ground]
+    shots["B"]["battles"][0]["phase"] = "p1"
+    shots["B2"]["battles"] = [{"id": "toyo", "phase": "p1"}]
+    shots["C1"].update(kind="board", setting="board: the pursuit", shows="the riders chase off the board", battles=[{"id": "toyo", "phase": "p2"}])
+    shots["C2"]["battles"] = [{"id": "toyo", "phase": "p2"}]
+    return sb
+
+
+def plan(n=100):
+    return {"version": 1, "battles": [{"id": "toyo", "detail": "detailed", "sides": [
+        {"key": "a", "total": {"n": 100}, "units": [{"key": "a1", "n": n}]}, {"key": "b", "total": None, "units": [{"key": "b1"}, {"key": "b2"}]}],
+        "phases": [{"key": "p0"}, {"key": "p1"}, {"key": "p2"}]}]}
+
+
+def field(sb):
+    return next(x for x in sb["battles"] if x["id"] == "toyo")["field"]
+
+
+class Detailed(unittest.TestCase):
+    def assert_fails(self, sb, *words, **kw):
+        got = sc.check(sb, FILM, research=TEXT, **kw)
+        self.assertTrue(any(all(w in p for w in words) for p in got), f"wanted a problem with {words}, got {got}")
+
+    def test_a_battle_told_step_by_step_passes(self):
+        self.assertEqual(run(detailed()), [])
+        self.assertEqual(sc.check(detailed(), FILM, research=TEXT, plan=plan()), [])
+
+    def test_every_step_is_also_seen_on_the_ground(self):
+        sb = detailed()
+        del shot(sb, "toyo", "C2")["battles"]
+        self.assert_fails(sb, "battle: toyo phase p2", "no soldiers' view")
+
+    def test_a_board_shot_names_its_phase(self):
+        sb = detailed()
+        del shot(sb, "toyo", "B")["battles"][0]["phase"]
+        self.assert_fails(sb, "toyo B", "phase")
+        sb = detailed()
+        shot(sb, "toyo", "B")["battles"][0]["phase"] = "p9"
+        self.assert_fails(sb, "toyo B", "p9")
+
+    def test_every_phase_is_on_the_board_in_order(self):
+        sb = detailed()
+        shot(sb, "toyo", "C1")["battles"][0]["phase"] = "p1"
+        self.assert_fails(sb, "phase p2", "board")
+        sb = detailed()
+        shot(sb, "toyo", "A0")["battles"][0]["phase"], shot(sb, "toyo", "C1")["battles"][0]["phase"] = "p2", "p0"
+        self.assert_fails(sb, "toyo", "order")
+
+    def test_a_contact_only_where_the_phase_has_one(self):
+        sb = detailed()
+        del shot(sb, "toyo", "B")["battles"][0]["contact"]
+        self.assert_fails(sb, "toyo B", "contact")
+        sb = detailed()
+        shot(sb, "toyo", "A0")["battles"][0]["contact"] = {"w": "तोयो"}
+        self.assert_fails(sb, "toyo A0", "no contact")
+
+    def test_the_fight_follows_the_contact(self):
+        sb = detailed()
+        shot(sb, "toyo", "B2")["battles"] = [{"id": "toyo", "phase": "p0"}]
+        self.assert_fails(sb, "toyo B", "no fight")
+
+    def test_a_campaign_map_only_shows_where(self):
+        sb = detailed()
+        shot(sb, "toyo", "A0")["kind"] = "map"
+        self.assert_fails(sb, "toyo A0", "map")
+
+    def test_the_heros_side_stands_at_the_bottom(self):
+        sb = detailed()
+        field(sb)["units"][0]["at"] = [50, 20]
+        self.assert_fails(sb, "battle: toyo", "a1", "bottom")
+
+    def test_a_number_needs_its_quote(self):
+        sb = detailed()
+        del field(sb)["units"][0]["quote"]
+        self.assert_fails(sb, "battle: toyo", "a1", "quote")
+        sb = detailed()
+        field(sb)["phases"][1]["losses"]["a"]["quote"] = "nobody wrote this"
+        self.assert_fails(sb, "battle: toyo", "not in the research")
+
+    def test_the_field_is_whole_and_known(self):
+        for change, word in ((lambda f: f["sides"].pop(), "2 sides"), (lambda f: f["units"][1].update(kind="camels"), "camels"),
+                             (lambda f: f["units"][1].update(side="z"), "side"), (lambda f: f["units"][1].update(key="a1"), "twice"),
+                             (lambda f: f["phases"].pop(), "3 phases"), (lambda f: f["phases"][0].update(moves=[{"unit": "a1", "to": [1, 1]}]), "lineup"),
+                             (lambda f: f["units"][1].update(at=[500, 1]), "-60"), (lambda f: f["terrain"][0].update(pts=[["x", 1]]), "-60"),
+                             (lambda f: f["phases"][1]["moves"][0].update(unit="z9"), "z9"), (lambda f: f["phases"][1]["moves"][0].update(left=2), "left"),
+                             (lambda f: f["phases"][1]["contact"].update(atk=["z9"]), "z9"), (lambda f: f["phases"][1].update(losses={"z": {"lost": 1}}), "z"),
+                             (lambda f: f["sides"][1].update(leader="nobody"), "nobody"), (lambda f: f.update(sides="two", units={}, phases=None), "2 sides")):
+            sb = detailed()
+            change(field(sb))
+            self.assert_fails(sb, "battle: toyo", word)
+        sb = detailed()
+        del next(x for x in sb["battles"] if x["id"] == "toyo")["field"]
+        self.assert_fails(sb, "battle: toyo", "field")
+
+    def test_a_fight_on_the_board_needs_its_hold(self):
+        sb = detailed()
+        shot(sb, "toyo", "B")["battles"][0]["onBoard"] = True
+        self.assert_fails(sb, "toyo B", "hold")
+
+    def test_the_field_follows_the_script_writers_order_of_battle(self):
+        self.assert_fails(detailed(), "battle: toyo", "differ", plan=plan(n=90))
+
+    def test_the_writers_check_command_carries_the_order_of_battle(self):
+        import storyboard
+        with tempfile.TemporaryDirectory() as d:
+            sb, battles = Path(d) / "storyboard.json", Path(d) / "battles.json"
+            sb.write_text(json.dumps(detailed()), encoding="utf-8")
+            battles.write_text(json.dumps(plan(n=90)), encoding="utf-8")
+            self.assertEqual(storyboard.plan_file(Path(d) / "script.md"), battles)
+            self.assertIn(f'--battles "{battles.as_posix()}"', storyboard.check_command(FIXTURE, sb, [], CFG, battles)[1])
+            self.assertNotIn("--battles", storyboard.check_command(FIXTURE, sb, [], CFG)[1])
+            r = subprocess.run([CFG["python"], "-X", "utf8", str(ROOT / "scripts" / "storyboard_check.py"), str(sb), "--film", str(FIXTURE),
+                                "--battles", str(battles)], capture_output=True, text=True, encoding="utf-8")
+            self.assertIn("differ from script/battles.json", r.stdout)
+
+
 class FitPauses(unittest.TestCase):
     def test_pauses_are_added_where_a_hold_or_a_fight_is_short_on_draft_timing(self):
         lines = {k: v for k, v in FILM["lines"].items()}
@@ -346,3 +496,23 @@ class Cli(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)
+
+class Sides(unittest.TestCase):
+    def rows(self, *shots):
+        return [{"name": f"s {i}", "shot": sh} for i, sh in enumerate(shots)]
+
+    def test_sikh_blocks_do_not_draw_nadirs_army_or_plain_cavalry(self):
+        nadir = {"setting": "Nadir enters Delhi", "shows": "Nadir rides in, Qizilbash riders behind him", "blocks": ["akaliRider", "sky"]}
+        out = sc._check_sides({"title": "Nadir"}, self.rows(nadir), {})
+        self.assertEqual(len(out), 1)
+        self.assertIn("nalwaAfghanRider", out[0])
+
+    def test_akali_elephant_is_only_for_a_film_about_akali(self):
+        shot = {"setting": "caravan", "shows": "loaded animals", "blocks": ["akaliElephant"]}
+        self.assertEqual(len(sc._check_sides({"title": "Nadir"}, self.rows(shot), {})), 1)
+        self.assertEqual(sc._check_sides({"title": "Akali Phula Singh"}, self.rows(shot), {}), [])
+
+    def test_sikh_riders_are_fine_when_the_shot_says_they_are_sikhs(self):
+        shot = {"setting": "Sikh riders watch", "shows": "Sikh riders in the trees", "blocks": ["akaliRider", "sikh"]}
+        self.assertEqual(sc._check_sides({"title": "Nadir"}, self.rows(shot), {}), [])
+

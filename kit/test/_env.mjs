@@ -1,10 +1,11 @@
 // Shared by the kit tests: paths and the child environment come from env.json (ffmpeg on PATH, temp on E:).
-import { readFileSync, mkdirSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
+import { loadEnv } from '../envcfg.mjs';
 import { join, dirname, delimiter } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-export const CFG = JSON.parse(readFileSync(join(ROOT, 'env.json'), 'utf8'));
+export const CFG = loadEnv(ROOT);
 
 export function kitEnv(extra = {}) {
   const env = { ...process.env };

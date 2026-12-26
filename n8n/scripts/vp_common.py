@@ -36,7 +36,6 @@ SYSTEM_DRIVE = (os.environ.get("SystemDrive") or "C:").upper()
 # name, how it gets onto the PC, expected size of what gets built or pulled, label
 IMAGES = [
     ("vp-ml:local", "build", 7.0, "ML runtime image (Python, PyTorch, transformers, WhisperX)"),
-    ("ollama/ollama:latest", "pull", 3.5, "Ollama runtime image"),
     ("vp-hyperframes:local", "build", 1.5, "HyperFrames toolbox image"),
 ]
 

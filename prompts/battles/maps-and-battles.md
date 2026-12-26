@@ -49,7 +49,6 @@ Reference: Razz sent four frames of OverSimplified, *The Second Punic War (Part 
 - **Borders:** draw only rivers, lakes, ranges and places. Name regions with soft labels or tints. **No modern international lines, no LAC or LoC.** Show a treaty as a region glowing, not as a border drawn today.
 - **Time:** a day counter or the sun-and-moon wheel in a corner.
 - **Place coordinates** (approximate; confirm on Wikipedia): in `E:\coding\shorts-github\prompts\zorawar-singh\TASK-zorawar-v3.md`. A new film adds its own table.
-- Skardu question from Razz: Skardu is in Gilgit-Baltistan (administered by Pakistan, claimed by India as part of Ladakh), not Tibet; in 1840 it was the capital of Ahmad Shah's Balti kingdom. Keep maps free of modern borders and ask Razz before adding a "today" label.
 
 ## 5. Ground shot
 - **Commanders** ride in the near foreground, filling about a third of the frame, faces readable at phone size, expression fits the beat.
@@ -114,7 +113,7 @@ Where the storyboard says the fight is on the map (mode `map`), `groundFight()` 
 - The other battles keep their ground fight until Razz says otherwise.
 
 ## 10. Code
-The kit has it all: `kit/war.mjs` (`unit`, `place`, `formation`, `arrow`, `drawArrow`, `label`, `labelIn`, `card`, `clash`, `loss`, `swarm`, `squeeze`, `campaignMap`, `mapFrame`, `stamp`, `stampIn`, `dayWheel`, `pushBack`, `recoil`), `kit/fight.mjs` (`groundFight`, `burning`) and `kit/mapfight.mjs` (`mapFight`). Each is a block in `kit/blocks.json`, with a card and a reference frame; the scene writer reads the card, not the source.
+The kit has it all: `kit/war.mjs` (`unit`, `place`, `formation`, `arrow`, `drawArrow`, `label`, `labelIn`, `card`, `clash`, `loss`, `swarm`, `squeeze`, `campaignMap`, `mapFrame`, `stamp`, `stampIn`, `dayWheel`, `pushBack`, `recoil`), `kit/fight.mjs` (`groundFight`, `burning`), `kit/mapfight.mjs` (`mapFight`) and `kit/battle.mjs` (`battleBoard`, `boardStill`, `tally`, `fieldAt`, `fieldFocus`; section 12). Each is a block in `kit/blocks.json`, with a card and a reference frame; the scene writer reads the card, not the source.
 
 ## 11. Done when (every board)
 - [ ] Arrows point where the blocks go; each head sits on the last segment.
@@ -127,14 +126,50 @@ The kit has it all: `kit/war.mjs` (`unit`, `place`, `formation`, `arrow`, `drawA
 - [ ] Every move and clash has a sound.
 - [ ] Every movement shown is supported by the film's research file.
 
+## 12. A detailed battle, step by step
+The battle the film is about is told in 3 to 10 steps (phases). `p0` is always the lineup. `script/battles.json` says which battle is `detailed` and holds its sides, units, terrain, steps and numbers.
+
+**The grammar:**
+- **One top-down board for the whole battle.** Blocks keep their places from shot to shot; the camera pans and zooms over it.
+- **The board builds up:** bare terrain, then the blocks fade in, then a bracket with each army's size.
+- **Per-unit tags** name a contingent and its size.
+- **Move and counter-move:** an arrow, the blocks follow, an impact at contact, the losers shrink or run.
+- **Units leave the board:** cavalry chases off the field, the camera follows, then they come back.
+- **Counters tick** while two lines grind.
+- **The mix:** after a board move, the film cuts to the same moment on the ground.
+
+**The step loop:** board (the arrow, the blocks follow, the contact, the losses) → **the same moment on the ground** → a close-up of the commander who moves next.
+
+**The lineup:** a title over the board, the units popping in, the brackets with their sourced totals, each tag on its word. Then a ground lineup: the commander in front of his ranks, small tags with arrows naming the contingents.
+
+**Ground shots by the type of step:**
+
+| Step | On the ground |
+|---|---|
+| charge | riders or elephants at a line that recoils |
+| melee | `groundFight` |
+| volley | guns or archers with smoke |
+| pursuit | riders galloping off |
+| encirclement | ranks from two sides, or `swarm` dots |
+| a leader falls | non-graphic (`story/respect.md`) |
+| the toll | the field after: dropped weapons and standards, no gore |
+
+**Camera:** it follows the moving blocks (`fieldFocus`), pulls out for the whole picture and pushes in on the contact. Units may leave the board and come back.
+
+**Numbers:** only sourced ones. With none, block sizes only. A counter ticks only between sourced numbers.
+
+**Share of the battle's time:** about 60 % on the board, 25 % on the ground, 15 % on close-ups of the commanders.
+
+**Kit:** `battleBoard` (a board shot), `boardStill` (the board without animation), `tally`, `fieldAt`, `fieldFocus`, `mughalRider`, `warElephant`, and the existing `groundFight`, `mapFight`, `denseRanks`, `swarm`.
+
 <!-- topic:begin (written by scripts/build_topics.py from prompts/topics.json) -->
 ## How the films drew it
 
 **Blocks:** `campaignMap`, `mapFrame`, `clash`, `pushBack`, `groundFight`, `mapFight`, `drawArrow`, `stamp`
 
-**Code** (`kit/war.mjs:293-312`, zorawar-v6): advancing armies push the others back: the defender jolts and gives ground along the arrow
+**Code** (`kit/war.mjs:295-314`, zorawar-v6): advancing armies push the others back: the defender jolts and gives ground along the arrow
 
-<!-- src: kit/war.mjs:293-312 -->
+<!-- src: kit/war.mjs:295-314 -->
 ```js
 export function pushBack(S, defenders, attackers, t, o = {}) {
   const at = (ids) => { const p = ids.map((id) => REG.get(id)); return [p.reduce((a, f) => a + f.x, 0) / p.length, p.reduce((a, f) => a + f.y, 0) / p.length]; };

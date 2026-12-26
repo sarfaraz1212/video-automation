@@ -105,6 +105,10 @@ class Prompt(Base):
         self.assertIn('Their note on this frame: """the sky is too bright"""', line2)
         self.assertNotIn("Their note on this frame", line3)
 
+    def test_a_drawing_picked_from_the_library_is_to_be_imported_and_used(self):
+        self.assertNotIn("picked from the library", ea.edit_prompt(self.film, "mid", "other soldiers", [], CFG))
+        self.assertIn("picked from the library", ea.edit_prompt(self.film, "mid", "use `mughal` (kit/soldiers/mughal/index.mjs)", [], CFG))
+
     def test_an_edit_with_no_frame_notes_gets_the_same_prompt_as_before(self):
         refs = [{**ref(2, 14, "mid"), "scene_t": 4.0, "shot": "A", "edit": "001"}]
         self.assertNotIn("Their note on this frame", ea.edit_prompt(self.film, "mid", "change [2]", refs, CFG))

@@ -24,6 +24,8 @@ import draft_words as dw
 import envcfg
 import guard
 import storyboard_check as sc
+import scene_lint
+import vision_check as vc
 import vision_review as vr
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,10 +35,10 @@ INDEX = ROOT / "prompts" / "INDEX.md"
 SHARED = [ROOT / "kit", ROOT / "prompts", ROOT / "agents", ROOT / "scripts"]
 
 ITEMS = {
-    "scene": ["level", "background-depth", "picture-shows-line", "feet-on-ground", "faces-readable", "headwear-on-head", "props-in-hands", "flags-in-year", "respect"],
+    "scene": ["level", "background-depth", "picture-shows-line", "feet-on-ground", "faces-readable", "figures-natural", "headwear-on-head", "props-in-hands", "flags-in-year", "respect"],
     "map": ["period-map", "picture-shows-line", "flags-in-year"],
     "board": ["board-legend", "picture-shows-line"],
-    "fight": ["level", "fight-not-flat", "feet-on-ground", "picture-shows-line", "flags-in-year", "respect"],
+    "fight": ["level", "fight-not-flat", "feet-on-ground", "faces-readable", "figures-natural", "picture-shows-line", "flags-in-year", "respect"],
 }
 EXTRA = [
     (r"fort|reasi|leh$|skardu|jammu|kahlur|taklakot|dzong|dograHill|gate|wall|akalTakht|mosque|temple", ["fort-grounded", "fort-regional-type"]),
@@ -210,6 +212,21 @@ def look_foot(film_dir, sid, data, shots, stills, env=None, cfg=None):
     return rv["results"], len(frames)
 
 
+def look_scene_fast(film_dir, sid, data, env=None, cfg=None, only=None):
+    """The narrow per-shot look (vision_check): the middle still of each shot, a few yes/no questions of its own. Returns the fails."""
+    cfg = cfg or envcfg.load()
+    film_dir = Path(film_dir).resolve()
+    folder = film_dir / "work" / sid / "stills"
+    mids = {f["shot"]: f for f in take_stills(film_dir, sid, cfg) if f.get("why") == "middle"}
+    fails = []
+    for s in data["shots"]:
+        if (not only or s["id"] in only) and s["id"] in mids:
+            fails += vc.check_shot(folder / mids[s["id"]]["file"], s, env)
+    (film_dir / "work" / sid / "review-fast.json").write_text(json.dumps(fails, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    # 3 of 3 good control frames drew a false alarm (2026-12-15), so a finding is a suspect shown at the user's look, not a rewrite; VP_VISION_FIX=1 sends it to the writer
+    return fails if (env or os.environ).get("VP_VISION_FIX") == "1" else []
+
+
 def look_scene(film_dir, sid, data, env=None, cfg=None, only=None):
     """The vision review of one scene: one call for each kind of shot in it. Returns the fails; keeps the film's FIXES file.
     With `only` (shot ids) just those shots are looked at: the ones that failed, after a fix."""
@@ -222,7 +239,7 @@ def look_scene(film_dir, sid, data, env=None, cfg=None, only=None):
     looked = [s for s in data["shots"] if not only or s["id"] in only]
     for kind in dict.fromkeys(s["kind"] for s in looked):
         shots = [s for s in looked if s["kind"] == kind]
-        frames = [f for f in stills if f["shot"] in {s["id"] for s in shots}]
+        frames = [f for f in stills if f["shot"] in {s["id"] for s in shots} and f.get("why") != "start"]   # a start still is mid-entrance, and costs tokens
         if not frames:
             continue
         items = list(dict.fromkeys(i for s in shots for i in items_for(s, modes) if i != FOOT))
@@ -243,7 +260,57 @@ def look_scene(film_dir, sid, data, env=None, cfg=None, only=None):
         fails += [x for x in results if x["verdict"] == "fail"]
     if not only:                                          # a second look adds nothing to what the scene was asked
         (film_dir / "work" / sid / "asked.json").write_text(json.dumps(asked) + "\n", encoding="utf-8")
+    (film_dir / "work" / sid / "review-fast.json").write_text(json.dumps(fails, ensure_ascii=False) + "\n", encoding="utf-8")   # suspects at the frames look
     return fails
+
+
+# ---------------------------------------------------------------- the user's look before the render
+def review_frames(film_dir, out, cfg=None):
+    """One still of every shot for the user to look at before the render: out/<scene>-<shot>.jpg and out/frames.json. Returns the list."""
+    from PIL import Image
+    cfg = cfg or envcfg.load()
+    film_dir, out = Path(film_dir).resolve(), Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for scene in storyboard(film_dir)["scenes"]:
+        sid = scene["id"]
+        try:
+            stills = {f["shot"]: f for f in take_stills(film_dir, sid, cfg) if f.get("why") == "middle"}
+        except RuntimeError as e:
+            print(f"frames: {sid}: {e}")
+            continue
+        for sh in scene["shots"]:
+            f = stills.get(sh["id"])
+            if f:
+                name = f"{sid}-{sh['id']}.jpg"
+                im = Image.open(film_dir / "work" / sid / "stills" / f["file"]).convert("RGB")
+                im.thumbnail((540, 960))
+                im.save(out / name, quality=85)
+                try:
+                    seen = json.loads((film_dir / "work" / sid / "review-fast.json").read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    seen = []
+                rows.append({"id": f"{sid}-{sh['id']}", "scene": sid, "shot": sh["id"], "file": name, "t": f.get("t"), "shows": sh.get("shows") or sh.get("setting") or "",
+                             "suspects": [x["item"] for x in seen if x.get("shot") == sh["id"]]})
+                rows[-1]["suggest"] = "; ".join(vc.FIX[i] for i in rows[-1]["suspects"] if i in vc.FIX) if cfg.get("VP_VISION_SUGGEST") == "1" else ""      # shortcut: autofill is off, the 9b model false-alarms ~all frames; on only with VP_VISION_SUGGEST=1
+    (out / "frames.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return rows
+
+
+def apply_feedback(film_dir, notes, env=None, cfg=None):
+    """The user's note on a frame ("s02-B": text) goes to that scene's writer as a fix, then the scene is built again. Returns the problems left."""
+    env = os.environ if env is None else env
+    cfg = cfg or envcfg.load()
+    film_dir = Path(film_dir).resolve()
+    by_scene = {}
+    for fid, text in notes.items():
+        sid, _, shot = fid.rpartition("-")
+        by_scene.setdefault(sid, []).append({"shot": shot, "item": "the user's note", "note": text.strip(), "fix": "do what the user asks; the user has seen this frame"})
+    problems = []
+    for sid, fails in by_scene.items():
+        _session(fix_prompt(film_dir, sid, [], fails, cfg), film_dir, sid, env, cfg)
+        problems += [f"{sid}: {p}" for p in build_scene(film_dir, sid, cfg)]
+    return problems
 
 
 # ---------------------------------------------------------------- writing
@@ -480,13 +547,20 @@ def _seen(film_dir, target, data):
     return h.hexdigest()
 
 
+def _lint(film_dir, target):
+    sb = storyboard(film_dir)
+    about = "akali" in (str(sb.get("title", "")) + " ".join(sb.get("people", {}))).lower()
+    return scene_lint.lint(target.read_text(encoding="utf-8"), about)
+
+
 def one_scene(film_dir, sid, env=None, rounds=ROUNDS, keep=False, build=None, look=None, cfg=None):
     """Write, build, look, fix. Returns {scene, calls, rounds, problems, fails, cost, seconds}; `problems` is what is left."""
     env = os.environ if env is None else env
     cfg = cfg or envcfg.load()
     film_dir = Path(film_dir).resolve()
     build = build or (lambda f, s, **kw: build_scene(f, s, cfg))
-    look = look or (lambda *a, **kw: [])                 # vision review off (user, 2026-12-11): too slow; pass look=look_scene to bring it back
+    if not look:   # a Claude vision_model looks and its fails are fixed; else the local model only marks suspects. VP_VISION=0: no look
+        look = (lambda *a, **kw: []) if env.get("VP_VISION") == "0" else look_scene if vr.claude_model(env, cfg) else look_scene_fast
     t0, calls, cost, used = time.time(), 0, 0.0, 0
     data = scene_data(film_dir, sid)
     work = film_dir / "work" / sid
@@ -507,7 +581,7 @@ def one_scene(film_dir, sid, env=None, rounds=ROUNDS, keep=False, build=None, lo
             r = _session(write_prompt(film_dir, sid, data, cfg), film_dir, sid, env, cfg, build=False)
             calls, cost = 1, r.get("cost") or 0.0
         while True:
-            problems = build(film_dir, sid) if target.is_file() else ["the writer wrote no scene file"]
+            problems = (build(film_dir, sid) + _lint(film_dir, target)) if target.is_file() else ["the writer wrote no scene file"]
             fails = [] if problems else look(film_dir, sid, data, only=only)
             if not (problems or fails) or used >= rounds:
                 break

@@ -15,7 +15,10 @@ import make_film  # noqa: E402
 
 PROBE = Path(__file__).resolve().parent / "lib" / "probe.mjs"
 BLANK, BLOWN, STILL, SMALL, TOLERANCE = 40, 200, 1.0, 0.03, 0.05      # the limits of reference J
-CLOSE = 0.3      # a close-up's planet: its least radius, of the frame's width
+# a planet close-up: the box the whole planet (with rings) stays in (pixels of 1080x1920), its least size in it, the camera's most degrees off the
+# planet's centre (farther off, a sphere is drawn egg-shaped), and the share of white pixels that is hard or soft
+BOX, FILL, OFF, BURNT = (54, 560, 1026, 1800), 0.55, 6, (0.03, 0.004)
+FLIGHT = (30, 270, 1050, 1890)      # the box of a travel leg's planet, where the words are one short line
 BANNED = [r"Math\s*\.\s*random", r"\bDate\b", r"\bperformance\b", r"\brequestAnimationFrame\b", r"\bsetTimeout\b", r"\bsetInterval\b", r"\bfetch\b", r"\bXMLHttpRequest\b",
           r"\bimport\s*\(", r"\beval\b", r"\bFunction\s*\(", r"\bdocument\b", r"\bwindow\b", r"\bglobalThis\b", r"\bawait\b"]
 TOKEN = re.compile(r"""//[^\n]*|/\*.*?\*/|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*\"""", re.S)
@@ -91,8 +94,6 @@ def judge(result, timeline, km=None):
             dx, dy = max(0, -b["x"], b["x"] - 1), max(0, -b["y"], b["y"] - 1) * 1920 / 1080
             if not b["front"] or math.hypot(dx, dy) > b["r"]:
                 fault(sid, f"the subject {s['subject']} is outside the frame {at}")
-            elif s.get("close") and b["r"] < CLOSE:
-                fault(sid, f"a close-up shows {s['subject']} large: its radius is {b['r']:.3f} of the width {at}, at least {CLOSE} (stay within 8 radii)")
             elif b["r"] < SMALL:
                 fault(sid, f"the subject {s['subject']} is too small to see {at}: radius {b['r']:.3f} of the width, at least {SMALL}")
         if s["scale"] in ("sizes", "true"):
@@ -112,11 +113,38 @@ def judge(result, timeline, km=None):
                 drawn, real = math.dist(a["at"], c["at"]) / bodies[ref]["radius"], d["km"] / km[ref]
                 if abs(drawn / real - 1) > TOLERANCE:
                     fault(sid, f"the distance from {d['a']} to {d['b']} is {drawn:.2f} radii of {ref}, really {real:.2f}")
+        if m.get("clipped", 0) > BURNT[1]:
+            fault(sid, f"part of the picture is burnt to white {at}: {m['clipped']:.1%} of it", "hard" if m["clipped"] > BURNT[0] else "soft")
         if m["mean"] > BLOWN:
             fault(sid, f"the picture is blown out {at}: mean brightness {m['mean']:.0f}", "soft")
         if m["motion"] < STILL:
             fault(sid, f"the picture hardly moves {at}: motion {m['motion']:.2f}", "soft")
+    for f in result.get("framing", []):
+        _framed(f, scenes[f["scene"]], result["sentences"], fault)
+    for j in result.get("jumps", []):
+        fault(j["scene"], f"the camera jumps at {j['t']:.1f} s of the film: move it smoothly")
     return faults
+
+
+def _framed(f, s, sentences, fault):
+    """One Scene's planet as the probe's framing() measured it, every tenth of a second."""
+    sid, planet, close = s["id"], s["subject"], s.get("close")
+    box = BOX if close else FLIGHT
+    outline = f"at {f['at']:.1f} s its outline runs from x {f['x0']:.0f} to {f['x1']:.0f}, y {f['y0']:.0f} to {f['y1']:.0f}"
+    if f["behind"] or f["x0"] < box[0] or f["y0"] < box[1] or f["x1"] > box[2] or f["y1"] > box[3]:
+        fault(sid, f"the whole planet {planet}, rings included, must stay inside x {box[0]} to {box[2]}, y {box[1]} to {box[3]}: {outline}; film it with k.shot",
+              "hard" if close else "soft")
+    if not close:
+        return
+    words = max((m.get("textBottom", 0) for m in sentences if m["scene"] == sid), default=0)
+    if words + 16 > f["y0"] >= box[1]:
+        fault(sid, f"the words reach down to y {words:.0f} and lie over {planet}, which starts at y {f['y0']:.0f}: give its k.shot keys a larger `at`")
+    if f["fill"] < FILL:
+        fault(sid, f"{planet} is too small in a close-up: it fills {f['fill']:.0%} of the frame's free room, at least {FILL:.0%}; use size 0.7 to 1")
+    if f["off"] > OFF:
+        fault(sid, f"the camera looks {f['off']:.0f} degrees past {planet}'s centre, so it is drawn egg-shaped: film it with k.shot")
+    if f["night"] > 0.5:
+        fault(sid, f"{planet} is mostly seen from its night side: keep the sunlight 30 to 80 degrees from the camera unless the words are about night", "soft")
 
 
 def film_check(project, timeline, km=None, cfg=None, runner=make_film.run_cmd):

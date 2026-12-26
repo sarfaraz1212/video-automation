@@ -145,7 +145,7 @@ function person(id, o) {
     <path d="M-72,-228 L72,-228 L74,-200 L-74,-200Z" fill="${P.sash}" class="ol" style="stroke-width:4"/>`;
   const hem = o.ext === 0 ? -126 : r1(-126 - E * 0.1);
   const skirt = `${P.hero ? `<g transform="translate(0,${-E})">${ART.heroScabbard()}</g>` : ''}<path d="M-74,${-216 - E} Q-86,${r1((hem - 216 - E) / 2)} -98,${hem} Q0,${hem + 12} 98,${hem} Q86,${r1((hem - 216 - E) / 2)} 74,${-216 - E}Z" fill="${P.robe}" class="ol"/><path d="M-30,${-210 - E} L-40,${hem + 4} M4,${-206 - E} L6,${hem + 5} M36,${-210 - E} L48,${hem + 3}" stroke="${P.robeD}" stroke-width="4" fill="none"/>${P.hero ? `<path d="M-95,${hem - 7} Q0,${hem + 5} 95,${hem - 7}" fill="none" stroke="#e8bc50" stroke-width="10"/>` : ''}<path d="M14,${-204 - E} L38,${-136 - E} L4,${-140 - E}Z" fill="${P.sash}" class="ol" style="stroke-width:3"/>${P.hero ? `<g transform="translate(0,${-E})">${ART.heroBelt()}</g>` : ''}`;
-  const upper = `<rect x="-16" y="-332" width="32" height="38" fill="${P.skin}" class="ol" style="stroke-width:4"/>${torso}${head}${arm('A', pose.A, o.itemA)}${arm('B', pose.B, o.item)}`;
+  const upper = `<rect x="-16" y="-332" width="32" height="38" fill="${P.skin}" class="ol" style="stroke-width:4"/>${torso}${head}${arm('A', pose.A, o.itemA)}<g class="wa">${arm('B', pose.B, o.item)}</g>`;
   return `<g${id ? ` id="${id}"` : ''}${o.op != null ? ` opacity="${o.op}"` : ''}><g transform="translate(${o.x},${o.y}) scale(${o.flip ? -s : s},${s})">${leg(-24, 'lgA')}${leg(24, 'lgB')}${skirt}
     <g transform="translate(0,${-215 - E})"><g class="up" transform="rotate(0)"><g transform="translate(0,215)">${upper}</g></g></g></g></g>`;
 }
@@ -324,7 +324,7 @@ function horseRider(id, x, y, hs, ps, pal, pose, extra = {}) {
 function elephant(o) {
   const g = o.sil ? '#121834' : '#8c8a92', gd = o.sil ? '#0c1028' : '#6e6c76', st = o.sil ? '#5a78e0' : OL;
   const leg = (x, cls) => `<g transform="translate(${x},-210)"><g class="${cls}" transform="rotate(0)"><rect x="-34" y="0" width="68" height="206" rx="14" fill="${gd}" stroke="${st}" stroke-width="5"/><path d="M-34,190 L34,190" stroke="${st}" stroke-width="4"/></g></g>`;
-  const rider = o.rider ? person(o.rider, { x: -30, y: o.ry ?? -336, s: o.rs ?? 0.95, pal: 'phula', pose: o.riderPose || 'swordUp', item: 'sword', eyes: o.riderEyes || 'O' }) : '';
+  const rider = o.rider ? person(o.rider, { x: -30, y: o.ry ?? -336, s: o.rs ?? 0.95, pal: o.riderPal || 'phula', pose: o.riderPose || 'swordUp', item: 'sword', eyes: o.riderEyes || 'O' }) : '';
   return `<g transform="translate(${o.x},${o.y}) scale(${o.s})">${leg(-170, 'elA')}${leg(80, 'elB')}${rider}
     <path d="M-246,-300 Q-282,-250 -270,-180" stroke="${st}" stroke-width="10" fill="none"/>
     <ellipse cx="-30" cy="-310" rx="236" ry="160" fill="${g}" stroke="${st}" stroke-width="6"/>
@@ -471,7 +471,7 @@ export const akaliRiderRj = (id, x, y, s, o = {}) => ART.mountedRj(id, x, y, s, 
 export const akaliArmy = (pfx, rows, o = {}) => ART.army(pfx, rows, o);
 // a far host as small silhouettes: dozens of heads and spear tips
 export const akaliThrong = (x0, x1, y, rows, step, col, tip) => ART.throng(x0, x1, y, rows, step, col, tip);
-// an elephant in side view facing right with a howdah; o = { x, y, s, rider }
+// an elephant in side view facing right with a howdah; o = { x, y, s, rider, riderPal }; a rider without riderPal is Akali Phula Singh
 export const akaliElephant = (o) => elephant(o);
 // the Akal Takht in white marble and gold, ground line at y
 export const akalTakht = (x, y, s) => takht(x, y, s);

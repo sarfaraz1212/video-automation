@@ -37,7 +37,7 @@ class Fake:
         self.reset_yt(); self.reset_ig()
     def reset_yt(self):
         self.stored = 0; self.sessions = 0; self.videos = 0; self.fail_chunk = None; self.lose_final = False
-        self.yt_mode = None; self.processed = True; self.session_down = False
+        self.yt_mode = None; self.processed = True; self.session_down = False; self.deleted = None
     def reset_ig(self):
         self.container = ["IN_PROGRESS", "FINISHED"]; self.publishes = 0; self.publish_mode = None; self.published = False
         self.caption = ""; self.containers = 0
@@ -47,9 +47,15 @@ class Fake:
             if p == "/revoke": return httpx.Response(200)
             if self.yt_mode == "revoked": return httpx.Response(400, json={"error": "invalid_grant"})
             return httpx.Response(200, json={"access_token": SECRETS[0], "refresh_token": SECRETS[1], "expires_in": 3600,
-                "scope": "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly"})
+                "scope": "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly"})
         if h == "www.googleapis.com":
-            if p.endswith("/channels"): return httpx.Response(200, json={"items": [{"id": "UC1", "snippet": {"title": "Chan"}}]})
+            if p.endswith("/channels"): return httpx.Response(200, json={"items": [{"id": "UC1", "snippet": {"title": "Chan"}, "contentDetails": {"relatedPlaylists": {"uploads": "UU1"}}}]})
+            if p.endswith("/playlistItems"): return httpx.Response(200, json={"items": [{"contentDetails": {"videoId": "vid1"}}]})
+            if p == "/youtube/v3/videos" and r.method == "DELETE": self.deleted = r.url.params["id"]; return httpx.Response(204)
+            if p == "/youtube/v3/videos" and "snippet" in r.url.params.get("part", ""):
+                when = (clock() - timedelta(days=10)).strftime("%Y-%m-%dT%H:%M:%SZ")
+                return httpx.Response(200, json={"items": [{"id": "vid1", "snippet": {"title": "Hi", "publishedAt": when}, "statistics": {"viewCount": "40", "likeCount": "3"},
+                    "contentDetails": {"duration": "PT30S"}, "status": {"privacyStatus": "public"}}]})
             if p == "/upload/youtube/v3/videos" and r.method == "POST":
                 if self.yt_mode == "quota": return httpx.Response(403, json={"error": {"errors": [{"reason": "quotaExceeded"}]}})
                 self.sessions += 1; self.stored = 0
@@ -71,6 +77,13 @@ class Fake:
                 return httpx.Response(308, headers={"Range": f"bytes=0-{self.stored-1}"})
             if p.endswith("/videos"):
                 return httpx.Response(200, json={"items": [{"status": {"uploadStatus": "processed" if self.processed else "uploaded"}}]})
+        if h == "youtubeanalytics.googleapis.com":
+            m = r.url.params["metrics"]
+            if "Impressions" in m: return httpx.Response(400, json={"error": {"message": "unsupported metric"}})
+            if r.url.params.get("dimensions") == "day":
+                return httpx.Response(200, json={"columnHeaders": [{"name": n} for n in ["day"] + m.split(",")],
+                    "rows": [["2026-12-01", 10, 5.0, 20.0, 60.0, 1, 0, 0, 1, 0], ["2026-12-02", 30, 20.0, 40.0, 80.0, 2, 1, 1, 0, 0]]})
+            return httpx.Response(200, json={"columnHeaders": [{"name": "insightTrafficSourceType"}, {"name": "views"}, {"name": "estimatedMinutesWatched"}], "rows": [["SHORTS", 38, 24.0]]})
         if h == "api.instagram.com":
             return httpx.Response(200, json={"data": [{"access_token": SECRETS[2], "user_id": "99", "permissions": "instagram_business_basic,instagram_business_content_publish"}]})
         if h == "graph.instagram.com":
@@ -80,6 +93,9 @@ class Fake:
             p = p.removeprefix("/v99.0/")
             if p == "me": return httpx.Response(200, json={"user_id": "1784", "username": "ig", "account_type": "BUSINESS"})
             if p.endswith("content_publishing_limit"): return httpx.Response(200, json={"data": [{"quota_usage": 0, "config": {"quota_total": 50}}]})
+            if p == "1784/media" and r.method == "GET":
+                ts = clock().strftime("%Y-%m-%dT%H:%M:%S+0000")
+                return httpx.Response(200, json={"data": [{"id": "777", "caption": self.caption, "timestamp": ts}]})
             if p == "1784/media":
                 self.containers += 1; self.caption = parse_qs(r.content.decode()).get("caption", [""])[0]
                 return httpx.Response(200, json={"id": "555"})
@@ -93,9 +109,9 @@ class Fake:
                     self.published = True; raise httpx.ReadTimeout("lost", request=r)
                 self.published = True
                 return httpx.Response(200, json={"id": "777"})
-            if p == "me/media":
-                ts = clock().strftime("%Y-%m-%dT%H:%M:%S+0000")
-                return httpx.Response(200, json={"data": [{"id": "777", "caption": self.caption, "timestamp": ts}]})
+            if p.endswith("/insights"):
+                return httpx.Response(200, json={"data": [{"name": n, "values": [{"value": v}]} for n, v in
+                    (("views", 40), ("reach", 30), ("likes", 3), ("comments", 1), ("shares", 0), ("saved", 2), ("total_interactions", 6), ("ig_reels_avg_watch_time", 4500), ("ig_reels_video_view_total_time", 120000))]})
             if p == "777": return httpx.Response(200, json={"permalink": "https://www.instagram.com/reel/abc/"})
         return httpx.Response(404, json={})
 
@@ -198,6 +214,63 @@ async def main():
     j = await job(j1)
     check("processing -> published", j["status"] == "PUBLISHED" and j["external_url"].endswith("/shorts/vid1"), j)
     check("attempt history", [a["outcome"] for a in j["history"]] == ["succeeded", "succeeded"], j["history"])
+    # ---- Instagram through Unified Login (Facebook Login for Business)
+    from integrations.instagram.oauth import InstagramOAuth
+    from integrations.instagram.adapter import InstagramAdapter
+    from integrations.instagram.client import InstagramClient
+    from pydantic import SecretStr
+    seen = []
+    def fb(r):
+        seen.append((r.url.host, r.url.path, dict(r.url.params), r.headers.get("authorization")))
+        if r.url.path.endswith("/oauth/access_token"): return httpx.Response(200, json={"access_token": "FBTOKEN"})
+        if r.url.path.endswith("/debug_token"): return httpx.Response(200, json={"data": {"scopes": ["instagram_basic", "instagram_content_publish"], "expires_at": 0}})
+        if r.url.path.endswith("/me/assigned_instagram_accounts"): return httpx.Response(200, json={"data": [{"id": "1784", "username": "ig"}]})
+        return httpx.Response(404, json={})
+    uh = httpx.AsyncClient(transport=httpx.MockTransport(fb))
+    uo = InstagramOAuth(uh, "mid", SecretStr("sec"), config_id="CFG", graph_version="v99.0")
+    url = uo.authorization_url("st", "https://api.example.com/cb")
+    check("unified: dialog url carries config_id and state", url.startswith("https://www.facebook.com/v99.0/dialog/oauth?") and "config_id=CFG" in url and "state=st" in url and "scope=" not in url, url)
+    cred = await uo.exchange_code(SecretStr("code"), "https://api.example.com/cb")
+    check("unified: token never expires, permissions read from debug_token", cred.expires_at is None and "instagram_content_publish" in cred.scopes and cred.access_token.get_secret_value() == "FBTOKEN")
+    ad = InstagramAdapter(uo, InstagramClient(uh, "v99.0", host="https://graph.facebook.com"), None, True)
+    info = await ad.get_account_info(cred)
+    check("unified: account comes from assigned_instagram_accounts", info.provider_account_id == "1784" and info.account_name == "ig" and seen[-1][3] == "Bearer FBTOKEN", seen[-1])
+    try: await uo.refresh(cred); refreshed = True
+    except Exception: refreshed = False
+    check("unified: no refresh, reconnect instead", not refreshed)
+    cred2 = await ad.credentials_from_token(SecretStr("FBTOKEN-pasted-0123456789"))
+    check("unified: a pasted token is checked with debug_token", "instagram_basic" in cred2.scopes and cred2.expires_at is None)
+    r = await api.post("/api/integrations/instagram/token", json={"token": "x" * 30}, headers=A)
+    check("pasted token refused when Unified Login is off", r.status_code == 403 and "x" * 30 not in r.text, r.text)
+    check("pasted token: too short is 422", (await api.post("/api/integrations/instagram/token", json={"token": "x"}, headers=A)).status_code == 422)
+    await uh.aclose()
+    # ---- insights: performance, low flag, re-upload, limits
+    r = await api.get("/api/insights/youtube/videos", headers=A); v = r.json()["items"][0]
+    check("insights: video listed, low flagged, reuploadable", v["id"] == "vid1" and v["low"] and v["reuploadable"], r.text)
+    r = await api.get("/api/insights/youtube/videos/vid1", headers=A); rep = r.json()
+    check("insights: totals add up, weighted average", rep["totals"]["views"] == 40 and rep["totals"]["avg_view_seconds"] == 35.0 and rep["sources"][0]["insightTrafficSourceType"] == "SHORTS", r.text)
+    check("insights: impressions unsupported is reported, not fatal", rep["impressions"]["supported"] is False)
+    from integrations.youtube.insights import low_verdict, pacific_day
+    check("low: too new is never low; old and small is", low_verdict(3, 5, None) == [] and low_verdict(10, 40, None) != [] and low_verdict(10, 500, None) == [])
+    check("low: well under the channel median", low_verdict(10, 150, 1000) != [] and low_verdict(10, 400, 1000) == [])
+    d, start, end = pacific_day(__import__("datetime").datetime(2026, 12, 12, 7, 30, tzinfo=__import__("datetime").UTC))
+    check("quota day is Pacific", d == "2026-12-11" and end.isoformat() == "2026-12-12T08:00:00+00:00", (d, end))
+    r = await api.get("/api/insights/instagram/videos", headers=A)
+    check("instagram insights: list with views", r.status_code == 200 and r.json()["items"] and r.json()["items"][0]["views"] == 40, r.text)
+    r = await api.get(f"/api/insights/instagram/videos/{r.json()['items'][0]['id']}", headers=A)
+    check("instagram insights: reel totals, watch time in seconds", r.status_code == 200 and r.json()["totals"]["avg_watch_seconds"] == 4.5 and r.json()["totals"]["saves"] == 2, r.text)
+    lim0 = (await api.get("/api/insights/limits", headers=A)).json()["youtube"]
+    r1 = await api.post("/api/insights/youtube/videos/vid1/reupload", json={"title": "Again"}, headers=A)
+    r2 = await api.post("/api/insights/youtube/videos/vid1/reupload", json={"title": "Again"}, headers=A)
+    check("reupload: double click makes one job", r1.status_code == 201 and r1.json()["created"] and not r2.json()["created"] and r1.json()["job_id"] == r2.json()["job_id"], (r1.text, r2.text))
+    check("reupload: the same render, new title", (await job(r1.json()["job_id"]))["title"] == "Again")
+    check("reupload: bob has no such video", (await api.post("/api/insights/youtube/videos/vid1/reupload", json={}, headers=B)).status_code == 404)
+    check("reupload: delete needs the delete permission", (await api.post("/api/insights/youtube/videos/vid1/reupload", json={"delete_old": True}, headers=A)).status_code == 403)
+    lim1 = (await api.get("/api/insights/limits", headers=A)).json()["youtube"]
+    check("limits: a started upload uses 1600 units", lim1["units_used"] - lim0["units_used"] >= 1600 and lim1["uploads_left"] < lim0["uploads_left"] + 1, (lim0, lim1))
+    check("limits: nothing blocked yet", lim1["blocked"] is None and lim1["resets_at"] > "2")
+    await api.post(f"/api/publish/{r1.json()['job_id']}/cancel", headers=A)  # keep it out of the later worker runs
+
 
     fake.reset_yt(); fake.lose_final = True
     j2 = (await post("k2", body(yt))).json()["id"]; await tick()

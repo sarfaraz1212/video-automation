@@ -6,6 +6,7 @@ from urllib.parse import urlencode
 
 from fastapi import APIRouter, Header, Query, Request, Response
 from fastapi.responses import RedirectResponse
+from pydantic import BaseModel, Field, SecretStr
 
 from integrations.api.dependencies import ContainerDep, LimitedUserDep, UserDep
 from integrations.api.schemas import (
@@ -54,6 +55,19 @@ async def connect(
         samesite="lax",
     )
     return ConnectOut(authorization_url=started.authorization_url)
+
+
+class TokenBody(BaseModel):
+    token: SecretStr = Field(min_length=20, max_length=2000)
+
+
+@router.post("/integrations/{provider}/token", status_code=201)
+async def connect_token(
+    provider: str, body: TokenBody, user: LimitedUserDep, container: ContainerDep
+) -> AccountOut:
+    name = container.registry.get(provider).name
+    account = await container.connections.connect_with_token(user.id, name, body.token)
+    return AccountOut.of(account)
 
 
 @router.get("/integrations/{provider}/callback")

@@ -10,14 +10,17 @@ from . import briefs, builder, check
 HERE = Path(__file__).resolve().parent
 EXAMPLE = HERE / "fixtures" / "testcard" / "scenes" / "sc-00000002.js"
 TURNTABLE = "sc-00000000"
-JOIN = {"uranus": [5.2, 1.2, 6], "saturn": [0, 2.8, 8], "other": [0, 0, 8]}      # as space.js: where a travel leg leaves the camera
+# what a planet close-up may not do: its camera is k.shot's (reading k.camera is fine)
+MOVES_CAMERA = (r"\bk\.view\(|\bk\.camera\.(lookAt|setViewOffset|translate\w*|rotate\w*)\s*\(|\bk\.camera\.(position|quaternion|rotation|up)\.(set\w*|copy|add\w*|sub\w*|lerp\w*|slerp\w*|multiply\w*|apply\w*)\s*\(|"
+                r"\bk\.camera\.(position|rotation|fov|zoom)(\.[xyzw])?\s*[-+*/]?=(?!=)")
+JOIN = {"saturn": "az 0, el 19.3, size 0.8", "uranus": "az 40.9, el 8.6, size 0.8", "other": "az 0, el 0, size 0.62"}      # as lib/frame.js: where a travel leg leaves the camera
 # Where the named places are on the pictures of space/assets (latitude, longitude east), for k.over.
 PLACES = {"jupiter": "the Great Red Spot is at lat -19, lon -49",
           "mars": "Valles Marineris runs from lat -6, lon -95 to lat -13, lon -45 (middle: -10, -72); Olympus Mons is at lat 19, lon -134",
           "earth": "India is at lat 22, lon 80; the middle of the Pacific at lat 0, lon -150",
-          "saturn": "its ring plane holds the z axis: a camera position with y = 0.503 * x is exactly in the plane, seeing the rings as a line"}
-RINGED = {"saturn": "a camera height of about a third of its distance shows the rings",
-          "uranus": "it lies on its side: look from a camera well to one side, for example (6.5, 1.5, 7.5), or the rings are a line"}
+          "saturn": "with the tilt as built, k.shot at az 0, el 0 is exactly in the ring plane: the rings are a line"}
+RINGED = {"saturn": "its rings are seen well from el 20 to 40",
+          "uranus": "it lies on its side: its rings are seen well from az 30 to 60 (or 120 to 150); from az 0 they are a line"}
 
 
 def api_text():
@@ -120,15 +123,15 @@ def joins(tl, i):
     if not s.get("close"):
         return ""
     out = [briefs.CLOSE]
-    if i and tl["scenes"][i - 1]["purpose"] == "travel":
-        at = json.dumps(JOIN.get(s["subject"], JOIN["other"]))
-        out.append(f"ARRIVAL: a travel flight hands over to this Scene in one unbroken shot. At t = 0 the picture is exactly k.view({at}, 0.5): {s['subject']} with radius 1 at [0, 0, 0], "
+    if s.get("arrive"):
+        out.append(f"ARRIVAL: a travel flight hands over to this Scene in one unbroken shot. At t = 0 the picture is exactly as the flight left it: {s['subject']} with radius 1 at [0, 0, 0], "
                    f"its rotation.y 0 and its tilt as built, k.sunlight() with its defaults, k.stars(), and nothing else in view (other things fade or grow in later). "
-                   f"Ease away from there: position = k.swing({at}, target, k.ease(t / seconds)), `at` from 0.5 downward. The light may turn afterwards, gently.")
+                   f"The program puts the first key of k.shot (t = 0) there itself ({JOIN.get(s['subject'], JOIN['other'])}), and your path starts from rest: give the next key at least 2 seconds later. "
+                   f"The light may turn afterwards, gently.")
     else:
-        out.append("THE FIRST FRAME: no flight comes before. The camera is already close to the planet (at most 5 radii away) and moving from t = 0.")
+        out.append("THE FIRST FRAME: no flight comes before. The planet is whole, large (size at least 0.8) and lit in the first frame, and the camera moves from t = 0.")
     if i + 1 < len(tl["scenes"]) and tl["scenes"][i + 1]["purpose"] == "travel":
-        out.append("DEPARTURE: a short dip to black follows, then a travel flight. End still close on the planet.")
+        out.append("DEPARTURE: a short dip to black follows, then a travel flight. End on the planet.")
     return "\n".join(out)
 
 
@@ -154,8 +157,11 @@ def checker(folder, tl, i, assets, km, cfg, probe, seen):
 
     def run_checks(code):
         static = check.static_errors(code, s["id"], cfg)
-        if s.get("close") and re.search(r"\bk\.(chase|cruise)\(|\bk\.custom\(\s*['\"]ship", code):
-            static.append("a planet close-up has no spaceship: move the camera yourself with k.view")
+        if s.get("close"):
+            if re.search(r"\bk\.(chase|cruise|ship)\(|\bk\.custom\(\s*['\"]ship", code):
+                static.append("a planet close-up has no spaceship: move the camera round the planet with k.shot")
+            if not re.search(r"\bk\.(shot|frame)\(", code) or re.search(MOVES_CAMERA, code):
+                static.append("a planet close-up is filmed only with k.shot (or k.frame), which keeps the whole planet in the frame: do not use k.view and do not move or aim k.camera yourself")
         if static:
             return static, []
         faults, seen[code] = _try_out(Path(folder) / "try" / s["id"], {**tl, "scenes": [s]}, code, assets, km, cfg, probe)

@@ -29,8 +29,8 @@ VOICE_WPS = {"elevenlabs": 2.45, "scratch": 2.1}
 
 # name shown, id the Claude CLI is given (VP_CLAUDE_MODEL)
 MODELS = {
-    "sonnet": ("Claude Sonnet 5.5", "claude-sonnet-5-5"),
-    "opus": ("Claude Opus 5.5", "claude-opus-5-5"),
+    "sonnet": ("Claude Sonnet 5.6", "claude-sonnet-5-6"),
+    "opus": ("Claude Opus 5.6", "claude-opus-5-6"),
 }
 
 
@@ -38,12 +38,22 @@ class NotConnected(RuntimeError):
     """The real pipeline is not connected to this API yet."""
 
 
-def start(db, run_id: str) -> None:
-    """Fire the real pipeline through n8n (see bridge.py)."""
+def start(db, run_id: str) -> str:
+    """Fire the real pipeline through n8n (see bridge.py): "started", or "queued" while another video has the turn."""
     if not bridge.enabled():
         raise NotConnected("the pipeline is not connected yet")
     try:
-        bridge.start(db, get_run(db, run_id))
+        return bridge.start(db, get_run(db, run_id))
+    except bridge.NotStarted as e:
+        raise NotConnected(str(e))
+
+
+def restart(db, run_id: str) -> str:
+    """Start over from the first step; the old run folder is kept in runs/_old (see bridge.restart)."""
+    if not bridge.enabled():
+        raise NotConnected("the pipeline is not connected yet")
+    try:
+        return bridge.restart(db, get_run(db, run_id))
     except bridge.NotStarted as e:
         raise NotConnected(str(e))
 
@@ -158,7 +168,7 @@ def snapshot(db, run_id: str) -> dict | None:
     videos = [{**v, "status": saved.get(v["key"], "pending")} for v in videos_for(run)]
     unfinished = next((x for x in steps if x["status"] != "done"), None)
     stopped = run["status"] in ("failed", "killed", "interrupted") or (run["status"] == "running" and bridge.is_stalled(db, run_id))
-    can_continue = bool(bridge.enabled() and steps and unfinished and (stopped or run["status"] == "ok") and unfinished["status"] != "waiting")
+    can_continue = bool(bridge.enabled() and steps and unfinished and (stopped or run["status"] == "ok") and (unfinished["status"] != "waiting" or unfinished["key"] == "voice"))   # a take is optional: Continue makes the voice itself
     resume_from = unfinished["key"] if can_continue and unfinished else None
     return {
         "connected": bridge.enabled(),

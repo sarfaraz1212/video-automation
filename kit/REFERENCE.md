@@ -14,7 +14,8 @@ Every block is imported from `../kit.mjs`. A block's card (`kit/blocks/<group>.m
 - `ranksOf(pre, rows, make)`: ranks: rows [[y, k, x0, n, dx], ...] (from denseRanks), one group per rank, make(id, row, i, x, y, k) draws a man (pending approval)
 - `squeeze(S, id, t, d, k = 0.35, o = {})`: Squeezes a formation together under pressure. The reference frame shows `formation`.
 - `swarm(id, side, n, shape, seed = 5, o = {})`: Scatters a crowd of small figures over an area. The reference frame shows `formation`.
-- `unit(id, side, kind, x, y, rot = 0, k = 1)`: units kind: infantry (X) | cavalry (one diagonal) | guns (dot) | supplies (bar) | light (small square, X)
+- `unit(id, side, kind, x, y, rot = 0, k = 1)`: units kind: infantry (X) | cavalry (one diagonal) | guns (dot) | supplies (bar) | light (small square, X) | elephants (head and trunk) | archers (bow)
+- `warElephant(id, x, y, k = 1, flip = false, o = {})`: A war elephant of any army, facing right (flip to face left): caparison in the army's colour, a howdah, an optional mahout (svg the caller draws around (0, 0), its seat on the neck). (x, y) the middle of its feet line; the shoulder is 420 … (more in its card) (pending approval)
 
 ## Camera and transitions
 
@@ -87,6 +88,7 @@ Every block is imported from `../kit.mjs`. A block's card (`kit/blocks/<group>.m
 - `hariSinghiRupee(id, x, y, r)`: the Hari Singhi rupee (stylised): a coin face with Persian-style flourishes
 - `heldCloth(id, cx, topY, w, drop, col = '#2a3f78')`: a cloak held up by two raised hands over the lamps: narrow at the hands (cx, topY), draping out and down (pending approval)
 - `horn(x, y, k, flip)`: A horn at a blower's mouth. The reference frame shows `jawan`.
+- `khalsaFlag(id, x, y, k = 1, o = {})`: The Khalsa flag with the Khanda on the cloth: saffron triangle on a tall pole, khanda finial. o: { emblemCol, col, edge, h, w, flip }. Every Sikh flag has the khanda, so nishanSahib draws it too.
 - `khanda(k, col = '#1f3a8a')`: the Sikh khanda (two swords, a circle and a double-edged blade), scale k: on the dastar, shield and flags of the Nalwa and Akali films
 - `kmScale(x, y, kmPx, km = 10)`: kmScale: drawn for 20261209-220500-guru-gobind-singh-ji sarsa (pending approval)
 - `lamp(x, y, k = 1)`: lamp: see its source
@@ -96,7 +98,7 @@ Every block is imported from `../kit.mjs`. A block's card (`kit/blocks/<group>.m
 - `nalwaNishan(id, x, y, k = 1, flip = false)`: the Nishan Sahib of the Nalwa film: saffron pennant with a khanda on a tall blue pole
 - `nalwaSwordsMark(id, x, y, k = 1)`: crossed swords: a victory marker on the map
 - `nalwaThrone(x, y, k = 1)`: a golden throne with cushion, centred at x, seat at y
-- `nishanSahib(id, x, y, k, o = {})`: flags The Khalsa Raj's Nishan Sahib as research found it for 1841 (zorawar-singh/RESEARCH.md "v4 additions", C): a triangular saffron-yellow cloth on a tall pole, a tassel under a khanda-shaped finial. The Khanda emblem on the cloth is NOT … (more in its card)
+- `nishanSahib(id, x, y, k, o = {})`: flags The Khalsa Raj's Nishan Sahib as research found it for 1841 (zorawar-singh/RESEARCH.md "v4 additions", C): a triangular saffron-yellow cloth on a tall pole, a tassel under a khanda-shaped finial. HARD RULE (user, 2026-12-15): a Sikh … (more in its card)
 - `oathTable(id, x, y, k)`: oathTable: drawn for 20261209-220500-guru-gobind-singh-ji oath (pending approval)
 - `pennant(id, x, y, k, flip, col = '#f0962a', col2 = '#b8243a', h = 520)`: a pennant on a pole: Dogra saffron/crimson swallow-tail (no text, no emblem), or a plain Tibetan banner
 - `prayerFlags(id, a, b, n, size = 36, sag = 40)`: a string of prayer flags from a to b (sagging), each flag in group class "pf" for fluttering
@@ -159,6 +161,8 @@ Every block is imported from `../kit.mjs`. A block's card (`kit/blocks/<group>.m
 - `const LEGEND`: The colour and shape table for the units on a campaign map (attackers, defenders, fallen). Data; the reference frame shows `clash`, which reads it.
 - `const PLACES`: Real places with latitude and longitude (checked against Wikipedia coordinates). Data; the reference frame shows `campaignMap`, which places names from it.
 - `arrow(id, pts, side, w = 34)`: arrow: see its source
+- `battleBoard(S, id, battle, phaseKey, o = {})`: A detailed battle's board for one phase, as the svg of a board shot's layer, with its timeline. battle is the storyboard's battle (id and field) from scene.json: never place its units by hand. id is scene-prefixed and new for every call. … (more in its card) (pending approval)
+- `boardStill(id, battle, phaseKey, when = 'end')`: The whole board of a detailed battle at one state of a phase ('start' or 'end'), no animation: ground, terrain, each side's bracket with its name and sourced total, every unit that is not gone with its tag. battle is the storyboard's … (more in its card) (pending approval)
 - `burning(S, id, spec, t, t1)`: flames, a glow and black smoke columns over a fort or camp that fell; the caller gives positions in world coordinates spec: { flames: [[x, y, k], ...], smoke: [[x, y], ...], glow: [x, y, r] } t..t1: when it burns
 - `campaignMap(id, box, rect, file, o = {})`: the campaign map (Natural Earth 10 m rivers, public domain) box = [lon0, lon1, lat0, lat1]; rect = [x, y, width] (height follows from the projection x = lon*cos(mid), y = -lat)
 - `card(id, x, y, side, name)`: emblem cards side 'us': the general's face in a round medallion beside a Dogra swallow-tail pennant; opponents: a plain banner
@@ -179,6 +183,7 @@ Every block is imported from `../kit.mjs`. A block's card (`kit/blocks/<group>.m
 - `recoil(S, sel, t, dx, o = {})`: the same grammar on the ground: a rank (a group of puppets) is hit and rocks back, then stands upright again. sel: the group selector dx: the way the knock goes (px, in the group's own frame) o: { d: 0.5, dip: 12 (deg of lean-back during … (more in its card)
 - `stamp(id, x, y, kind = 'clash', k = 1)`: a stamp slammed on the map (clash marks, the treaty seal)
 - `stampIn(S, id, t, o = {})`: stampIn: see its source
+- `tally(S, id, x, y, from, to, t, d, o = {})`: An army-size counter on the board that steps from one sourced number to another over d seconds from t. battleBoard already draws one for a phase's losses; call it only for a count of your own, and only between sourced numbers. (pending approval)
 
 ## People and rig
 
@@ -187,7 +192,7 @@ Every block is imported from `../kit.mjs`. A block's card (`kit/blocks/<group>.m
 - `const PAL`: The cast: one palette per person or kind (zorawar, soldiers, envoy, tibet, ...). Data; the reference frame shows `toon`, which draws from a palette.
 - `afghanMother(id, X, Y, s = 1, o = {})`: an Afghan mother in a chadar
 - `akaliDumala(P = PAL.phula)`: Akali ji's own headgear alone, in the person rig's head space: pass his palette
-- `akaliElephant(o)`: an elephant in side view facing right with a howdah; o = { x, y, s, rider }
+- `akaliElephant(o)`: an elephant in side view facing right with a howdah; o = { x, y, s, rider, riderPal }; a rider without riderPal is Akali Phula Singh
 - `akaliRider(id, x, y, s, o = {})`: a mounted Nihang (or any palette): the rider sits on the saddle, the near leg hangs to a stirrup; o = { pal, pose, item, coat, flip }
 - `akaliRiderRj(id, x, y, s, o = {})`: the Maharaja, Nalwa or Sher Singh on horseback (rjToon rig clipped at the saddle)
 - `akaliTalwar()`: a talwar drawn in forearm space: disc pommel, knuckle guard, curved blade with a bright edge; the fist is at (0,76)
@@ -201,10 +206,23 @@ Every block is imported from `../kit.mjs`. A block's card (`kit/blocks/<group>.m
 - `kalgiStaff(id, x, y, k)`: a kalgi on its staff: a gold plume on a jewelled cap, a soft light round it (it stands for a Sahibzada; no figure) the group's origin is where the staff meets the ground; its own transform is translate(x,y) scale(k) so it can be moved with … (more in its card) (pending approval)
 - `man(p, pal, kind, k, o)`: a toon placed by depth: close-ups pass a large k
 - `nalwaTiger(id, x, y, k = 1, flip = false)`: ======================= the blocks ======================= the tiger of the hunt, side view facing right, paws at (0,0)
-- `sawar(id, x, y, k, flip, type, weapon = 'sword', coat)`: A rider seated on a horse. The reference frame shows `horse`.
+- `sawar(id, x, y, k, flip, type, weapon = 'sword', coat, jo = {})`: A rider seated on a horse. The reference frame shows `horse`.
 - `shakeSack(S, id, p, t0, t1)`: shake the sack and the figure together: the caller passes the toon id (pending approval)
 - `toon(p, pal, o)`: the character: o = { X, Y, s, flip, pose: 'stand'|'seated'|'kneel', arms: { R, L }, ex: { e, m } }
 - `yak(id, x, y, k, flip, load = true, coat = '#2e2420')`: a yak facing +x, hooves at 0,0; shaggy skirt, horns; legs <id>-lf / <id>-lb; optional pack load
+
+## Props
+
+- `bata(id, x, y, k = 1, o = {})`: the iron bowl; (x, y) is the middle of its foot (or of the stand's feet) on the ground o.full (default true): clean water / Amrit in it; o.lit 0..1: the gold light over it; o.stand: set on a low wooden chowki; o.ripple (default true): … (more in its card) (pending approval)
+- `carried(id, X, Y, s, inner, o = {})`: what a walking toon carries: drawn in the toon's frame (translate X,Y, scale s, flip) inside three groups that carryWalk() moves exactly as jogT moves the toon: <id>-ld bobs with <p>-fig, <id>-lu leans with <p>-upper, <id>-sw swings with … (more in its card) (pending approval)
+- `carryWalk(id, t, d, per = 0.4)`: the GSAP lines that give carried(id) the same walk as jogT(p, t, d, per, a) (same defaults: per 0.4) (pending approval)
+- `faceLight(id)`: faceLight: drawn for 20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh (pending approval)
+- `gathri(id, x, y, s, o = {})`: a cloth bundle tied at the top; (x, y) is the middle of its base (pending approval)
+- `hammer(id, arm)`: a hammer gripped in a toon's right hand, in the toon's own units; arm = [shoulder, elbow] as given to toon (pending approval)
+- `mapLight(id, x, y, k = 1)`: a light on the map (one of the five, not named yet): a soft glow, a bright core, and a ring that the scene expands Animate: <id> (opacity, the whole light), <id>-gl (the glow pulse), <id>-ring (attr r) (pending approval)
+- `matka(id, x, y, s, o = {})`: the clay pot; (x, y) is the middle of its base, s its scale (toon units) (pending approval)
+- `sangatBack(id, x, y, s, pal, o = {})`: sangatBack: drawn for 20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh (pending approval)
+- `seaOf(M, id, o = {})`: the sea over a campaign map M (from the kit's campaignMap): a tinted sea south of the coast, a pale shore line, wave marks (pending approval)
 
 ## Skies and land
 
@@ -236,6 +254,11 @@ Every block is imported from `../kit.mjs`. A block's card (`kit/blocks/<group>.m
 
 - `ghazi(id, X, Y, s = 1, o = {})`: a ghazi, an Afghan swordsman of the rival army, in a brown chapan
 - `mughal(id, x, y, k, flip, weapon, i, o = {})`: a Mughal soldier of the host at Chamkaur on the jawan body: muted green and brown coats, white caps, by i; for ranks of the Mughal army (pending approval)
+- `mughalRider(id, x, y, k, flip, weapon, i, o = {})`: A Mughal horseman of the host (the jawan rig on the kit's horse). (x, y) the horse's hooves, k the rider's jawan scale, flip to face left, weapon as for jawan, i varies coat and cap like mughal(); o goes to the rider's jawan options. (pending approval)
+- `nalwaAfghanFoot(id, x, y, k, flip, weapon)`: an Afghan foot soldier from the Nalwa film: pale turban over a maroon kulla, a green, brown or slate coat, sword, lance or jezail
+- `nalwaAfghanRider(id, x, y, k, flip, weapon)`: an Afghan rider from the Nalwa film: the same soldier mounted on the film's horse
+- `nalwaKhalsaFoot(id, x, y, k, flip, weapon)`: a Khalsa foot soldier from the Nalwa film: saffron coat and blue dastar, or a blue coat and saffron dastar with a lance; sword, lance or jezail
+- `nalwaKhalsaRider(id, x, y, k, flip, weapon)`: a Khalsa rider from the Nalwa film: the same soldier mounted on the film's horse
 - `nihangSikh(id, o = {})`: a nihang of the jatha: blue robe, a small dumala with one chakkar, black beard (every third one in a saffron turban)
 - `sikh(id, x, y, k, flip, weapon, i, o = {})`: a Sikh soldier of Chamkaur on the jawan body: blue, cream or saffron coat and pagri by i, sword, spear, musket or bow; for ranks of the Khalsa (pending approval)
 - `sikhMan(id, i, k, o = {})`: a Sikh of Chamkaur standing on the man() rig: one of three looks (blue, cream, saffron), full beard; for close shots and lines of Sikhs (pending approval)
@@ -246,6 +269,10 @@ Every block is imported from `../kit.mjs`. A block's card (`kit/blocks/<group>.m
 - `counter(S, id, vals, t0, step, end, o = {})`: A number that counts up on screen. The reference frame shows `title`.
 - `kw(S, id, t, d, text, o = {})`: text keywords in the Nalua v5 treatment: Mukta, one short word per beat, top centre, white (or dark on bright skies), blur-in
 - `title(S, id, t, d, text, o = {})`: titles: big gold letters revealed by a sweeping light edge with ice glints; o.blow = the wind blows them away at that time
+
+## Weapons
+
+- `khandaSword(id, x, y, k = 1, o = {})`: the khanda; (x, y) is the tip of the blade (in the water, or on the ground), the sword stands up from it o.rot: lean in degrees (+ leans the hilt to the right); o.ring: a ripple ring round the tip where it meets the water. Animate: <id> … (more in its card) (pending approval)
 
 ## Sounds
 

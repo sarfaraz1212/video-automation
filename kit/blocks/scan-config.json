@@ -15,6 +15,7 @@
   "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-oath.mjs",
   "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-sarsa.mjs",
   "kit/lib/promoted/20261209-220500-guru-gobind-singh-ji-chamkaur.mjs",
+  "kit/assets/tweak.mjs",
   "kit/soldiers/khalsa/index.mjs",
   "kit/soldiers/afghan/index.mjs",
   "kit/soldiers/mughal/index.mjs",
@@ -25,7 +26,20 @@
   "kit/characters/ranjit-singh/index.mjs",
   "kit/characters/akbar-khan/index.mjs",
   "kit/characters/azim-khan/index.mjs",
-  "kit/characters/mahan-singh/index.mjs"
+  "kit/characters/mahan-singh/index.mjs",
+  "kit/assets/props/matka.mjs",
+  "kit/assets/props/gathri.mjs",
+  "kit/assets/props/hammer.mjs",
+  "kit/assets/props/carried.mjs",
+  "kit/assets/props/carryWalk.mjs",
+  "kit/assets/props/sangatBack.mjs",
+  "kit/assets/props/faceLight.mjs",
+  "kit/assets/weapons/khandaSword.mjs",
+  "kit/assets/props/seaOf.mjs",
+  "kit/assets/props/mapLight.mjs",
+  "kit/assets/props/bata.mjs",
+  "kit/battle.mjs",
+  "kit/assets/animals/warElephant.mjs"
  ],
  "usage": {
   "kit/blocks/usage-zorawar.json": "zorawar-v6"
@@ -35,23 +49,28 @@
  },
  "films": {
   "zorawar-v6": {
-   "file": "E:/coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
+   "file": "${ROOT}/../coding/shorts-github/zorawar-singh/renders/zorawar-singh-v6.mp4",
    "source": "zorawar-singh/gen-v6/ (now kit/)"
   },
   "akali-v9": {
-   "file": "E:/coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
+   "file": "${ROOT}/../coding/shorts-github/akali-phula-singh/renders/akali-phula-singh-v9.mp4",
    "source": "tools/akali-generator.mjs, tools/akali-assets.mjs"
   },
   "nalwa-v5": {
-   "file": "E:/coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
+   "file": "${ROOT}/../coding/shorts-github/hari-singh-nalwa/renders/hari-singh-nalwa-v5.mp4",
    "source": "tools/nalwa-generator.mjs"
   },
   "20261209-220500-guru-gobind-singh-ji": {
    "file": "",
    "source": "pipeline run tmp"
+  },
+  "20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh": {
+   "file": "",
+   "source": "pipeline run 20261210-162154-panj-pyare-5-pyaare-of-guru-gobind-singh"
   }
  },
  "extra_groups": {
+  "khalsaFlag": "Flags and small things",
   "hariSinghNalwa": "Characters",
   "youngNalwa": "Characters",
   "ranjitSingh": "Characters",
@@ -59,6 +78,10 @@
   "azimKhan": "Characters",
   "mahanSingh": "Characters",
   "ghazi": "Soldiers",
+  "nalwaKhalsaFoot": "Soldiers",
+  "nalwaKhalsaRider": "Soldiers",
+  "nalwaAfghanFoot": "Soldiers",
+  "nalwaAfghanRider": "Soldiers",
   "afghanMother": "People and rig",
   "akaliPhulaSingh": "Characters",
   "youngPhula": "Characters",
@@ -138,7 +161,23 @@
   "torchPost": "Flags and small things",
   "cloudStreaks": "Skies and land",
   "farVillage": "Skies and land",
-  "groundLight": "Flags and small things"
+  "groundLight": "Flags and small things",
+  "matka": "Props",
+  "gathri": "Props",
+  "hammer": "Props",
+  "carried": "Props",
+  "carryWalk": "Props",
+  "sangatBack": "Props",
+  "faceLight": "Props",
+  "khandaSword": "Weapons",
+  "seaOf": "Props",
+  "mapLight": "Props",
+  "bata": "Props",
+  "battleBoard": "Maps and battles",
+  "boardStill": "Maps and battles",
+  "tally": "Maps and battles",
+  "mughalRider": "Soldiers",
+  "warElephant": "Armies"
  },
  "draw_args": [
   "kit/blocks/draw-args.json"

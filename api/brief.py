@@ -97,7 +97,7 @@ def length_from(hours=0, minutes=0, seconds=0, length_s=None):
     return parse_length(length_s)
 
 
-def build_brief(*, topic, references, platform=None, platforms=None, platform_lengths=None, model="sonnet", voice=None, hours=0, minutes=0, seconds=0, length_s=None, run_id=None):
+def build_brief(*, topic, references, platform=None, platforms=None, platform_lengths=None, model="sonnet", effort="", voice=None, hours=0, minutes=0, seconds=0, length_s=None, run_id=None):
     warnings = []
     topic = (topic or "").strip()
     if isinstance(references, str):
@@ -129,11 +129,15 @@ def build_brief(*, topic, references, platform=None, platforms=None, platform_le
     vchoice = str(voice or "").lower()
     if "elevenlabs" in vchoice:
         voice_id = "elevenlabs"
+    elif "voicestudio" in vchoice:
+        voice_id = "voicestudio"
     elif "scratch" in vchoice or "omnivoice" in vchoice:
         voice_id = "scratch"
     else:
         voice_id = None
         warnings.append("no voice chosen")
+    if voice_id == "voicestudio":
+        warnings.append("the VoiceStudio voice is a local clone: for timing and comparing only, swap in the ElevenLabs take before you publish")
     if voice_id == "scratch":
         warnings.append("the scratch voice is for drafts and timing only: never publish a film that has it")
     if not topic:
@@ -154,6 +158,7 @@ def build_brief(*, topic, references, platform=None, platforms=None, platform_le
         "platforms": chosen,
         "platform_lengths": lengths,
         "model": model if model in ("sonnet", "opus") else "sonnet",
+        "effort": effort if effort in ("low", "medium", "high", "xhigh", "max") else "",
         "ratio": ratio,
         "width": width,
         "height": height,

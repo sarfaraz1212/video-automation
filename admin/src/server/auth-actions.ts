@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { type AuthUser, api, type VideoRun } from "@/lib/api";
+import { ApiError, type AuthUser, api, type VideoRun } from "@/lib/api";
 import { LOGIN_PATH, SESSION_COOKIE } from "@/lib/session";
 
 const MONTH_S = 60 * 60 * 24 * 30;
@@ -54,6 +54,21 @@ export async function startPipelineAction(id: string): Promise<void> {
   await api(`/videos/${encodeURIComponent(id)}/start`, { method: "POST" });
 }
 
+/** Start over from the first step; the API keeps the old work in runs/_old. Returns the reason when it fails (a thrown error loses its text in production). */
+export async function restartPipelineAction(id: string): Promise<{ error: string }> {
+  try {
+    await api(`/videos/${encodeURIComponent(id)}/restart`, { method: "POST" });
+    return { error: "" };
+  } catch (e) {
+    if (!(e instanceof ApiError)) return { error: "Could not reach the API." };
+    try {
+      return { error: String((JSON.parse(e.message) as { detail?: unknown }).detail ?? e.message) };
+    } catch {
+      return { error: e.message };
+    }
+  }
+}
+
 /** Carry on a stopped run from the first step that is not done. */
 export async function continuePipelineAction(id: string): Promise<void> {
   await api(`/videos/${encodeURIComponent(id)}/continue`, { method: "POST" });
@@ -82,6 +97,9 @@ export async function deleteVideoAction(id: string): Promise<{ ok: true } | { ok
     return { ok: true };
   } catch (err) {
     const status = (err as { status?: number }).status;
-    return { ok: false, error: status === 409 ? "This video is running. Stop it first." : "Could not delete the video." };
+    return {
+      ok: false,
+      error: status === 409 ? "This video is running. Stop it first." : "Could not delete the video.",
+    };
   }
 }

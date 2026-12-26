@@ -19,7 +19,7 @@ import envcfg
 
 ROOT = Path(__file__).resolve().parent.parent
 CAL = ROOT / "one-go" / "calibration"
-SHORTS = "E:/coding/shorts-github"
+SHORTS = envcfg.load()["shorts_repo"]
 V = {
     "z6": f"{SHORTS}/zorawar-singh/renders/zorawar-singh-v6.mp4",
     "z5": f"{SHORTS}/zorawar-singh/renders/zorawar-singh-v5.mp4",
@@ -127,7 +127,7 @@ def meets_bars(s):
 def write_manifest():
     CAL.mkdir(parents=True, exist_ok=True)
     (CAL / "manifest.json").write_text(json.dumps({"note": "built by scripts/calibration.py; the bars: every bad frame fails its item, at most 1 false fail per 20 good frames", "groups": groups()},
-                                                  ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+                                                  ensure_ascii=False, indent=1).replace(SHORTS, "<shorts_repo>") + "\n", encoding="utf-8")
 
 
 def cut_frame(video, t, out, cfg):

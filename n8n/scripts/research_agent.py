@@ -6,8 +6,9 @@ Usage: research_agent.py <run id>      (the run folder pipeline/runs/<run id>/ m
 What it does (everything lands in pipeline/runs/<id>/research/):
  0. A YouTube link in the form makes it "video" research: that video is transcribed first and Qwen lists its story and claims.
     There is no web search: the video is the source, and only the other links the user gave are read. The script follows the video.
- 1. Sources: the links given in the form, plus web search (SearXNG) with queries written by the local Qwen model
-    (English + Hindi, plus book and journal queries). Qwen judges every page: relevant? credible? Social media,
+ 1. Sources: the links given in the form, plus web search (SearXNG) limited to thesikhencyclopedia.com and
+    sikhiwiki.org, with queries written by the local Qwen model (English + Hindi, plus book and journal queries).
+    Qwen judges every page: relevant? credible? Social media,
     forums and Shorts are never accepted. Links the user gave are always kept if they open.
  2. Pages and PDFs: the full text of every kept source is saved in raw/NN-<name>.md.
  3. Digest: Qwen reads each page and lists facts (claim, date, people, place) and open questions. The open questions
@@ -50,7 +51,7 @@ def research_profile(length_s, video=False):
     if video:
         return {"mode": "video", "max_kept": 10, "per_round": 4, "queries": 0, "follow_up": False, "whisper": True}
     if length_s and 0 < length_s <= SHORT_MAX_S:
-        return {"mode": "short", "max_kept": 6, "per_round": 8, "queries": 2, "follow_up": False, "whisper": False}
+        return {"mode": "short", "max_kept": 6, "per_round": 12, "queries": 4, "follow_up": False, "whisper": False}
     return {"mode": "full", "max_kept": MAX_KEPT, "per_round": PER_ROUND, "queries": None, "follow_up": True, "whisper": True}
 
 
@@ -198,8 +199,8 @@ def drop_page_facts(d):
 TIER1_HOSTS = ("learnpunjabi.org", "archive.org", "jstor.org", "books.google.", "gutenberg.org", "sikhri.org", "searchgurbani.com",
                "panjabdigilib.org", "britishmuseum.org", "vam.ac.uk", "metmuseum.org", "loc.gov", "bl.uk", "persee.fr", "cambridge.org",
                "oup.com", "springer.com", "tandfonline.com")
-TIER2_HOSTS = ("wikipedia.org", "wikiwand.com", "sikhiwiki.org", "britannica.com", "newworldencyclopedia.org", "encyclopedia.com",
-               "worldhistory.org")
+TIER2_HOSTS = ("wikipedia.org", "wikiwand.com", "sikhiwiki.org", "thesikhencyclopedia.com", "britannica.com",
+               "newworldencyclopedia.org", "encyclopedia.com", "worldhistory.org")
 TIER_NOTE = {1: "tier 1 (the record or scholarship itself)", 2: "tier 2 (encyclopedia: a map to sources)",
              3: "tier 3 (press, blog or video: a lead, not a fact)"}
 STATUS_NOTE = {"verified": "verified", "one encyclopedia": "one encyclopedia only: soften the wording or say where it comes from",

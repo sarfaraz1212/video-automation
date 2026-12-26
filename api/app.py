@@ -2,7 +2,9 @@
 """FastAPI backend for the admin panel. Reads and writes the admin database (sqlite_db.admin_db: the local SQLite file; D1 only with VP_ADMIN_D1=1)."""
 from __future__ import annotations
 
+import json
 import os
+import urllib.parse
 from typing import Any
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Request
@@ -21,12 +23,16 @@ import edits
 import facts
 import interview
 import models
+import deps
+import drafts
 import n8n
 import pipeline
 import voice
 import posts
 import render_queue   # scripts/ is on sys.path since edits was imported
 import social_host
+import spaces
+import thumbnail
 from brief import DEFAULT_LENGTH_S, FALLBACK_LENGTH_S, PLATFORMS, build_brief
 from store import delete_run, ensure_schema, get_events, get_facts, get_library, get_run, get_sources, list_books, list_library, list_runs, stats, upsert_run
 
@@ -90,6 +96,7 @@ class BriefIn(BaseModel):
     platforms: list[str] = Field(default_factory=list)
     platform_lengths: dict[str, int] = Field(default_factory=dict)
     model: Literal["sonnet", "opus"] = "sonnet"
+    effort: Literal["", "low", "medium", "high", "xhigh", "max"] = ""
     voice: str
 
 
@@ -134,6 +141,11 @@ def get_posts(
         raise HTTPException(status_code=422, detail=str(e))
 
 
+@protected.get("/docker/status")
+def docker_status() -> dict[str, Any]:
+    return deps.docker_check()
+
+
 @protected.get("/n8n/status")
 def n8n_status() -> dict[str, Any]:
     return n8n.check()
@@ -145,13 +157,13 @@ def models_status() -> dict[str, Any]:
 
 
 @protected.get("/stats")
-def get_stats(workspace: Literal["sikh", "book"] = "sikh") -> dict[str, Any]:
+def get_stats(workspace: Literal["sikh", "book", "space"] = "sikh") -> dict[str, Any]:
     return stats(get_db(), workspace)
 
 
 @protected.get("/videos")
-def videos(workspace: Literal["sikh", "book"] = "sikh") -> list[dict[str, Any]]:
-    return list_runs(get_db(), workspace)
+def videos(workspace: Literal["sikh", "book", "space"] = "sikh") -> list[dict[str, Any]]:
+    return [{**r, "steps_done": bridge.steps_done(r["stage"]), "steps_total": len(bridge.KEYS)} for r in list_runs(get_db(), workspace)]
 
 
 @protected.get("/books")
@@ -228,6 +240,50 @@ def confirm_chapter_video(run_id: str) -> dict[str, Any]:
     return books.confirm(get_db(), run_id)
 
 
+class SpaceVideoIn(BaseModel):
+    idea: str = Field(min_length=10, max_length=1000)
+    voice: bool = True
+    language: Literal["English", "Hindi"] = "English"
+    seconds: int = Field(default=60, ge=15, le=150)
+
+
+class SpaceFeedbackIn(BaseModel):
+    answers: dict[str, str] = Field(default_factory=dict)
+    note: str = Field(default="", max_length=4000)
+
+
+@protected.post("/space-videos", status_code=202)
+def create_space_video(body: SpaceVideoIn) -> dict[str, Any]:
+    return spaces.create(get_db(), body.idea, body.voice, body.language, body.seconds)
+
+
+@protected.get("/space-videos/{run_id}")
+def space_video(run_id: str) -> dict[str, Any]:
+    return spaces.detail(get_db(), run_id)
+
+
+@protected.post("/space-videos/{run_id}/feedback")
+def space_feedback(run_id: str, body: SpaceFeedbackIn) -> dict[str, Any]:
+    """Answers and a note from the gate: the plan (or only its fact check) is made again."""
+    return spaces.feedback(get_db(), run_id, body.answers, body.note)
+
+
+@protected.post("/space-videos/{run_id}/approval")
+def approve_space_plan(run_id: str) -> dict[str, Any]:
+    return spaces.approve(get_db(), run_id)
+
+
+@protected.post("/space-videos/{run_id}/stages/{stage}/retry", status_code=202)
+def retry_space_stage(run_id: str, stage: str) -> dict[str, Any]:
+    return spaces.retry_stage(get_db(), run_id, stage)
+
+
+@protected.post("/space-videos/{run_id}/confirm", status_code=202)
+def confirm_space_video(run_id: str) -> dict[str, Any]:
+    """Runs the stages a retry marked stale."""
+    return spaces.confirm(get_db(), run_id)
+
+
 @protected.get("/book-style")
 def book_style() -> dict[str, Any]:
     """The Style the Chapter videos use, chosen from the six Style clips; null disables Generate."""
@@ -255,6 +311,7 @@ def create_video(body: BriefIn) -> dict[str, Any]:
         platforms=body.platforms,
         platform_lengths=body.platform_lengths,
         model=body.model,
+        effort=body.effort,
         voice=body.voice,
         hours=body.hours,
         minutes=body.minutes,
@@ -281,16 +338,85 @@ def start_pipeline(run_id: str) -> dict[str, Any]:
     if get_run(get_db(), run_id) is None:
         raise HTTPException(status_code=404, detail=f"no video {run_id}")
     try:
-        pipeline.start(get_db(), run_id)
+        status = pipeline.start(get_db(), run_id)
     except pipeline.NotConnected as e:
         raise HTTPException(status_code=503, detail=str(e))
-    return {"ok": True}
+    return {"ok": True, "status": status}
+
+
+@protected.post("/videos/{run_id}/restart", status_code=202)
+def restart_pipeline(run_id: str) -> dict[str, Any]:
+    if get_run(get_db(), run_id) is None:
+        raise HTTPException(status_code=404, detail=f"no video {run_id}")
+    try:
+        status = pipeline.restart(get_db(), run_id)
+    except pipeline.NotConnected as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    return {"ok": True, "status": status}
 
 
 @protected.post("/videos/{run_id}/continue", status_code=202)
 def continue_pipeline(run_id: str) -> dict[str, Any]:
     if get_run(get_db(), run_id) is None:
         raise HTTPException(status_code=404, detail=f"no video {run_id}")
+    try:
+        pipeline.continue_run(get_db(), run_id)
+    except pipeline.NotConnected as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    return {"ok": True}
+
+
+def _frames_dir(run_id: str):
+    """runs/<run_id>/video/frames: the stills the user looks at before the render. Nothing outside the runs folder."""
+    runs = (bridge.pipeline_dir() / "runs").resolve()
+    folder = (runs / run_id / "video" / "frames").resolve()
+    if folder.parents[2] != runs:
+        raise HTTPException(status_code=404, detail="no such video")
+    return folder
+
+
+class FramesIn(BaseModel):
+    feedback: dict[str, str] = Field(default_factory=dict)   # frame id ("s02-B") -> what is wrong with it
+    approve: bool = False
+
+
+@protected.get("/videos/{run_id}/frames")
+def video_frames(run_id: str) -> dict[str, Any]:
+    folder = _frames_dir(run_id)
+    try:
+        frames = json.loads((folder / "frames.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        frames = []
+    try:
+        state = json.loads((folder / "approved.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        state = {}
+    return {"frames": frames, "approved": bool(state.get("approved")), "feedback": state.get("feedback", {}), "done": state.get("done", [])}
+
+
+@protected.get("/videos/{run_id}/frames/{name}")
+def video_frame(run_id: str, name: str) -> FileResponse:
+    folder = _frames_dir(run_id)
+    path = (folder / name).resolve()
+    if path.parent != folder or path.suffix != ".jpg" or not path.is_file():
+        raise HTTPException(status_code=404, detail="no such frame")
+    return FileResponse(path)
+
+
+@protected.post("/videos/{run_id}/frames", status_code=202)
+def send_frames(run_id: str, body: FramesIn) -> dict[str, Any]:
+    """The user's look: notes on frames, and approval to render. The pipeline carries on from here."""
+    if get_run(get_db(), run_id) is None:
+        raise HTTPException(status_code=404, detail=f"no video {run_id}")
+    folder = _frames_dir(run_id)
+    try:
+        before = json.loads((folder / "approved.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        before = {}
+    notes = {**before.get("feedback", {}), **{k: v for k, v in body.feedback.items() if v.strip()}}
+    changed = {k for k, v in notes.items() if v != before.get("feedback", {}).get(k)}   # a new note on a redrawn frame must be redrawn again
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "approved.json").write_text(json.dumps({"approved": body.approve, "feedback": notes, "done": [d for d in before.get("done", []) if d not in changed]}, ensure_ascii=False, indent=1), encoding="utf-8")
     try:
         pipeline.continue_run(get_db(), run_id)
     except pipeline.NotConnected as e:
@@ -375,6 +501,64 @@ def create_edit(run_id: str, body: edits.EditIn) -> dict[str, Any]:
     return edits.create(get_db(), run_id, body)
 
 
+class DraftIn(BaseModel):
+    title: str = Field(default="", max_length=100)
+    caption: str = Field(default="", max_length=5000)
+    tags: str = Field(default="", max_length=1000)
+    thumb_text: str | None = Field(default=None, max_length=60)
+
+
+@protected.get("/videos/{run_id}/draft")
+def get_draft(run_id: str) -> dict[str, Any]:
+    return drafts.get(get_db(), run_id)
+
+
+@protected.put("/videos/{run_id}/draft")
+def save_draft(run_id: str, body: DraftIn) -> dict[str, Any]:
+    return drafts.save(get_db(), run_id, body.title, body.caption, body.tags, body.thumb_text)
+
+
+@protected.post("/videos/{run_id}/draft")
+def generate_draft(run_id: str) -> dict[str, Any]:
+    return drafts.generate(get_db(), run_id)
+
+
+class ThumbIn(BaseModel):
+    render: str = Field(min_length=1, max_length=300)
+    text: str = Field(default="", max_length=60)
+    y: int = Field(default=thumbnail.TOP, ge=0, le=1700)
+    note: str = Field(default="", max_length=500)   # what to change, in the person's words: Claude turns it into choices
+
+
+@protected.get("/videos/{run_id}/thumbnail")
+def thumbnail_image(run_id: str, n: int = Query(default=0, ge=0, le=3), art: bool = False) -> FileResponse:
+    path = thumbnail.option_path(run_id, n, art) if n else thumbnail.image_path(run_id)
+    if path is None or not path.is_file():
+        raise HTTPException(status_code=404, detail="no thumbnail yet")
+    return FileResponse(path, headers={"cache-control": "no-store"})
+
+
+@protected.post("/videos/{run_id}/thumbnail")
+def make_thumbnail(run_id: str, body: ThumbIn) -> dict[str, Any]:
+    return thumbnail.make(get_db(), run_id, body.render, body.text.strip(), body.y, body.note)
+
+
+@protected.get("/videos/{run_id}/thumbnail/chosen")
+def chosen_thumbnail(run_id: str, render: str = Query(min_length=1, max_length=300)) -> dict[str, Any]:
+    return {"n": thumbnail.chosen(run_id), "short": thumbnail.is_short(run_id, render)}
+
+
+@protected.post("/videos/{run_id}/thumbnail/chosen")
+def choose_thumbnail(run_id: str, n: int = Query(ge=1, le=3)) -> dict[str, int]:
+    thumbnail.pick(run_id, n)
+    return {"n": n}
+
+
+@protected.post("/videos/{run_id}/thumbnail/upload-copy")
+def thumbnail_upload_copy(run_id: str, body: ThumbIn) -> dict[str, str]:
+    return {"name": thumbnail.upload_copy(run_id, body.render, body.text.strip(), body.y)}
+
+
 @protected.get("/videos/{run_id}/edits")
 def list_edits(run_id: str) -> dict[str, Any]:
     return edits.listing(run_id)
@@ -386,6 +570,11 @@ async def edit_voice(run_id: str, edit_id: str, request: Request) -> dict[str, A
     return edits.save_voice(run_id, edit_id, await request.body())
 
 
+@protected.post("/videos/{run_id}/edits/{edit_id}/rerun", status_code=202)
+def rerun_edit(run_id: str, edit_id: str) -> dict[str, Any]:
+    return edits.rerun(get_db(), run_id, edit_id)
+
+
 @protected.get("/videos/{run_id}/edits/{edit_id}/frames/{name}")
 def edit_frame(run_id: str, edit_id: str, name: str) -> FileResponse:
     return edits.frame(run_id, edit_id, name)
@@ -394,6 +583,33 @@ def edit_frame(run_id: str, edit_id: str, name: str) -> FileResponse:
 @protected.get("/assets")
 def asset_list() -> dict[str, Any]:
     return assets.listing()
+
+
+# before /assets/{block_id}/preview, which would otherwise take "pending" for a block
+@protected.get("/assets/pending")
+def asset_pending() -> dict[str, Any]:
+    return assets.pending()
+
+
+@protected.get("/assets/pending/preview")
+def asset_pending_preview(id: str) -> FileResponse:
+    return assets.pending_preview(id)
+
+
+class SyncIn(BaseModel):
+    ids: list[str] = Field(max_length=500)
+
+
+@protected.get("/assets/sync")
+def asset_sync_status() -> dict[str, Any]:
+    return assets.sync_status()
+
+
+@protected.post("/assets/sync", status_code=202)
+def asset_sync(body: SyncIn) -> dict[str, Any]:
+    if any(r["status"] == "running" for r in list_runs(get_db())):
+        raise HTTPException(status_code=409, detail="A video is running. Sync when it has stopped.")
+    return assets.start_sync(body.ids)
 
 
 @protected.get("/assets/{block_id}/preview")
@@ -408,17 +624,33 @@ def voice_script(run_id: str) -> dict[str, Any]:
 
 @protected.post("/videos/{run_id}/voice", status_code=202)
 async def voice_take(run_id: str, request: Request) -> dict[str, Any]:
-    """The ElevenLabs take (the MP3 as the body): saved as voice/take.mp3, then the run carries on and renders on it."""
+    """The ElevenLabs take (the MP3 as the body): saved as voice/take.mp3. The user then clicks Continue: the run cuts it and goes on."""
     run = get_run(get_db(), run_id)
     if run is None:
         raise HTTPException(status_code=404, detail=f"no video {run_id}")
     if run["status"] == "running":
         raise HTTPException(status_code=409, detail="This video is running. Upload the take when it has stopped.")
-    voice.save_take(run_id, await request.body())
+    voice.save_take(run_id, await request.body(), urllib.parse.unquote(request.headers.get("x-filename", "")))
+    return {"ok": True}
+
+
+class VoiceChoiceIn(BaseModel):
+    choice: str
+
+
+@protected.post("/videos/{run_id}/voice/choice", status_code=202)
+def voice_choice(run_id: str, body: VoiceChoiceIn) -> dict[str, Any]:
+    """"Make it with the local model": the run makes the voice with VoiceStudio and carries on."""
+    run = get_run(get_db(), run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail=f"no video {run_id}")
+    if run["status"] == "running":
+        raise HTTPException(status_code=409, detail="This video is running.")
+    voice.save_choice(run_id, body.choice)
     try:
         pipeline.continue_run(get_db(), run_id)
     except pipeline.NotConnected as e:
-        raise HTTPException(status_code=503, detail=f"The take is saved, but the run did not start: {e}. Press Continue when n8n is up.")
+        raise HTTPException(status_code=503, detail=f"Saved, but the run did not start: {e}. Press Continue when n8n is up.")
     return {"ok": True}
 
 

@@ -370,6 +370,7 @@ class Grading(unittest.TestCase):
         self.assertEqual(ra.source_tier("https://history.someuni.edu/a"), 1)
         self.assertEqual(ra.source_tier("https://en.wikipedia.org/wiki/X"), 2)
         self.assertEqual(ra.source_tier("https://www.sikhiwiki.org/index.php/X"), 2)
+        self.assertEqual(ra.source_tier("https://www.thesikhencyclopedia.com/nalwa/"), 2)
         self.assertEqual(ra.source_tier("https://someblog.com/x"), 3)
         self.assertEqual(ra.source_tier("https://www.youtube.com/watch?v=x", "youtube"), 3)
         self.assertEqual(ra.source_tier("https://www.reddit.com/r/x"), 3)

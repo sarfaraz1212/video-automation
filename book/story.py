@@ -5,8 +5,10 @@ import json
 import re
 import uuid
 
+from . import stage
+
 LANGUAGES = ("English", "Hindi")
-WORDS_PER_SECOND = {"English": 2.6, "Hindi": 2.7}   # measured on the narrator's takes with a margin: a script that fits by this count fits the real audio
+WORDS_PER_SECOND = {"English": 2.5, "Hindi": 2.3}   # measured on the narrator's takes with a margin: a script that fits by this count fits the real audio
 PAUSE = 0.35                # fixed pause between segments (book/voice.py)
 TARGET_SECONDS, HARD_LIMIT = 150, 179
 HOOK_WORDS = 18             # the hook is one punchy opening sentence
@@ -23,7 +25,7 @@ TRANSITIONS = ("slide", "wipe", "fade")
 
 
 def words(text):
-    return re.findall(r"[\w\u0900-\u097F']+", (text or "").lower())
+    return re.findall(r"[\w\u0900-\u0963\u0966-\u097F']+", (text or "").lower())
 
 
 def estimate_seconds(script, language=None):
@@ -109,14 +111,15 @@ def trim(script, limit=HARD_LIMIT, language=None):
     return {**script, "segments": segs}
 
 
-def check_plan(p, script):
+def check_plan(p, script, theatre=False):
+    """theatre: the plan is for the shadow-puppet theatre: every scene has a stage (book/stage.py) instead of a layout and a cast."""
     errs = []
     if not isinstance(p, dict):
         return ["the plan is not a JSON object"]
     chars = {c.get("id"): c for c in p.get("characters") or [] if isinstance(c, dict)}
-    if not chars:
+    if not chars and not theatre:
         errs.append("the plan needs a list of characters")
-    for cid, c in chars.items():
+    for cid, c in ({} if theatre else chars).items():
         if not (isinstance(c.get("skin"), int) and isinstance(c.get("hair"), int) and isinstance(c.get("cloth"), int)):
             errs.append(f"character {cid}: skin, hair and cloth are numbers")
     scenes = p.get("scenes") or []
@@ -130,12 +133,17 @@ def check_plan(p, script):
         if not isinstance(s, dict):
             continue
         sid = s.get("segment")
-        if s.get("layout") not in LAYOUTS:
+        if theatre:
+            narration = next((g["narration"] for g in script["segments"] if g["id"] == sid), "")
+            errs += [f"{sid}: {e}" for e in stage.check_stage(s.get("stage"), narration)]
+        elif s.get("layout") not in LAYOUTS:
             errs.append(f"{sid}: layout {s.get('layout')!r} is not one of {', '.join(LAYOUTS)}")
         if s.get("camera") not in CAMERAS:
             errs.append(f"{sid}: camera must be one of {', '.join(CAMERAS)}")
         if s.get("transition") not in (None, *TRANSITIONS):
             errs.append(f"{sid}: transition must be null or one of {', '.join(TRANSITIONS)}")
+        if theatre:
+            continue
         cast = s.get("cast") or {}
         for role in ("a", "b"):
             if role in cast and cast[role] not in chars:

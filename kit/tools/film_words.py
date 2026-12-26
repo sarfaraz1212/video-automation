@@ -40,6 +40,10 @@ def spell(n):
 def expand(heard):
     out = []
     for w, t, e in heard:
+        if norm(w) in (norm('गुरुजी'), norm('गुरूजी')):   # Whisper joins "गुरु जी": the greeting "वाहेगुरु जी" then went unmatched and the take could not be cut
+            mid = round(t + (e - t) * 2 / 3, 3)
+            out += [('गुरु', t, mid), ('जी', mid, e)]
+            continue
         digits = re.sub(r'[,\u2026।!?.]', '', w)
         parts = spell(int(digits)) if digits.isdigit() else None
         if not parts:

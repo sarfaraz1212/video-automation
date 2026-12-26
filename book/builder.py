@@ -226,6 +226,9 @@ def _default_spec(take):
 def build(style, take, tl=None):
     """tl: a timeline from timeline.assemble (a Chapter video); None builds the Style clip from the take alone."""
     S = STYLES[style]
+    if S.get("theatre"):          # the shadow-puppet theatre draws and acts its Scenes itself (book/theatre.py)
+        from . import theatre
+        return theatre.build(style, take, tl)
     segs = take["segments"]
     total, spec = (tl["duration"], [{**sc, "text": sc.get("text", "")} for sc in tl["scenes"]]) if tl else _default_spec(take)
     scenes_html, caps_html, js = [], [], []

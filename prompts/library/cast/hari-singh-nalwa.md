@@ -51,3 +51,6 @@ Build v5 again (read-only check): `node tools/nalwa-generator.mjs hari-singh-nal
 - Follows Razz's reference portrait (look only; the portrait is never copied).
 - Spelled Nalua / नलुआ in voice and text.
 - Always reads as the commander: his own silhouette (plumes, coif, gold armour); his soldiers never wear them.
+
+## Facts and decisions for films that show him
+- He took Peshawar and held the frontier at the Khyber Pass. Never say he "conquered Afghanistan".

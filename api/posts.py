@@ -26,7 +26,7 @@ from accounts import GRAPH, TOKEN_URL, _missing, _request
 
 PAGE_SIZE = 12
 YT_API = "https://www.googleapis.com/youtube/v3"
-SHORT_MAX_S = 60
+SHORT_MAX_S = 180  # Shorts may run up to 3 minutes
 CACHE_S = 120
 
 PLATFORMS = ("youtube", "instagram")
@@ -62,8 +62,20 @@ def reset_cache() -> None:
 
 def _yt_session() -> dict:
     missing = _missing(YT_ENV)
-    if missing:
-        raise PlatformError(f"YouTube is not set up: {', '.join(missing)} missing.")
+    if missing:  # no old-style keys: use the account connected on the Connections page
+        with _lock:
+            got = _yt_login.get("connected")
+        if got and got["expires"] > time.time() + 30:
+            return got
+        try:
+            import social_host
+            token, expires = social_host.youtube_login()
+        except Exception as e:  # noqa: BLE001 - whatever is wrong is shown as words
+            raise PlatformError(getattr(e, "safe_message", None) or "YouTube is not connected. Use the Connections page.") from None
+        got = {"token": token, "expires": expires, "uploads": (got or {}).get("uploads")}
+        with _lock:
+            _yt_login["connected"] = got
+        return got
     refresh = os.environ["YT_REFRESH_TOKEN"]
     with _lock:
         got = _yt_login.get(refresh)
@@ -161,13 +173,19 @@ def _ig_post(m: dict) -> dict:
 
 def _ig_page(token: str | None) -> tuple[list[dict], str | None]:
     missing = _missing(IG_ENV)
-    if missing:
-        raise PlatformError(f"Instagram is not set up: {', '.join(missing)} missing.")
-    params = {"fields": IG_FIELDS, "limit": 50, "access_token": os.environ["IG_ACCESS_TOKEN"]}
+    if missing:  # no old-style keys: use the account connected on the Connections page
+        try:
+            import social_host
+            access, user, base = social_host.instagram_login()
+        except Exception as e:  # noqa: BLE001 - whatever is wrong is shown as words
+            raise PlatformError(getattr(e, "safe_message", None) or "Instagram is not connected. Use the Connections page.") from None
+    else:
+        access, user, base = os.environ["IG_ACCESS_TOKEN"], os.environ["IG_USER_ID"], GRAPH
+    params = {"fields": IG_FIELDS, "limit": 50, "access_token": access}
     if token:
         params["after"] = token
     try:
-        page = _request(f"{GRAPH}/{urllib.parse.quote(os.environ['IG_USER_ID'])}/media?{urllib.parse.urlencode(params)}")
+        page = _request(f"{base}/{urllib.parse.quote(user)}/media?{urllib.parse.urlencode(params)}")
     except RuntimeError as e:
         text = str(e)
         if text.startswith("no answer"):

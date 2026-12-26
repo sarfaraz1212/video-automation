@@ -24,6 +24,8 @@ CFG = envcfg.load()
 FIXTURE = json.loads((ROOT / "space" / "fixtures" / "plan.json").read_text(encoding="utf-8"))
 CARD = json.loads((ROOT / "space" / "fixtures" / "testcard" / "assets.json").read_text(encoding="utf-8"))["catalogue"]
 CATALOGUE = {i: {**e, "what": i, "kind": "sky" if i == "stars" else "planet", "credit": "c", "source_page": "s"} for i, e in CARD.items()}
+CATALOGUE["galaxy-far"] = {**CATALOGUE["stars"], "id": "galaxy-far"}
+CATALOGUE["ship"] = {**CATALOGUE["stars"], "id": "ship", "kind": "ship", "what": "the film's spaceship"}
 PAGE = " ".join(f"{s['near']} {s['printed']}" for f in FIXTURE["facts"] for s in f["sources"])
 
 
@@ -43,7 +45,8 @@ class Fakes:
         if label.startswith("space body"):
             return "```js\n// a ship\nexport default (k) => new k.THREE.Group();\n```"
         sid = label.split()[-1]
-        return f"```js\nimport {{ scene }} from '../lib/director.js';\nscene('{sid}', (k) => {{ {"k.chase();" if "- ship:" in prompt else ""} return {{ update() {{}} }}; }});\n```"
+        move = "k.chase();" if "- ship:" in prompt else "k.frame('mars');" if "A PLANET CLOSE-UP" in prompt else ""
+        return f"```js\nimport {{ scene }} from '../lib/director.js';\nscene('{sid}', (k) => {{ {move} return {{ update() {{}} }}; }});\n```"
 
     @property
     def scene_calls(self):
@@ -131,7 +134,7 @@ class Pipeline(Case):
         row = self.row(rid)
         self.assertEqual((row["workspace"], row["status"], row["stage"], row["title"]), ("space", "ok", "done", FIXTURE["title"]))
         assets_ = json.loads((self.tmp / rid / "assets.json").read_text(encoding="utf-8"))
-        self.assertIn("stars", assets_["catalogue"])
+        self.assertLessEqual({"stars", "galaxy-far"}, set(assets_["catalogue"]))      # every film's sky: all of it
         self.assertIn("stars", (self.tmp / rid / "credits.txt").read_text(encoding="utf-8"))
 
     def test_a_note_after_a_failed_voice_makes_the_film_again(self):
@@ -226,18 +229,19 @@ class Pipeline(Case):
         self.assertEqual(json.loads(self.row(rid)["warnings_json"]), [video.MARK])
         self.assertEqual(json.loads((self.tmp / rid / "result.json").read_text(encoding="utf-8"))["voice_mark"], video.MARK)
 
-    def test_one_ship_is_built_once_shared_by_every_scene_and_kept_for_later_films(self):
-        self.fakes.plan["bodies"].append({"id": "ship", "source": "custom", "build": "a cone on a tube", "size_km": None})
+    def test_the_ship_comes_from_the_catalogue_and_a_custom_body_is_built_once_and_kept(self):
+        self.fakes.plan["bodies"] += [{"id": "ship", "source": "known", "size_km": None}, {"id": "beacon", "source": "custom", "build": "a cone on a tube", "size_km": None}]
         for s in self.fakes.plan["scenes"]:
-            s["bodies"].append("ship")
+            s["bodies"] += ["ship", "beacon"]
             s["scale"] = "none"
         with mock.patch.object(timeline, "legs", lambda plan: [1]):      # a flight leads to Scene 2, which is where the ship is seen
             rid = self.done()
-        self.assertEqual([c[0] for c in self.fakes.calls].count("space body ship"), 1)
+        calls = [c[0] for c in self.fakes.calls]
+        self.assertEqual((calls.count("space body beacon"), calls.count("space body ship")), (1, 0))
         prompts = [c[3] for c in self.fakes.calls if c[0].startswith("space scene")]
         self.assertTrue(prompts and all("there is no spaceship" in p and "- ship:" not in p for p in prompts))
-        self.assertTrue((self.tmp / "known" / "ship.js").is_file())
-        self.assertIn("Not to scale", (self.tmp / rid / "timeline.json").read_text(encoding="utf-8"))
+        self.assertIn("ship", json.loads((self.tmp / rid / "assets.json").read_text(encoding="utf-8"))["catalogue"])
+        self.assertEqual(sorted(f.name for f in (self.tmp / "known").glob("*.js")), ["beacon.js"])
 
     def test_the_terminal_commands_approve_and_refuse(self):
         os.environ["VP_PIPELINE_DIR"] = str(self.tmp)

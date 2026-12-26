@@ -6,6 +6,7 @@ and renders the film on it (n8n/scripts/video_agent.py, "a take the user uploade
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import HTTPException
@@ -36,12 +37,35 @@ def script(run_id: str) -> dict:
     for ln in lines:
         v = voice.get(ln["id"])
         rows.append({"id": ln["id"], "text": ln["text"], "start": round(v["start"], 1) if v else None, "end": round(v["start"] + v["len"], 1) if v else None})
-    return {"text": "\n\n".join(ln["text"] for ln in lines) + "\n", "lines": rows, "take": (folder / "voice" / "take.mp3").is_file()}
+    take = folder / "voice" / "take.mp3"
+    info = {}
+    if take.is_file():
+        try:
+            name = json.loads((take.parent / "take.json").read_text(encoding="utf-8")).get("name")
+        except (OSError, ValueError):
+            name = None
+        st = take.stat()
+        info = {"take_name": name or "take.mp3", "take_size": st.st_size, "take_time": datetime.fromtimestamp(st.st_mtime).isoformat(timespec="seconds")}
+    return {"text": "\n\n".join(ln["text"] for ln in lines) + "\n", "lines": rows, "take": take.is_file(), **info}
 
 
-def save_take(run_id: str, body: bytes) -> Path:
-    """Writes the take as voice/take.mp3 (an earlier take is replaced). 422 for anything that is not an MP3 of at most 100 MB."""
-    return save_mp3(_run_dir(run_id) / "voice" / "take.mp3", body)
+def save_take(run_id: str, body: bytes, name: str = "") -> Path:
+    """Writes the take as voice/take.mp3 (an earlier take is replaced) and remembers the file's own name. 422 for anything that is not an MP3 of at most 100 MB."""
+    out = save_mp3(_run_dir(run_id) / "voice" / "take.mp3", body)
+    (out.parent / "take.json").write_text(json.dumps({"name": Path(name).name or "take.mp3"}, ensure_ascii=False), encoding="utf-8")
+    return out
+
+
+def save_choice(run_id: str, choice: str) -> None:
+    """voice/choice.json: "local" means the pipeline makes the voice itself with VoiceStudio (video_agent reads it); an uploaded take needs no choice."""
+    if choice != "local":
+        raise HTTPException(status_code=422, detail="the choice is: local")
+    out = _run_dir(run_id) / "voice"
+    out.mkdir(exist_ok=True)
+    if (out / "take.json").is_file() and (out / "take.mp3").is_file():      # an uploaded (ElevenLabs) take is put aside: the local voice is made instead
+        (out / "take.mp3").replace(out / "take-uploaded.mp3")
+        (out / "take.json").unlink()
+    (out / "choice.json").write_text(json.dumps({"choice": choice}), encoding="utf-8")
 
 
 def save_mp3(out: Path, body: bytes) -> Path:

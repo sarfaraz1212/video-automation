@@ -14,9 +14,11 @@ GRAPH_HOST = "https://graph.instagram.com"
 
 
 class InstagramClient:
-    def __init__(self, http: httpx.AsyncClient, api_version: str, clock: Clock = utc_now) -> None:
+    def __init__(
+        self, http: httpx.AsyncClient, api_version: str, clock: Clock = utc_now, host: str = GRAPH_HOST
+    ) -> None:
         self._http = http
-        self._base = f"{GRAPH_HOST}/{api_version}"
+        self._base = f"{host}/{api_version}"
         self.clock = clock
 
     async def call(

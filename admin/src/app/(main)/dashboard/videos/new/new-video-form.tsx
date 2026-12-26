@@ -61,6 +61,7 @@ export function NewVideoForm({
   const [pending, setPending] = useState(false);
   const [urls, setUrls] = useState<string[]>([""]);
   const [model, setModel] = useState<"sonnet" | "opus">("sonnet");
+  const [effort, setEffort] = useState("");
   const [selected, setSelected] = useState<string[]>(["YouTube Shorts"]);
   const [lengths, setLengths] = useState<Record<string, string>>(() =>
     Object.fromEntries(platforms.map((p) => [p.name, fmtLen(p.defaultLength || FALLBACK_S)])),
@@ -111,6 +112,7 @@ export function NewVideoForm({
             platform_lengths: Object.fromEntries(selected.map((n) => [n, parseLen(lengths[n] ?? "") ?? FALLBACK_S])),
             voice,
             model,
+            effort,
           });
           if (!created.started) {
             setError(
@@ -122,7 +124,7 @@ export function NewVideoForm({
           onStarted({
             id: created.id,
             topic,
-            voice: voice === "scratch" ? "Scratch voice" : "ElevenLabs Maahir",
+            voice: { scratch: "Scratch voice", voicestudio: "VoiceStudio clone" }[voice] ?? "ElevenLabs Maahir",
             model: model === "opus" ? "Claude Opus" : "Claude Sonnet",
             platforms: selected.map((n) => `${n} ${lengths[n] ?? ""}`.trim()).join(" · "),
           });
@@ -317,6 +319,9 @@ export function NewVideoForm({
         <Field>
           <FieldLabel htmlFor="voice">Voice</FieldLabel>
           <NativeSelect id="voice" name="voice" required className="w-full">
+            <NativeSelectOption value="voicestudio">
+              VoiceStudio clone (local; timing and comparing only)
+            </NativeSelectOption>
             <NativeSelectOption value="elevenlabs">ElevenLabs Maahir</NativeSelectOption>
             <NativeSelectOption value="scratch">Scratch voice (drafts and timing only)</NativeSelectOption>
           </NativeSelect>
@@ -343,6 +348,17 @@ export function NewVideoForm({
               );
             })}
           </div>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="effort">Thinking</FieldLabel>
+          <NativeSelect id="effort" value={effort} onChange={(e) => setEffort(e.target.value)}>
+            <NativeSelectOption value="">Default (each step keeps its own level)</NativeSelectOption>
+            <NativeSelectOption value="low">Low (fastest, uses the least of your limit)</NativeSelectOption>
+            <NativeSelectOption value="medium">Medium</NativeSelectOption>
+            <NativeSelectOption value="high">High</NativeSelectOption>
+            <NativeSelectOption value="xhigh">Extra high</NativeSelectOption>
+            <NativeSelectOption value="max">Max (slowest, uses the most of your limit)</NativeSelectOption>
+          </NativeSelect>
         </Field>
       </FieldGroup>
       {error ? <p className="text-destructive text-sm">{error}</p> : null}

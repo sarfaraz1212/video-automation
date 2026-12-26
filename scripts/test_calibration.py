@@ -90,7 +90,7 @@ class Manifest(unittest.TestCase):
         p = ROOT / "one-go" / "calibration" / "manifest.json"
         if not p.is_file():
             self.skipTest("run scripts\\calibration.py manifest first")
-        self.assertEqual(json.loads(p.read_text(encoding="utf-8"))["groups"], json.loads(json.dumps(cal.groups())))
+        self.assertEqual(json.loads(p.read_text(encoding="utf-8"))["groups"], json.loads(json.dumps(cal.groups()).replace(cal.SHORTS, "<shorts_repo>")))
 
 
 if __name__ == "__main__":

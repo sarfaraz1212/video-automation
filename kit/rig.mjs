@@ -86,6 +86,9 @@ function held(p, item) {
           </g>`;
   if (item === 'ledger') return `<g transform="translate(0,130) rotate(90)"><rect x="-60" y="-44" width="120" height="88" rx="6" fill="#7a3a1e" class="ol"/><rect x="-52" y="-38" width="104" height="76" fill="#f4e8cc"/>
             <path d="M-44,-24 L-6,-24 M-44,-8 L-6,-8 M-44,8 L-6,8 M6,-24 L44,-24 M6,-8 L44,-8 M6,8 L44,8 M6,24 L30,24" stroke="#8a6a4a" stroke-width="4"/><path d="M0,-40 L0,40" stroke="${OL}" stroke-width="3"/></g>`;
+  if (item === 'spear') return `<g id="${p}-spear"><path d="M-230,105 L340,105" stroke="${OL}" stroke-width="16" stroke-linecap="round"/><path d="M-230,105 L340,105" stroke="#8a5a2c" stroke-width="8" stroke-linecap="round"/>
+            <path d="M330,86 L430,105 L330,124 Z" fill="#e8edf4" class="ol"/><path d="M322,105 q-6,30 -30,40" stroke="#f0902a" stroke-width="10" fill="none" stroke-linecap="round"/></g>`;
+  if (item === 'javelin') return `<g transform="scale(-1,1)">${held(p, 'spear')}</g>`;
   if (item === 'khata') return `<path d="M-6,100 C-30,180 20,240 -10,330 L14,330 C40,240 -6,180 18,100 Z" fill="#f8f6ee" class="ol" style="stroke-width:3"/>`;
   return '';
 }
@@ -437,6 +440,8 @@ export function jawan(id, x, y, k, flip, type, weapon = 'sword', o = {}) {
   const T = JT[type];
   const v = Math.abs(Math.round(x * 3 + y)) % 3;
   const coat = o.coat || T.coat[v], capCol = o.capCol || T.capCol[(v + 1) % 3], skin = T.skin;
+  // o.dead: crosses for eyes; 'later' keeps them hidden (#id-xx) until he falls
+  const xx = o.dead ? `<g id="${id}-xx"${o.dead === 'later' ? ' opacity="0"' : ''}>${[-13, 13].map((ex) => `<ellipse cx="${ex}" cy="-213" rx="11" ry="10" fill="${skin}"/><path d="M${ex - 8},-221 l16,16 M${ex + 8},-221 l-16,16" stroke="${OL}" stroke-width="5" stroke-linecap="round"/>`).join('')}</g>` : '';
   const [la, lb] = o.phase ? ['lb', 'la'] : ['la', 'lb'];
   const leg = (cls, lx) => `<g transform="translate(${lx},-74)"><g class="${cls}"><rect x="-11" y="0" width="22" height="70" rx="10" fill="${T.trou}" class="ol"/><ellipse cx="4" cy="70" rx="16" ry="8" fill="#3a2418" class="ol" style="stroke-width:3"/></g></g>`;
   let cap = '';
@@ -450,7 +455,7 @@ export function jawan(id, x, y, k, flip, type, weapon = 'sword', o = {}) {
     : T.face === 'stacheS' ? `<path d="M-14,-199 Q0,-205 14,-199" fill="none" stroke="#5a3a22" stroke-width="5" stroke-linecap="round"/>`
     : `<path d="M-8,-194 Q0,-190 8,-194" fill="none" stroke="${OL}" stroke-width="3" stroke-linecap="round"/>`;
   const braid = type === 'tibet' || type === 'ladakhi' ? `<path d="M26,-226 C38,-200 34,-170 40,-140" fill="none" stroke="#141010" stroke-width="9" stroke-linecap="round"/>` : '';
-  const brows = o.fear ? `<path d="M-20,-226 L-6,-232 M20,-226 L6,-232" stroke="${OL}" stroke-width="5" stroke-linecap="round"/>` : `<path d="M-18,-230 L-5,-224 M18,-230 L5,-224" stroke="${OL}" stroke-width="5" stroke-linecap="round"/>`;
+  const brows = o.angry ? `<path d="M-22,-232 L-3,-219 M22,-232 L3,-219" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><ellipse cx="0" cy="-190" rx="9" ry="7" fill="#4a1210" stroke="${OL}" stroke-width="3"/>` : o.fear ? `<path d="M-20,-226 L-6,-232 M20,-226 L6,-232" stroke="${OL}" stroke-width="5" stroke-linecap="round"/>` : `<path d="M-18,-230 L-5,-224 M18,-230 L5,-224" stroke="${OL}" stroke-width="5" stroke-linecap="round"/>`;
   const fur = T.fur ? `<path d="M-48,-182 Q0,-204 48,-182 Q50,-166 36,-162 Q0,-178 -36,-162 Q-50,-166 -48,-182 Z" fill="${T.fur}" class="ol" style="stroke-width:3"/>` : '';
   const scarf = T.scarf ? `<path d="M-30,-180 Q0,-168 30,-180 L26,-166 Q0,-156 -26,-166 Z" fill="${T.scarf}" class="ol" style="stroke-width:2"/><path d="M14,-166 L22,-120 L8,-122 Z" fill="${T.scarf}" class="ol" style="stroke-width:2"/>` : '';
   const wrapSvg = T.wrap ? `<path d="M-46,-176 Q-6,-196 30,-176 L50,-70 L18,-62 Z" fill="${T.wrap}" class="ol" style="stroke-width:3"/><path d="M-30,-168 L36,-84 M-12,-176 L42,-100" stroke="rgba(0,0,0,.2)" stroke-width="3"/>` : '';
@@ -488,7 +493,8 @@ export function jawan(id, x, y, k, flip, type, weapon = 'sword', o = {}) {
       <ellipse cx="-11" cy="-213" rx="7.5" ry="5.5" fill="#ffffff" stroke="${OL}" stroke-width="1.5"/><ellipse cx="11" cy="-213" rx="7.5" ry="5.5" fill="#ffffff" stroke="${OL}" stroke-width="1.5"/>
       <circle cx="-9" cy="-213" r="3.4" fill="${OL}"/><circle cx="13" cy="-213" r="3.4" fill="${OL}"/>
       ${face}
-      ${cap}
+      ${xx}
+      ${cap}${o.scowl ? `<path d="M-21,-224 L-3,-215 M21,-224 L3,-215" stroke="${OL}" stroke-width="6" stroke-linecap="round"/><ellipse cx="0" cy="-187" rx="9" ry="7" fill="#4a1210" stroke="${OL}" stroke-width="3"/>` : ''}
       ${shield}
       <g transform="translate(44,-170) rotate(${pose})"><g class="wa${weapon === 'spear' || weapon === 'musket' ? ' long' : ''}" id="${id}-wa">${armR}${wpn}${hand}</g></g>${sh}
     </g></g></g></g></g>`;

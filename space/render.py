@@ -1,6 +1,6 @@
-"""Renders a built Space film through the Render queue, sets its loudness when it has a voice, and validates the file. Follows book/render.py."""
+"""Renders a built Space film through the Render queue, sets its loudness (a silent film gets the soft score of space/score.py), and validates the file.
+Follows book/render.py."""
 import json
-import shutil
 import subprocess
 import sys
 import time
@@ -13,6 +13,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import envcfg  # noqa: E402
 import make_film  # noqa: E402
 import render_queue  # noqa: E402
+
+from . import score  # noqa: E402
 
 
 def size(path, cfg=None):
@@ -57,8 +59,15 @@ def render_film(folder, timeline, cfg=None, runner=make_film.run_cmd, inspect=in
                              cwd=str(project), env=env)
             if rc != 0 or not raw.exists():
                 return stop("render", out[-300:] or "no output file")
-            if silent:
-                shutil.copyfile(raw, final)
+            if silent:      # no narration: the soft score in place of the silent track
+                music = score.compose(timeline, renders / "score.wav")
+                before = measure(music)
+                gain, _ = make_film.plan_gain(*before, target=score.LUFS)
+                rc, out = runner([cfg["ffmpeg"], "-hide_banner", "-y", "-i", raw, "-i", music, "-map", "0:v", "-map", "1:a", "-af", f"volume={gain}dB,alimiter=limit=0.84:level=disabled",
+                                  "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", total, final], cwd=str(folder), env=env)
+                if rc != 0 or not final.exists():
+                    return stop("score", out[-300:])
+                res["loudness"] = {"before": list(before), "gain_db": gain}
             else:
                 before = measure(raw)
                 gain, limit = make_film.plan_gain(*before)

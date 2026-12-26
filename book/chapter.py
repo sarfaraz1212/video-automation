@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import envcfg  # noqa: E402
 import render_queue  # noqa: E402
 
-from . import briefs, builder, stages, story, timeline, voice
+from . import briefs, builder, stage, stages, story, timeline, voice
 from . import render as rendering  # noqa: E402
 from .styles import STYLES  # noqa: E402
 
@@ -184,7 +184,7 @@ def build_stages(db, run_id, folder, deps):
         s = script()
         for attempt in (1, 2):
             try:
-                take = deps.narrate([g["narration"] for g in s["segments"]], voice_dir, cfg["voicestudio_url"], cfg["book_narrator_profile"], SEED, language=lang())
+                take = deps.narrate([g["narration"] for g in s["segments"]], voice_dir, cfg["voicestudio_url"], (cfg.get("book_narrator_profile_hindi") if lang() == "Hindi" else None) or cfg["book_narrator_profile"], SEED, language=lang())
                 break
             except voice.TooLong as e:
                 if attempt == 2:
@@ -198,20 +198,27 @@ def build_stages(db, run_id, folder, deps):
                     g["id"] = f"s{i:02d}"                                 # the ids run on again; each Scene ID stays with its segment
                 _save(folder / "script.json", {**cut, "estimate_s": story.estimate_seconds(cut, lang()), "trimmed": True})
                 s = script()
-        bad = [g["id"] for g in take["segments"] if g.get("status") != "ok"]
+        bad = [g["id"] for g in take["segments"] if g.get("status") == "mismatch"]
         _save(voice_dir / "take.json", {**take, "unmatched_segments": bad})
         return "voice/take.json"
 
     def plan_stage(ctx):
         s = script()
         segs = "\n".join(f"{g['id']} [{g['purpose']}] visual: {g['visual']} | narration: {g['narration']}" for g in s["segments"])
-        obj, tries = story.ask_json(deps.ask("scene-plan"), briefs.PLAN.format(segments=segs), lambda o: story.check_plan(o, s))
+        theatre = bool(STYLES[req()["style"]].get("theatre"))
+        prompt = briefs.STAGE_PLAN.format(segments=segs, vocabulary=stage.VOCABULARY) if theatre else briefs.PLAN.format(segments=segs)
+        obj, tries = story.ask_json(deps.ask("scene-plan"), prompt, lambda o: story.check_plan(o, s, theatre), tries=3 if theatre else 2)
         _save(folder / "plan.json", {**obj, "attempts": tries})
         return "plan.json"
 
     def assets(ctx):
         """The per-video kit: the characters and the look, drawn the same way in every scene they appear in."""
         p, style = _json(folder / "plan.json"), req()["style"]
+        if STYLES[style].get("theatre"):      # the theatre's kit: the sets, the puppets (a role each) and the props this film uses
+            st = [sc["stage"] for sc in p["scenes"]]
+            _save(folder / "looks.json", {"style": style, "label": STYLES[style]["label"], "sets": sorted({x["set"] for x in st}), "roles": sorted({a["role"] for x in st for a in x["actors"]}),
+                                          "props": sorted({q["kind"] for x in st for q in x.get("props", [])})})
+            return "looks.json"
         used = sorted({r for sc in p["scenes"] for r in [sc["cast"].get("a"), sc["cast"].get("b")] if r})
         _save(folder / "looks.json", {"style": style, "label": STYLES[style]["label"], "palette": STYLES[style]["pal"], "characters": [c for c in p["characters"] if c["id"] in used], "layouts": sorted({sc["layout"] for sc in p["scenes"]})})
         return "looks.json"

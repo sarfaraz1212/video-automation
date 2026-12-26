@@ -13,9 +13,12 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-OLLAMA_URL = "http://localhost:11435"
+sys.path.insert(0, str(ROOT / "scripts"))
+import envcfg  # noqa: E402
+OLLAMA_URL = "http://localhost:11434"
 OLLAMA_MODEL = "qwen3.5-9b:q4_k_m"       # the research step's default (find_sources.py)
 WHISPER_MODEL = "large-v3"
 OMNIVOICE_MODEL = "k2-fsa/OmniVoice"
@@ -23,7 +26,7 @@ OMNIVOICE_MODEL = "k2-fsa/OmniVoice"
 
 def _env_json() -> dict:
     try:
-        return json.loads((ROOT / "env.json").read_text(encoding="utf-8"))
+        return envcfg.load(ROOT / "env.json")
     except (OSError, ValueError):
         return {}
 
@@ -62,7 +65,7 @@ def check(env: dict | None = None, conf: dict | None = None) -> dict:
     conf = _env_json() if conf is None else conf
     url = (env.get("OLLAMA_URL") or OLLAMA_URL).rstrip("/")
     research = env.get("OLLAMA_MODEL") or OLLAMA_MODEL
-    vision = vision_model(env)
+    vision = None if str(conf.get("vision_model", "")).startswith("claude-") else vision_model(env)   # a Claude review needs no local row
     ollama = {"url": url, "connected": False, "detail": ""}
     have: set[str] = set()
     try:

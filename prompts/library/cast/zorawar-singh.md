@@ -42,3 +42,8 @@ The Dogra general, drawn as the flat front-facing puppet with dark outlines.
 - His saffron pagri, chainmail and fur cloak are his alone; his soldiers never wear them (`people\characters.md` §2).
 - Historical film: eyes open, never glowing.
 - Every standing figure upright at 0°; lean only when moving (Zorawar v3 audit).
+
+## Facts and decisions for films that show him
+- **Dogra and Jammu troops** (Zorawar) were soldiers of a vassal state; v1 research said "no Sikh Nishan Sahib." Razz overrode this in Zorawar v4 and asked for the Khalsa flag with the advancing army. If the research contradicts his ask, do what he asked and put the finding first under "Waiting on Razz."
+- The research file lists what is **not** shown on purpose: the Tibetans beheaded Zorawar and sent his head, hands and ears to Lhasa (sources 1 and 2). It is neither shown nor said.
+- Skardu question from Razz: Skardu is in Gilgit-Baltistan (administered by Pakistan, claimed by India as part of Ladakh), not Tibet; in 1840 it was the capital of Ahmad Shah's Balti kingdom. Keep maps free of modern borders and ask Razz before adding a "today" label.

@@ -2,7 +2,7 @@
   "version": 1,
   "updated": "2026-12-05",
   "about": "Approved cast and assets. Paths in card and refs are relative to this folder; source files are relative to source_root. Read LIBRARY.md.",
-  "source_root": "E:/coding/shorts-github",
+  "source_root": "${ROOT}/../coding/shorts-github",
   "entries": [
     {
       "id": "nalwa", "kind": "cast", "title": "Hari Singh Nalwa (Nalua)",

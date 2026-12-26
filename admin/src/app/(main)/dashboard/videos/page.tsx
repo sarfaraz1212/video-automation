@@ -6,19 +6,14 @@ import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { getVideos } from "@/lib/api";
+import { getRunPosts, getVideos, type RunPostsStatus, type VideoRun } from "@/lib/api";
 import { getWorkspace } from "@/lib/workspace.server";
 
 import { DeleteVideoButton } from "./_components/delete-video-button";
-
-const fmtLen = (s: number | null | undefined) => {
-  if (s == null) return "?";
-  const h = Math.floor(s / 3600),
-    m = Math.floor((s % 3600) / 60),
-    r = s % 60;
-  return h ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`;
-};
+import { PlatformPills } from "./_components/platform-pills";
+import { PreviewButton } from "./_components/preview-button";
 
 export const metadata: Metadata = {
   title: "Videos",
@@ -28,9 +23,10 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const workspace = await getWorkspace();
-  let videos;
+  let videos: VideoRun[];
+  let posts: RunPostsStatus | null = null;
   try {
-    videos = await getVideos(workspace);
+    [videos, posts] = await Promise.all([getVideos(workspace), workspace === "sikh" ? getRunPosts() : null]);
   } catch {
     return (
       <Card>
@@ -79,11 +75,10 @@ export default async function Page() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Topic</TableHead>
-                  <TableHead>Made</TableHead>
-                  <TableHead>Platforms (length)</TableHead>
+                  {posts ? <TableHead>Platforms</TableHead> : null}
                   <TableHead>Voice</TableHead>
-                  <TableHead>Stage</TableHead>
-                  <TableHead className="w-12" />
+                  <TableHead>Status</TableHead>
+                  <TableHead className="w-32" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -91,21 +86,30 @@ export default async function Page() {
                   <TableRow key={v.id}>
                     <TableCell>
                       <Link href={`/dashboard/videos/${v.id}`} className="font-medium hover:underline">
-                        {v.topic || v.id}
+                        {v.title || v.topic || v.id}
                       </Link>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">{v.created}</TableCell>
-                    <TableCell>
-                      {v.platforms.length
-                        ? v.platforms.map((n) => `${n} ${fmtLen(v.platform_lengths[n])}`).join(", ")
-                        : "—"}
-                    </TableCell>
+                    {posts ? (
+                      <TableCell>
+                        <PlatformPills
+                          runId={v.id}
+                          topic={v.title || v.topic || v.id}
+                          posts={posts.runs[v.id]}
+                          status={posts}
+                        />
+                      </TableCell>
+                    ) : null}
                     <TableCell>{v.voice ?? "—"}</TableCell>
                     <TableCell>
-                      <Badge variant="outline">{v.stage}</Badge>
+                      <Status video={v} />
                     </TableCell>
                     <TableCell className="text-right">
-                      <DeleteVideoButton id={v.id} topic={v.topic || v.id} />
+                      <div className="flex items-center justify-end gap-1">
+                        {v.steps_total && (v.steps_done ?? 0) >= v.steps_total ? (
+                          <PreviewButton id={v.id} topic={v.title || v.topic || v.id} />
+                        ) : null}
+                        <DeleteVideoButton id={v.id} topic={v.title || v.topic || v.id} />
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -114,6 +118,31 @@ export default async function Page() {
           )}
         </CardContent>
       </Card>
+    </div>
+  );
+}
+
+/** How far the pipeline has got: the stage and a bar over its steps. */
+function Status({ video }: { video: VideoRun }) {
+  const total = video.steps_total ?? 0;
+  const done = video.steps_done ?? 0;
+  const ready = total > 0 && done >= total;
+  if (video.status === "queued") {
+    // one video runs at a time: this one starts by itself when the one running now is done
+    return <Badge variant="secondary">Queued: waits its turn</Badge>;
+  }
+  return (
+    <div className="flex w-44 flex-col gap-1">
+      <span className="text-sm">{ready ? "Film ready" : video.stage}</span>
+      {total ? (
+        <Progress
+          value={(100 * done) / total}
+          aria-label={`${done} of ${total} pipeline steps done`}
+          className="h-1.5"
+        />
+      ) : (
+        <Badge variant="outline">{video.stage}</Badge>
+      )}
     </div>
   );
 }

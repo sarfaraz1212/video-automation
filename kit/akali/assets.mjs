@@ -99,7 +99,7 @@ export function makeAssets(env) {
     const saddle = `<path d="M-82,-252 Q-30,-270 36,-248 L52,-166 Q-20,-150 -96,-168Z" fill="${cloth}" ${st(4)}/><path d="M-94,-180 Q-20,-162 50,-178" fill="none" stroke="#e8bc50" stroke-width="8"/>`;
     // v9: the thigh lies along the saddle and the lower leg hangs down the horse's side, the foot below the belly line
     const lp = 'M-46,-240 Q-18,-214 10,-196 Q0,-148 -12,-96';
-    const leg = `<path d="${lp}" fill="none" stroke="${OL}" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><path d="${lp}" fill="none" stroke="${P.legs}" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>
+    const leg = o.leg ?? `<path d="${lp}" fill="none" stroke="${OL}" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><path d="${lp}" fill="none" stroke="${o.legs || P.legs}" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M-24,-100 Q-4,-108 20,-86 L-20,-80Z" fill="#2a1a12" ${st(3)}/><path d="M-20,-78 L18,-80" stroke="#e8bc50" stroke-width="6"/><path d="M-6,-186 L-14,-102" stroke="#e8bc50" stroke-width="4" opacity="0.8"/>`;
     // the rider ends at the saddle (no robe hem or scabbard hanging over the horse's shoulder); the hero's scabbard trails behind the saddle
     let seat = rider;
@@ -138,8 +138,8 @@ export function makeAssets(env) {
           : i % 3 === 2 && o.pal === 'afghan' ? { turban: '#e8e0d0', turbanD: '#bcb09a', robe: '#6a4a30' } : undefined;
         const item = o.item === undefined ? (i % 2 ? 'spear' : 'sword') : o.item;
         const pose = o.pose || (item === 'sword' && i % 4 === 0 ? 'swordUp' : 'rest');
-        if (o.mounted) g += mounted(null, x, yy, s, { pal: o.pal || 'nihang', flip: o.flip, item, pose: o.pose || (i % 4 === 0 ? 'swordUp' : 'reins'), coat: ['#6b4226', '#3a2a22', '#8a6a4a', '#d8cfc0'][(i * 7 + k) % 4], p });
-        else g += person(null, { x, y: yy, s, pal: o.pal || 'nihang', item, pose, flip: o.flip, p });
+        if (o.mounted) g += mounted(null, x, yy, s, { pal: o.pal || 'nihang', flip: o.flip, item, eyes: o.eyes, pose: o.pose || (i % 4 === 0 ? 'swordUp' : 'reins'), coat: ['#6b4226', '#3a2a22', '#8a6a4a', '#d8cfc0'][(i * 7 + k) % 4], p });
+        else g += person(null, { x, y: yy, s, pal: o.pal || 'nihang', item, pose, eyes: o.eyes, flip: o.flip, p });
       }
       return g + '</g></g>';
     }).join('');
@@ -284,7 +284,8 @@ export function makeAssets(env) {
         <path d="M-124,-526 q15,-30 31,0 q15,-30 31,0 q15,-30 31,0 q15,-30 31,0 q15,-30 31,0 q15,-30 31,0 q15,-30 31,0 q15,-30 31,0Z" fill="${G.b}" ${st(2.5)}/>
         <path d="M-52,-688 Q-30,-714 0,-712 Q30,-714 52,-688Z" fill="${G.b}" ${st(3.5)}/>${cup(0, -708, 46, G.c, G.b)}
         <path d="M0,-752 L0,-808" stroke="${OL}" stroke-width="11"/><path d="M0,-752 L0,-808" stroke="${G.c}" stroke-width="6"/><circle cy="-768" r="11" fill="${G.c}" ${st(2.5)}/><circle cy="-790" r="7" fill="${G.c}" ${st(2)}/>
-        <path d="M0,-808 L34,-798 L0,-788Z" fill="#f0902a" ${st(2)}/>`;
+        <path d="M0,-808 L0,-828" stroke="${OL}" stroke-width="7"/><path d="M0,-828 L124,-784 L0,-740Z" fill="#f0902a" ${st(3)}/>
+        <g transform="translate(38,-784) scale(0.5)">${khanda('#1f2f6b')}</g>`;
       // corner kiosks
       g += kiosk(-236, -376, 68, G) + kiosk(236, -376, 68, G) + kiosk(-150, -494, 44, G) + kiosk(150, -494, 44, G);
       return g;

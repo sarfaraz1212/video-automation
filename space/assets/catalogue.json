@@ -230,20 +230,74 @@
  },
  {
   "id": "stars",
-  "what": "the starry sky with the Milky Way",
+  "what": "the deep sky: a photograph of the whole Milky Way",
   "kind": "sky",
   "files": {
-   "map": "8k_stars_milky_way.jpg"
+   "map": "eso0932a.jpg"
   },
   "urls": {
-   "map": "https://www.solarsystemscope.com/textures/download/8k_stars_milky_way.jpg"
+   "map": "https://cdn.eso.org/images/large/eso0932a.jpg"
   },
   "sha256": {
-   "map": "1fd005ddd6d53364cc5106e0121b83fd3bca236b1503f6b51f5501d9d51eafaf"
+   "map": "60400c92c54b7c1bd12299c69e83b16e5b6256e7dabacc478c021758ecd28179"
   },
   "licence": "CC BY 4.0",
-  "credit": "Solar System Scope, CC BY 4.0, https://www.solarsystemscope.com/textures/",
-  "source_page": "https://www.solarsystemscope.com/textures/",
+  "credit": "The Milky Way panorama, ESO/S. Brunier, CC BY 4.0, https://www.eso.org/public/images/eso0932a/",
+  "source_page": "https://www.eso.org/public/images/eso0932a/",
+  "illustration": false
+ },
+ {
+  "id": "galaxy-ngc4666",
+  "what": "the galaxy NGC 4666",
+  "kind": "sky",
+  "files": {
+   "map": "eso1036a.jpg"
+  },
+  "urls": {
+   "map": "https://cdn.eso.org/images/screen/eso1036a.jpg"
+  },
+  "sha256": {
+   "map": "0d458262f239fd6e2ea2510727942904655aa200d3899831ddf0f316b1ca756a"
+  },
+  "licence": "CC BY 4.0",
+  "credit": "the galaxy NGC 4666, ESO/J. Dietrich, CC BY 4.0, https://www.eso.org/public/images/eso1036a/",
+  "source_page": "https://www.eso.org/public/images/eso1036a/",
+  "illustration": false
+ },
+ {
+  "id": "galaxy-ngc1232",
+  "what": "the galaxy NGC 1232",
+  "kind": "sky",
+  "files": {
+   "map": "eso9845d.jpg"
+  },
+  "urls": {
+   "map": "https://cdn.eso.org/images/screen/eso9845d.jpg"
+  },
+  "sha256": {
+   "map": "3fde42a3f8eb54262ef90c8a0bf45278e18f2848abfaa371b5df02d1e927e109"
+  },
+  "licence": "CC BY 4.0",
+  "credit": "the galaxy NGC 1232, ESO, CC BY 4.0, https://www.eso.org/public/images/eso9845d/",
+  "source_page": "https://www.eso.org/public/images/eso9845d/",
+  "illustration": false
+ },
+ {
+  "id": "ship",
+  "what": "the film's spaceship (flown by the travel flights)",
+  "kind": "ship",
+  "files": {
+   "model": "northstar_ship.glb"
+  },
+  "urls": {
+   "model": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-006/a45170bb77fc4c568b7d94050ecbf54c.glb"
+  },
+  "sha256": {
+   "model": "742173315c61c337a908c1f00a42c15406f70b0d2be5397ca4696d3e82725004"
+  },
+  "licence": "CC BY 4.0",
+  "credit": "Northstar fighter ship by Mark Bai (bcfbox), CC BY 4.0, https://sketchfab.com/3d-models/northstar-fighter-ship-a45170bb77fc4c568b7d94050ecbf54c",
+  "source_page": "https://sketchfab.com/3d-models/northstar-fighter-ship-a45170bb77fc4c568b7d94050ecbf54c",
   "illustration": false
  },
  {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Camera, Clapperboard, Play, Plus, Workflow } from "lucide-react";
+import { Camera, Clapperboard, Container, Play, Plus, Workflow } from "lucide-react";
 import type { Metadata } from "next";
 
 import { Badge } from "@/components/ui/badge";
@@ -10,7 +10,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import {
   type AccountStatus,
   type Connections,
+  type DockerStatus,
   getConnections,
+  getDockerStatus,
   getModelsStatus,
   getN8nStatus,
   getStats,
@@ -21,6 +23,7 @@ import {
 import { getWorkspace } from "@/lib/workspace.server";
 
 import { BookOverview } from "../_components/book-views";
+import { SpaceOverview } from "../_components/space-views";
 import { ConnectionInfo } from "./_components/connection-info";
 import { ModelsChecklist } from "./_components/models-checklist";
 import { N8nErrorInfo } from "./_components/n8n-error-info";
@@ -32,15 +35,19 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  if ((await getWorkspace()) === "book") return <BookOverview />;
+  const workspace = await getWorkspace();
+  if (workspace === "book") return <BookOverview />;
+  if (workspace === "space") return <SpaceOverview />;
   let stats: Stats;
   let n8n: N8nStatus | null = null;
+  let docker: DockerStatus | null = null;
   let accounts: Connections | null = null;
   let localModels: ModelsStatus | null = null;
   try {
-    [stats, n8n, accounts, localModels] = await Promise.all([
+    [stats, n8n, docker, accounts, localModels] = await Promise.all([
       getStats(),
       getN8nStatus().catch(() => null),
+      getDockerStatus().catch(() => null),
       getConnections().catch(() => null),
       getModelsStatus().catch(() => null),
     ]);
@@ -80,7 +87,7 @@ export default async function Page() {
           </Link>
         </Button>
       </div>
-      <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:shadow-xs md:grid-cols-2 xl:grid-cols-4">
+      <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:shadow-xs md:grid-cols-2 xl:grid-cols-5">
         <Card>
           <CardHeader>
             <CardTitle>
@@ -117,6 +124,34 @@ export default async function Page() {
             </div>
             <p className="text-muted-foreground mt-2 truncate text-sm" title={n8n?.url}>
               {n8n ? n8n.url : "Could not ask the API"}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <div className="bg-muted text-muted-foreground flex size-7 items-center justify-center rounded-lg border">
+                <Container className="size-4" />
+              </div>
+            </CardTitle>
+            <CardDescription>Docker</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center gap-2">
+              <span
+                className={`size-2.5 rounded-full ${docker?.connected ? "bg-green-500" : "bg-red-500"}`}
+                aria-hidden="true"
+              />
+              <span className="text-xl leading-none font-medium tracking-tight">
+                {docker?.connected ? "Running" : "Not running"}
+              </span>
+            </div>
+            <p className="text-muted-foreground mt-2 truncate text-sm" title={docker?.containers.join(", ")}>
+              {docker
+                ? docker.connected
+                  ? `${docker.containers.length} containers`
+                  : docker.detail
+                : "Could not ask the API"}
             </p>
           </CardContent>
         </Card>

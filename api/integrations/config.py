@@ -46,6 +46,9 @@ class GoogleSettings(BaseSettings):
     client_id: str | None = None
     client_secret: SecretStr | None = None
     redirect_uri: str | None = None
+    allow_delete: bool = False  # also ask for the permission to delete a video (re-upload with "delete the old one")
+    daily_quota_units: int = 10_000  # the Data API project quota; the console shows the real one
+    upload_cost_units: int = 1600  # what one upload costs against it
 
     @property
     def configured(self) -> bool:
@@ -53,7 +56,8 @@ class GoogleSettings(BaseSettings):
 
     @model_validator(mode="after")
     def _check(self) -> Self:
-        if _all_or_nothing("GOOGLE_", dict(self)) and self.redirect_uri:
+        group = {k: v for k, v in dict(self).items() if k in ("client_id", "client_secret", "redirect_uri")}
+        if _all_or_nothing("GOOGLE_", group) and self.redirect_uri:
             _check_app_url("GOOGLE_REDIRECT_URI", self.redirect_uri)
         return self
 
@@ -65,6 +69,7 @@ class MetaSettings(BaseSettings):
     app_secret: SecretStr | None = None
     redirect_uri: str | None = None
     graph_api_version: str | None = None  # deliberately no fallback
+    config_id: str | None = None  # set it for "Instagram API with Unified Login" (Facebook Login for Business)
 
     @property
     def configured(self) -> bool:
@@ -72,7 +77,8 @@ class MetaSettings(BaseSettings):
 
     @model_validator(mode="after")
     def _check(self) -> Self:
-        if _all_or_nothing("META_", dict(self)):
+        group = {k: v for k, v in dict(self).items() if k != "config_id"}
+        if _all_or_nothing("META_", group):
             _check_app_url("META_REDIRECT_URI", self.redirect_uri or "")
             if not re.fullmatch(r"v[0-9]+\.[0-9]+", self.graph_api_version or ""):
                 raise ValueError("META_GRAPH_API_VERSION must look like v<major>.<minor>")

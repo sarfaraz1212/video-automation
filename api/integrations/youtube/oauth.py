@@ -14,7 +14,12 @@ from integrations.errors import (
 from integrations.models import OAuthCredentials
 from integrations.shared.normalizers import parse_json, send
 from integrations.timestamps import Clock, utc_now
-from integrations.youtube.capabilities import SCOPE_READONLY, SCOPE_UPLOAD
+from integrations.youtube.capabilities import (
+    SCOPE_ANALYTICS,
+    SCOPE_MANAGE,
+    SCOPE_READONLY,
+    SCOPE_UPLOAD,
+)
 from integrations.youtube.mapper import PROVIDER, error_from_response
 
 AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth"
@@ -29,7 +34,9 @@ class GoogleOAuth:
         client_id: str,
         client_secret: SecretStr,
         clock: Clock = utc_now,
+        allow_delete: bool = False,
     ) -> None:
+        self._allow_delete = allow_delete
         self._http = http
         self._client_id = client_id
         self._client_secret = client_secret
@@ -41,7 +48,10 @@ class GoogleOAuth:
                 "client_id": self._client_id,
                 "redirect_uri": redirect_uri,
                 "response_type": "code",
-                "scope": f"{SCOPE_UPLOAD} {SCOPE_READONLY}",
+                "scope": " ".join(
+                    (SCOPE_UPLOAD, SCOPE_READONLY, SCOPE_ANALYTICS)
+                    + ((SCOPE_MANAGE,) if self._allow_delete else ())
+                ),
                 "state": state,
                 "code_challenge": code_challenge,
                 "code_challenge_method": "S256",
@@ -63,7 +73,7 @@ class GoogleOAuth:
                 "redirect_uri": redirect_uri,
             }
         )
-        if not {SCOPE_UPLOAD, SCOPE_READONLY} <= set(credentials.scopes):
+        if not {SCOPE_UPLOAD, SCOPE_READONLY, SCOPE_ANALYTICS} <= set(credentials.scopes):
             raise PermissionDenied("Not all required permissions were granted.", provider=PROVIDER)
         if credentials.refresh_token is None:
             raise ValidationFailed("Google did not return offline access.", provider=PROVIDER)

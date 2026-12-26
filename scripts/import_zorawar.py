@@ -17,8 +17,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+import envcfg  # noqa: E402
 FIX = ROOT / "kit" / "fixtures" / "zorawar"
-SRC = Path(r"E:\coding\shorts-github\zorawar-singh")
+SRC = Path(envcfg.load()["shorts_repo"]) / "zorawar-singh"
 RUN_ID = "20261211-zorawar-singh-v6"
 RUN = Path(os.environ.get("VP_PIPELINE_DIR") or ROOT / "pipeline") / "runs" / RUN_ID
 SHARED = "new/zorawar.mjs"

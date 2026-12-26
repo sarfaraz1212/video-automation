@@ -38,6 +38,29 @@ class Segments(unittest.TestCase):
         self.assertEqual(lt.plan_segments([]), [])
 
 
+class Pieces(unittest.TestCase):
+    def test_a_long_sentence_is_cut_at_its_commas_into_pieces_of_at_most_fourteen_words(self):
+        sentence = "एक दो तीन चार पाँच छह सात, आठ नौ दस ग्यारह बारह तेरह चौदह, पंद्रह सोलह।"
+        got = lt.pieces(sentence)
+        self.assertEqual(got, ["एक दो तीन चार पाँच छह सात, आठ नौ दस ग्यारह बारह तेरह चौदह,", "पंद्रह सोलह।"])
+        self.assertTrue(all(len(p.split()) <= lt.MAX_WORDS for p in got))
+
+    def test_short_pieces_are_joined_up_to_the_limit(self):
+        self.assertEqual(lt.pieces("क, ख, ग।"), ["क, ख, ग।"])
+
+    def test_a_clause_gap_sits_between_the_pieces_of_one_sentence(self):
+        long = " ".join("क" * 1 for _ in range(10)) + ", " + " ".join("ख" for _ in range(10)) + "।"
+        segs = lt.plan_segments([long])
+        self.assertEqual([k for k, _ in segs], ["say", "gap", "say"])
+        self.assertEqual(segs[1], ("gap", lt.CLAUSE_GAP))
+
+    def test_the_match_scores_a_cut_short_or_doubled_read_low_and_a_whole_one_high(self):
+        said = "नेपोलियन की फौज रूस की बर्फ में तबाह हो गई थी"
+        self.assertEqual(lt.match(said, "नेपोलियन की फोज रूस की बर्फ में तबाह हो गई थी।"), 1.0)   # spelling and marks do not matter
+        self.assertLess(lt.match(said, "में तबा हो गई थी"), lt.ACCEPT)                           # words skipped
+        self.assertLess(lt.match(said, said + " " + said), lt.ACCEPT)                           # words twice
+
+
 class Assembling(unittest.TestCase):
     def test_pieces_and_gaps_are_joined_in_order(self):
         pcm = lt.assemble([("say", "कख"), ("gap", 0.01), ("say", "ग")], fake_synth, SR)

@@ -32,3 +32,8 @@ api/.admin_secret
 __pycache__/
 pipeline/data/
 space/assets/files/
+# uploaded books and runtime state
+pipeline/books/
+pipeline/watchdog.json
+pipeline/watcher.json
+one-go/auto/DONE.flag

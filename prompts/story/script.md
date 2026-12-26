@@ -150,3 +150,7 @@ the line names Napoleon and the picture does not show him (zorawar-v4 at 1.5 s; 
 
 ## Seen in
 Akali v4, v7 (notes 4-6, 9, 11, 13, 20, 26-28), v8, v9 (notes 4b and the new first line); Zorawar RESEARCH (left-out section) and v4 hook.
+
+## History must be right (user, 2026-12-23)
+- Check every historical claim against 6 sources where they exist. If fewer than 6 say it, or they disagree, or you are not sure, do not assume and do not make it up: list it at the top of script.md as a question for the user.
+- When a date is involved, settle the date first, then tell only that date's events, in their order. Never move an event to another date or mix two days.

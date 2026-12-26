@@ -130,6 +130,7 @@ class InstagramPublisher:
         checkpoint = {
             "stage": "container_created",
             "container_id": _id(created.get("id")),
+            "account": account,
             "caption": caption,
         }
         await ctx.save_checkpoint(checkpoint)
@@ -204,7 +205,7 @@ class InstagramPublisher:
             return None
         since = datetime.fromisoformat(checkpoint["requested_at"]) - timedelta(minutes=2)
         body = await self._client.call(
-            "GET", "me/media", token, params={"fields": "id,caption,timestamp", "limit": "10"}
+            "GET", f"{_id(checkpoint.get('account', 'me'))}/media", token, params={"fields": "id,caption,timestamp", "limit": "10"}
         )
         matches = []
         for item in body.get("data") or []:

@@ -37,6 +37,13 @@ class Plan(unittest.TestCase):
         self.assertEqual(plan[2]["start"], 5.5)
         self.assertEqual(problems, [])
 
+    def test_the_greeting_whisper_writes_as_two_words_is_still_found(self):
+        lines = [{"id": "n1", "text": "वाहेगुरु जी का ख़ालसा… वाहेगुरु जी की फ़तेह!"}]
+        words = "वाहे गुरुजी का खालसा, वाह आहे गुरुजी की फते".split()   # heard from the Chamkaur take, 22 Dec
+        heard = [(w, 1 + i * 0.4, 1.3 + i * 0.4) for i, w in enumerate(words)]
+        plan, problems = ct.plan_cuts(lines, heard, [], 6.0)
+        self.assertEqual(problems, [])
+
     def test_a_line_that_is_not_in_the_take_is_named(self):
         heard = [h for h in HEARD if h[0] not in ("चार", "पाँच")]
         plan, problems = ct.plan_cuts(LINES, heard, SILENCES, 8.0)
@@ -77,6 +84,15 @@ class Cut(unittest.TestCase):
         r = ct.cut(self.film, self.take, transcribe=lambda path, db, dur: HEARD[:3])
         self.assertTrue(r["problems"])
         self.assertEqual((self.film / "voice" / "n2.mp3").read_bytes(), b"the scratch voice")
+
+    def test_a_stretch_not_heard_is_heard_again_in_shorter_pieces(self):
+        asked, real = [], ct._whisper
+        ct._whisper = lambda path, db, dur, want=20.0: asked.append(want) or (HEARD[:3] if want == 20.0 else HEARD)
+        try:
+            r = ct.cut(self.film, self.take)
+        finally:
+            ct._whisper = real
+        self.assertEqual((asked, r["problems"]), ([20.0, 10.0], []))
 
 
 if __name__ == "__main__":

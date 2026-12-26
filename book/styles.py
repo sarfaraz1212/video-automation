@@ -68,6 +68,16 @@ STYLES = {
                 "skins": ["#efe3d0", "#d8c7ac", "#b9a68b"], "hair": ["#1c1a18", "#3a3733", "#55504a"], "cloth": ["#6b6862", "#9a958b", "#3a3733", "#b3282d"],
                 "bld": ["#8a867d", "#b4afa4", "#5f5c56", "#a19c91", "#c9c4b8"], "win": "#f4efe4", "paper": "#faf7f0", "accent": "#b3282d"},
     },
+    "shadow-puppet": {
+        "transition": "fade",
+        "label": "Shadow-puppet theatre",
+        "theatre": True,
+        "shape": "round", "stroke": None, "filter": None, "texture": "none", "ease": "power2.inOut",
+        "font": "EB Garamond", "caption": {"fill": "#f6d26b", "weight": 800, "back": "#7a1519"},
+        "pal": {"sky": "#f0c968", "sky2": "#fff3c4", "ground": "#7a1519", "ground2": "#7a1519", "sun": "#e0812a", "ink": "#24150f",
+                "skins": ["#e9a964", "#d98c50", "#f1c07f"], "hair": ["#24150f"], "cloth": ["#c8362b", "#1f8a82", "#5a9a3c", "#e0812a"],
+                "bld": ["#c8362b", "#1f8a82", "#5a9a3c"], "win": "#fff3c4", "paper": "#fff0c8", "accent": "#c8362b"},
+    },
 }
 
-ORDER = [k for k in STYLES if k != "ink-wash"]      # the six Style clips (spec step 3); ink-wash is a seventh style, chosen with book_style
+ORDER = [k for k in STYLES if k not in ("ink-wash", "shadow-puppet")]

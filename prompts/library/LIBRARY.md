@@ -1,6 +1,6 @@
 # The library: approved people, animals, buildings and maps
 
-**Reuse first.** Anyone or anything listed here is drawn with its card's look and its card's code in every film. A new drawing is made only for someone or something with no entry, and then it gets an entry (below), so the next film reuses it.
+**Reuse what fits, draw what does not.** Anyone or anything listed here is drawn with its card's look and its card's code when the film needs exactly that person or thing. Someone or something with no entry, or whose entry would put the wrong side or person on screen, is drawn new, and then gets an entry (below).
 
 ## How to use it
 1. **Find the entries** a film needs: `python -X utf8 "E:\video automation\n8n\scripts\library.py" match "<topic, script or line>"` prints their ids. The video agent does this itself and puts the matching cards in its prompt.

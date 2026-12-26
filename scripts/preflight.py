@@ -22,10 +22,10 @@ FIX = {
     "node": "install Node 20+ (nvm) and set 'node' in env.json",
     "hyperframes": "cd kit; set npm_config_cache to the E: cache; npm install  (pinned in kit/package.json)",
     "ffmpeg": "ffmpeg is not on PATH in a fresh shell; set 'ffmpeg' in env.json to the hermes tools folder (see one-go/GOTCHAS.md)",
-    "ffprobe": "set 'ffprobe' in env.json next to ffmpeg",
+    "ffprobe": "put 'ffprobe' on PATH, or name it in env.local.json",
     "python": "use 'python' 3.13 with faster-whisper and edge-tts; 'python3' and 'py -3.13' do not work here",
-    "chrome": "run: node kit/node_modules/hyperframes/dist/cli.js browser ensure, then put its 'browser path' in env.json",
-    "claude": "set 'claude' in env.json to claude.exe",
+    "chrome": "run: node kit/node_modules/hyperframes/dist/cli.js browser ensure, then put its 'browser path' in env.local.json",
+    "claude": "put 'claude' on PATH, or name it in env.local.json",
     "rclone": "set 'rclone' in env.json (WinGet Links) and sign in the 'gdrive:' remote",
 }
 
@@ -34,8 +34,8 @@ def _res(name, ok, detail="", fix=""):
     return {"name": name, "ok": ok, "detail": detail, "fix": fix}
 
 
-def _on_e(p):
-    return str(p).replace("\\", "/").upper().startswith("E:")
+def _on_project_drive(p):
+    return Path(p).drive.upper() == envcfg.ROOT.drive.upper()
 
 
 def _check_tool(cfg, name, runner):
@@ -67,9 +67,9 @@ def check(cfg, runner=subprocess.run):
     for k in ("HF_HOME", "TMP", "TEMP", "npm_config_cache"):
         v = cfg.get("env", {}).get(k)
         if not v:
-            out.append(_res(k, False, "", f"set {k} in env.json under 'env', on E:"))
-        elif not _on_e(v):
-            out.append(_res(k, False, v, f"{k} must be on E: (nothing goes on C:), got {v}"))
+            out.append(_res(k, False, "", f"set {k} in env.json under 'env', on the project's drive"))
+        elif not _on_project_drive(v):
+            out.append(_res(k, False, v, f"{k} must be on {envcfg.ROOT.drive} with the project, got {v}"))
         else:
             out.append(_res(k, True, v))
     return out

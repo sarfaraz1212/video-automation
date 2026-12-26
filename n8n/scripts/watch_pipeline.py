@@ -3,6 +3,8 @@
 
   python n8n/scripts/watch_pipeline.py          check, fix what it safely can, print a report
   python n8n/scripts/watch_pipeline.py --look   only look, change nothing
+  python n8n/scripts/watch_pipeline.py --keep   the watcher: look every 10 minutes while a video is running or queued, then stop
+                                                (started by itself when a video is queued or Claude's usage passes 60 %)
 
 What it checks: n8n answers and the "Video pipeline (admin)" webhook is registered; the API answers; Ollama answers; the GPU is not
 sitting full with nothing to do. For every run the admin database says is running: has anything in its folder changed in the last 20 minutes?
@@ -22,6 +24,8 @@ sys.path.insert(0, str(ROOT / "api"))
 MAX_RESUMES = 5
 STATE = ROOT / "pipeline" / "watchdog.json"
 LOOK = "--look" in sys.argv
+KEEP_EVERY = 600   # seconds between the watcher's looks
+BEAT = ROOT / "pipeline" / "watcher.json"   # the watcher's heartbeat (scripts/plan_usage.py reads it before starting another)
 
 
 def get(url, timeout=5):
@@ -61,7 +65,7 @@ def usage_limit_until():
 def agent_processes(run_id):
     ps = ("Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'research_agent|script_agent|video_agent|scene_agent|storyboard' "
           "-and $_.CommandLine -match '" + run_id + "' -and $_.Name -match 'python|cmd' } | Select-Object -ExpandProperty ProcessId")
-    out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=60).stdout
+    out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=60, creationflags=0x08000000).stdout
     return [int(x) for x in out.split() if x.isdigit()]
 
 
@@ -79,8 +83,8 @@ def main():
     report.append(f"api: {'up' if api == 200 else 'DOWN'}")
     if api != 200:
         problems.append("the API is not answering")
-    ol = get("http://127.0.0.1:11435/api/tags")
-    report.append(f"ollama: {'up' if ol == 200 else 'DOWN (is Docker Desktop running?)'}")
+    ol = get("http://127.0.0.1:11434/api/tags")
+    report.append(f"ollama: {'up' if ol == 200 else 'DOWN (is the Ollama app running?)'}")
     if ol != 200:
         problems.append("Ollama is not answering")
 
@@ -125,7 +129,7 @@ def main():
                 continue
             killed = agent_processes(rid)
             for pid in killed:
-                subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True)
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True, creationflags=0x08000000)
             run["stalled"] = True
             try:
                 bridge.resume(db, run)
@@ -137,6 +141,9 @@ def main():
                 report.append(f"    could not resume: {e}")
         if not LOOK:
             STATE.write_text(json.dumps(state), encoding="utf-8")
+            started = bridge.advance(db)   # one video at a time: the next queued one gets its turn
+            if started:
+                report.append(f"started the next queued video: {started}")
     except Exception as e:
         problems.append(f"admin database check failed: {type(e).__name__}: {e}")
     print(f"[{datetime.now():%Y-%m-%d %H:%M}] pipeline watchdog")
@@ -145,5 +152,31 @@ def main():
     return 1 if problems else 0
 
 
+def videos_waiting():
+    """True while any video is running or queued: the watcher has work."""
+    from sqlite_db import admin_db
+    return bool(admin_db().query("SELECT 1 AS ok FROM runs WHERE status IN ('running', 'queued') LIMIT 1"))
+
+
+def keep(look=main, busy=videos_waiting, sleep=__import__("time").sleep, beat_file=BEAT):
+    """The watcher: look (resume stalled videos, wait out Claude's usage limit, start the next queued one) every KEEP_EVERY
+    seconds while a video is running or queued, then stop. A failed look is reported and the watcher carries on."""
+    import os
+    while True:
+        beat_file.parent.mkdir(parents=True, exist_ok=True)
+        beat_file.write_text(json.dumps({"pid": os.getpid(), "beat": datetime.now().isoformat(timespec="seconds")}), encoding="utf-8")
+        try:
+            look()
+        except Exception as e:
+            print(f"watcher look failed: {e}", file=sys.stderr)
+        if not busy():
+            beat_file.unlink(missing_ok=True)
+            return
+        sleep(KEEP_EVERY)
+
+
 if __name__ == "__main__":
+    if "--keep" in sys.argv:
+        keep()
+        sys.exit(0)
     sys.exit(main())

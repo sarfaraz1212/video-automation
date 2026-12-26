@@ -4,13 +4,13 @@
 Usage: find_sources.py <run id>      (the folder pipeline/runs/<run id>/ made by save_brief.py)
 
 1. Qwen writes a few search queries for the topic (English and Hindi).
-2. SearXNG returns candidate links; the links the user gave in the form come first.
+2. SearXNG is asked only on thesikhencyclopedia.com and sikhiwiki.org; the links the user gave in the form come first and are not limited to those sites.
 3. Each web page is fetched (reachable?) and Qwen judges it: relevant to the topic? credible?
    YouTube links are not fetched; they are kept as "youtube" for the transcript step.
 4. Writes sources.json (accepted + rejected, with a reason each), sets status.json stage "sources found",
    and prints a short JSON summary.
 
-Env: SEARXNG_URL (http://localhost:8080), OLLAMA_URL (http://localhost:11435), OLLAMA_MODEL (qwen3.5-9b:q4_k_m),
+Env: SEARXNG_URL (http://localhost:8080), OLLAMA_URL (http://localhost:11434), OLLAMA_MODEL (qwen3.5-9b:q4_k_m),
 VP_PIPELINE_DIR, DRY_RUN=1 (no network, no model: writes only the references from the form).
 """
 import datetime
@@ -24,10 +24,12 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+import battle_plan
 import vp_common as vp
 
 SEARX = os.environ.get("SEARXNG_URL", "http://localhost:8080")
-OLLAMA = os.environ.get("OLLAMA_URL", "http://localhost:11435")
+OLLAMA = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 MODEL = os.environ.get("OLLAMA_MODEL", "qwen3.5-9b:q4_k_m")
 MAX_CANDIDATES = 14
 PER_QUERY = 6
@@ -79,6 +81,12 @@ def normalise_verdict(v):
 
 LOW_HOSTS = ("facebook.com", "instagram.com", "reddit.com", "x.com", "twitter.com", "tiktok.com", "pinterest.com",
              "quora.com", "sikhphilosophy.net")   # social media and forums: never a fact source
+SEARCH_HOSTS = ("thesikhencyclopedia.com", "sikhiwiki.org")   # the only sites web search may return
+
+
+def allowed_search_url(url):
+    host = urllib.parse.urlparse(url).netloc.lower().removeprefix("www.")
+    return any(host == h or host.endswith("." + h) for h in SEARCH_HOSTS)
 
 
 def cap_credibility(url, verdict):
@@ -90,8 +98,9 @@ def cap_credibility(url, verdict):
     return verdict
 
 
-def extra_queries(topic):
-    return [f"{topic} book history author", f"{topic} journal article research"]
+def extra_queries(topic, battle=False):
+    army = [f"{topic} army strength commanders", f"{topic} order of battle casualties"] if battle else []
+    return [f"{topic} book history author", f"{topic} journal article research", *army]
 
 
 def clean_query(q):
@@ -139,20 +148,37 @@ def make_queries(brief):
          + "First name the subject in English: the person, event, place or document the video is about, and its angle, in at most "
          "12 words. Then write 4 web search queries about that subject that find reliable sources (encyclopedias, academic, museum, "
          "archive, reputable history sites). Name the specific event, document or person; never copy clickbait words. Mix English "
-         "and Hindi. Answer only JSON: {\"subject\": \"...\", \"queries\": [\"...\"]}")
+         "and Hindi. Web search looks only at The Sikh Encyclopedia and SikhiWiki, so write queries that would find a page there. "
+         "Answer only JSON: {\"subject\": \"...\", \"queries\": [\"...\"]}")
     r = ask_model(p) or {}
     qs = [clean_query(q) for q in r.get("queries", []) if isinstance(q, str) and q.strip()][:4]
     qs = [q for q in qs if q] or [brief["topic"], brief["topic"] + " history"]
     subject = clean_query(str(r.get("subject") or "").strip()) or brief["topic"]
-    return qs + extra_queries(subject[:80])
+    return qs + extra_queries(subject[:80], battle_plan.battle_film(brief["topic"]))
 
 
 def search(query):
-    url = f"{SEARX}/search?" + urllib.parse.urlencode({"q": query, "format": "json"})
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30) as r:
-        res = json.loads(r.read().decode("utf-8")).get("results", [])
-    return [{"url": x["url"], "title": x.get("title", ""), "snippet": x.get("content", ""), "found_by": query}
-            for x in res[:PER_QUERY] if x.get("url")]
+    """One SearXNG search per allowed site. A hit on any other host is dropped. Raises only when every site search fails."""
+    buckets, errors = [], []
+    for host in SEARCH_HOSTS:
+        url = f"{SEARX}/search?" + urllib.parse.urlencode({"q": f"site:{host} {query}", "format": "json"})
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30) as r:
+                res = json.loads(r.read().decode("utf-8")).get("results", [])
+        except Exception as e:
+            errors.append(e)
+            buckets.append([])
+            continue
+        buckets.append([{"url": x["url"], "title": x.get("title", ""), "snippet": x.get("content", ""), "found_by": query}
+                        for x in res if x.get("url") and allowed_search_url(x["url"])])
+    if errors and len(errors) == len(SEARCH_HOSTS):
+        raise errors[0]
+    out = []
+    for i in range(PER_QUERY):
+        for rows in buckets:
+            if i < len(rows):
+                out.append(rows[i])
+    return dedupe(out)[:PER_QUERY]
 
 
 def fetch_text(url):

@@ -13,7 +13,7 @@ def r3(v):
 
 
 def assemble(script, plan, take):
-    chars = {c["id"]: {"skin": c["skin"], "hair": c["hair"], "cloth": c["cloth"], "glasses": bool(c.get("glasses", False)), "bun": bool(c.get("bun", False))} for c in plan["characters"]}
+    chars = {c["id"]: {"skin": c["skin"], "hair": c["hair"], "cloth": c["cloth"], "glasses": bool(c.get("glasses", False)), "bun": bool(c.get("bun", False))} for c in plan.get("characters", [])}
     heard = {s["id"]: s for s in take["segments"]}
     by_seg = {s["segment"]: s for s in plan["scenes"]}
     total = r3(LEAD + take["duration"] + TAIL)
@@ -24,10 +24,10 @@ def assemble(script, plan, take):
     for i, g in enumerate(segs):
         sc, h = by_seg[g["id"]], heard[g["id"]]
         scenes.append({"id": g["scene_id"], "order": i + 1, "segment": g["id"], "start": starts[i], "end": ends[i], "duration": r3(ends[i] - starts[i]),
-                       "audio": {"file": AUDIO, "start": r3(LEAD + h["start"]), "end": r3(LEAD + h["end"])}, "text": g["narration"], "layout": sc["layout"],
-                       "cast": {role: chars[cid] for role, cid in sc["cast"].items()}, "camera": sc["camera"], "transition": sc.get("transition"),
-                       "note": sc.get("note", ""), "instructions": []})
-    return {"duration": total, "scenes": scenes}
+                       "audio": {"file": AUDIO, "start": r3(LEAD + h["start"]), "end": r3(LEAD + h["end"])}, "text": g["narration"], "layout": sc.get("layout", "stage"),
+                       "cast": {role: chars[cid] for role, cid in sc.get("cast", {}).items()}, "camera": sc["camera"], "transition": sc.get("transition"),
+                       "note": sc.get("note", ""), "instructions": [], **({"stage": sc["stage"]} if "stage" in sc else {})})
+    return {"duration": total, "title": script.get("title"), "scenes": scenes}
 
 
 def validate(tl, take, script, exists, tolerance=TOLERANCE):

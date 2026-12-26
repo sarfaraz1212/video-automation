@@ -26,7 +26,7 @@ PLATFORMS = {
     "Square": ("1:1", 1080, 1080),
     "YouTube landscape": ("16:9", 1920, 1080),
 }
-VOICES = {"elevenlabs": "ElevenLabs Maahir (made in the browser)", "scratch": "Scratch voice (edge-tts; drafts and timing only)"}
+VOICES = {"voicestudio": "VoiceStudio clone (local; timing and comparing only)", "elevenlabs": "ElevenLabs Maahir (made in the browser)", "scratch": "Scratch voice (edge-tts; drafts and timing only)"}
 SHORTS_MAX_S = 179   # YouTube Shorts upload rule used for this channel: 2:59 at most
 
 
@@ -49,7 +49,7 @@ def parse_length(v):
         return None
 
 
-MODELS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}   # the admin panel's names -> Claude model ids
+MODELS = {"sonnet": "claude-sonnet-5-6", "opus": "claude-opus-5-6"}   # the admin panel's names -> Claude model ids
 RUN_ID_OK = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")
 
 
@@ -95,9 +95,11 @@ def build_brief(fields):
     else:
         warnings.append(f"platform not recognised: {choice!r}")
     vchoice = str(_pick(fields, "voice") or "").lower()
-    voice = "elevenlabs" if "elevenlabs" in vchoice else "scratch" if "scratch" in vchoice or "omnivoice" in vchoice else None
+    voice = "elevenlabs" if "elevenlabs" in vchoice else "voicestudio" if "voicestudio" in vchoice else "scratch" if "scratch" in vchoice or "omnivoice" in vchoice else None
     if voice is None:
         warnings.append("no voice chosen")
+    if voice == "voicestudio":
+        warnings.append("the VoiceStudio voice is a local clone: for timing and comparing only, swap in the ElevenLabs take before you publish")
     if voice == "scratch":
         warnings.append("the scratch voice is for drafts and timing only: never publish a film that has it")
     if not topic:
@@ -108,8 +110,10 @@ def build_brief(fields):
         warnings.append(f"YouTube Shorts must be {SHORTS_MAX_S} s (2:59) or less; this is {length_s} s")
     model = str(fields.get("model") or "").lower()
     model = model if model in MODELS else "sonnet"   # which Claude writes the script (the admin panel's choice)
+    effort = str(fields.get("effort") or "").lower()
+    effort = effort if effort in ("low", "medium", "high", "xhigh", "max") else ""
     return {"topic": topic, "references": references, "length_s": length_s, "platform": platform,
-            "ratio": ratio, "width": width, "height": height, "voice": voice, "model": model, "warnings": warnings}
+            "ratio": ratio, "width": width, "height": height, "voice": voice, "model": model, "effort": effort, "warnings": warnings}
 
 
 def save(fields):

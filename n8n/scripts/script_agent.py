@@ -13,21 +13,24 @@ the problems named if the check fails, records both files in the database, and s
 Nothing is built from the script until Razz approves it (prompts/story/script.md section 1).
 
 Env: VP_CLAUDE_CMD (default: the claude CLI found on PATH or in ~/.local/bin), CLAUDE_MODEL (default sonnet),
-VP_PIPELINE_DIR, VP_PROMPTS_DIR (default <project>/../prompts), VP_FILM_NOTES_DIR (default E:/coding/shorts-github/prompts: the finished films' approved scripts), DRY_RUN=1 (write nothing, call nothing; prints the prompt).
+VP_PIPELINE_DIR, VP_PROMPTS_DIR (default <project>/../prompts), VP_FILM_NOTES_DIR (default <shorts_repo of env.json>/prompts: the finished films' approved scripts), DRY_RUN=1 (write nothing, call nothing; prints the prompt).
 """
 import json
 import os
 import re
 import shlex
 import shutil
+import sqlite3
 import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))      # scripts/claude_cli.py: the only code that starts Claude
+import battle_plan
 import claude_cli
 import db
+import envcfg
 import fact_picks
 import spec
 import vp_common as vp
@@ -62,7 +65,7 @@ def allowed_tools():
 
 def film_notes_dir():
     """Where the finished films' approved scripts and notes are kept (read-only examples for the writer)."""
-    return Path(os.environ.get("VP_FILM_NOTES_DIR") or "E:/coding/shorts-github/prompts")
+    return Path(os.environ.get("VP_FILM_NOTES_DIR") or Path(envcfg.load()["shorts_repo"]) / "prompts")
 
 
 def read_dirs(prompts):
@@ -111,6 +114,46 @@ confirmed (a written source says it) or only in the video ({only} of them). Read
 """
 
 
+BATTLES_SHAPE = """{"version": 1, "battles": [
+ {"id": "kebab-id", "name": "English name", "hi": "Devanagari name", "date": "YYYY or YYYY-MM-DD", "detail": "detailed", "why": "one line",
+  "sides": [{"key": "a", "hi": "...", "role": "hero", "leader": "Devanagari name or null", "total": {"n": 12000, "say": "as the narration says it", "quote": "..."},
+             "units": [{"key": "a1", "kind": "cavalry", "hi": "...", "leader": null, "n": 4000, "quote": "...", "place": "left"}]}],
+  "terrain": [{"kind": "river", "hi": "...", "where": "plain words: along the east of the field", "quote": "..."}],
+  "phases": [{"key": "p0", "what": "the lineup", "units": [], "contact": null, "losses": null, "quote": "...", "tradition": false},
+             {"key": "p1", "what": "English: what happens", "units": ["b2", "a1"], "contact": {"atk": ["b2"], "def": ["a1"]},
+              "losses": {"a": {"lost": 3000, "quote": "..."}}, "quote": "...", "tradition": false}]},
+ {"id": "other-fight", "name": "...", "hi": "...", "date": "...", "detail": "brief"}]}"""
+
+
+def battle_block(brief):
+    """What the writer is told about battles: the order of battle file, and for a battle film the story of the battle step by step."""
+    limits = battle_plan.budget(brief.get("length_s"))
+    words = target_words(brief.get("length_s"), brief.get("voice"))
+    about = f" (about {int(words * limits['share'])} words)" if words else ""
+    if battle_plan.battle_film(brief.get("topic", "")):
+        told = (f"THIS IS A BATTLE FILM. Tell the battle the topic names (or the decisive battle of the war it names) as a detailed battle: "
+                f"about {round(limits['share'] * 100)} % of the narration{about}, in {limits['phases']} steps including the lineup. "
+                "Order: the lineup (where, who, how many on each side, who leads) → move and answer, one step a paragraph or two sentences, in time order "
+                "→ the turning point → the collapse or the last stand → the toll and what it decided. Each step names who moved, where, and what it did "
+                "to the other side, so a board can show it.")
+    else:
+        told = (f"A detailed battle only for the film's climax, when the hero fights it and the research gives the sides and at least three steps "
+                f"(at most {limits['phases']} steps, the lineup included).")
+    return f"""THE BATTLES (script/battles.json)
+Write it for every film ({{"version": 1, "battles": []}} when the film has no battle). Every battle the narration tells is listed; only the detailed
+ones need sides, units, terrain and phases. Its shape:
+{BATTLES_SHAPE}
+- detail: detailed | brief. role: hero (the film's own side; exactly one in a detailed battle) | enemy | ally. kind: {' | '.join(battle_plan.UNIT_KINDS)}.
+  place: {' | '.join(battle_plan.PLACES)}. total may be null. The first phase is p0, the lineup: no units move and no contact. losses is null or per side.
+- NEVER invent a number: every n and lost carries a quote. Every quote is copied word for word from the .md files under research/.
+  A phase with no written source has "tradition": true and the narration says it as tradition.
+- At most {limits['detailed_max']} detailed battle{'s' if limits['detailed_max'] > 1 else ''} in this film.
+{told}
+- The user's notes and spec win: if they ask for a short battle, every battle is brief.
+
+"""
+
+
 def build_prompt(brief, run_dir, prompts):
     words = target_words(brief.get("length_s"), brief.get("voice"))
     refs = "\n".join(f"  - {r}" for r in brief.get("references", [])) or "  (none given)"
@@ -133,6 +176,7 @@ READ FIRST (all paths are readable; you are working in the run folder)
 1. {p}/story/script.md : the hook, story shape, facts and tradition, narration format. Follow it exactly.
 2. {p}/story/respect.md : Sikh symbols, non-graphic death, dignity for both sides.
 3. {p}/audio/voice.md : how the voice reads the text (pauses, numbers as words, names).
+   {p}/library/cast/<name>.md : if the film shows that person, their card's facts and decisions.
 4. research/DOSSIER.md : the index of everything found. Open the files it names (research/raw/*.md pages and PDFs,
    research/transcripts/*.md video transcripts) for the facts you use. Facts in the dossier are a digest; check the file.
 5. THE DATABASE TOOL: the same research is stored in the run database. You may run this command (and only this one) from the shell:
@@ -142,22 +186,23 @@ READ FIRST (all paths are readable; you are working in the run folder)
    to see what the sources leave open, and (search without --run) to see what earlier videos already found about the same people or places.
    It only holds a digest: open the file it names before you rely on a fact.
 
-{examples_block(film_notes_dir())}{backbone_block(run_dir)}{spec.spec_block(run_dir)}RULES THAT MATTER MOST
+{examples_block(film_notes_dir())}{backbone_block(run_dir)}{spec.spec_block(run_dir)}{battle_block(brief)}RULES THAT MATTER MOST
 - Hindi in Devanagari. Numbers and years as words (अठारह सौ चौंतीस). Hook first: one sentence that asks the whole question before naming the hero.
 - Use only facts a WRITTEN source in the dossier supports ([verified] facts as facts; [one encyclopedia] softened; [lead only] never as fact).
   A claim that only a YouTube transcript makes stays out unless a written source confirms it, except the user's own video (see above).
   Where sources disagree use the safest wording (no year, no number). Folk tradition is marked as tradition: "कहते हैं" AT MOST ONCE in the whole script (the user finds it overused); otherwise मान्यता है, परंपरा है कि, साखी है कि, बताया जाता है, कहा जाता है, or who tells it. A nickname is a nickname ("कई लोग उन्हें कहते हैं").
 - Never invent a number, a quote or a date. Do not put in what the sources do not support.
 - Cause before effect. Show struggle before triumph. End grounded (dignity, the place or the flag, then the Fateh/Jai if it fits).
-- Accuracy is a hard rule: this is history, not myth. Check every claim against the dossier. Never overclaim: Hari Singh Nalwa took Peshawar and held the frontier
-  at the Khyber Pass, never write that he "conquered Afghanistan". Find the equivalent safe, defensible wording for this hero. The hook must still hit hard.
+- Accuracy is a hard rule: this is history, not myth. Check every claim against the dossier. Never overclaim (holding a frontier is not conquering a country):
+  use safe, defensible wording for this hero. The hook must still hit hard.
 - Draft three hook options (fear or mystery, a question, a paradox) in script.md and recommend one; narration.txt uses the recommended one.
 - Mark every line that needs a fact-check with ⚠ in script.md and list those at the top with what to check.
 - Stay between {int(words * (1 - UNDER) + 0.999)} and {int(words * (1 + OVER))} words, best near {int(words * AIM)}. If you must cut, drop whole sections and keep the strongest scene.
 - Tension (prompts/story/script.md, "Tension in a Short"): the hook asks and does not answer; every paragraph ends with a pull;
   one moment is told slowly; the payoff adds something new and never recaps.
 
-WRITE EXACTLY TWO FILES (create the folder script/ if needed)
+WRITE EXACTLY THREE FILES (create the folder script/ if needed)
+- script/battles.json : the order of battle (THE BATTLES above).
 - script/narration.txt : ONLY the narration. Devanagari. Paragraphs separated by one blank line; each paragraph except the last ends with {BREAK}
   No headings, no notes, no English.
 - script/script.md : in English and Hindi for Razz. Sections: (0) The three hook options and your pick. (1) Beat list as a table: # | id (nNN_beat, for example n03_baghmar) | what it shows | seconds.
@@ -166,8 +211,9 @@ WRITE EXACTLY TWO FILES (create the folder script/ if needed)
   (3) "Rests on": for each paragraph, which source numbers from the dossier support it. (4) "Left out on purpose" and why. (5) "Open doubts": conflicts between sources,
   anything unconfirmed, names whose pronunciation needs checking. (6) One suggested rewording if the hook and the intro sound doubled.
   (7) "Promise and payoff": the promise the hook makes, the beat that pays it off, the one moment told slowly, the two turns of fortune.
+  (8) "The battle, step by step", for each detailed battle: a table phase | what happens | the words of the narration that say it | source.
 
-When both files are written, reply with the single word DONE."""
+When all three files are written, reply with the single word DONE."""
 
 
 def plain_text(text):
@@ -220,7 +266,7 @@ def claude_cmd():
     return [exe]
 
 
-MODEL_IDS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}   # the brief's "model" (the admin panel's choice)
+MODEL_IDS = claude_cli.MODEL_IDS                        # the brief's "model" (the admin panel's choice)
 
 
 def call_claude(prompt, run_dir, prompts, model=None):
@@ -228,6 +274,106 @@ def call_claude(prompt, run_dir, prompts, model=None):
     r = claude_cli.run(prompt, role="writer", cwd=run_dir, tools=[allowed_tools()], add_dirs=read_dirs(prompts), permission_mode="acceptEdits",
                        timeout=1800, label=f"script {Path(run_dir).name}", model=model)
     return r["raw"]
+
+
+def apply_hook(narration, hook):
+    """The narration with its first paragraph replaced by `hook`; that paragraph's pause tag and the rest stay as they were."""
+    m = re.search(r"\n\s*\n", narration)
+    first, rest = (narration[:m.start()], narration[m.start():]) if m else (narration, "")
+    tag = re.search(r"<break[^>]*/>\s*$", first)
+    return " ".join(hook.split()) + (" " + tag.group(0).strip() if tag else "") + rest
+
+
+def past_hooks(db_path=None, runs=None):
+    """The opening paragraph of every film linked to an Instagram reel, with that reel's newest numbers, lowest skip rate first.
+    skip_rate is Instagram's share of views that swiped away in the first seconds: the hook's own score."""
+    db_path, runs = Path(db_path or vp.PIPE / "data" / "publishing.db"), Path(runs or vp.PIPE / "runs")
+    if not db_path.is_file():
+        return []
+    con = sqlite3.connect(f"file:{db_path.as_posix()}?mode=ro", uri=True)
+    try:
+        rows = con.execute(
+            "SELECT l.run_id, m.duration_s, s.views, s.skip_rate, s.avg_watch_ms FROM ig_links l JOIN ig_media m ON m.media_id = l.media_id"
+            " JOIN ig_media_stats s ON s.media_id = l.media_id AND s.sync_id = (SELECT MAX(sync_id) FROM ig_media_stats WHERE media_id = l.media_id)").fetchall()
+    except sqlite3.Error:   # no Instagram sync yet
+        return []
+    finally:
+        con.close()
+    out = []
+    for rid, length, views, skip, watch in rows:
+        f = runs / rid / "script" / "narration.txt"
+        if f.is_file():
+            hook = plain_text(re.split(r"\n\s*\n", f.read_text(encoding="utf-8"))[0]).strip()
+            out.append({"run_id": rid, "hook": hook, "skip_rate": skip, "views": views, "watch_s": round(watch / 1000, 1) if watch else None, "length_s": length})
+    return sorted(out, key=lambda h: (h["skip_rate"] is None, h["skip_rate"] or 0))
+
+
+def hook_prompt(brief, narration, prompts, past):
+    p = Path(prompts).as_posix()
+    current = plain_text(re.split(r"\n\s*\n", narration)[0]).strip()
+    total = len(plain_text(narration).split())
+    want = target_words(brief.get("length_s"), brief.get("voice"))
+    room = f"between {int(want * (1 - UNDER) + 0.999)} and {int(want * (1 + OVER))}" if want else "as it is"
+    reels = "\n".join(f"- skip {h['skip_rate']}% · {h['views']:,} views · watched {h['watch_s']} s of {h['length_s']} s: «{h['hook']}»"
+                       for h in past if h.get("views") is not None) or "- (no reel data yet)"
+    return f"""You are the hook editor for a short Hindi history video. The script is written; your only job is its hook, the first paragraph.
+Most viewers decide in the first two seconds whether to swipe away. Spend your effort here.
+
+READ
+- script/narration.txt (the whole narration) and script/script.md (its promise and payoff, section 7).
+- {p}/story/script.md, sections "2. The hook" and "Tension in a Short": follow them.
+- research/DOSSIER.md and the files it names: every fact in the hook must be there. Never invent a number, a name, a quote or a date.
+
+THE CURRENT HOOK ({len(current.split())} words)
+{current}
+
+WHAT EARLIER REELS DID (Instagram; skip = share of viewers who swiped away at the start, lower is better)
+{reels}
+Look at what the low-skip hooks share (a number, a named stake, a direct question, a scene) and what the high-skip ones lack.
+
+DO THIS
+1. Write 10 new hooks: at least two each of a direct question, a mystery or fear, a paradox, a number or named stake, and a scene dropped
+   into mid-action. Each in Devanagari, spoken Hindi, the first sentence asks the whole question before naming the hero, it asks and
+   does not answer, and it promises only what the film pays off.
+2. Score every hook, and the current one, 1 to 5 on: stops the scroll in two seconds; concrete (noun, number, named stakes); asks without
+   answering; honest (the film pays it off, the dossier supports it); sounds natural read aloud; 3 to 7 words on screen carry it with the sound off.
+3. Pick the best. Keep the current hook if nothing clearly beats it.
+   The whole narration is now {total} words and must stay {room} words with your hook in place.
+
+WRITE EXACTLY TWO FILES
+- script/hooks.md : in English for Razz: a table of all 11 hooks (Hindi, type, the six scores, total), your pick, its 3 to 7 on-screen words,
+  and one line on why it beats the others and which past reels taught you that.
+- script/hook.txt : only the chosen hook paragraph in Devanagari. No tags, no notes. The current one unchanged if you keep it.
+Do not change any other file. When both are written, reply with the single word DONE."""
+
+
+def sharpen_hook(run_dir, brief, prompts, past=None):
+    """A second session, at max effort, that only writes the hook (the user asked for more effort on it). Its pick replaces the
+    first paragraph when the narration still passes its checks; the old one is kept in narration-before-hook.txt. Warnings, never raises."""
+    run_dir = Path(run_dir)
+    narration, hook_file = run_dir / "script" / "narration.txt", run_dir / "script" / "hook.txt"
+    before = narration.read_text(encoding="utf-8")
+    hook_file.unlink(missing_ok=True)
+    try:
+        claude_cli.run(hook_prompt(brief, before, prompts, past_hooks() if past is None else past), role="writer", cwd=run_dir,
+                       tools=[allowed_tools()], add_dirs=read_dirs(prompts), permission_mode="acceptEdits", timeout=1800,
+                       label=f"hook {run_dir.name}", model=MODEL_IDS.get(brief.get("model")), effort="max")
+    except Exception as e:  # noqa: BLE001 - the script stands without the pass
+        return [f"the hook pass did not run ({e}): kept the first hook"]
+    finally:
+        narration.write_text(before, encoding="utf-8")   # only hook.txt counts, whatever else the session touched
+    hook = hook_file.read_text(encoding="utf-8").strip() if hook_file.is_file() else ""
+    if not hook:
+        return ["the hook pass wrote no script/hook.txt: kept the first hook"]
+    after = apply_hook(before, hook)
+    if after == before:
+        return []
+    ok, problems, _ = validate_narration(after, brief.get("length_s"), brief.get("voice"))
+    if not ok:
+        return [f"the hook pass's hook failed ({'; '.join(problems)}): kept the first hook"]
+    (run_dir / "script" / "narration-before-hook.txt").write_text(before, encoding="utf-8")
+    narration.write_text(after, encoding="utf-8")
+    return []
 
 
 class WaitingForPicks(RuntimeError):
@@ -261,13 +407,17 @@ def run(run_id):
         if narration.exists():
             ok, problems, words = validate_narration(narration.read_text(encoding="utf-8"), brief.get("length_s"), brief.get("voice"))
             if ok:
+                problems = battle_plan.check_file(run_dir, brief)      # a battles.json problem goes back like a narration problem
+            if not problems:
                 break
         else:
             problems = ["script/narration.txt was not written"]
+    hook_warnings = sharpen_hook(run_dir, brief, prompts) if not problems else []
     status = "draft ready" if not problems else "needs review"
     script_md = run_dir / "script" / "script.md"
     warnings = script_warnings(narration.read_text(encoding="utf-8"), script_md.read_text(encoding="utf-8") if script_md.exists() else "") \
         if narration.exists() else []
+    warnings += hook_warnings
     con = db.connect()
     try:
         if narration.exists():
@@ -286,6 +436,7 @@ if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("usage: script_agent.py <run id>", file=sys.stderr)
         sys.exit(2)
+    claude_cli.use_brief(vp.PIPE / "runs" / sys.argv[1])
     try:
         print(json.dumps(run(sys.argv[1]), ensure_ascii=False))
     except WaitingForPicks as e:

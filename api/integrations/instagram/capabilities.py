@@ -4,6 +4,9 @@ from integrations.capabilities import ProviderCapabilities
 
 SCOPE_BASIC = "instagram_business_basic"
 SCOPE_PUBLISH = "instagram_business_content_publish"
+# Unified Login (Facebook Login for Business) names the same two permissions differently.
+UNIFIED_BASIC = "instagram_basic"
+UNIFIED_PUBLISH = "instagram_content_publish"
 
 CAPABILITIES = ProviderCapabilities(
     max_duration_seconds=15 * 60,

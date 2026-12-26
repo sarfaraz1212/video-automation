@@ -11,6 +11,8 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Post, PostPlatform, PostsPage } from "@/lib/api";
 
 import { DEFAULT_FILTERS, type Filters, type PlatformTab, readFilters, typesFor, writeFilters } from "./filters";
+import { useVideoFlags, VideoInsights } from "./insights";
+import { InstagramDashboard } from "./instagram-dashboard";
 import { PostCard, PostCardSkeleton } from "./post-card";
 import { PostFilters } from "./post-filters";
 
@@ -32,14 +34,6 @@ export function PostsView() {
   const filters = useMemo(() => readFilters(new URLSearchParams(searchParams.toString())), [searchParams]);
   const query = writeFilters(filters);
 
-  const [items, setItems] = useState<Post[]>([]);
-  const [cursor, setCursor] = useState<string | null>(null);
-  const [errors, setErrors] = useState<Partial<Record<PostPlatform, string>>>({});
-  const [failure, setFailure] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const controller = useRef<AbortController | null>(null);
-
   // The address holds the filters, so a reload or a shared link keeps them. Anything that changes them lands here.
   const filtersRef = useRef(filters);
   filtersRef.current = filters;
@@ -59,6 +53,45 @@ export function PostsView() {
     [apply],
   );
   const clear = useCallback(() => apply({ ...DEFAULT_FILTERS, platform: filtersRef.current.platform }), [apply]);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Tabs value={filters.platform} onValueChange={(platform) => change({ platform: platform as PlatformTab })}>
+        <TabsList>
+          <TabsTrigger value="youtube">YouTube</TabsTrigger>
+          <TabsTrigger value="instagram">Instagram</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      {filters.platform === "instagram" ? (
+        <InstagramDashboard />
+      ) : (
+        <YouTubePosts filters={filters} query={query} change={change} clear={clear} />
+      )}
+    </div>
+  );
+}
+
+/** The YouTube posts list with its filters, low-view flags and insights sheet. */
+function YouTubePosts({
+  filters,
+  query,
+  change,
+  clear,
+}: {
+  filters: Filters;
+  query: string;
+  change: (part: Partial<Filters>) => void;
+  clear: () => void;
+}) {
+  const [items, setItems] = useState<Post[]>([]);
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Partial<Record<PostPlatform, string>>>({});
+  const [failure, setFailure] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const controller = useRef<AbortController | null>(null);
+  const { flags, reload } = useVideoFlags();
+  const [open, setOpen] = useState<Post | null>(null);
 
   // A new set of filters starts the list again.
   useEffect(() => {
@@ -104,16 +137,8 @@ export function PostsView() {
   };
 
   const messages = [...Object.values(errors), failure].filter(Boolean);
-
   return (
     <div className="flex flex-col gap-4">
-      <Tabs value={filters.platform} onValueChange={(platform) => change({ platform: platform as PlatformTab })}>
-        <TabsList>
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="youtube">YouTube</TabsTrigger>
-          <TabsTrigger value="instagram">Instagram</TabsTrigger>
-        </TabsList>
-      </Tabs>
       <PostFilters filters={filters} onChange={change} onClear={clear} />
       {messages.map((message) => (
         <p key={message} className="text-destructive text-sm">
@@ -137,7 +162,12 @@ export function PostsView() {
           ) : (
             <div className={GRID}>
               {items.map((post) => (
-                <PostCard key={`${post.platform}-${post.id}`} post={post} />
+                <PostCard
+                  key={`${post.platform}-${post.id}`}
+                  post={post}
+                  flag={flags.get(post.id)}
+                  onInsights={setOpen}
+                />
               ))}
             </div>
           )}
@@ -151,6 +181,13 @@ export function PostsView() {
           ) : null}
         </>
       )}
+      <VideoInsights
+        id={open?.id ?? null}
+        platform={open?.platform ?? "youtube"}
+        title={open?.title ?? ""}
+        onClose={() => setOpen(null)}
+        onChanged={reload}
+      />
     </div>
   );
 }

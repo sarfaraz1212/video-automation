@@ -16,7 +16,7 @@ const REG = new Map(); // per-element facts needed later (arrow lengths, swarm c
 
 // ---------------- units ----------------
 // kind: infantry (X) | cavalry (one diagonal) | guns (dot) | supplies (bar) | light (small square, X) | elephants (head and trunk) | archers (bow)
-export function unit(id, side, kind, x, y, rot = 0, k = 1) {
+export function unit(id, side, kind, x, y, rot = 0, k = 1, face = null) {   // face: the card's own drawing, instead of the plain map symbol
   const c = LEGEND[side], light = kind === 'light', w = light ? 60 : 150, h = light ? 60 : 96, hw = w / 2, hh = h / 2;
   const sym = kind === 'cavalry' ? `M${-hw},${hh} L${hw},${-hh}`
     : kind === 'supplies' ? `M${-hw},${r1(hh * 0.45)} L${hw},${r1(hh * 0.45)}`
@@ -24,11 +24,11 @@ export function unit(id, side, kind, x, y, rot = 0, k = 1) {
     : kind === 'archers' ? 'M-14,-32 Q38,0 -14,32 Z'
     : `M${-hw},${-hh} L${hw},${hh} M${-hw},${hh} L${hw},${-hh}`;
   REG.set(id, { x, y, rot, k });
-  return `<g id="${id}" data-k="board" transform="translate(${x},${y}) rotate(${rot})"><g id="${id}-k" transform="scale(${k})"><g id="${id}-sh">
+  return `<g id="${id}" data-k="board" transform="translate(${x},${y}) rotate(${rot})"><g id="${id}-k" transform="scale(${k})"><g id="${id}-sh">${face ?? `
     <rect x="${-hw + 8}" y="${-hh + 10}" width="${w}" height="${h}" rx="5" fill="rgba(30,16,8,0.28)"/>
     <rect x="${-hw}" y="${-hh}" width="${w}" height="${h}" rx="5" fill="${c.fill}" stroke="${OL}" stroke-width="6"/>
     ${c.edge ? `<rect x="${-hw + 8}" y="${-hh + 8}" width="${w - 16}" height="${h - 16}" fill="none" stroke="${c.edge}" stroke-width="6"/>` : ''}
-    ${sym ? `<path d="${sym}" stroke="${DARK}" stroke-width="${light ? 5 : 6}" fill="none"/>` : `<circle r="${r1(hh * 0.36)}" fill="${DARK}"/>`}${kind === 'elephants' ? `<circle cx="-10" cy="-4" r="22" fill="${DARK}"/>` : ''}
+    ${sym ? `<path d="${sym}" stroke="${DARK}" stroke-width="${light ? 5 : 6}" fill="none"/>` : `<circle r="${r1(hh * 0.36)}" fill="${DARK}"/>`}${kind === 'elephants' ? `<circle cx="-10" cy="-4" r="22" fill="${DARK}"/>` : ''}`}
   </g></g></g>`;
 }
 const tr = (x, y, r) => `translate(${r1(x)},${r1(y)}) rotate(${r1(r)})`;
@@ -76,6 +76,20 @@ export function loss(S, id, t, k = 0.7, d = 0.6) {
   const f = REG.get(id);
   S.J(`tl.fromTo('#${id}-k', { attr: { transform: 'scale(${f.k})' }, opacity: ${f.op ?? 1} }, { attr: { transform: 'scale(${r2(f.k * (k || 0.3))})' }, opacity: ${k ? 0.6 : 0}, duration: ${d}, ease: 'power1.inOut', immediateRender: false }, ${r2(t)});`);
   f.k = r2(f.k * (k || 0.3)); f.op = k ? 0.6 : 0;
+}
+
+// goldHead: the head of a Guru Sahib's arrow, drawn over the end of the shaft. (0,0) = the point, pointing +x, about 56 long:
+// a steel leaf blade with a gold tip, and one gold ring where the head joins the shaft. Only those two are gold (the history).
+export function goldHead(x = 0, y = 0, o = {}) {
+  const hi = '#ffe27a', mid = '#f0b429', lo = '#b97d0e', line = '#2a2f36', gline = '#5a3a06';
+  return `<g transform="translate(${r1(x)},${r1(y)}) rotate(${r1(o.angle || 0)})" stroke-linejoin="round">
+    <path d="M-44,-4.5 L-28,-6 L-28,6 L-44,4.5 Z" fill="#7f8b98" stroke="${line}" stroke-width="2.5"/>
+    <path d="M6,0 C-5,-4 -14,-13 -23,-13 C-29,-12 -27,-5 -30,0 Z" fill="#dbe3ea" stroke="${line}" stroke-width="3"/>
+    <path d="M6,0 C-5,4 -14,13 -23,13 C-29,12 -27,5 -30,0 Z" fill="#7f8b98" stroke="${line}" stroke-width="3"/>
+    <path d="M6,0 C2,-1.6 -4,-5.5 -10,-9 L-10,0 Z" fill="${hi}" stroke="${gline}" stroke-width="1.5"/>
+    <path d="M6,0 C2,1.6 -4,5.5 -10,9 L-10,0 Z" fill="${lo}" stroke="${gline}" stroke-width="1.5"/>
+    <path d="M-28,0 L-10,0" stroke="${line}" stroke-width="2"/><path d="M-22,-8 Q-17,-7.5 -12,-5.5" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M-37,-8 L-31,-8 L-31,8 L-37,8 Z" fill="${mid}" stroke="${gline}" stroke-width="2.5"/><path d="M-35,-6 L-35,6" stroke="${hi}" stroke-width="2"/></g>`;
 }
 
 // ---------------- arrows: drawn first, then the blocks follow ----------------
@@ -299,7 +313,7 @@ export function pushBack(S, defenders, attackers, t, o = {}) {
   const dist = (o.dist || 120) * (o.flee ? 1.6 : 1), d = o.d || 0.7, tw = o.twist ?? 9;
   if (S.beats && o.beat !== false) S.beats.push({ kind: 'pushBack', t: r2(t), ids: defenders.concat(attackers), silent: !!o.silent });   // v6: battle hold check
   defenders.forEach((id, i) => {
-    const f = REG.get(id), j = 0.85 + (((i * 37) % 10) / 10) * 0.3, side = i % 2 ? 1 : -1;
+    const f = REG.get(id), j = o.even ? 1 : 0.85 + (((i * 37) % 10) / 10) * 0.3, side = i % 2 ? 1 : -1;
     const ang = Math.atan2(dy, dx) * 180 / Math.PI + 90;                       // a block faces along its own advance; turn away on a rout
     const r1_ = o.flee ? ang : f.rot;
     place(S, id, t, 0.14, [f.x + dx * dist * 0.3, f.y + dy * dist * 0.3, f.rot + side * tw], 'power2.out');      // the jolt on contact
@@ -307,7 +321,7 @@ export function pushBack(S, defenders, attackers, t, o = {}) {
     if (o.loss) loss(S, id, t + 0.1, o.loss, 0.4);
   });
   attackers.forEach((id, i) => {
-    const f = REG.get(id), j = (o.follow ?? 0.55) * (0.9 + (i % 3) * 0.1);
+    const f = REG.get(id), j = (o.follow ?? 0.55) * (o.even ? 1 : 0.9 + (i % 3) * 0.1);
     place(S, id, t + 0.12, d, [f.x + dx * dist * j, f.y + dy * dist * j, f.rot], 'power2.out');
   });
   if (S.sfx && !o.silent) S.sfx('thud', t, 0.3);

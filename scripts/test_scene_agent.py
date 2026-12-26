@@ -42,7 +42,7 @@ class Base(unittest.TestCase):
         (self.film / "storyboard.json").write_text(json.dumps(BOARD, ensure_ascii=False), encoding="utf-8")
         (self.tmp / "standin.py").write_text(STANDIN, encoding="utf-8")
         self.env = dict(os.environ, SA_HOME=str(self.tmp), VP_CLAUDE_CMD=f"\"{CFG['python']}\" -I -X utf8 \"{self.tmp / 'standin.py'}\"",
-                        VP_CLAUDE_USAGE_LOG=str(self.tmp / "usage.jsonl"))
+                        VP_CLAUDE_USAGE_LOG=str(self.tmp / "usage.jsonl"), VP_VISION="0")
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
@@ -121,6 +121,8 @@ class Parts(Base):
         scene = sa.items_for({"kind": "scene", "blocks": ["sky", "reasi", "man"]})
         self.assertIn("level", scene)
         self.assertIn("fort-grounded", scene)
+        self.assertIn("figures-natural", scene)
+        self.assertIn("figures-natural", sa.items_for({"kind": "fight", "blocks": []}))
         self.assertNotIn("period-map", scene)
         self.assertIn("on-the-map", sa.items_for({"kind": "map", "blocks": [], "battles": ["x"]}, modes={"x": "map"}))
         self.assertNotIn("on-the-map", sa.items_for({"kind": "map", "blocks": []}))

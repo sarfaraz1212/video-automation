@@ -13,7 +13,9 @@ DEST = ROOT / "kit" / "assets" / "sfx"
 
 
 def fetch(src=None, dest=DEST):
-    cfg = json.loads((ROOT / "env.json").read_text(encoding="utf-8"))
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import envcfg
+    cfg = envcfg.load()
     src = Path(src or Path(cfg["shorts_repo"]) / "zorawar-singh" / ".media" / "audio" / "sfx")
     dest.mkdir(parents=True, exist_ok=True)
     n = 0

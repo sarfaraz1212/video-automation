@@ -92,9 +92,17 @@ def examples_for(film_dir):
     return out
 
 
-def check_command(film_dir, out, research, cfg):
+def plan_file(script):
+    """The order of battle the script writer wrote beside the script, or None."""
+    p = Path(script).parent / "battles.json" if script else None
+    return p if p and p.is_file() else None
+
+
+def check_command(film_dir, out, research, cfg, plan_path=None):
     prefix = f'"{Path(cfg["python"]).as_posix()}" -X utf8 "{(ROOT / "scripts" / "storyboard_check.py").as_posix()}"'
     extra = "".join(f' --research "{Path(r).as_posix()}"' for r in research)
+    if plan_path:
+        extra += f' --battles "{Path(plan_path).as_posix()}"'
     return prefix, f'{prefix} "{Path(out).as_posix()}" --film "{Path(film_dir).as_posix()}"{extra} --fit'
 
 
@@ -171,7 +179,7 @@ def build_prompt(film_dir, out, brief=None, script=None, research=(), cfg=None, 
         "brief": none(brief, "(none)"), "script": none(script, "(none: plan from the lines)"),
         "research": ", ".join(f"`{Path(r).as_posix()}`" for r in research) or "(none: claim nothing the lines do not say)",
         "film": film_dir.as_posix(), "root": ROOT.as_posix(), "cards": cards, "examples": examples, "out": Path(out).as_posix(),
-        "film_id": film_id, "check": check_command(film_dir, out, research, cfg)[1], "notes": notes(brief)})
+        "film_id": film_id, "check": check_command(film_dir, out, research, cfg, plan_file(script))[1], "notes": notes(brief)})
     if MARK not in text:
         raise RuntimeError(f"agents/storyboard.md lost its '{MARK}' heading: the on-hand section has nowhere to go")
     return spec.spec_block(film_dir.parent) + text.replace(MARK, on_hand(film_dir) + "\n\n" + MARK, 1)
@@ -186,7 +194,7 @@ def notes(brief):
     return f'"{topic}"' if topic else "(none)"
 
 
-def fix_prompt(film_dir, out, problems, research, cfg, brief=None):
+def fix_prompt(film_dir, out, problems, research, cfg, brief=None, plan_path=None):
     listed = "\n".join(f"- {p}" for p in problems[:80])
     return f"""You are fixing a film's shot plan: fix the storyboard at `{Path(out).as_posix()}` (edit it in place).
 The contract and the rules are in `{(ROOT / 'agents' / 'storyboard.md').as_posix()}`. The lines and word times are in `{Path(film_dir).as_posix()}/narration/`.
@@ -196,11 +204,11 @@ The check found:
 {listed}
 
 Fix every one without weakening a fact, dropping a battle or deleting a number. Then run until it prints 0 problems:
-`{check_command(film_dir, out, research, cfg)[1]}`
+`{check_command(film_dir, out, research, cfg, plan_path)[1]}`
 Reply DONE and one line."""
 
 
-def _judge(film_dir, out, research_text):
+def _judge(film_dir, out, research_text, plan=None):
     try:
         sb = json.loads(out.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -211,7 +219,7 @@ def _judge(film_dir, out, research_text):
         film = sc.load_film(film_dir)
         if sc.fit_pauses(sb, film):
             out.write_text(json.dumps(sb, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        return sb, sc.check(sb, film, research=research_text)
+        return sb, sc.check(sb, film, research=research_text, plan=plan)
     except (KeyError, TypeError, AttributeError) as e:
         return None, [f"the storyboard does not have the shape in agents/storyboard.md: {type(e).__name__} {e}"]
 
@@ -227,6 +235,12 @@ def make(film_dir, brief=None, script=None, research=(), rounds=1, env=None, voi
     research = [Path(r).resolve() for r in research]
     research_text = "\n".join(r.read_text(encoding="utf-8", errors="replace") for r in research) or None
     prefix, _ = check_command(film_dir, out, research, cfg)
+    plan_path, plan = plan_file(script), None
+    if plan_path:
+        try:
+            plan = json.loads(plan_path.read_text(encoding="utf-8-sig"))
+        except ValueError:
+            plan_path = None                                # the script step reports a broken battles.json
     tools = ["Read", "Write", "Edit", "Glob", "Grep", f"Bash({prefix}:*)"]
     dirs = [ROOT / "prompts", ROOT / "kit", ROOT / "agents", film_dir] + sorted({r.parent for r in research} | {Path(x).resolve().parent for x in (brief, script) if x})
     prompt = build_prompt(film_dir, out, brief, script, research, cfg, conf.get("id", "film"))
@@ -235,13 +249,14 @@ def make(film_dir, brief=None, script=None, research=(), rounds=1, env=None, voi
     shared = guard.snapshot(protect if protect is not None else [ROOT / "kit", ROOT / "prompts", ROOT / "agents", ROOT / "scripts"], skip=[film_dir])
     while calls <= rounds:
         r = claude_cli.run(prompt, role="writer", cwd=film_dir, tools=tools, add_dirs=dirs, permission_mode="acceptEdits",
-                           timeout=3600, label=f"storyboard {conf.get('id', '')}", env=env, cfg=cfg)
+                           timeout=3600, label=f"storyboard {conf.get('id', '')}", env=env, cfg=cfg,
+                           effort=(cfg or {}).get("claude_effort_storyboard", "high"))   # the plan decides every scene after it: the one step that thinks hard
         calls += 1
         cost += r.get("cost") or 0.0
-        sb, problems = _judge(film_dir, out, research_text)
+        sb, problems = _judge(film_dir, out, research_text, plan)
         if not problems:
             break
-        prompt = fix_prompt(film_dir, out, problems, research, cfg, brief) if sb is not None else build_prompt(film_dir, out, brief, script, research, cfg, conf.get("id", "film"))
+        prompt = fix_prompt(film_dir, out, problems, research, cfg, brief, plan_path) if sb is not None else build_prompt(film_dir, out, brief, script, research, cfg, conf.get("id", "film"))
     if sb is not None:
         try:
             apply_plan(film_dir, sb, voice)

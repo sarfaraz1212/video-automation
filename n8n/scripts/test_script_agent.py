@@ -16,6 +16,8 @@ FAKE = "\n".join([
     "nl = chr(10)",
     "(p / 'narration.txt').write_text(para + ' ' + br + nl + nl + para + ' ' + br + nl + nl + para, encoding='utf-8')",
     "(p / 'script.md').write_text('# script', encoding='utf-8')",
+    "(p / 'battles.json').write_text(chr(123) + chr(34) + 'version' + chr(34) + ': 1, ' + chr(34) + 'battles' + chr(34) + ': []' + chr(125), encoding='utf-8')",
+    "open('calls.txt', 'a').write('x')",
     "print('{}')",
 ])
 
@@ -59,7 +61,7 @@ class Pure(unittest.TestCase):
             finally:
                 if old is None: os.environ.pop("VP_FILM_NOTES_DIR", None)
                 else: os.environ["VP_FILM_NOTES_DIR"] = old
-        for s in ("three hook", "⚠", "Hinglish", "Devanagari", "nNN_beat", "conquered Afghanistan", "hari-singh-nalwa-SCRIPT.md",
+        for s in ("three hook", "⚠", "Hinglish", "Devanagari", "nNN_beat", "holding a frontier is not conquering", "hari-singh-nalwa-SCRIPT.md",
                   "SCRIPT-akali-v8-approved.md"):
             self.assertIn(s, p)
 
@@ -161,6 +163,125 @@ class WithFakeClaude(unittest.TestCase):
             r = go()
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("- USE: b\n  - NOT: a", (research / "DOSSIER.md").read_text(encoding="utf-8"))
+
+
+class Battles(unittest.TestCase):
+    def test_a_battle_topic_asks_for_the_battle_step_by_step(self):
+        film = sa.build_prompt({**BRIEF, "topic": "The battle at the river", "length_s": 179}, Path("E:/x/run"), Path("E:/prompts"))
+        for s in ("THIS IS A BATTLE FILM", "6 steps", "about 175 words", "script/battles.json", "WRITE EXACTLY THREE FILES", "The battle, step by step",
+                  "infantry | cavalry", "word for word"):
+            self.assertIn(s, film)
+        other = sa.build_prompt({**BRIEF, "topic": "A poet's journey"}, Path("E:/x/run"), Path("E:/prompts"))
+        self.assertNotIn("THIS IS A BATTLE FILM", other)
+        self.assertIn("script/battles.json", other)
+        self.assertIn("At most 1 detailed battle", other)
+        sa.build_prompt({**BRIEF, "topic": "a siege", "length_s": None}, Path("E:/x/run"), Path("E:/prompts"))   # no length: no crash
+
+    def test_a_battle_film_without_its_battle_goes_back_and_ends_needing_review(self):
+        import base64, subprocess
+        with tempfile.TemporaryDirectory() as d:
+            here = Path(__file__).resolve().parent
+            env = {**os.environ, "VP_PIPELINE_DIR": d}
+            fields = {"about": "The battle at the river", "length": 120, "platform": "YouTube Shorts", "voice": "OmniVoice"}
+            r = subprocess.run([sys.executable, "-X", "utf8", str(here / "save_brief.py"), base64.b64encode(json.dumps(fields).encode()).decode()],
+                               capture_output=True, env=env, encoding="utf-8")
+            run_id = json.loads(r.stdout)["run_id"]
+            run = Path(d) / "runs" / run_id
+            (run / "research").mkdir()
+            (run / "research" / "DOSSIER.md").write_text("# dossier", encoding="utf-8")
+            fake = Path(d) / "fakeclaude.py"
+            fake.write_text(FAKE, encoding="utf-8")
+            env2 = {**env, "VP_CLAUDE_CMD": f'"{sys.executable}" "{fake}"'}
+            r = subprocess.run([sys.executable, "-X", "utf8", str(here / "script_agent.py"), run_id], capture_output=True, env=env2, encoding="utf-8")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            out = json.loads(r.stdout)
+            self.assertEqual(out["status"], "needs review")
+            self.assertTrue(any(p.startswith("battles.json:") and "battle film" in p for p in out["problems"]), out["problems"])
+            self.assertEqual((run / "calls.txt").read_text(), "xx")
+
+
+class HookPass(unittest.TestCase):
+    """After the script is written a second, high-effort session works only on the hook and learns from past reels' skip rates."""
+
+    def test_only_the_first_paragraph_is_swapped_and_its_pause_kept(self):
+        narration = "पुराना हुक? " + sa.BREAK + "\n\nदूसरा " + sa.BREAK + "\n\nआखिरी"
+        self.assertEqual(sa.apply_hook(narration, "  नया हुक?\n"), "नया हुक? " + sa.BREAK + "\n\nदूसरा " + sa.BREAK + "\n\nआखिरी")
+
+    def test_past_hooks_come_with_their_skip_rate_best_first_and_runs_without_a_script_are_skipped(self):
+        import sqlite3
+        with tempfile.TemporaryDirectory() as d:
+            con = sqlite3.connect(Path(d) / "publishing.db")
+            con.executescript(
+                "CREATE TABLE ig_links (media_id TEXT, run_id TEXT);"
+                "CREATE TABLE ig_media (media_id TEXT, duration_s REAL);"
+                "CREATE TABLE ig_media_stats (media_id TEXT, sync_id INT, views INT, skip_rate REAL, avg_watch_ms INT);"
+                "INSERT INTO ig_links VALUES ('m1','a'),('m2','b'),('m3','gone');"
+                "INSERT INTO ig_media VALUES ('m1',60),('m2',57),('m3',50);"
+                "INSERT INTO ig_media_stats VALUES ('m1',1,100,60,9000),('m1',2,500,45.5,21000),('m2',2,900,31.9,30000),('m3',2,5,10,1000);")
+            con.commit(); con.close()
+            for rid, text in (("a", "पहला हुक? कौन था वो। बाकी " + sa.BREAK + "\n\nदूसरा"), ("b", "दूसरा हुक?")):
+                (Path(d) / "runs" / rid / "script").mkdir(parents=True)
+                (Path(d) / "runs" / rid / "script" / "narration.txt").write_text(text, encoding="utf-8")
+            got = sa.past_hooks(Path(d) / "publishing.db", Path(d) / "runs")
+        self.assertEqual([(h["run_id"], h["skip_rate"], h["views"]) for h in got], [("b", 31.9, 900), ("a", 45.5, 500)])   # the newest sync, lowest skip first
+        self.assertEqual(got[1]["hook"], "पहला हुक? कौन था वो। बाकी")
+
+    def test_the_hook_sessions_pick_replaces_the_opening(self):
+        import base64, subprocess
+        with tempfile.TemporaryDirectory() as d:
+            here = Path(__file__).resolve().parent
+            env = {**os.environ, "VP_PIPELINE_DIR": d}
+            fields = {"about": "Zorawar Singh", "length": 120, "platform": "Square - 1:1 (1080x1080)", "voice": "OmniVoice"}
+            r = subprocess.run([sys.executable, "-X", "utf8", str(here / "save_brief.py"), base64.b64encode(json.dumps(fields).encode()).decode()],
+                               capture_output=True, env=env, encoding="utf-8")
+            run_id = json.loads(r.stdout)["run_id"]
+            run = Path(d) / "runs" / run_id
+            (run / "research").mkdir()
+            (run / "research" / "DOSSIER.md").write_text("# dossier", encoding="utf-8")
+            fake = Path(d) / "fakeclaude.py"   # also writes a hook of the same length
+            fake.write_text(FAKE + "\n" + "\n".join([
+                "(p / 'hook.txt').write_text(' '.join([chr(0x928) + chr(0x92f) + chr(0x93e)] * 84), encoding='utf-8')",
+                "(p / 'hooks.md').write_text('# hooks', encoding='utf-8')",
+            ]), encoding="utf-8")
+            env2 = {**env, "VP_CLAUDE_CMD": f'"{sys.executable}" "{fake}"'}
+            r = subprocess.run([sys.executable, "-X", "utf8", str(here / "script_agent.py"), run_id], capture_output=True, env=env2, encoding="utf-8")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(json.loads(r.stdout)["status"], "draft ready")
+            self.assertEqual((run / "calls.txt").read_text(), "xx")                      # the script, then the hook
+            paras = (run / "script" / "narration.txt").read_text(encoding="utf-8").split("\n\n")
+            self.assertTrue(paras[0].startswith(chr(0x928) + chr(0x92f) + chr(0x93e)) and paras[0].endswith(sa.BREAK), paras[0][:40])
+            self.assertTrue((run / "script" / "narration-before-hook.txt").is_file())
+
+
+    def test_the_hook_session_asks_for_max_effort_and_sees_the_past_reels(self):
+        from unittest import mock
+        seen = {}
+        def fake_run(prompt, **kw):
+            seen.update(kw, prompt=prompt)
+            (Path(kw["cwd"]) / "script" / "hook.txt").write_text("नया?", encoding="utf-8")
+            return {"raw": "{}"}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(sa.claude_cli, "run", side_effect=fake_run):
+            (Path(d) / "script").mkdir()
+            body = " ".join(["बाकी"] * 250)   # 251 words: a valid 120 s script at the scratch voice
+            (Path(d) / "script" / "narration.txt").write_text("पुराना? " + sa.BREAK + "\n\n" + body, encoding="utf-8")
+            past = [{"run_id": "b", "hook": "दूसरा हुक?", "skip_rate": 31.9, "views": 900, "watch_s": 30.0, "length_s": 57}]
+            self.assertEqual(sa.sharpen_hook(Path(d), {**BRIEF, "voice": "scratch"}, Path(d), past=past), [])
+            self.assertEqual((Path(d) / "script" / "narration.txt").read_text(encoding="utf-8"), "नया? " + sa.BREAK + "\n\n" + body)
+        self.assertEqual(seen["effort"], "max")
+        self.assertIn("दूसरा हुक?", seen["prompt"]); self.assertIn("31.9", seen["prompt"])
+
+    def test_a_hook_that_breaks_the_length_is_not_used(self):
+        from unittest import mock
+        def fake_run(prompt, **kw):
+            (Path(kw["cwd"]) / "script" / "hook.txt").write_text(" ".join(["शब्द"] * 400), encoding="utf-8")
+            return {"raw": "{}"}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(sa.claude_cli, "run", side_effect=fake_run):
+            (Path(d) / "script").mkdir()
+            before = "पुराना? " + sa.BREAK + "\n\n" + " ".join(["बाकी"] * 250)
+            (Path(d) / "script" / "narration.txt").write_text(before, encoding="utf-8")
+            warnings = sa.sharpen_hook(Path(d), {**BRIEF, "voice": "scratch"}, Path(d), past=[])
+            self.assertEqual((Path(d) / "script" / "narration.txt").read_text(encoding="utf-8"), before)
+        self.assertTrue(warnings and "kept the first hook" in warnings[0], warnings)
 
 
 class ShortsRules(unittest.TestCase):

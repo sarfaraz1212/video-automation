@@ -100,6 +100,21 @@ class AccountConnectionService:
             self._clock(),
         )
 
+    async def connect_with_token(self, user_id: str, provider_name: str, token: SecretStr) -> SocialAccount:
+        """For a provider whose token is made on its own dashboard: no redirect, so no public address is needed."""
+        provider = self._provider(provider_name)
+        from_token = getattr(provider.adapter, "credentials_from_token", None)
+        if from_token is None:
+            raise ValidationFailed("This provider does not take a pasted token.")
+        credentials = await from_token(token)
+        account = await provider.adapter.get_account_info(credentials)
+        if not account.provider_account_id:
+            raise ValidationFailed("The provider did not identify the account.")
+        return await self._accounts.connect(
+            user_id, provider.name, account, credentials.expires_at,
+            lambda account_id: self._tokens.seal(account_id, credentials), self._clock(),
+        )
+
     async def list_accounts(self, user_id: str) -> list[SocialAccount]:
         return await self._accounts.list_for_user(user_id)
 

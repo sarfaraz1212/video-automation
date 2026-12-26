@@ -18,6 +18,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
 
+import deps
 import interview
 from brief import videos_for
 
@@ -36,6 +37,7 @@ def _load(name: str, path: Path):
 
 fact_picks = _load("fact_picks", ROOT / "n8n" / "scripts" / "fact_picks.py")
 watchdog = _load("watch_pipeline", ROOT / "n8n" / "scripts" / "watch_pipeline.py")
+plan_usage = _load("plan_usage", ROOT / "scripts" / "plan_usage.py")
 WEBHOOK_PATH = "/webhook/make-video"
 
 # the platform names n8n/scripts/save_brief.py knows; the rest of the panel's list is sent as the one with the same ratio
@@ -48,9 +50,9 @@ STEPS = [
     ("interview", "Interview", "Opus asks about the story and the look; your answers become the video's spec"),
     ("script", "Script", "Claude writes the hooks and the narration from the dossier and your spec"),
     ("approval", "Script approval", "Approved automatically: the film carries on without waiting for you"),
+    ("voice", "Voice", "The narration is read aloud by the local VoiceStudio voice, or waits for your ElevenLabs take; every later step is timed by it"),
     ("storyboard", "Shot plan", "Claude plans every shot and checks the plan against the rules"),
-    ("scenes", "Scenes", "Claude draws each scene; the vision model checks every frame; problems are fixed in rounds"),
-    ("voice", "Voice", "The narration is read aloud (scratch voice) or waits for your ElevenLabs take"),
+    ("scenes", "Scenes", "Claude draws each scene; the local vision model looks at one frame of every shot; a shot that fails is drawn again"),
     ("film", "Film", "Renders the video, checks loudness and word timing"),
 ]
 KEYS = [k for k, _, _ in STEPS]
@@ -58,9 +60,17 @@ KEYS = [k for k, _, _ in STEPS]
 STAGE_STEP = {
     "brief saved": "research", "research": "research", "research done": "interview", "interviewing": "interview",
     "spec written": "script", "script drafted": "approval",
-    "script approved": "storyboard", "storyboard ready": "scenes", "scenes built": "voice", "waiting for voice": "voice",
+    "script approved": "voice", "waiting for voice": "voice", "voice ready": "storyboard", "storyboard ready": "scenes", "scenes built": "film", "assets ready": "scenes",
     "film ready": None, "video drafted": None,
 }
+
+
+def steps_done(stage: str) -> int:
+    """How many of STEPS a run at this stage has finished, for the Videos list's progress bar."""
+    step = STAGE_STEP.get(stage, "research")
+    return len(KEYS) if step is None else KEYS.index(step)
+
+
 STALL_MIN = 40   # a running step whose folder has not changed for this long (and whose processes are idle) is called stalled; Claude calls can be quiet for 10-20 min
 
 
@@ -97,12 +107,16 @@ def payload_for(run: dict) -> dict:
         "references": "\n".join(run.get("references") or []),
         "length": master.get("length_s") or run.get("length_s"),
         "platform": platform,
-        "voice": "ElevenLabs" if run.get("voice") == "elevenlabs" else "Scratch voice",
+        "voice": {"elevenlabs": "ElevenLabs", "voicestudio": "VoiceStudio clone"}.get(run.get("voice"), "Scratch voice"),
         "model": run.get("model") or "sonnet",
+        "effort": run.get("effort") or "",
     }
 
 
 def fire(payload: dict, timeout: float = 20.0) -> None:
+    problem = deps.missing()   # a run started without Docker or Ollama would sit in Research for hours
+    if problem:
+        raise NotStarted(problem)
     req = urllib.request.Request(
         n8n_url() + WEBHOOK_PATH, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), method="POST",
         headers={"Content-Type": "application/json"},
@@ -158,18 +172,95 @@ def kill(db, run: dict) -> bool:
     db.query("UPDATE runs SET status = 'killed' WHERE id = ?", [run["id"]])
     db.query("UPDATE run_steps SET status = 'killed', until = NULL WHERE run_id = ? AND status IN ('running', 'paused', 'waiting')", [run["id"]])
     db.query("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", [run["id"], _now(), run["stage"], "Stopped by you"])
+    advance(db)   # the next queued video gets its turn
     return bool(pids)
 
 
-def start(db, run: dict) -> None:
-    """Ask n8n to run the pipeline for this saved run, then mark it running. Raises NotStarted when n8n cannot be reached."""
-    if run["status"] == "running" or db.query("SELECT 1 AS ok FROM run_steps WHERE run_id = ?", [run["id"]]):
+def start(db, run: dict) -> str:
+    """Ask n8n to run the pipeline for this saved run, then mark it running; "started". One video runs at a time: while
+    another has the turn, this one is marked queued instead ("queued") and advance() starts it later. Raises NotStarted
+    when n8n cannot be reached."""
+    if run["status"] in ("running", "queued") or db.query("SELECT 1 AS ok FROM run_steps WHERE run_id = ?", [run["id"]]):
         raise NotStarted("this video was already started")
+    ahead = holder(db, but=run["id"])
+    if ahead:
+        db.query("UPDATE runs SET status = 'queued' WHERE id = ?", [run["id"]])
+        db.query("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)",
+                 [run["id"], _now(), run["stage"], f"Queued: starts when {ahead} is done (one video at a time)"])
+        start_watcher()   # it starts this one when the running video finishes, even with the panel closed
+        return "queued"
     fire(payload_for(run))
     db.query("UPDATE runs SET status = 'running', stage = 'research' WHERE id = ?", [run["id"]])
     _make_steps(db, run["id"])
     now = _now()
     db.query("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", [run["id"], now, "research", "Started from the admin panel"])
+    return "started"
+
+
+def restart(db, run: dict) -> str:
+    """Start over: stop its agents, move the run folder to runs/_old/<id>-<time> (kept, never deleted; the pipeline needs a
+    fresh folder), forget the saved progress and start it as a new video. "started" or "queued", like start()."""
+    import shutil
+    import subprocess
+
+    for pid in watchdog.agent_processes(run["id"]):
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True)
+    folder = pipeline_dir() / "runs" / run["id"]
+    if folder.exists():
+        old = pipeline_dir() / "runs" / "_old"
+        old.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(folder), str(old / f"{run['id']}-{datetime.now():%Y%m%d-%H%M%S}"))
+    local = pipeline_dir() / "runs.db"
+    if local.is_file():   # save_brief keeps an existing row's stage, so the pipeline's record is reset here
+        con = sqlite3.connect(local, timeout=30)
+        try:
+            with con:
+                con.execute("UPDATE runs SET stage = 'brief saved', status = 'ok' WHERE id = ?", [run["id"]])
+                for table in ("sources", "facts"):   # the old research would be copied back into the panel
+                    try:
+                        con.execute(f"DELETE FROM {table} WHERE run_id = ?", [run["id"]])
+                    except sqlite3.OperationalError:   # an older runs.db without that table
+                        pass
+        finally:
+            con.close()
+    for table in ("run_steps", "run_videos", "run_research", "run_scripts", "sources", "facts"):
+        db.query(f"DELETE FROM {table} WHERE run_id = ?", [run["id"]])
+    db.query("UPDATE runs SET status = 'ok', stage = 'brief saved' WHERE id = ?", [run["id"]])
+    db.query("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", [run["id"], _now(), "brief saved", "Start over: the old work is in runs/_old"])
+    return start(db, {**run, "status": "ok", "stage": "brief saved"})
+
+
+def holder(db, but: str | None = None) -> str | None:
+    """The video that has the pipeline's turn: running and not stalled (a stalled one is the watchdog's to resume). A video
+    waiting for the person (status ok) or finished does not hold it."""
+    for r in db.query("SELECT id FROM runs WHERE status = 'running' ORDER BY created"):
+        if r["id"] != but and not is_stalled(db, r["id"]):
+            return r["id"]
+    return None
+
+
+def advance(db) -> str | None:
+    """Starts the oldest queued video when none has the turn; its id, or None. If n8n does not answer it stays queued
+    and the next look tries again."""
+    if holder(db):
+        return None
+    rows = db.query("SELECT id FROM runs WHERE status = 'queued' ORDER BY created LIMIT 1")
+    if not rows:
+        return None
+    run = {**db_run(db, rows[0]["id"]), "status": "ok"}
+    try:
+        start(db, run)
+    except NotStarted:
+        return None
+    return run["id"]
+
+
+def start_watcher() -> None:
+    """The background watcher (n8n/scripts/watch_pipeline.py --keep) resumes stalled videos and starts queued ones."""
+    try:
+        plan_usage.start_watcher()
+    except Exception:
+        pass
 
 
 # ------------------------------------------------------------------ coming back
@@ -265,6 +356,14 @@ def _head(path: Path) -> tuple[str, str]:
 def _ago(seconds: float) -> str:
     m = int(seconds // 60)
     return "just now" if m < 1 else f"{m} min ago"
+
+
+def _just_resumed(folder: Path, within: int = 600) -> bool:
+    """Continue on a finished film: the saved stage still says "film ready" until the video agent writes its next one."""
+    try:
+        return datetime.now().timestamp() - (folder / "resumed.at").stat().st_mtime < within
+    except OSError:
+        return False
 
 
 def _idle_s(folder: Path) -> float:
@@ -614,9 +713,12 @@ def sync(db, run_id: str) -> bool:
         current = STAGE_STEP.get(stage, "research")
         picking = len(fact_picks.unpicked(folder)) if stage == "research done" else 0   # the interview waits for the user's picks
         asking = stage in ("research done", "interviewing") and interview.waiting(folder)   # a round of questions waits for the user's answers
-        waiting = stage == "waiting for voice" or bool(picking) or asking
+        waiting = stage in ("waiting for voice", "assets ready") or bool(picking) or asking
         if current == "voice" and not waiting and measure(folder, "voice") == 1.0:   # every line has its voice file (scratch or real): the pipeline stage lags behind
             current = "film"
+        # just after Continue or Approve the saved stage is still the old "waiting" one; calling that waiting froze the panel for good
+        if stage in ("waiting for voice", "assets ready") and (_just_resumed(folder, 60) or doing(run_id)):
+            waiting = False
         current = _unfinished(folder, current)
         live = doing(run_id) if current and not waiting else None
         if live and live["step"] and KEYS.index(live["step"]) > KEYS.index(current):   # a process is already past the saved stage (a render started by hand, say)
@@ -642,7 +744,9 @@ def sync(db, run_id: str) -> bool:
             if failed:
                 items.setdefault("film", []).append({"label": f"The last draft stopped at its {failed} step", "status": "failed", "note": "see video/make-film.json"})
                 notes["film"] = f"Stopped at {failed}"
-        if stage == "waiting for voice":
+        if stage == "assets ready" and waiting:
+            notes["scenes"] = "Look at every frame, write a note under any that is wrong, then approve to render"
+        if stage == "waiting for voice" and waiting:
             notes["voice"] = "Save your ElevenLabs take as voice/take.mp3, then continue"
         if picking:
             notes["interview"] = f"Pick the facts that disagree ({picking} left); the interview starts after"
@@ -652,8 +756,9 @@ def sync(db, run_id: str) -> bool:
         if stage != run["stage"]:
             db.query("UPDATE runs SET stage = ? WHERE id = ?", [stage, run_id])
             db.query("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", [run_id, _now(), stage, "From the pipeline"])
-        if current is None:
+        if current is None and not _just_resumed(folder) and not doing(run_id):
             db.query("UPDATE runs SET status = 'done' WHERE id = ?", [run_id])
+            advance(db)
         elif waiting:
             db.query("UPDATE runs SET status = 'ok' WHERE id = ?", [run_id])
         return True
@@ -681,6 +786,7 @@ def _show_stop(db, run_id: str, folder: Path, local: dict, stage: str, why: str)
     _apply_steps(db, run_id, key, False, items, {key: f"Stopped: {why[:120]}"}, "failed")
     db.query("UPDATE runs SET status = 'failed', stage = ? WHERE id = ?", [stage, run_id])
     db.query("INSERT INTO events (run_id, ts, stage, message) VALUES (?,?,?,?)", [run_id, _now(), stage, f"Stopped: {why[:300]}"])
+    advance(db)
     return True
 
 

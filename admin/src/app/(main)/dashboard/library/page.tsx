@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+
 import type { Metadata } from "next";
 
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,13 +8,16 @@ import { getWorkspace } from "@/lib/workspace.server";
 
 import { BookLibrary } from "../_components/book-views";
 import { AssetLibrary } from "./_components/asset-library";
+import { SyncAssets } from "./_components/sync-assets";
 
 export const metadata: Metadata = {
   title: "Library",
 };
 
 export default async function Page() {
-  if ((await getWorkspace()) === "book") return <BookLibrary />;
+  const workspace = await getWorkspace();
+  if (workspace === "book") return <BookLibrary />;
+  if (workspace === "space") redirect("/dashboard/default"); // Space Videos keeps no library
   let groups: AssetGroup[];
   try {
     groups = (await getAssets()).groups;
@@ -35,6 +40,7 @@ export default async function Page() {
           {count} drawings the kit already has, in {groups.length} groups. Every new film can use them as they are.
         </p>
       </div>
+      <SyncAssets />
       <AssetLibrary groups={groups} />
     </div>
   );

@@ -428,7 +428,7 @@ The contract and the bar are in `{sa.PROMPT.as_posix()}`{f"; the plan is `{plan.
 Their note, word for word:
 \"\"\"{text}\"\"\"
 {f'Frames they pointed at in this scene:{frames}' if frames else 'They pointed at no frame of this scene: the note or a time in it names the scene.'}
-A [n] in the note that is not listed above is a frame of another scene: another session changes that one. You change this scene only.
+{"A name in backticks followed by a kit/ path is a drawing they picked from the library: draw what they mean with exactly that one, importing it by that name from '../kit.mjs' (its call is in kit/REFERENCE.md). Their pick beats the contract's rule on reusing drawings." + chr(10) if "(kit/" in text else ""}A [n] in the note that is not listed above is a frame of another scene: another session changes that one. You change this scene only.
 
 {f'''This edit changed what the voice says in this scene. It said: "{spoken[0]}"
 It says now: "{spoken[1]}"
@@ -523,7 +523,8 @@ def run(film_dir, edit_id, render=True, env=None, cfg=None, log=print):
             raise RuntimeError("the kit shim (kit.mjs) could not be written")
         (folder / "before").mkdir(exist_ok=True)
         for sid in touched:
-            shutil.copy2(film_dir / "scenes" / f"{sid}.mjs", folder / "before" / f"{sid}.mjs")
+            if not (folder / "before" / f"{sid}.mjs").is_file():   # a re-run keeps the scene as it was before the first run
+                shutil.copy2(film_dir / "scenes" / f"{sid}.mjs", folder / "before" / f"{sid}.mjs")
         notes = {}
         for sid in sessions:
             put(step=f"editing {sid}")

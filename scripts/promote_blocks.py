@@ -54,7 +54,9 @@ def kit_exports(root=ROOT, skip=()):
     keep = {m for m, _ in mods}
     out = {n: b["module"] for n, b in data["blocks"].items() if b["module"] in keep}
     for m, src in mods:
-        for n in B.exports_of(src):
+        # `export { SIKH };` too: a scene imports it from the shim like any other name
+        listed = [p.split(" as ")[-1].strip() for g in re.findall(r"^export\s*\{([^}]*)\}", src, re.M) for p in g.split(",") if p.strip()]
+        for n in B.exports_of(src) + listed:
             out.setdefault(n, m)
     return out
 

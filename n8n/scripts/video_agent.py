@@ -10,7 +10,7 @@ Everything lands in pipeline/runs/<id>/video/ (the film folder):
  3. Shot plan (scripts/storyboard.py). A plan that fails its check stops here, before any scene is paid for.
  4. Scenes written, built, looked at and fixed (scripts/scene_agent.py), then the whole film: checks, vision, draft render, self-review.
  5. ElevenLabs briefs: the one-take text is written to <run>/voice/ELEVENLABS-one-take.txt and the agent waits. When
-    <run>/voice/take.mp3 is there, the next run cuts it into lines, times them, splices Razz's फ़तेह and renders the film.
+    <run>/voice/take.mp3 is there, the next run cuts it into lines, times them, splices Razz's फ़तेह (only if Razz put takes\fateh.mp3 in the film) and renders the film.
 Nothing is uploaded: delivery is scripts/deliver_film.py, only on Razz's go.
 
 Stages: storyboard ready, scenes built, self-review passed | self-review: N open, waiting for voice, film ready.
@@ -34,6 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT / "scripts"))
+import claude_cli
 import db
 import draft_words as dw
 import envcfg
@@ -42,10 +43,9 @@ import storyboard_check as sc
 import vp_common as vp
 
 CFG = envcfg.load()
-STAGES = ("script approved", "storyboard ready", "scenes built", "waiting for voice", "film ready", "video drafted")
+STAGES = ("script approved", "voice ready", "storyboard ready", "scenes built", "assets ready", "waiting for voice", "film ready", "video drafted")
 TTS_TRIES = 4
 TTS_VOICE = os.environ.get("VP_TTS_VOICE", "hi-IN-MadhurNeural")
-FATEH_TAKE = ROOT / "kit" / "fixtures" / "zorawar" / "takes" / "fateh.mp3"      # Razz's own recording of the word
 REDONE = ("storyboard.json", "storyboard-report.json", "draft-done.json", "cast.mjs", "kit.mjs", "narration/words.json",
           "scenes", "new", "work", "voice", "project", "review")                  # what a changed script makes stale (renders are kept)
 
@@ -83,6 +83,11 @@ def is_approved(stage):
 def one_take(lines):
     """The text to paste into ElevenLabs: Eleven v4 ignores break tags, a blank line is the pause (prompts/audio/voice.md)."""
     return "\n\n".join(l["text"] for l in lines) + "\n"
+
+
+def own_fateh(film):
+    """Razz's own word take, only when Razz put one in the film's takes folder: the voice comes from Razz's take alone (user, 2026-12-23)."""
+    return (film / "takes" / "fateh.mp3").is_file()
 
 
 def ends_in_fateh(text):
@@ -229,6 +234,14 @@ class Steps:
             scene_agent._session(scene_agent.fix_prompt(film, sid, said, [], CFG), film, sid, os.environ, CFG)
         return off
 
+    def frames(self, film, out):
+        import scene_agent
+        return scene_agent.review_frames(film, out, CFG)
+
+    def feedback(self, film, notes):
+        import scene_agent
+        return scene_agent.apply_feedback(film, notes, os.environ, CFG)
+
     def finish(self, film, final):
         import scene_agent
         return scene_agent.whole(film, draft=not final, log=lambda m: print(m, file=sys.stderr))
@@ -272,9 +285,6 @@ def prepare(run_dir, run_id, narration):
         _write(film / "narration" / "lines.json", {"lines": [{"id": lid, "scene": scene, "text": b["text"]} for (lid, scene), b in zip(names, beats)]})
         _write(film / "film.json", {"id": run_id, "voice": "scratch"})
         mark.write_text(digest + "\n", encoding="utf-8")
-    if FATEH_TAKE.is_file() and not (film / "takes" / "fateh.mp3").is_file():
-        (film / "takes").mkdir(exist_ok=True)
-        shutil.copyfile(FATEH_TAKE, film / "takes" / "fateh.mp3")
     return film
 
 
@@ -392,7 +402,7 @@ def _final(film, lines, take, steps, stage):
     steps.time_words(film)
     dw.fit_total(film)
     for line in lines:
-        if ends_in_fateh(line["text"]):
+        if ends_in_fateh(line["text"]) and own_fateh(film):
             steps.splice(film, line["id"])
     steps.refit(film)
     steps.pauses(film)
@@ -410,13 +420,97 @@ def _final(film, lines, take, steps, stage):
     return ("film ready" if video and not problems else "needs review"), problems, video
 
 
+def _voicestudio_take(run_dir, lines):
+    import local_take
+    text = run_dir / "voice" / local_take.TEXT_NAME
+    text.parent.mkdir(exist_ok=True)
+    text.write_text(one_take(lines), encoding="utf-8")
+    local_take.make_take(run_dir, local_take.voicestudio_synth(CFG), local_take.SAMPLE_RATE, local_take.ffmpeg_mp3(CFG))
+
+
+def _assets_gate(film, steps, stage):
+    """True while the render must wait. video/frames/frames.json holds one still per shot; the panel writes video/frames/approved.json
+    ({approved, feedback: {frame id: note}}). Notes go to the scene writers, then the frames are shown again; the render starts on approval."""
+    out = film / "frames"
+    ok = _json(out / "approved.json", {})
+    notes = {k: v for k, v in (ok.get("feedback") or {}).items() if str(v).strip() and k not in (ok.get("done") or [])}
+    left = []
+    if notes:
+        stage("assets ready", True, f"redrawing {len(notes)} frame(s) from your notes")
+        left = steps.feedback(film, notes)
+        ok["done"] = sorted(set(ok.get("done") or []) | set(notes))
+        ok["approved"] = False                   # what was redrawn is looked at again
+        _write(out / "approved.json", ok)
+    if ok.get("approved"):
+        return False
+    shown = steps.frames(film, out)
+    stage("assets ready", not left, f"{len(shown)} frames: look at them in the panel, write a note under any that is wrong, then approve" + "".join(f"; {p}" for p in left[:3]))
+    return True
+
+
+def _voice_first(run_dir, film, lines, take, steps, stage):
+    """Voice, then plan, scenes and film, all timed by the real take. Returns (status, problems, video).
+    No take yet: the run waits here, before a single Claude call has been paid for."""
+    if not take.is_file():
+        text = run_dir / "voice" / "ELEVENLABS-one-take.txt"
+        text.parent.mkdir(exist_ok=True)
+        text.write_text(one_take(lines), encoding="utf-8")
+        stage("waiting for voice", True, "paste voice/ELEVENLABS-one-take.txt into ElevenLabs (Maahir), save the take as voice/take.mp3, run again")
+        return "waiting for voice", [], ""
+    st.setup(film, voice="elevenlabs")
+    cut = steps.cut(film, take)
+    if cut["problems"]:
+        stage("waiting for voice", False, "the take could not be cut: " + "; ".join(cut["problems"]))
+        return "needs review", [f"take: {p}" for p in cut["problems"]], ""
+    _set_voice(film, "elevenlabs")
+    steps.time_words(film)
+    dw.fit_total(film)
+    for line in lines:
+        if ends_in_fateh(line["text"]) and own_fateh(film):
+            steps.splice(film, line["id"])
+    stage("voice ready", True, f"{len(lines)} lines cut from the take and timed")
+    if not _planned(film):
+        research = [p for p in [run_dir / "research" / "DOSSIER.md", *sorted((run_dir / "research" / "raw").glob("*.md")), *_cited(run_dir)] if p.is_file()]
+        r = steps.plan(film, run_dir / "brief.json", run_dir / "script" / "script.md", research, "elevenlabs")
+        board = _json(film / "storyboard.json", {"scenes": []})
+        shots = sum(len(s.get("shots", [])) for s in board["scenes"])
+        stage("storyboard ready", not r["problems"], f"{shots} shots in {len(board['scenes'])} scenes, {r.get('cost', 0)} USD" + "".join(f"; {p}" for p in r["problems"][:5]))
+        if r["problems"]:
+            return "needs review", [f"storyboard: {p}" for p in r["problems"]], ""
+    steps.refit(film)
+    steps.pauses(film)
+    made = steps.scenes(film)
+    stage("scenes built", not made["problems"], "; ".join(made["problems"][:5]) or "every scene built and looked at")
+    held = _assets_gate(film, steps, stage)      # the user looks at every frame before the render, and may write a note under any
+    if held:
+        return "assets ready", [], ""
+    done = steps.finish(film, final=True)
+    if done.get("problems"):                     # something in a scene broke on the real timing: let the loop fix it, once
+        steps.scenes(film)
+        done = steps.finish(film, final=True)
+    problems, video, open_count = _collect(done)
+    problems = list(dict.fromkeys(made["problems"] + problems))
+    _review_stage(stage, open_count, video)
+    if video:
+        stage("film ready", not problems, f"video/renders/{Path(video).name}; check by ear every फ़तेह and the names")
+    return ("film ready" if video and not problems else "needs review"), problems, video
+
+
 def _make(run_id, run_dir, brief, narration, steps):
     stage = Log(run_id, getattr(steps, "sync", None))
     film = prepare(run_dir, run_id, narration)
     _set_ratio(film, brief.get("ratio") or "9:16")
     lines = _json(film / "narration" / "lines.json")["lines"]
     take = run_dir / "voice" / "take.mp3"
-    eleven = brief.get("voice") == "elevenlabs" or take.is_file()   # a take the user uploaded turns a scratch-voice film into the real one
+    if CFG.get("voicestudio_profile") and os.environ.get("VP_VOICESTUDIO") != "0" and (brief.get("voice") == "voicestudio" or _json(run_dir / "voice" / "choice.json", {}).get("choice") == "local") and not take.is_file():   # the user picked the local voice (in the form or on the voice step); an ElevenLabs take uploaded later replaces it
+        try:
+            _voicestudio_take(run_dir, lines)
+        except (OSError, RuntimeError, ValueError) as e:
+            print(f"voicestudio take not made: {e}", file=sys.stderr)    # fall through: the run waits for a take as before
+    if brief.get("voice") != "scratch":          # the voice comes first: no shot is planned and no scene drawn before there is a take to time them by
+        status, problems, video = _voice_first(run_dir, film, lines, take, steps, stage)
+        return _result(run_id, film, brief, status, problems, video)
+    eleven = take.is_file()                      # a take the user uploaded turns a scratch-voice film into the real one
     done = _json(film / "draft-done.json")
     if eleven and done:                          # the draft is there and only the take is missing: nothing is paid for again
         problems, video, stopped = done["problems"], done["video"], False
@@ -436,6 +530,10 @@ def _make(run_id, run_dir, brief, narration, steps):
         text.write_text(one_take(lines), encoding="utf-8")
         stage("waiting for voice", True, "paste voice/ELEVENLABS-one-take.txt into ElevenLabs (Maahir), save the take as voice/take.mp3, run again")
         status = "needs review" if problems else "waiting for voice"
+    return _result(run_id, film, brief, status, problems, video, stopped)
+
+
+def _result(run_id, film, brief, status, problems, video, stopped=False):
     if status == "needs review" and not video and not stopped and problems:   # nothing was made: say why on the panel, never leave the film looking busy
         db.mark_stopped(run_id, "no film was made: " + "; ".join(p.splitlines()[0] for p in problems[:3]))
     conf = _json(film / "film.json", {})
@@ -487,6 +585,7 @@ if __name__ == "__main__":
     if not args:
         print("usage: video_agent.py <run id> [--approve]", file=sys.stderr)
         sys.exit(2)
+    claude_cli.use_brief(vp.PIPE / "runs" / args[0])
     try:
         print(json.dumps(run(args[0], approve="--approve" in sys.argv), ensure_ascii=False))
     except Exception as e:                       # whatever happens, the last line of output says what stopped it

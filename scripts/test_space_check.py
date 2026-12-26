@@ -74,12 +74,28 @@ class Judge(unittest.TestCase):
         self.assertIn("distance from earth to moon", check.judge(seen(30), tl, km)[0]["message"])
 
 
-    def test_a_close_up_shows_the_planet_large(self):
+    def test_a_planet_close_up_shows_the_whole_planet_below_the_words(self):
         tl = {"scenes": [{"id": "s", "start": 0, "subject": "mars", "scale": "none", "close": True, "sentences": [1]}]}
-        seen = lambda r: {"errors": [], "sameInAnyOrder": True, "differ": [], "sentences": [
-            {"scene": "s", "sentence": "s01", "dark": 0, "bright": 255, "mean": 30, "motion": 5, "bodies": {"mars": {"x": 0.5, "y": 0.6, "front": True, "r": r, "radius": 1, "at": [0, 0, 0]}}}]}
-        self.assertEqual(check.judge(seen(0.35), tl), [])
-        self.assertIn("close-up", check.judge(seen(0.2), tl)[0]["message"])
+        whole = {"scene": "s", "x0": 80, "y0": 700, "x1": 1000, "y1": 1620, "fill": 0.96, "off": 0, "night": 0, "behind": False, "at": 3, "over": -20}
+
+        def seen(words=520, clipped=0, jumps=(), **framing):
+            body = {"x": 0.5, "y": 0.6, "front": True, "r": 0.4, "radius": 1, "at": [0, 0, 0]}
+            return {"errors": [], "sameInAnyOrder": True, "differ": [], "framing": [{**whole, **framing}], "jumps": list(jumps), "sentences": [
+                {"scene": "s", "sentence": "s01", "dark": 0, "bright": 255, "mean": 30, "motion": 5, "bodies": {"mars": body}, "textBottom": words, "clipped": clipped}]}
+
+        def said(**k):
+            return [(f["kind"], f["message"]) for f in check.judge(seen(**k), tl)]
+
+        self.assertEqual(said(), [])
+        for fault, word in (({"x1": 1085, "over": 65}, "whole"), ({"y0": 420, "over": 150}, "whole"), ({"behind": True}, "whole"), ({"words": 700}, "words"),
+                            ({"fill": 0.4}, "small"), ({"off": 9}, "egg"), ({"clipped": 0.06}, "white"), ({"jumps": [{"scene": "s", "t": 2.5, "size": 0.3}]}, "jumps")):
+            got = said(**fault)
+            self.assertEqual([k for k, _ in got], ["hard"], (fault, got))
+            self.assertIn(word, got[0][1], fault)
+        for fault, word in (({"night": 0.9}, "night"), ({"clipped": 0.01}, "white")):
+            got = said(**fault)
+            self.assertEqual([k for k, _ in got], ["soft"], (fault, got))
+            self.assertIn(word, got[0][1], fault)
 
 
 class Probe(unittest.TestCase):

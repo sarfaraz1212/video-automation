@@ -56,6 +56,17 @@ class Steps(va.Steps):
         self.note("scenes")
         return {"problems": [], "scenes": [], "cast": {"cost": 0}}
 
+    def frames(self, film, out):
+        self.note("frames")
+        out.mkdir(exist_ok=True)
+        rows = [{"id": "s01-A", "scene": "s01", "shot": "A", "file": "s01-A.jpg", "t": 1, "shows": "x"}]
+        (out / "frames.json").write_text(json.dumps(rows), encoding="utf-8")
+        return rows
+
+    def feedback(self, film, notes):
+        self.note("feedback " + ",".join(f"{k}={v}" for k, v in notes.items()))
+        return []
+
     def finish(self, film, final):
         self.note("finish final" if final else "finish draft")
         if os.environ.get("VA_CRASH"):
@@ -123,7 +134,7 @@ class Whole(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp(prefix="va-", dir=va.CFG["env"]["TMP"]))
         self.here = Path(__file__).resolve().parent
-        self.env = {**os.environ, "VP_PIPELINE_DIR": str(self.d), "VA_SCRIPTS": str(self.here), "VP_CLAUDE_USAGE_LOG": str(self.d / "usage.jsonl")}
+        self.env = {**os.environ, "VP_VOICESTUDIO": "0", "VP_PIPELINE_DIR": str(self.d), "VA_SCRIPTS": str(self.here), "VP_CLAUDE_USAGE_LOG": str(self.d / "usage.jsonl")}
         self.run_id = self.brief(self.voice)
         self.run_dir = self.d / "runs" / self.run_id
         (self.run_dir / "script").mkdir()
@@ -308,7 +319,7 @@ class Scratch(Whole):
         r = self.go()
         out = self.out(r)
         self.assertEqual((out["status"], out["voice"]), ("film ready", "eleven"), r.stderr)
-        self.assertEqual(self.calls(), ["drift", "cut take.mp3", "words", "splice n03_ending", "refit", "pauses", "fit s01:B", "finish final"])   # the draft is not made again
+        self.assertEqual(self.calls(), ["drift", "cut take.mp3", "words", "refit", "pauses", "fit s01:B", "finish final"])   # the draft is not made again
 
 
 class R2(Whole):
@@ -385,24 +396,35 @@ class RealSync(unittest.TestCase):
 class ElevenLabs(Whole):
     voice = "ElevenLabs Maahir (made in the browser)"
 
-    def test_the_draft_is_built_then_the_agent_waits_for_the_take_and_finishes(self):
+    def test_the_agent_waits_for_the_take_before_any_claude_work_then_plans_and_finishes(self):
         self.stage("script approved")
         out = self.out(self.go())
-        self.assertEqual((out["status"], out["voice"]), ("waiting for voice", "scratch"))
+        self.assertEqual(out["status"], "waiting for voice")
         text = (self.run_dir / "voice" / "ELEVENLABS-one-take.txt").read_text(encoding="utf-8")
         self.assertEqual(text, "पहला वाक्य यहाँ है\n\nदूसरा वाक्य यहाँ है।\n\nआख़िर में मिली फ़तेह!\n")
         self.assertEqual(self.stages()[-1], "waiting for voice")
-        self.assertEqual(self.out(self.go())["status"], "waiting for voice")       # still no take: nothing is paid for again
-        self.assertEqual(self.calls().count("scenes"), 1)
+        self.assertEqual(self.out(self.go())["status"], "waiting for voice")       # still no take: nothing is paid for
+        self.assertEqual(self.calls(), [])
 
         (self.run_dir / "voice" / "take.mp3").write_bytes(b"take")
-        (self.run_dir / "calls.txt").unlink()
+        r = self.go()
+        self.assertEqual(self.out(r)["status"], "assets ready", r.stderr)       # the frames wait for the user's look before the render
+        self.assertNotIn("finish final", self.calls())
+        frames = self.run_dir / "video" / "frames"
+        (frames / "approved.json").write_text(json.dumps({"approved": False, "feedback": {"s01-A": "make the sky red"}}), encoding="utf-8")
+        self.assertEqual(self.out(self.go())["status"], "assets ready")          # a note is applied and the frames are shown again
+        self.assertIn("feedback s01-A=make the sky red", self.calls())
+        self.assertNotIn("finish final", self.calls())
+        approved = json.loads((frames / "approved.json").read_text(encoding="utf-8"))
+        approved["approved"] = True
+        (frames / "approved.json").write_text(json.dumps(approved), encoding="utf-8")
         r = self.go()
         out = self.out(r)
         self.assertEqual((out["status"], out["voice"]), ("film ready", "eleven"), r.stderr)
-        self.assertEqual(self.calls(), ["drift", "cut take.mp3", "words", "splice n03_ending", "refit", "pauses", "fit s01:B", "finish final"])
+        self.assertEqual(self.calls().count("feedback s01-A=make the sky red"), 1)     # a note is applied once
         self.assertTrue(out["video"].endswith(f"{self.run_id}.mp4"))
         self.assertEqual(self.stages()[-1], "film ready")
+        self.assertIn("voice ready", self.stages())
 
     def test_a_take_that_does_not_hold_every_line_is_sent_back(self):
         self.stage("script approved")
