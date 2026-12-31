@@ -103,7 +103,11 @@ It starts the API, the panel and whatever this PC has of Ollama, n8n, Docker wit
 
 The panel is a production build; `npm start` builds it again when its code has changed. `npm run dev` runs only the API and the panel, in development mode. Open the panel at `localhost:3000` (with `127.0.0.1` the publishing sign-in cookie does not match).
 
-**Done:** the person signs in and the dashboard shows Docker and the research model as connected.
+**Done:** the person signs in and the dashboard shows Docker as connected.
+
+## Script only (no local model)
+
+`"script_only": true` in `env.json` stops every history film after its script: no local voice, no Whisper, no film. Research uses Claude Opus at medium effort and never Ollama. A film whose voice is already cut and timed still goes on to its render, without the Whisper sync check. Set it to `false` and press Continue on a video to go on to its voice and film.
 
 ## 7. Verify
 

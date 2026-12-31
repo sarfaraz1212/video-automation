@@ -777,7 +777,7 @@ def whole(film_dir, env=None, cfg=None, render=True, look=False, draft=True, log
     film = None
     if render and not any("crashed" in p for p in problems):   # the film is made whatever the checks say (user, 2026-12-11); problems are still reported
         from edit_agent import no_check
-        silent = any(film_dir.glob("voice/*.draft"))
+        silent = any(film_dir.glob("voice/*.draft")) or envcfg.script_only(cfg)   # the sync check is Whisper
         film = make_film.make_film(film_dir, draft=draft, skip_sync=silent, cfg=cfg, log=log, runner=no_check)
         found = check_problems(film_dir, film) if film.get("failed") == "check" else {}
         if found:                                         # one fix round for what only the final check sees

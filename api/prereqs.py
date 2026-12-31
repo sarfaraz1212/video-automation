@@ -167,7 +167,7 @@ NEEDS = {
               _voicestudio("The narrator. Not needed for a film without a voice", required=False)],
     "book": [*FILM, _claude("Writes the script and plans the scenes"), _modules("pymupdf", "PyMuPDF", "Reads the PDF", {"fitz": "pymupdf"}),
              _voicestudio("The narrator", required=True), _book_model],
-    "sikh": [*FILM, _claude("Writes and draws the film"), _n8n, _bash, _docker, _searxng, _ollama("Ollama and the local models", "Research, listed one by one below"),
+    "sikh": [*FILM, _claude("Writes and draws the film"), _n8n, _bash, _docker, _searxng, _ollama("Ollama and the local models", "Create with AI, Sync assets, voice and Whisper. Not needed to write a script", required=False),
              _modules("research-python", "Research packages for Python", "Reads videos and PDFs for the research",
                       {"faster_whisper": "faster-whisper", "yt_dlp": "yt-dlp", "fitz": "pymupdf", "PIL": "pillow"}, _pipeline_python),
              _files("sfx", "Sound effects", "The sound of the film", "kit/assets/sfx", "*.mp3", "Ask the owner of the project: git does not carry them")],

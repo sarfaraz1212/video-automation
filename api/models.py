@@ -1,8 +1,7 @@
 """Which local models the pipeline needs, and which are on this machine: the Ollama models (asked of the Ollama server) and the
 Hugging Face weights (looked for in the HF cache). Claude is not here: it is a service, nothing to download.
 
-Settings, as the pipeline reads them: OLLAMA_URL, OLLAMA_MODEL (n8n/scripts/find_sources.py), VP_VISION_OLLAMA
-(scripts/vision_review.py), WHISPER_MODEL (n8n/scripts/research_agent.py), env.json omnivoice_model (scripts/local_take.py),
+Settings, as the pipeline reads them: OLLAMA_URL, OLLAMA_MODEL, VP_VISION_OLLAMA (scripts/vision_review.py), WHISPER_MODEL (n8n/scripts/research_agent.py), env.json omnivoice_model (scripts/local_take.py),
 HF_HOME (the environment, else env.json env.HF_HOME, else ~/.cache/huggingface).
 """
 from __future__ import annotations
@@ -19,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import envcfg  # noqa: E402
 OLLAMA_URL = "http://localhost:11434"
-OLLAMA_MODEL = "qwen3.5-9b:q4_k_m"       # the research step's default (find_sources.py)
+OLLAMA_MODEL = "qwen3.5-9b:q4_k_m"       # the local vision review's default (vision_review.py)
 WHISPER_MODEL = "large-v3"
 OMNIVOICE_MODEL = "k2-fsa/OmniVoice"
 
@@ -64,7 +63,6 @@ def check(env: dict | None = None, conf: dict | None = None) -> dict:
     env = dict(os.environ) if env is None else env
     conf = _env_json() if conf is None else conf
     url = (env.get("OLLAMA_URL") or OLLAMA_URL).rstrip("/")
-    research = env.get("OLLAMA_MODEL") or OLLAMA_MODEL
     vision = None if str(conf.get("vision_model", "")).startswith("claude-") else vision_model(env)   # a Claude review needs no local row
     ollama = {"url": url, "connected": False, "detail": ""}
     have: set[str] = set()
@@ -86,8 +84,8 @@ def check(env: dict | None = None, conf: dict | None = None) -> dict:
             caps = []
         return {**row, "status": "available", "detail": "", "sees_images": "vision" in caps}
 
-    rows = [ollama_row("research", "Research model", "Research: finding and reading sources", research)]
-    if vision and _tag(vision) != _tag(research):
+    rows = []
+    if vision:
         rows.append(ollama_row("vision", "Vision model (local)", "Vision review of the stills", vision))
     whisper = env.get("WHISPER_MODEL") or WHISPER_MODEL
     hub = hf_home(env, conf) / "hub"

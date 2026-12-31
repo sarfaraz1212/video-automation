@@ -134,7 +134,7 @@ class Whole(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp(prefix="va-", dir=va.CFG["env"]["TMP"]))
         self.here = Path(__file__).resolve().parent
-        self.env = {**os.environ, "VP_VOICESTUDIO": "0", "VP_PIPELINE_DIR": str(self.d), "VA_SCRIPTS": str(self.here), "VP_CLAUDE_USAGE_LOG": str(self.d / "usage.jsonl")}
+        self.env = {**os.environ, "VP_VOICESTUDIO": "0", "VP_SCRIPT_ONLY": "0", "VP_PIPELINE_DIR": str(self.d), "VA_SCRIPTS": str(self.here), "VP_CLAUDE_USAGE_LOG": str(self.d / "usage.jsonl")}
         self.run_id = self.brief(self.voice)
         self.run_dir = self.d / "runs" / self.run_id
         (self.run_dir / "script").mkdir()
@@ -320,6 +320,60 @@ class Scratch(Whole):
         out = self.out(r)
         self.assertEqual((out["status"], out["voice"]), ("film ready", "eleven"), r.stderr)
         self.assertEqual(self.calls(), ["drift", "cut take.mp3", "words", "refit", "pauses", "fit s01:B", "finish final"])   # the draft is not made again
+
+
+class ScriptOnly(Whole):
+    def test_the_run_stops_after_the_script_even_with_a_take(self):
+        self.stage("script drafted")
+        (self.run_dir / "voice").mkdir(exist_ok=True)
+        (self.run_dir / "voice" / "take.mp3").write_bytes(b"take")
+        r = self.go("--approve", VP_SCRIPT_ONLY="1", VP_VOICESTUDIO="1")
+        self.assertEqual(self.out(r)["status"], "waiting for voice", r.stderr)
+        self.assertEqual((self.calls(), self.stages()[-1]), ([], "waiting for voice"))
+        self.assertFalse((self.run_dir / "video" / "voice").exists())
+
+    def test_a_film_whose_voice_is_timed_goes_on_and_keeps_it(self):
+        brief = self.run_dir / "brief.json"
+        brief.write_text(json.dumps({**json.loads(brief.read_text(encoding="utf-8")), "voice": "elevenlabs"}), encoding="utf-8")
+        self.stage("script approved")
+        (self.run_dir / "voice").mkdir(exist_ok=True)
+        (self.run_dir / "voice" / "take.mp3").write_bytes(b"take")
+        self.assertEqual(self.out(self.go())["status"], "assets ready")
+        film = self.run_dir / "video"                    # the stand-ins time nothing: put the clips and the word times there
+        ids = [l["id"] for l in json.loads((film / "narration" / "lines.json").read_text(encoding="utf-8"))["lines"]]
+        (film / "voice").mkdir(exist_ok=True)
+        for i in ids:
+            (film / "voice" / f"{i}.mp3").write_bytes(b"clip")
+        (film / "narration" / "words.json").write_text(json.dumps({i: {"words": []} for i in ids}), encoding="utf-8")
+        before = self.calls()
+        (self.run_dir / "video" / "frames" / "approved.json").write_text('{"approved": true}', encoding="utf-8")
+        r = self.go(VP_SCRIPT_ONLY="1")
+        self.assertEqual(self.out(r)["status"], "film ready", r.stderr)
+        new = self.calls()[len(before):]
+        self.assertFalse([c for c in new if "cut" in c or "time" in c or "words" in c], new)
+
+
+class Silent(Whole):
+    def test_a_silent_film_is_timed_from_the_script_and_needs_no_voice(self):
+        brief = self.run_dir / "brief.json"
+        brief.write_text(json.dumps({**json.loads(brief.read_text(encoding="utf-8")), "silent": True}), encoding="utf-8")
+        (self.run_dir / "pictures").mkdir()
+        (self.run_dir / "pictures" / "pictures.mjs").write_text("// x", encoding="utf-8")
+        self.stage("script approved")
+        r = self.go(VP_SCRIPT_ONLY="1")
+        self.assertEqual(self.out(r)["status"], "assets ready", r.stderr)
+        self.assertTrue((self.run_dir / "video" / "new" / "pictures.mjs").is_file())
+        words = json.loads((self.run_dir / "video" / "narration" / "words.json").read_text(encoding="utf-8"))
+        self.assertTrue(words and all(w["draft"] for w in words.values()))
+        self.assertEqual(len(list((self.run_dir / "video" / "voice").glob("*.draft"))), len(words))
+        scenes = self.calls().count("scenes")
+        self.assertTrue(scenes, self.calls())
+        (self.run_dir / "video" / "frames" / "approved.json").write_text('{"approved": true}', encoding="utf-8")
+        r = self.go(VP_SCRIPT_ONLY="1")
+        self.assertEqual(self.out(r)["status"], "film ready", r.stderr)
+        self.assertEqual(self.calls().count("scenes"), scenes, "approved frames are rendered as they are")
+        self.assertFalse([c for c in self.calls() if c == "words" or c == "pauses" or c.startswith("cut")], self.calls())
+        self.assertIn("[0:00 - ", (self.run_dir / "script" / "SCRIPT-with-times.txt").read_text(encoding="utf-8"))
 
 
 class R2(Whole):

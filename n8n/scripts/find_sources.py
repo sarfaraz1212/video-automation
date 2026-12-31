@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""Find and vet sources for a saved brief, using SearXNG (search) and the local Qwen model (judging).
+"""Find and vet sources for a saved brief, using SearXNG (search) and Claude Opus at medium effort (judging).
 
 Usage: find_sources.py <run id>      (the folder pipeline/runs/<run id>/ made by save_brief.py)
 
-1. Qwen writes a few search queries for the topic (English and Hindi).
+1. Claude writes a few search queries for the topic (English and Hindi).
 2. SearXNG is asked only on thesikhencyclopedia.com and sikhiwiki.org; the links the user gave in the form come first and are not limited to those sites.
-3. Each web page is fetched (reachable?) and Qwen judges it: relevant to the topic? credible?
+3. Each web page is fetched (reachable?) and Claude judges it: relevant to the topic? credible?
    YouTube links are not fetched; they are kept as "youtube" for the transcript step.
 4. Writes sources.json (accepted + rejected, with a reason each), sets status.json stage "sources found",
    and prints a short JSON summary.
 
-Env: SEARXNG_URL (http://localhost:8080), OLLAMA_URL (http://localhost:11434), OLLAMA_MODEL (qwen3.5-9b:q4_k_m),
-VP_PIPELINE_DIR, DRY_RUN=1 (no network, no model: writes only the references from the form).
+Env: SEARXNG_URL (http://localhost:8080), VP_CLAUDE_MODEL and VP_CLAUDE_EFFORT (they win over MODEL and EFFORT below), VP_PIPELINE_DIR, DRY_RUN=1 (no network, no model: writes only the references from the form).
 """
 import datetime
 import html as htmllib
@@ -26,11 +25,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import battle_plan
+import claude_cli
 import vp_common as vp
 
 SEARX = os.environ.get("SEARXNG_URL", "http://localhost:8080")
-OLLAMA = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-MODEL = os.environ.get("OLLAMA_MODEL", "qwen3.5-9b:q4_k_m")
+MODEL, EFFORT = "claude-opus-5-6", "medium"
 MAX_CANDIDATES = 14
 PER_QUERY = 6
 UA = "Mozilla/5.0 (video-pipeline source check)"
@@ -120,23 +119,15 @@ def load_run(run_id, pipe=None):
 
 
 # ---------- network ----------
-def _post_json(url, payload, timeout=1500):   # the first call may have to load the model (slow from a mounted folder)
-    req = urllib.request.Request(url, json.dumps(payload).encode("utf-8"), {"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8"))
-
-
 def ask_model(prompt):
-    out = _post_json(f"{OLLAMA}/api/chat", {"model": MODEL, "stream": False, "think": False, "format": "json",
-                                            "messages": [{"role": "user", "content": prompt}], "keep_alive": "10m",
-                                            "options": {"temperature": 0.1, "num_ctx": 8192}})
-    return parse_json_reply(out.get("message", {}).get("content", ""))
+    """One Claude session without tools: the prompt holds text from web pages."""
+    return parse_json_reply(claude_cli.run(prompt, tools=(), model=MODEL, effort=EFFORT, label="research", timeout=600)["text"])
 
 
 def make_queries(brief):
     """Search queries about the video's real subject. The topic is often a video title in Punjabi or Hindi with clickbait words;
     the model names the subject first (person, event, document, in English), and the book and journal queries use that name.
-    A first search on the topic's own words grounds it: the small model guesses history wrong (it put the Panj Pyare under Guru Nanak)."""
+    A first search on the topic's own words grounds it: a small model guessed history wrong (it put the Panj Pyare under Guru Nanak)."""
     try:
         hits = search(" ".join(brief["topic"].split()[:8]))[:6]
     except Exception:
@@ -181,13 +172,20 @@ def search(query):
     return dedupe(out)[:PER_QUERY]
 
 
+def decode_page(data, charset=None):
+    """A page's bytes as text: some old pages are UTF-16, and a null character left in the text would stop the Claude call."""
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        charset = "utf-16"
+    return data.decode(charset or "utf-8", "replace").replace("\0", "")
+
+
 def fetch_text(url):
     """(reachable, text) for a web page."""
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=15) as r:
             if r.status >= 400:
                 return False, ""
-            raw = r.read(400_000).decode(r.headers.get_content_charset() or "utf-8", "replace")
+            raw = decode_page(r.read(400_000), r.headers.get_content_charset())
         return True, html_to_text(raw)
     except Exception:
         return False, ""
@@ -238,11 +236,6 @@ def run(run_id):
     (folder / "sources.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     st = {"run_id": run_id, "stage": "sources found", "updated": datetime.datetime.now().isoformat(timespec="seconds")}
     (folder / "status.json").write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
-    if not dry:   # the container frees the GPU after each request by design; do the same once this step is done
-        try:
-            _post_json(f"{OLLAMA}/api/chat", {"model": MODEL, "messages": [], "keep_alive": 0}, timeout=60)
-        except Exception:
-            pass
     return {"run_id": run_id, "accepted": len(acc), "rejected": len(rej), "youtube": len(out["needs_transcript"]),
             "queries": queries, "top": [{"url": r["url"], "title": r["title"], "credibility": r["credibility"]} for r in acc[:8]],
             "file": str(folder / "sources.json")}

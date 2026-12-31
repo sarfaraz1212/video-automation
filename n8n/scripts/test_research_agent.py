@@ -1,6 +1,9 @@
 """Tests for research_agent.py (pure parts). Run: python -I -X utf8 scripts/test_research_agent.py"""
-import json, sys, tempfile, unittest
+import json, os, sys, tempfile, unittest
 from pathlib import Path
+from unittest import mock
+
+os.environ["VP_SCRIPT_ONLY"] = "0"   # env.json may have it on
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import research_agent as ra
@@ -22,6 +25,12 @@ and joined the army
 00:01:05.000 --> 00:01:07.000
 In 1834 he entered Ladakh
 """
+
+
+class DecodePage(unittest.TestCase):
+    def test_a_utf16_page_reads_as_text_without_null_characters(self):
+        self.assertEqual(ra.fs.decode_page("<p>ZORAWAR ज़ोरावर</p>".encode("utf-16")), "<p>ZORAWAR ज़ोरावर</p>")
+        self.assertEqual(ra.fs.decode_page("ज़ोरावर\0".encode("utf-8")), "ज़ोरावर")
 
 
 class Transcript(unittest.TestCase):
@@ -439,8 +448,7 @@ class VideoMode(unittest.TestCase):
         self.assertEqual((p["mode"], p["follow_up"], p["whisper"], p["queries"]), ("video", False, True, 0))
 
     def test_the_backbone_is_transcribed_first_and_its_claims_listed(self):
-        with tempfile.TemporaryDirectory() as d, self.mock.patch.object(ra.fs, "ask_model", self.ask), \
-                self.mock.patch.object(ra, "free_gpu", lambda: None):
+        with tempfile.TemporaryDirectory() as d, self.mock.patch.object(ra.fs, "ask_model", self.ask):
             sources, seen = [], set()
             fake = lambda url, work, whisper=True: ("Title", {"channel": "c", "duration_s": 60, "upload_date": "2026", "description": ""},
                                                     "the transcript text", "captions (hi)")
@@ -466,8 +474,8 @@ class VideoMode(unittest.TestCase):
             p = self.mock.patch.object
             with p(ra.fs, "ask_model", self.ask), p(ra.fs, "search", search), p(ra.fs, "load_run", lambda rid: (folder, brief)), \
                     p(ra.fs, "make_queries", lambda b: self.fail("video research must not search the topic")), \
-                    p(ra, "fetch_any", page), p(ra, "transcribe_video", fake), p(ra, "free_gpu", lambda: None), \
-                    p(ra.fs, "_post_json", lambda *a, **k: {}), p(ra.db, "connect", lambda path=None, real=db.connect: real(con_path)):
+                    p(ra, "fetch_any", page), p(ra, "transcribe_video", fake), \
+                    p(ra.db, "connect", lambda path=None, real=db.connect: real(con_path)):
                 out = ra.run("r1")
             self.assertEqual(out["mode"], "video")
             self.assertEqual(searched, [])                                    # the user's rule: a video means no web search
@@ -478,6 +486,21 @@ class VideoMode(unittest.TestCase):
             self.assertIn("The user's video: the script follows it", md)
             self.assertIn("[one encyclopedia] Guru Gobind Singh wrote the Zafarnama", md)
             self.assertIn("tier 2 (encyclopedia", md)
+
+
+class NoLocalModel(unittest.TestCase):
+    def test_research_asks_opus_at_medium_effort_without_tools(self):
+        with mock.patch.object(ra.fs.claude_cli, "run", return_value={"text": '```json\n{"a": 1}\n```'}) as run:
+            self.assertEqual(ra.fs.ask_model("p"), {"a": 1})
+        k = run.call_args.kwargs
+        self.assertEqual((k["model"], k["effort"], k["tools"]), ("claude-opus-5-6", "medium", ()))
+
+    def test_script_only_stops_when_the_users_video_has_no_words(self):
+        def no_captions(url, work, whisper=True):
+            raise RuntimeError("no usable captions")
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"VP_SCRIPT_ONLY": "1"}):
+            with self.assertRaisesRegex(RuntimeError, "no usable captions"):
+                ra.read_backbone({"topic": "t"}, ["https://www.youtube.com/watch?v=abc"], Path(d), [], set(), no_captions)
 
 
 class Queries(unittest.TestCase):

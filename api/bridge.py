@@ -38,6 +38,7 @@ def _load(name: str, path: Path):
 fact_picks = _load("fact_picks", ROOT / "n8n" / "scripts" / "fact_picks.py")
 watchdog = _load("watch_pipeline", ROOT / "n8n" / "scripts" / "watch_pipeline.py")
 plan_usage = _load("plan_usage", ROOT / "scripts" / "plan_usage.py")
+envcfg = _load("envcfg", ROOT / "scripts" / "envcfg.py")
 WEBHOOK_PATH = "/webhook/make-video"
 
 # the platform names n8n/scripts/save_brief.py knows; the rest of the panel's list is sent as the one with the same ratio
@@ -46,7 +47,7 @@ BY_RATIO = {"9:16": "TikTok", "16:9": "YouTube landscape", "4:5": "Instagram pos
 
 # the steps the panel shows, in order: key, label, what it is
 STEPS = [
-    ("research", "Research", "Finds and reads sources with the local model, writes the dossier"),
+    ("research", "Research", "Finds sources, Claude Opus reads them and writes the dossier"),
     ("interview", "Interview", "Opus asks about the story and the look; your answers become the video's spec"),
     ("script", "Script", "Claude writes the hooks and the narration from the dossier and your spec"),
     ("approval", "Script approval", "Approved automatically: the film carries on without waiting for you"),
@@ -114,7 +115,7 @@ def payload_for(run: dict) -> dict:
 
 
 def fire(payload: dict, timeout: float = 20.0) -> None:
-    problem = deps.missing()   # a run started without Docker or Ollama would sit in Research for hours
+    problem = deps.missing()   # a run started without Docker would sit in Research for hours
     if problem:
         raise NotStarted(problem)
     req = urllib.request.Request(
@@ -747,7 +748,8 @@ def sync(db, run_id: str) -> bool:
         if stage == "assets ready" and waiting:
             notes["scenes"] = "Look at every frame, write a note under any that is wrong, then approve to render"
         if stage == "waiting for voice" and waiting:
-            notes["voice"] = "Save your ElevenLabs take as voice/take.mp3, then continue"
+            notes["voice"] = ("The script is ready. Voice and film are off (script_only in env.json)" if envcfg.script_only(envcfg.load())
+                              else "Save your ElevenLabs take as voice/take.mp3, then continue")
         if picking:
             notes["interview"] = f"Pick the facts that disagree ({picking} left); the interview starts after"
         elif asking:

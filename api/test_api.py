@@ -396,7 +396,7 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual((run["status"], run["stage"]), ("ok", "brief saved"))
         self.assertEqual(self.client.get(f"/videos/{self.rid}/pipeline").json()["steps"], [])
 
-    def test_nothing_starts_while_docker_or_ollama_is_down(self):
+    def test_nothing_starts_while_docker_is_down(self):
         import deps
         with mock.patch.object(deps, "missing", return_value="Docker Desktop is not running."), \
                 mock.patch("urllib.request.urlopen") as net:
@@ -1244,6 +1244,7 @@ class HttpTests(unittest.TestCase):
                 self.wfile.write(_json.dumps({"models": [{"name": "qwen3.5-9b:q4_k_m"}]}).encode())
 
             def do_POST(self):
+                self.rfile.read(int(self.headers["Content-Length"]))   # unread, Windows may reset the connection
                 self.send_response(200)
                 self.end_headers()
                 self.wfile.write(_json.dumps({"capabilities": ["completion", "vision"]}).encode())
@@ -1260,15 +1261,15 @@ class HttpTests(unittest.TestCase):
             env = {"OLLAMA_URL": f"http://127.0.0.1:{server.server_port}", "HF_HOME": str(hf), "VP_VISION_OLLAMA": "qwen3-vl:8b"}
             r = models.check(env=env, conf={})
             got = {m["id"]: (m["status"], m.get("sees_images")) for m in r["models"]}
-            self.assertEqual(got, {"research": ("available", True), "vision": ("missing", None), "whisper": ("available", None), "omnivoice": ("missing", None)})
+            self.assertEqual(got, {"vision": ("missing", None), "whisper": ("available", None), "omnivoice": ("missing", None)})
             self.assertEqual(next(m["get"] for m in r["models"] if m["id"] == "vision"), "ollama pull qwen3-vl:8b")
             self.assertEqual(next(m["get"] for m in r["models"] if m["id"] == "omnivoice"), f'hf download k2-fsa/OmniVoice --cache-dir "{(hf / "hub").as_posix()}"')   # into the cache the pipeline reads
-            # VP_VISION_OLLAMA=1 is the research model: no second row
-            self.assertNotIn("vision", [m["id"] for m in models.check(env={**env, "VP_VISION_OLLAMA": "1"}, conf={})["models"]])
+            row = models.check(env={**env, "VP_VISION_OLLAMA": "1"}, conf={})["models"][0]      # 1: the default model
+            self.assertEqual((row["id"], row["model"], row["status"], row["sees_images"]), ("vision", "qwen3.5-9b:q4_k_m", "available", True))
         finally:
             server.shutdown()
             server.server_close()
-        down = models.check(env={"OLLAMA_URL": "http://127.0.0.1:9", "HF_HOME": str(hf)}, conf={})
+        down = models.check(env={"OLLAMA_URL": "http://127.0.0.1:9", "HF_HOME": str(hf), "VP_VISION_OLLAMA": "1"}, conf={})
         self.assertFalse(down["ollama"]["connected"])
         self.assertEqual(down["models"][0]["status"], "unknown")
         self.assertEqual(TestClient(api.app).get("/models/status").status_code, 401)

@@ -73,5 +73,11 @@ def child_env(cfg, base=None):
     return env
 
 
+def script_only(cfg):
+    """True while a run stops after its script and nothing local (voice, Whisper) is started: env.json script_only, or VP_SCRIPT_ONLY=1/0."""
+    asked = os.environ.get("VP_SCRIPT_ONLY")
+    return asked == "1" if asked else cfg.get("script_only") is True
+
+
 def tool(cfg, name):
     return cfg[name]

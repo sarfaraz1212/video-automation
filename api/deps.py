@@ -1,4 +1,4 @@
-"""Are Docker (SearXNG search) and Ollama (installed on Windows) running? A run does not start or resume without them."""
+"""Is Docker (SearXNG search) running? A run does not start or resume without it."""
 from __future__ import annotations
 
 import os
@@ -27,11 +27,6 @@ def docker_check(timeout: float = 6.0) -> dict:
 
 def missing() -> str | None:
     """Words saying what is not running, or None when the pipeline can start."""
-    import models  # here, not at the top: models is only needed for this check
-
     if not docker_check()["connected"]:
         return "Docker Desktop is not running. Start it, wait until it says Engine running, then try again."
-    ollama = models.check()["ollama"]
-    if not ollama["connected"]:
-        return f"Ollama is not answering at {ollama['url']}: start the Ollama app, then try again."
     return None

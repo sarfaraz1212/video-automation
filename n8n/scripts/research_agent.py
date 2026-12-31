@@ -4,14 +4,14 @@
 Usage: research_agent.py <run id>      (the run folder pipeline/runs/<run id>/ made by save_brief.py)
 
 What it does (everything lands in pipeline/runs/<id>/research/):
- 0. A YouTube link in the form makes it "video" research: that video is transcribed first and Qwen lists its story and claims.
+ 0. A YouTube link in the form makes it "video" research: that video is transcribed first and Claude lists its story and claims.
     There is no web search: the video is the source, and only the other links the user gave are read. The script follows the video.
  1. Sources: the links given in the form, plus web search (SearXNG) limited to thesikhencyclopedia.com and
-    sikhiwiki.org, with queries written by the local Qwen model (English + Hindi, plus book and journal queries).
-    Qwen judges every page: relevant? credible? Social media,
+    sikhiwiki.org, with queries written by Claude (English + Hindi, plus book and journal queries).
+    Claude judges every page: relevant? credible? Social media,
     forums and Shorts are never accepted. Links the user gave are always kept if they open.
  2. Pages and PDFs: the full text of every kept source is saved in raw/NN-<name>.md.
- 3. Digest: Qwen reads each page and lists facts (claim, date, people, place) and open questions. The open questions
+ 3. Digest: Claude reads each page and lists facts (claim, date, people, place) and open questions. The open questions
     become one more round of searching.
  4. YouTube: for every video (given or found) it takes the captions (Hindi first, then English); with no captions it
     downloads the audio and transcribes it with Whisper large-v3. Saved in transcripts/NN-<id>.md with timestamps.
@@ -20,7 +20,7 @@ What it does (everything lands in pipeline/runs/<id>/research/):
  6. DOSSIER.md (the index the script writer reads first) and dossier.json (machine-readable); status.json
     stage "research done". Prints a short JSON summary.
 
-Env: SEARXNG_URL, OLLAMA_URL, OLLAMA_MODEL (see find_sources.py), VP_PIPELINE_DIR, DRY_RUN=1 (no network, no model),
+Env: SEARXNG_URL, VP_CLAUDE_MODEL, VP_CLAUDE_EFFORT (see find_sources.py), VP_PIPELINE_DIR, DRY_RUN=1 (no network, no model),
 WHISPER_MODEL (default large-v3). There is no video length limit.
 """
 import datetime
@@ -35,8 +35,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fact_picks
-import find_sources as fs
+import find_sources as fs   # puts scripts/ on the path, for envcfg
 import db
+import envcfg
 
 MAX_KEPT = 16
 PER_ROUND = 14
@@ -128,7 +129,7 @@ def dossier_md(m):
             else "(the user gave a video: its transcript is the source, no web search; only the other links the user gave are read)" if m.get("research_mode") == "video"
             else "(longer video: wide search, every source digested, a second round for open questions, Whisper for videos without captions)"), "",
          "Read this index first. Full text of every source is in the files named below (paths relative to this folder). "
-         "Facts under each source are Qwen's digest of that source; check them against the file before relying on them. "
+         "Facts under each source are Claude's digest of that source; check them against the file before relying on them. "
          "Each fact is marked: [verified] a record or scholarship says it, or two independent sites do; [one encyclopedia] soften "
          "it or say where it comes from; [lead only] only a blog, press page or video says it: never state it as a fact.", ""]
     v = m.get("video")
@@ -175,7 +176,7 @@ def fetch_any(url):
             data = r.read(40_000_000 if is_pdf(url, ctype) else 3_000_000)
         if is_pdf(url, ctype):
             return True, "", pdf_text(data), ""
-        html = data.decode("utf-8", "replace")
+        html = fs.decode_page(data)
         t = re.search(r"(?is)<title[^>]*>(.*?)</title>", html)
         title = re.sub(r"\s+", " ", fs.htmllib.unescape(t[1])).strip() if t else ""
         return True, title, fs.html_to_text(html), ""
@@ -265,7 +266,7 @@ def grade(sources, claims=()):
 
 
 def video_claims(brief, transcript):
-    """The story and checkable claims of the user's video, each with a search query, written by the local model."""
+    """The story and checkable claims of the user's video, each with a search query, written by Claude."""
     p = ("The user wants a new history video whose script follows this video. Topic and notes from the user: " + brief["topic"] + "\n\n"
          "Transcript of the video:\n" + transcript[:12000] + "\n\n"
          "1. story: the video's story in at most 6 sentences, in English, in the order it is told.\n"
@@ -280,7 +281,7 @@ def video_claims(brief, transcript):
 
 def conflicts(claims, sources):
     """Where the user's video and a written source cannot both be right about the same point (a name, place, date, number, order).
-    The local model names the clash, and a second question must agree the two cannot both be true: a small model calls a source
+    The model names the clash, and a second question must agree the two cannot both be true: a small model calls a source
     with more detail a disagreement. The user picks the side to keep in the panel (fact_picks)."""
     facts = [(s["n"], f["claim"]) for s in sources if s.get("kind") != "youtube" for f in (s.get("digest") or {}).get("facts", [])]
     listed = "\n".join(f"[{n}] {c}" for n, c in facts)[:9000]
@@ -379,6 +380,8 @@ def transcribe_video(url, work, whisper=True):
                 return info.get("title", ""), meta, text, f"captions ({lang})"
     if not whisper:
         raise RuntimeError("no usable captions, and short research does not run Whisper")
+    if envcfg.script_only(envcfg.load()):
+        raise RuntimeError("no usable captions, and local Whisper is off (env.json script_only)")
     with yt_dlp.YoutubeDL({**base, "format": "bestaudio"}) as y:
         audio = Path(y.prepare_filename(y.extract_info(url, download=True)))
     segs, lang = run_whisper(audio, "cuda")
@@ -439,14 +442,6 @@ def gather(brief, cands, seen, sources, folder, dry, prof=None):
             sources.append(src)
 
 
-def free_gpu():
-    """Ask Ollama to unload Qwen, so Whisper has the GPU (the container frees it by design after each request)."""
-    try:
-        fs._post_json(f"{fs.OLLAMA}/api/chat", {"model": fs.MODEL, "messages": [], "keep_alive": 0}, timeout=60)
-    except Exception:
-        pass
-
-
 def save_transcript(folder, s, title, meta, text, method):
     header = (f"# {title}\n\nURL: {s['url']}\nChannel: {meta['channel']} | duration: {meta['duration_s']} s | "
               f"uploaded: {meta['upload_date']}\nTranscript: {method}\n\nDescription: {meta['description']}")
@@ -456,10 +451,9 @@ def save_transcript(folder, s, title, meta, text, method):
 
 
 def read_backbone(brief, videos, folder, sources, seen, transcribe=None):
-    """Transcribe the user's videos first (Whisper when there are no captions) and have the local model list their story and
+    """Transcribe the user's videos first (Whisper when there are no captions) and have Claude list their story and
     claims. The videos become sources 1..n; {"story", "claims", "files"} is what the script follows."""
     transcribe = transcribe or transcribe_video
-    free_gpu()
     texts, files = [], []
     for url in videos:
         seen.add(url.rstrip("/").lower())
@@ -471,6 +465,8 @@ def read_backbone(brief, videos, folder, sources, seen, transcribe=None):
         except Exception as e:
             s["error"] = f"transcript failed: {type(e).__name__}: {str(e)[:160]}"
         sources.append(s)
+    if not texts and envcfg.script_only(envcfg.load()):   # the script follows the video: without its words there is nothing to write from
+        raise RuntimeError("; ".join(s["error"] for s in sources if s.get("error")))
     out = video_claims(brief, "\n\n".join(texts)) if texts else {"story": "", "claims": []}
     return {**out, "files": files}
 
@@ -532,7 +528,6 @@ def run(run_id):
 
     for s in sources:
         if s["kind"] == "youtube" and not dry and not s.get("file") and not s.get("error"):
-            free_gpu()   # only when Whisper needs the GPU: reloading Qwen afterwards costs minutes
             try:
                 save_transcript(folder, s, *transcribe_video(s["url"], folder / "research" / "work", whisper=prof["whisper"]))
             except Exception as e:
@@ -549,8 +544,6 @@ def run(run_id):
         manifest["video"] = backbone
         if not dry:
             manifest["conflicts"] = conflicts(backbone["claims"], sources)
-    if not dry:
-        free_gpu()   # the model's last call is done: the GPU is free for the next steps' Whisper
     (res / "dossier.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     (res / "DOSSIER.md").write_text(dossier_md(manifest), encoding="utf-8")
     st = {"run_id": run_id, "stage": "research done", "updated": manifest["created"]}
@@ -577,4 +570,8 @@ if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("usage: research_agent.py <run id>", file=sys.stderr)
         sys.exit(2)
-    print(json.dumps(run(sys.argv[1]), ensure_ascii=False))
+    try:
+        print(json.dumps(run(sys.argv[1]), ensure_ascii=False))
+    except Exception as e:                       # a Claude usage limit, say: the panel shows why it stopped
+        db.mark_stopped(sys.argv[1], f"research: {e}")
+        raise

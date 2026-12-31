@@ -244,6 +244,14 @@ class Steps:
 
     def finish(self, film, final):
         import scene_agent
+        if any((film / "voice").glob("*.draft")):      # a silent film: there is no voice to level, and raising soft effects to a voice's loudness would make them loud
+            import make_film
+            import self_review
+            from edit_agent import no_check
+            problems = scene_agent.build_film(film, CFG)
+            made = make_film.make_film(film, draft=not final, runner=no_check, cfg=CFG, skip_sync=True, log=lambda m: print(m, file=sys.stderr),
+                                       measure=lambda p: (make_film.TARGET_LUFS, -20.0))
+            return {"problems": problems, "fails": [], "film": made.get("film"), "failed_step": made.get("failed"), "self_review": self_review.write(film)}
         return scene_agent.whole(film, draft=not final, log=lambda m: print(m, file=sys.stderr))
 
     def cut(self, film, take):
@@ -307,6 +315,12 @@ def _set_voice(film, voice):
 def _needs_timing(film):
     words = _json(film / "narration" / "words.json")
     return not words or any(w.get("draft") for w in words.values())
+
+
+def _voiced(film, lines):
+    """True when every line has its voice clip and its real word times: nothing local is needed to go on."""
+    words = _json(film / "narration" / "words.json", {})
+    return not _needs_timing(film) and all(l["id"] in words and (film / "voice" / f"{l['id']}.mp3").is_file() for l in lines)
 
 
 def _cited(run_dir):
@@ -451,6 +465,8 @@ def _assets_gate(film, steps, stage):
 def _voice_first(run_dir, film, lines, take, steps, stage):
     """Voice, then plan, scenes and film, all timed by the real take. Returns (status, problems, video).
     No take yet: the run waits here, before a single Claude call has been paid for."""
+    if envcfg.script_only(CFG):                  # _make let it in: the voice is cut and timed already, and is kept
+        return _after_voice(run_dir, film, steps, stage)
     if not take.is_file():
         text = run_dir / "voice" / "ELEVENLABS-one-take.txt"
         text.parent.mkdir(exist_ok=True)
@@ -469,6 +485,30 @@ def _voice_first(run_dir, film, lines, take, steps, stage):
         if ends_in_fateh(line["text"]) and own_fateh(film):
             steps.splice(film, line["id"])
     stage("voice ready", True, f"{len(lines)} lines cut from the take and timed")
+    return _after_voice(run_dir, film, steps, stage)
+
+
+def _silent(run_dir, film, lines, steps, stage):
+    """A film without a voice (brief.json "silent"): timed from the script at the voice's usual pace, with silent clips. The user speaks over it."""
+    st.setup(film, voice="elevenlabs")
+    _set_voice(film, "elevenlabs")
+    if not _voiced(film, lines) and _needs_timing(film):
+        dw.write(film, "elevenlabs", silence=True)
+        stage("voice ready", True, f"no voice: {len(lines)} lines timed from the script")
+    if (run_dir / "pictures").is_dir():          # real pictures for this film: a drawing module the scene writers import like any film-only drawing
+        shutil.copytree(run_dir / "pictures", film / "new", dirs_exist_ok=True)
+    done = _after_voice(run_dir, film, steps, stage)
+    words, conf = _json(film / "narration" / "words.json", {}), _json(film / "film.json", {})
+    if conf.get("order") and conf.get("total") and words:
+        at = dw.scene_times(conf, words)
+        clock = lambda s: f"{int(s) // 60}:{int(s) % 60:02d}"
+        text = "\n\n".join(f"[{clock(at[l['scene']][0] + conf.get('lead', dw.LEAD))} - {clock(sum(at[l['scene']]))}]\n{l['text']}" for l in lines)
+        (run_dir / "script" / "SCRIPT-with-times.txt").write_text(text + "\n", encoding="utf-8")
+    return done
+
+
+def _after_voice(run_dir, film, steps, stage):
+    """Plan, scenes, the frames gate and the film, for a voice that is cut and timed. Returns (status, problems, video)."""
     if not _planned(film):
         research = [p for p in [run_dir / "research" / "DOSSIER.md", *sorted((run_dir / "research" / "raw").glob("*.md")), *_cited(run_dir)] if p.is_file()]
         r = steps.plan(film, run_dir / "brief.json", run_dir / "script" / "script.md", research, "elevenlabs")
@@ -478,14 +518,18 @@ def _voice_first(run_dir, film, lines, take, steps, stage):
         if r["problems"]:
             return "needs review", [f"storyboard: {p}" for p in r["problems"]], ""
     steps.refit(film)
-    steps.pauses(film)
-    made = steps.scenes(film)
+    if not any((film / "voice").glob("*.draft")):  # refit wrote a silent film's pauses into its times already
+        steps.pauses(film)
+    silent = any((film / "voice").glob("*.draft"))
+    ok = _json(film / "frames" / "approved.json", {})
+    looked = silent and ok.get("approved")       # the frames of a silent film are approved: another pass of the scene writers would change what was approved (2026-12-31)
+    made = {"problems": []} if looked else steps.scenes(film)
     stage("scenes built", not made["problems"], "; ".join(made["problems"][:5]) or "every scene built and looked at")
     held = _assets_gate(film, steps, stage)      # the user looks at every frame before the render, and may write a note under any
     if held:
         return "assets ready", [], ""
     done = steps.finish(film, final=True)
-    if done.get("problems"):                     # something in a scene broke on the real timing: let the loop fix it, once
+    if done.get("problems") and not looked:      # something in a scene broke on the real timing: let the loop fix it, once
         steps.scenes(film)
         done = steps.finish(film, final=True)
     problems, video, open_count = _collect(done)
@@ -502,6 +546,15 @@ def _make(run_id, run_dir, brief, narration, steps):
     _set_ratio(film, brief.get("ratio") or "9:16")
     lines = _json(film / "narration" / "lines.json")["lines"]
     take = run_dir / "voice" / "take.mp3"
+    if brief.get("silent") and not take.is_file():
+        status, problems, video = _silent(run_dir, film, lines, steps, stage)
+        return _result(run_id, film, brief, status, problems, video)
+    if envcfg.script_only(CFG) and (brief.get("voice") == "scratch" or not _voiced(film, lines)):   # no local voice and no Whisper: the script is the result
+        text = run_dir / "voice" / "ELEVENLABS-one-take.txt"
+        text.parent.mkdir(exist_ok=True)
+        text.write_text(one_take(lines), encoding="utf-8")
+        stage("waiting for voice", True, "the script is ready; voice and film are off (env.json script_only)")
+        return _result(run_id, film, brief, "waiting for voice", [], "")
     if CFG.get("voicestudio_profile") and os.environ.get("VP_VOICESTUDIO") != "0" and (brief.get("voice") == "voicestudio" or _json(run_dir / "voice" / "choice.json", {}).get("choice") == "local") and not take.is_file():   # the user picked the local voice (in the form or on the voice step); an ElevenLabs take uploaded later replaces it
         try:
             _voicestudio_take(run_dir, lines)
